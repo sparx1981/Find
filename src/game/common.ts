@@ -60,10 +60,33 @@ export function drawPerson(g: Graphics, x: number, y: number, r: Rnd, s = 1, sit
   if (r() < 0.25) g.roundRect(x - 14 * s, y - 29 * s, 28 * s, 9 * s, 3).stroke({ width: 2.5, color: 0x111827 });
 }
 
+/** One outlined leaf with a centre vein: pointed ellipse from (x, y) pointing along `ang`. */
+export function drawLeaf(g: Graphics, x: number, y: number, len: number, wid: number, ang: number, fill: number) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const tip = { x: x + ca * len, y: y + sa * len }, mid = { x: x + ca * len * 0.5, y: y + sa * len * 0.5 };
+  g.moveTo(x, y).quadraticCurveTo(mid.x + px * wid, mid.y + py * wid, tip.x, tip.y).quadraticCurveTo(mid.x - px * wid, mid.y - py * wid, x, y).closePath().fill(fill).stroke({ width: 3.5, color: 0x181818, join: 'round', cap: 'round' });
+  g.moveTo(x + ca * len * 0.1, y + sa * len * 0.1).lineTo(x + ca * len * 0.85, y + sa * len * 0.85).stroke({ width: 1.75, color: 0x181818, alpha: 0.7, join: 'round', cap: 'round' });
+}
+
+/** Scalloped, overlapping leaf cluster (replaces oval blobs). */
+export function leafCluster(g: Graphics, cx: number, cy: number, radius: number, count: number, seed = 1) {
+  let s = seed;
+  const rr = () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  const greens = [0x15803d, 0x16a34a, 0x22c55e, 0x4ade80];
+  for (let ring = 2; ring >= 0; ring--) {
+    const n = Math.max(6, Math.round(count * (0.5 + ring * 0.25)));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rr() * 0.5;
+      const d = radius * (0.25 + ring * 0.32) * (0.8 + rr() * 0.3);
+      drawLeaf(g, cx + Math.cos(a) * d * 0.55, cy + Math.sin(a) * d * 0.45, radius * (0.5 + rr() * 0.25), radius * 0.2, a + (rr() - 0.5) * 0.6, greens[(ring + i) % greens.length]);
+    }
+  }
+}
+
 export function drawPlant(g: Graphics, x: number, y: number, s = 1) {
-  g.poly([x - 40 * s, y, x + 40 * s, y, x + 30 * s, y + 70 * s, x - 30 * s, y + 70 * s]).fill(0xc2410c).stroke({ width: 4, color: 0x1c1917 });
-  const leaves: [number, number, number, number][] = [[-45, -50, 34, 78], [-10, -80, 32, 86], [30, -52, 32, 78], [-70, -10, 28, 64], [66, -8, 28, 60], [10, -30, 30, 66]];
-  for (const [dx, dy, rx, ry] of leaves) g.ellipse(x + dx * s, y + dy * s, rx * s, ry * s).fill(0x16a34a).stroke({ width: 4, color: 0x14532d });
+  g.poly([x - 40 * s, y, x + 40 * s, y, x + 30 * s, y + 70 * s, x - 30 * s, y + 70 * s]).fill(0xc2410c).stroke({ width: 3.5, color: 0x181818, join: 'round', cap: 'round' });
+  g.rect(x - 44 * s, y - 6 * s, 88 * s, 12 * s).fill(0xea580c).stroke({ width: 3.5, color: 0x181818, join: 'round', cap: 'round' });
+  leafCluster(g, x, y - 70 * s, 78 * s, 14, Math.floor(x * 7 + y));
 }
 
 /** Scatter standing people over rectangular regions, skipping spots near targets/decoys. */

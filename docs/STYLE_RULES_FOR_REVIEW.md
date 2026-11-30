@@ -94,3 +94,20 @@ All art is procedural vector drawn in code (PixiJS v8 `Graphics`); there are no 
 Please suggest concrete, implementable changes (parameters, ratios, palettes, composition rules or new element types) that
 would move the output closer to a hand-inked commercial search-and-find spread. Prefer rules that can be applied
 procedurally in code, and call out anything that conflicts with the flat-vector, performance-limited setup above.
+
+---
+## Changelog: Gemini round 2 directives applied (supersedes numbers above where they differ)
+1. **Two-tier ink:** silhouettes 3.5 px, interior detail 1.75 px (`INK_OUTER`/`INK_INNER` in `characters.ts`, `LW`/`INNER` in `iso.ts`). Colour `#181818`, round caps/joins.
+2. **Character generator:** 5 asymmetric head shapes (oval, pear, square-jaw, round-cheek, tall-bean) + random tilt +-12 deg;
+   facing FL/FR/BL/BR with features offset 6 px toward the facing side; 38% of the crowd faces away (full back-of-head hair,
+   backpacks or jacket vents, no face). Tapered polygon sleeves/trousers with bent elbows/knees; 3 builds (slim 0.85 / regular 1 / stocky 1.22 width).
+   Novelty hats (party, chef, pirate) now 2.5% total; everyday accessories: glasses 20%, shades 7%, cap 9%, headphones 7%, moustache 6%, beard 5%.
+   Rolled sleeves (40% of shirts), blazers, striped shirts (red/white, 10%), held props: cup, paper, clipboard, laptop, box.
+3. **Organic primitives:** boxes/walls drawn with rounded corners and edges bowed by a deterministic +-2 px (shared edges stay consistent);
+   plants and the giant tree are scalloped overlapping leaf clusters with vein lines.
+4. **Zoned floors and density:** ochre bullpen (carpet tufts), teal/cream checkerboard kitchen + print area, terracotta/teal diamond lounge rug.
+   About 900 characters (105 clusters x ~8 at 30% tighter spacing, 120 strays, queues, stories) plus 150 mid-size clutter items
+   (swivel chairs, open boxes, paper stacks, floor plants, cable tangles).
+5. **Camouflage + vignettes:** 42 props echoing the mascot (white paper airplanes, some airborne with shadows; red/white mugs; yellow sticky-note bursts;
+   plus striped shirts). Five wide windows (4 on wall B, 1 on wall A; wall A has little visible length) with tiny 40 px vignettes
+   (waving neighbours, watering a plant, slow dance, cat + owner, tiny meeting), baked into the cached background.

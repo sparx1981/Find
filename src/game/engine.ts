@@ -36,7 +36,9 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
   const ctx: ThemeCtx = { world: staticLayer, W, H, r, level, clear };
 
   // ---------- background (theme) ----------
+  const tBuild = performance.now();
   theme.drawBase(ctx);
+  if (import.meta.env.DEV) console.info(`[scene] drawBase ${Math.round(performance.now() - tBuild)}ms`);
   const fitScale = Math.min(viewport.screenWidth / W, viewport.screenHeight / H);
   let cached = false;
   const syncCache = () => {

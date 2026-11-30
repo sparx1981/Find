@@ -10,7 +10,9 @@ export const AY = 0.5;
 export const OX = 2048;
 export const OY = -134;
 export const INK = 0x181818;
-export const LW = 5;
+/** Two-tier ink: LW for silhouettes, INNER for interior detail. */
+export const LW = 3.5;
+export const INNER = 1.75;
 
 export const P = (u: number, v: number, z = 0) => ({ x: OX + (u - v) * AX, y: OY + (u + v) * AY - z });
 /** Screen -> floor coordinates (z = 0). */
@@ -21,8 +23,40 @@ export const unproject = (x: number, y: number) => {
 export const depth = (u: number, v: number) => u + v;
 
 export interface Shades { top: number; left: number; right: number }
-const poly = (g: Graphics, pts: { x: number; y: number }[], fill: number, alpha = 1) =>
-  g.poly(pts.flatMap((p) => [p.x, p.y])).fill({ color: fill, alpha }).stroke({ width: LW, color: INK, join: 'round', cap: 'round' });
+type Pt = { x: number; y: number };
+const hash = (a: number, b: number) => { const t = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return t - Math.floor(t); };
+
+/**
+ * Hand-inked closed path: corners are slightly rounded and every edge bows by a small deterministic amount.
+ * The bow depends only on the edge's endpoints, so two faces sharing an edge get the identical curve.
+ */
+export function inkPath(g: Graphics, pts: Pt[], jit = 2, round = 5) {
+  const n = pts.length;
+  const pre: Pt[] = [], post: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+    const la = Math.hypot(a.x - p.x, a.y - p.y) || 1, lb = Math.hypot(b.x - p.x, b.y - p.y) || 1;
+    const ra = Math.min(round, la * 0.3) / la, rb = Math.min(round, lb * 0.3) / lb;
+    pre.push({ x: p.x + (a.x - p.x) * ra, y: p.y + (a.y - p.y) * ra });
+    post.push({ x: p.x + (b.x - p.x) * rb, y: p.y + (b.y - p.y) * rb });
+  }
+  g.moveTo(post[0].x, post[0].y);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, a = pts[i], b = pts[j];
+    const fwd = a.x < b.x || (a.x === b.x && a.y < b.y);
+    const lo = fwd ? a : b, hi = fwd ? b : a;
+    const dx = hi.x - lo.x, dy = hi.y - lo.y, l = Math.hypot(dx, dy) || 1;
+    const amt = (hash(Math.round(lo.x), Math.round(lo.y) + Math.round(hi.x) * 0.37 + Math.round(hi.y)) * 2 - 1) * jit * Math.min(1, l / 80);
+    g.quadraticCurveTo((post[i].x + pre[j].x) / 2 + (-dy / l) * amt * 2, (post[i].y + pre[j].y) / 2 + (dx / l) * amt * 2, pre[j].x, pre[j].y);
+    g.quadraticCurveTo(b.x, b.y, post[j].x, post[j].y);
+  }
+  g.closePath();
+}
+
+const poly = (g: Graphics, pts: Pt[], fill: number, alpha = 1) => {
+  inkPath(g, pts, 2.2, 5);
+  g.fill({ color: fill, alpha }).stroke({ width: LW, color: INK, join: 'round', cap: 'round' });
+};
 
 /** Shade a colour: factor < 1 darkens (flat, no gradients). */
 export const shade = (c: number, f: number) => {
@@ -50,8 +84,9 @@ export function isoBox(g: Graphics, u0: number, v0: number, w: number, d: number
 export function wallQuad(g: Graphics, plane: 'A' | 'B', at: number, a1: number, a2: number, z1: number, z2: number, fill: number, alpha = 1, ink = true) {
   const pt = (a: number, z: number) => (plane === 'A' ? P(a, at, z) : P(at, a, z));
   const pts = [pt(a1, z1), pt(a2, z1), pt(a2, z2), pt(a1, z2)];
-  g.poly(pts.flatMap((p) => [p.x, p.y])).fill({ color: fill, alpha });
-  if (ink) g.poly(pts.flatMap((p) => [p.x, p.y])).stroke({ width: LW, color: INK, join: 'round', cap: 'round' });
+  inkPath(g, pts, 1.6, 3);
+  g.fill({ color: fill, alpha });
+  if (ink) { inkPath(g, pts, 1.6, 3); g.stroke({ width: LW, color: INK, join: 'round', cap: 'round' }); }
 }
 
 export const shadowOval = (g: Graphics, x: number, y: number, rx: number) => g.ellipse(x, y, rx, rx * 0.34).fill({ color: 0x000000, alpha: 0.18 });
