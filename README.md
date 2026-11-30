@@ -3,8 +3,9 @@
 Adult-humour hidden-object game (Web + Android via Capacitor). See the product spec for the full plan.
 
 ## Status
-- **Phase 1 (current):** three mascot concepts + `MascotPreview.tsx` camouflage lab.
-- Phase 2–4: engine, Level 1, campaign UI and Android build (not started).
+- **Phase 1 (done):** mascot concepts; Concept A chosen. Lab at `/?mascots`.
+- **Phase 2 (current):** PixiJS v8 + pixi-viewport `GameCanvas` (pinch, inertia pan, wheel, WASD, double-tap, tap-vs-drag filter), Capacitor config, haptics service.
+- Phase 3–4: Level 1, campaign UI, Android build (not started).
 
 ## Run
 ```
