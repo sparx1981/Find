@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@keyframes wff-pop { from { transform: translateY(16px) scale(0.9); opacity: 0 } to { transform: none; opacity: 1 } }
+.wff-pop { animation: wff-pop 0.18s ease-out; }
+@keyframes wff-float { from { transform: translate(-50%, -20%); opacity: 1 } to { transform: translate(-50%, -260%); opacity: 0 } }
+.wff-float { animation: wff-float 1s ease-out forwards; }
+html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none; }

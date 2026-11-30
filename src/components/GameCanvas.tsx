@@ -10,9 +10,10 @@ export interface GameCanvasProps {
   worldWidth?: number;
   worldHeight?: number;
   /** Called only for genuine taps (never for pans), in world coordinates. */
-  onTap?: (worldX: number, worldY: number) => void;
+  onTap?: (worldX: number, worldY: number, screenX: number, screenY: number, scale: number) => void;
   /** Called once the world container is ready so a level can add its layers. */
-  onReady?: (world: Container, viewport: Viewport) => void;
+  /** Returns an optional cleanup function. */
+  onReady?: (world: Container, viewport: Viewport, app: Application) => void | (() => void);
 }
 
 /** Placeholder world so pan/zoom can be tested before Level 1 exists. */
@@ -86,7 +87,8 @@ export default function GameCanvas({ worldWidth = 4096, worldHeight = 2732, onTa
 
       const world = new Container();
       viewport.addChild(world);
-      if (readyRef.current) readyRef.current(world, viewport);
+      let readyCleanup: void | (() => void);
+      if (readyRef.current) readyCleanup = readyRef.current(world, viewport, app);
       else drawTestWorld(world, worldWidth, worldHeight);
 
       // --- Tap vs. drag filtering (< 8px travel AND < 250ms) ---
@@ -108,7 +110,7 @@ export default function GameCanvas({ worldWidth = 4096, worldHeight = 2732, onTa
         if (dist < TAP_MAX_DISTANCE && performance.now() - d.t < TAP_MAX_DURATION) {
           const rect = canvas.getBoundingClientRect();
           const p = viewport.toWorld(e.clientX - rect.left, e.clientY - rect.top);
-          tapRef.current?.(p.x, p.y);
+          tapRef.current?.(p.x, p.y, e.clientX - rect.left, e.clientY - rect.top, viewport.scaled);
         }
       };
       const onCancel = (e: PointerEvent) => { down.delete(e.pointerId); if (down.size === 0) multiTouch = false; };
@@ -173,6 +175,7 @@ export default function GameCanvas({ worldWidth = 4096, worldHeight = 2732, onTa
       (window as unknown as { __viewport?: Viewport }).__viewport = viewport;
 
       cleanup = () => {
+        if (typeof readyCleanup === 'function') readyCleanup();
         ro.disconnect();
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);

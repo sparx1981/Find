@@ -4,14 +4,14 @@ export interface Target {
   id: string;
   name: string;
   hitbox: Hitbox;
-  /** Optional occlusion layer id drawn on top of the target. */
+  /** Optional foreground layer id drawn on top of the target. */
   occludedBy?: string;
 }
 
 export interface Decoy {
   id: string;
   hitbox: Hitbox;
-  sfx?: string;
+  sfx?: 'boing' | 'crash' | 'squawk';
   animation: string;
   message?: string;
 }
@@ -20,9 +20,9 @@ export interface Layer {
   id: string;
   kind: 'base' | 'ambient' | 'foreground';
   src?: string;
-  x?: number;
-  y?: number;
 }
+
+export interface RoastZone { x: number; y: number; radius: number; messages: string[] }
 
 export interface LevelSchema {
   id: string;
@@ -33,5 +33,6 @@ export interface LevelSchema {
   primary: Target;
   bonus: Target[];
   decoys: Decoy[];
+  roastZones?: RoastZone[];
   roasts: string[];
 }
