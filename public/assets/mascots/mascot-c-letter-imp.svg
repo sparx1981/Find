@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" width="160" height="130">
+  <title>Concept C: The Letter Imp</title>
+  <style>
+    .wl{transform-origin:66px 62px;animation:fl 1.1s ease-in-out infinite alternate}
+    .wr{transform-origin:96px 62px;animation:fr 1.1s ease-in-out infinite alternate}
+    .bob{animation:bob 2.8s ease-in-out infinite}
+    .tail{transform-origin:100px 100px;animation:tail 1.6s ease-in-out infinite alternate}
+    @keyframes fl{from{transform:rotate(4deg)}to{transform:rotate(-10deg)}}
+    @keyframes fr{from{transform:rotate(-4deg)}to{transform:rotate(10deg)}}
+    @keyframes bob{50%{transform:translateY(-3px)}}
+    @keyframes tail{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+  </style>
+  <g class="bob">
+    <!-- angel wings -->
+    <g class="wl"><path d="M68 60C56 36 30 30 12 40c10 0 12 8 12 8-8 0-12 8-12 8 8-2 14 2 14 2-2 6 0 10 0 10 12-8 26-8 42-8z" fill="#fff" stroke="#9aa5b8" stroke-width="2" stroke-linejoin="round"/></g>
+    <g class="wr"><path d="M94 60C106 36 132 30 150 40c-10 0-12 8-12 8 8 0 12 8 12 8-8-2-14 2-14 2 2 6 0 10 0 10-12-8-26-8-42-8z" fill="#fff" stroke="#9aa5b8" stroke-width="2" stroke-linejoin="round"/></g>
+    <!-- tail -->
+    <g class="tail"><path d="M96 100c18 4 22-12 14-18" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/><path d="M110 78l-7 3 6 5z" fill="#e11d48"/></g>
+    <!-- halo -->
+    <ellipse cx="80" cy="20" rx="12" ry="3.5" fill="none" stroke="#ffd23f" stroke-width="3"/>
+    <!-- giant F body -->
+    <path d="M62 30h42v13H77v10h22v12H77v33H62z" fill="#ff3b30" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- legs -->
+    <path d="M66 98v14M76 98v14" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M62 114h8M72 114h8" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- sunglasses -->
+    <rect x="64" y="34" width="14" height="6" rx="2" fill="#111"/><rect x="82" y="34" width="14" height="6" rx="2" fill="#111"/><path d="M78 37h4" stroke="#111" stroke-width="2"/>
+    <!-- smirk -->
+    <path d="M68 66q6 4 12 0" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" transform="translate(0,-8)"/>
+    <!-- tiny cocktail -->
+    <g transform="translate(40,76)"><path d="M0 0h14l-7 9z" fill="#7dd3fc" stroke="#1a1a1a" stroke-width="1.5"/><path d="M7 9v8M3 17h8" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="12" cy="-1" r="2.4" fill="#f43f5e"/></g>
+    <path d="M62 80l-8-2" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

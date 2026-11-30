@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" width="160" height="100">
+  <title>Concept A: The Winged Word</title>
+  <style>
+    .wl{transform-origin:62px 52px;animation:fl 0.9s ease-in-out infinite alternate}
+    .wr{transform-origin:98px 52px;animation:fr 0.9s ease-in-out infinite alternate}
+    .bob{animation:bob 2.4s ease-in-out infinite}
+    @keyframes fl{from{transform:rotate(8deg)}to{transform:rotate(-14deg)}}
+    @keyframes fr{from{transform:rotate(-8deg)}to{transform:rotate(14deg)}}
+    @keyframes bob{50%{transform:translateY(-3px)}}
+  </style>
+  <g class="bob">
+    <!-- wings -->
+    <g class="wl"><path d="M64 52C48 30 22 30 8 38c10 2 14 8 14 8-8 2-12 8-12 8 8-2 14 0 14 0-4 6-2 10-2 10 10-6 22-6 42-12z" fill="#fff" stroke="#9aa5b8" stroke-width="2" stroke-linejoin="round"/></g>
+    <g class="wr"><path d="M96 52C112 30 138 30 152 38c-10 2-14 8-14 8 8 2 12 8 12 8-8-2-14 0-14 0 4 6 2 10 2 10-10-6-22-6-42-12z" fill="#fff" stroke="#9aa5b8" stroke-width="2" stroke-linejoin="round"/></g>
+    <!-- halo -->
+    <ellipse cx="80" cy="22" rx="16" ry="4.5" fill="none" stroke="#ffd23f" stroke-width="3.5"/>
+    <!-- letters -->
+    <g font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="38" text-anchor="middle" stroke="#1a1a1a" stroke-width="2.5" paint-order="stroke" fill="#ff3b30">
+      <text x="62" y="68">F</text><text x="80" y="68" fill="#ffd23f">*</text><text x="98" y="68">K</text>
+    </g>
+    <!-- sunglasses on the star -->
+    <rect x="72" y="45" width="16" height="6" rx="2" fill="#111"/>
+    <path d="M74 48h12" stroke="#fff" stroke-width=".8" opacity=".6"/>
+  </g>
+</svg>

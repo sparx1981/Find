@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120">
+  <title>Concept B: The Smug Sprite</title>
+  <style>
+    .wl{transform-origin:62px 62px;animation:fl 0.35s ease-in-out infinite alternate}
+    .wr{transform-origin:98px 62px;animation:fr 0.35s ease-in-out infinite alternate}
+    .bob{animation:bob 2s ease-in-out infinite}
+    @keyframes fl{from{transform:rotate(6deg) scaleX(1)}to{transform:rotate(-12deg) scaleX(.85)}}
+    @keyframes fr{from{transform:rotate(-6deg) scaleX(1)}to{transform:rotate(12deg) scaleX(.85)}}
+    @keyframes bob{50%{transform:translateY(-4px)}}
+  </style>
+  <g class="bob">
+    <!-- bat wings -->
+    <g class="wl"><path d="M62 62C52 40 30 34 10 42c8 4 8 10 8 10-6 0-10 6-10 6 8 0 12 4 12 4-2 6 0 10 0 10 12-8 26-10 42-10z" fill="#5b2a86" stroke="#2b1245" stroke-width="2" stroke-linejoin="round"/></g>
+    <g class="wr"><path d="M98 62C108 40 130 34 150 42c-8 4-8 10-8 10 6 0 10 6 10 6-8 0-12 4-12 4 2 6 0 10 0 10-12-8-26-10-42-10z" fill="#5b2a86" stroke="#2b1245" stroke-width="2" stroke-linejoin="round"/></g>
+    <!-- halo -->
+    <ellipse cx="80" cy="30" rx="14" ry="4" fill="none" stroke="#ffd23f" stroke-width="3"/>
+    <!-- body -->
+    <ellipse cx="80" cy="68" rx="24" ry="26" fill="#ffcc33" stroke="#1a1a1a" stroke-width="2.5"/>
+    <!-- sunglasses -->
+    <path d="M58 58h44v4c0 8-6 12-12 12s-8-4-10-4-4 4-10 4-12-4-12-12z" fill="#111"/>
+    <path d="M62 61l8 0M90 61l8 0" stroke="#fff" stroke-width="1.4" opacity=".55"/>
+    <!-- smirk -->
+    <path d="M70 84q12 7 24-3" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M94 81l3-3" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- belly text -->
+    <text x="80" y="102" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="12" fill="#ff3b30" stroke="#1a1a1a" stroke-width="1.2" paint-order="stroke">F*CK</text>
+  </g>
+</svg>
