@@ -61,7 +61,7 @@ export default function HUD({ level, onRadar }: Props) {
           <div className="text-3xl font-black">Paused</div>
           <p className="text-sm text-neutral-300">The F*ck is waiting. Smugly.</p>
           <button className={btn} onClick={s.resume}>▶ Resume</button>
-          <button className={btn} onClick={s.quit}>Quit level</button>
+          <button className={btn} onClick={s.quit}>Quit to level select</button>
         </div>
       ) : null}
     </>

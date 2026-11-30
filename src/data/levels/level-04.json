@@ -1,0 +1,156 @@
+{
+  "id": "level-04",
+  "name": "Music Festival Portaloo Queue",
+  "theme": "portaloo",
+  "world": {
+    "width": 4096,
+    "height": 2732
+  },
+  "parSeconds": 90,
+  "layers": [
+    {
+      "id": "base",
+      "kind": "base"
+    },
+    {
+      "id": "hay-bales",
+      "kind": "foreground"
+    }
+  ],
+  "primary": {
+    "id": "flying-fck",
+    "name": "The Flying F*ck",
+    "hitbox": {
+      "x": 700,
+      "y": 1900,
+      "radius": 44
+    },
+    "occludedBy": "hay-bales"
+  },
+  "bonus": [
+    {
+      "id": "dignity",
+      "name": "Your Last Shred of Dignity",
+      "hitbox": {
+        "x": 400,
+        "y": 1300,
+        "radius": 38
+      }
+    },
+    {
+      "id": "loo-roll",
+      "name": "The Last Sheet of Loo Roll",
+      "hitbox": {
+        "x": 3600,
+        "y": 2550,
+        "radius": 38
+      }
+    },
+    {
+      "id": "dumpster-fire",
+      "name": "A Tiny Dumpster Fire",
+      "hitbox": {
+        "x": 1500,
+        "y": 2500,
+        "radius": 38
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "door",
+      "hitbox": {
+        "x": 2000,
+        "y": 1060,
+        "radius": 90
+      },
+      "animation": "burst",
+      "fxColor": "#38bdf8",
+      "fxText": "SPLASH",
+      "sfx": "boing",
+      "message": "The door flew open. Nobody's ever going to talk about what we saw."
+    },
+    {
+      "id": "occupied",
+      "hitbox": {
+        "x": 2650,
+        "y": 830,
+        "radius": 70
+      },
+      "animation": "flash",
+      "fxColor": "#b91c1c",
+      "fxText": "OCCUPIED (FOR 45 MINUTES)",
+      "sfx": "squawk",
+      "message": "Occupied. The sign is honest. Mostly."
+    },
+    {
+      "id": "queue-guy",
+      "hitbox": {
+        "x": 2300,
+        "y": 1500,
+        "radius": 75
+      },
+      "animation": "shake",
+      "fxColor": "#fde047",
+      "fxText": "I CAN'T WAIT",
+      "sfx": "squawk",
+      "message": "He cannot wait. This is now a real-time emergency."
+    },
+    {
+      "id": "stage",
+      "hitbox": {
+        "x": 2048,
+        "y": 500,
+        "radius": 200
+      },
+      "animation": "flash",
+      "fxColor": "#1f2937",
+      "fxText": "THE HEADLINERS HAVE CANCELLED\n(ALSO IT'S RAINING)",
+      "sfx": "crash",
+      "message": "The headliners cancelled. Nobody has the energy to react."
+    },
+    {
+      "id": "burger",
+      "hitbox": {
+        "x": 3500,
+        "y": 1810,
+        "radius": 100
+      },
+      "animation": "burst",
+      "fxColor": "#fde68a",
+      "fxText": "\u00a314",
+      "sfx": "boing",
+      "message": "\u00a314 for a burger. That's the real horror story."
+    }
+  ],
+  "roastZones": [
+    {
+      "x": 2048,
+      "y": 1060,
+      "radius": 500,
+      "messages": [
+        "The loos? You think the Flying Fuck hangs out in there? Respect, but no."
+      ]
+    },
+    {
+      "x": 2048,
+      "y": 1700,
+      "radius": 600,
+      "messages": [
+        "That's the queue. It's been there since Thursday."
+      ]
+    }
+  ],
+  "roasts": [
+    "That's mud. It's all mud.",
+    "Wrong. Also you're standing in something.",
+    "That's a guy in a bin-bag poncho. Not a fuck in sight.",
+    "Nope. You'd have more luck finding a clean toilet.",
+    "That's a pint of \u00a39 lager. Not the target.",
+    "Wrong. Still better than the portaloo queue, though.",
+    "You're wasting precious wee time.",
+    "That's a wellie. Check your own boots.",
+    "Close. By which we mean not even slightly.",
+    "Zero fucks detected. Many other things detected. Don't look."
+  ]
+}

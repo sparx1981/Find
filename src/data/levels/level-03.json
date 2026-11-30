@@ -1,0 +1,156 @@
+{
+  "id": "level-03",
+  "name": "Budget Airline Boarding Gate (Delayed 4 Hours)",
+  "theme": "airport",
+  "world": {
+    "width": 4096,
+    "height": 2732
+  },
+  "parSeconds": 80,
+  "layers": [
+    {
+      "id": "base",
+      "kind": "base"
+    },
+    {
+      "id": "suitcase-pile",
+      "kind": "foreground"
+    }
+  ],
+  "primary": {
+    "id": "flying-fck",
+    "name": "The Flying F*ck",
+    "hitbox": {
+      "x": 600,
+      "y": 2050,
+      "radius": 44
+    },
+    "occludedBy": "suitcase-pile"
+  },
+  "bonus": [
+    {
+      "id": "dignity",
+      "name": "Your Last Shred of Dignity",
+      "hitbox": {
+        "x": 3850,
+        "y": 2620,
+        "radius": 38
+      }
+    },
+    {
+      "id": "dumpster-fire",
+      "name": "A Tiny Dumpster Fire",
+      "hitbox": {
+        "x": 2380,
+        "y": 2600,
+        "radius": 38
+      }
+    },
+    {
+      "id": "terms-reader",
+      "name": "Someone Who Read the T&Cs",
+      "hitbox": {
+        "x": 2100,
+        "y": 1210,
+        "radius": 38
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "board",
+      "hitbox": {
+        "x": 2048,
+        "y": 485,
+        "radius": 130
+      },
+      "animation": "flash",
+      "fxColor": "#1d4ed8",
+      "fxText": "ALL FLIGHTS: DELAYED\nNEW ESTIMATE: \u00af\\_(\u30c4)_/\u00af",
+      "sfx": "crash",
+      "message": "The board now says 'delayed' in a new, more creative font."
+    },
+    {
+      "id": "vending",
+      "hitbox": {
+        "x": 3700,
+        "y": 1500,
+        "radius": 80
+      },
+      "animation": "burst",
+      "fxColor": "#fde047",
+      "fxText": "COINS",
+      "sfx": "boing",
+      "message": "Vending machine ate a \u00a32 coin and gave you back nothing. Realistic."
+    },
+    {
+      "id": "wetfloor",
+      "hitbox": {
+        "x": 1000,
+        "y": 1700,
+        "radius": 70
+      },
+      "animation": "shake",
+      "fxColor": "#bae6fd",
+      "fxText": "WET FLOOR",
+      "sfx": "squawk",
+      "message": "Wet floor sign. The floor is dry. The sign is lying."
+    },
+    {
+      "id": "luggage",
+      "hitbox": {
+        "x": 3000,
+        "y": 2250,
+        "radius": 80
+      },
+      "animation": "spray",
+      "fxColor": "#7c3aed",
+      "fxText": "OVERWEIGHT",
+      "sfx": "crash",
+      "message": "Case burst open. Exactly 23.1kg. \u00a360 please."
+    },
+    {
+      "id": "speaker",
+      "hitbox": {
+        "x": 700,
+        "y": 520,
+        "radius": 70
+      },
+      "animation": "flash",
+      "fxColor": "#b91c1c",
+      "fxText": "PLEASE PROCEED TO GATE 47",
+      "sfx": "squawk",
+      "message": "The announcement was unintelligible. As is tradition."
+    }
+  ],
+  "roastZones": [
+    {
+      "x": 2048,
+      "y": 500,
+      "radius": 500,
+      "messages": [
+        "Staring at the departures board won't make the plane arrive."
+      ]
+    },
+    {
+      "x": 3600,
+      "y": 1400,
+      "radius": 500,
+      "messages": [
+        "Duty free. \u00a39 for a water. The real crime isn't here."
+      ]
+    }
+  ],
+  "roasts": [
+    "That's someone's holiday ruined. Not a fuck in sight.",
+    "Wrong. Your plane is also wrong. Still delayed.",
+    "That's a man asleep on a rucksack. Relatable.",
+    "No. Try the gate. Oh wait, there's no gate. It's a rumour.",
+    "Excess baggage. So's that guess. \u00a360.",
+    "Please remain seated while you're wrong.",
+    "That's Brian. Brian has been here since Tuesday.",
+    "Wrong. It's not even on the board.",
+    "You'd get a refund if you'd read the T&Cs. Nobody does.",
+    "Zero fucks detected. Please proceed to the wrong gate."
+  ]
+}

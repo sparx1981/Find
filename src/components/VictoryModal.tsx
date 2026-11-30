@@ -1,16 +1,22 @@
+import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import type { LevelSchema } from '../types/level';
+import { brag, type ShareResult } from '../services/share';
 
 export function starRating(found: number, total: number, time: number, par: number) {
   return 1 + (found === total ? 1 : 0) + (time <= par ? 1 : 0);
 }
 
-export default function VictoryModal({ level, onReplay }: { level: LevelSchema; onReplay: () => void }) {
+interface Props { level: LevelSchema; hasNext: boolean; onNext: () => void; onReplay: () => void }
+
+export default function VictoryModal({ level, hasNext, onNext, onReplay }: Props) {
   const s = useGameStore();
+  const [shared, setShared] = useState<ShareResult | null>(null);
   if (s.status !== 'won') return null;
   const stars = starRating(s.bonusFound.length, level.bonus.length, s.finalTime, level.parSeconds);
+  const b = 'flex-1 rounded-full border-2 border-black px-4 py-2 font-bold active:scale-95';
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4">
+    <div className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-black/70 p-4">
       <div className="w-full max-w-sm rounded-3xl border-4 border-black bg-white p-6 text-center text-neutral-900 shadow-2xl">
         <div className="text-5xl">🪽</div>
         <h2 className="mt-1 text-2xl font-black">Found the Flying Fuck!</h2>
@@ -23,10 +29,21 @@ export default function VictoryModal({ level, onReplay }: { level: LevelSchema; 
           <dt>Par</dt><dd className="text-right font-mono">{level.parSeconds}s</dd>
           <dt>Best</dt><dd className="text-right font-mono">{(s.bestTimes[s.levelId] ?? s.finalTime).toFixed(1)}s</dd>
         </dl>
-        <div className="mt-5 flex gap-2">
-          <button className="flex-1 rounded-full border-2 border-black bg-yellow-300 px-4 py-2 font-bold active:scale-95" onClick={onReplay}>Play again</button>
-          <button className="flex-1 rounded-full border-2 border-black bg-white px-4 py-2 font-bold active:scale-95" onClick={s.quit}>Menu</button>
+        <button
+          className={`${b} mt-4 w-full bg-pink-300`}
+          onClick={async () => setShared(await brag({ levelName: level.name, seconds: s.finalTime, bonusFound: s.bonusFound.length, bonusTotal: level.bonus.length }))}
+          data-testid="brag"
+        >
+          📣 Brag / Share
+        </button>
+        <p className="mt-1 h-4 text-xs text-neutral-500" aria-live="polite">
+          {shared === 'copied' ? 'Copied to clipboard. Go annoy someone.' : shared === 'shared' ? 'Shared!' : shared === 'failed' ? "Couldn't copy. Screenshot it like a peasant." : ''}
+        </p>
+        <div className="mt-2 flex gap-2">
+          <button className={`${b} bg-white`} onClick={onReplay}>Replay</button>
+          {hasNext ? <button className={`${b} bg-yellow-300`} onClick={onNext}>Next level →</button> : null}
         </div>
+        <button className="mt-2 w-full rounded-full px-4 py-2 text-sm font-bold text-neutral-500 active:scale-95" onClick={s.quit}>Level select</button>
       </div>
     </div>
   );

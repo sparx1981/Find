@@ -8,11 +8,17 @@ export interface Target {
   occludedBy?: string;
 }
 
+export type DecoyAnimation = 'burst' | 'shake' | 'spray' | 'fly-away' | 'flash';
+
 export interface Decoy {
   id: string;
   hitbox: Hitbox;
   sfx?: 'boing' | 'crash' | 'squawk';
-  animation: string;
+  animation: DecoyAnimation;
+  /** Particle / overlay colour, e.g. "#ffffff". */
+  fxColor?: string;
+  /** Text shown by the animation (floating word, or overlay text for `flash`). */
+  fxText?: string;
   message?: string;
 }
 
@@ -27,6 +33,8 @@ export interface RoastZone { x: number; y: number; radius: number; messages: str
 export interface LevelSchema {
   id: string;
   name: string;
+  /** Selects the scene painter in src/game/themes. */
+  theme: 'office' | 'ikea' | 'airport' | 'portaloo';
   world: { width: number; height: number };
   parSeconds: number;
   layers: Layer[];

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Where\'s the Flying F*ck? - Hidden Object</string>
+    <string name="title_activity_main">Where\'s the Flying F*ck? - Hidden Object</string>
+    <string name="package_name">com.sparx1981.flyingfck</string>
+    <string name="custom_url_scheme">com.sparx1981.flyingfck</string>
+</resources>

@@ -7,3 +7,6 @@
 @keyframes wff-float { from { transform: translate(-50%, -20%); opacity: 1 } to { transform: translate(-50%, -260%); opacity: 0 } }
 .wff-float { animation: wff-float 1s ease-out forwards; }
 html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+@keyframes wff-bob { 50% { transform: translateY(-10px) } }
+.wff-bob { animation: wff-bob 2.6s ease-in-out infinite; }

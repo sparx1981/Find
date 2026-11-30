@@ -1,36 +1,153 @@
 {
   "id": "level-01",
   "name": "Monday Morning All-Hands",
-  "world": { "width": 4096, "height": 2732 },
+  "world": {
+    "width": 4096,
+    "height": 2732
+  },
   "parSeconds": 60,
   "layers": [
-    { "id": "base", "kind": "base" },
-    { "id": "ambient-smoke", "kind": "ambient" },
-    { "id": "ambient-screens", "kind": "ambient" },
-    { "id": "ambient-pigeons", "kind": "ambient" },
-    { "id": "plant-occluder", "kind": "foreground" }
+    {
+      "id": "base",
+      "kind": "base"
+    },
+    {
+      "id": "ambient-smoke",
+      "kind": "ambient"
+    },
+    {
+      "id": "ambient-screens",
+      "kind": "ambient"
+    },
+    {
+      "id": "ambient-pigeons",
+      "kind": "ambient"
+    },
+    {
+      "id": "plant-occluder",
+      "kind": "foreground"
+    }
   ],
   "primary": {
     "id": "flying-fck",
     "name": "The Flying F*ck",
-    "hitbox": { "x": 3190, "y": 1018, "radius": 44 },
+    "hitbox": {
+      "x": 3190,
+      "y": 1018,
+      "radius": 44
+    },
     "occludedBy": "plant-occluder"
   },
   "bonus": [
-    { "id": "dignity", "name": "Your Last Shred of Dignity", "hitbox": { "x": 640, "y": 2640, "radius": 38 } },
-    { "id": "dumpster-fire", "name": "A Tiny Dumpster Fire", "hitbox": { "x": 3760, "y": 2450, "radius": 42 } },
-    { "id": "terms-reader", "name": "Someone Who Read the T&Cs", "hitbox": { "x": 1900, "y": 1740, "radius": 52 } }
+    {
+      "id": "dignity",
+      "name": "Your Last Shred of Dignity",
+      "hitbox": {
+        "x": 640,
+        "y": 2640,
+        "radius": 38
+      }
+    },
+    {
+      "id": "dumpster-fire",
+      "name": "A Tiny Dumpster Fire",
+      "hitbox": {
+        "x": 3760,
+        "y": 2450,
+        "radius": 42
+      }
+    },
+    {
+      "id": "terms-reader",
+      "name": "Someone Who Read the T&Cs",
+      "hitbox": {
+        "x": 1900,
+        "y": 1740,
+        "radius": 52
+      }
+    }
   ],
   "decoys": [
-    { "id": "coffee", "hitbox": { "x": 520, "y": 620, "radius": 80 }, "animation": "foam", "sfx": "boing", "message": "The coffee machine erupts. It has seen things." },
-    { "id": "laptop-guy", "hitbox": { "x": 1500, "y": 1340, "radius": 70 }, "animation": "drop-laptop", "sfx": "crash", "message": "Dave just dropped his laptop. Q3 numbers: lost." },
-    { "id": "printer", "hitbox": { "x": 3400, "y": 1800, "radius": 90 }, "animation": "paper-jam", "sfx": "boing", "message": "PC LOAD LETTER. Nobody knows what that means." },
-    { "id": "pigeon", "hitbox": { "x": 2300, "y": 262, "radius": 56 }, "animation": "fly-away", "sfx": "squawk", "message": "A pigeon having a full panic attack. Relatable." },
-    { "id": "tv", "hitbox": { "x": 1500, "y": 560, "radius": 120 }, "animation": "bsod", "sfx": "crash", "message": "The dashboard crashed. Nobody noticed any difference." }
+    {
+      "id": "coffee",
+      "hitbox": {
+        "x": 520,
+        "y": 620,
+        "radius": 80
+      },
+      "animation": "burst",
+      "sfx": "boing",
+      "message": "The coffee machine erupts. It has seen things.",
+      "fxColor": "#ffffff"
+    },
+    {
+      "id": "laptop-guy",
+      "hitbox": {
+        "x": 1500,
+        "y": 1340,
+        "radius": 70
+      },
+      "animation": "shake",
+      "sfx": "crash",
+      "message": "Dave just dropped his laptop. Q3 numbers: lost.",
+      "fxColor": "#cbd5e1",
+      "fxText": "CRASH"
+    },
+    {
+      "id": "printer",
+      "hitbox": {
+        "x": 3400,
+        "y": 1800,
+        "radius": 90
+      },
+      "animation": "spray",
+      "sfx": "boing",
+      "message": "PC LOAD LETTER. Nobody knows what that means.",
+      "fxColor": "#ffffff"
+    },
+    {
+      "id": "pigeon",
+      "hitbox": {
+        "x": 2300,
+        "y": 262,
+        "radius": 56
+      },
+      "animation": "fly-away",
+      "sfx": "squawk",
+      "message": "A pigeon having a full panic attack. Relatable."
+    },
+    {
+      "id": "tv",
+      "hitbox": {
+        "x": 1500,
+        "y": 560,
+        "radius": 120
+      },
+      "animation": "flash",
+      "sfx": "crash",
+      "message": "The dashboard crashed. Nobody noticed any difference.",
+      "fxColor": "#1d4ed8",
+      "fxText": ":( A PROBLEM HAS BEEN DETECTED"
+    }
   ],
   "roastZones": [
-    { "x": 520, "y": 650, "radius": 420, "messages": ["The kitchen? Seriously? There's nothing here but passive-aggressive sticky notes.", "Not a fuck in the kitchen. Just someone's stolen yoghurt."] },
-    { "x": 3400, "y": 800, "radius": 650, "messages": ["The meeting room could have been an email. So could this guess."] }
+    {
+      "x": 520,
+      "y": 650,
+      "radius": 420,
+      "messages": [
+        "The kitchen? Seriously? There's nothing here but passive-aggressive sticky notes.",
+        "Not a fuck in the kitchen. Just someone's stolen yoghurt."
+      ]
+    },
+    {
+      "x": 3400,
+      "y": 800,
+      "radius": 650,
+      "messages": [
+        "The meeting room could have been an email. So could this guess."
+      ]
+    }
   ],
   "roasts": [
     "That's just Dave from HR. Not a fuck in sight.",
@@ -43,5 +160,6 @@
     "Congratulations, you found absolutely nothing.",
     "That's Brenda. Brenda gives no fucks either, but she's not the one.",
     "Have you tried looking with your eyes?"
-  ]
+  ],
+  "theme": "office"
 }

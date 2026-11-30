@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export const MISS_PENALTY_S = 3;
-export const RADAR_COOLDOWN_MS = 30_000;
+import { monetization } from '../services/monetization';
 
 export type Status = 'idle' | 'playing' | 'paused' | 'celebrating' | 'won';
 
@@ -78,7 +78,7 @@ export const useGameStore = create<GameState>()(
         floaters: [...s.floaters, { id: uid++, x, y, text: `+${MISS_PENALTY_S}s` }],
       })),
       foundBonus: (id) => set((s) => (s.bonusFound.includes(id) ? s : { bonusFound: [...s.bonusFound, id] })),
-      useRadar: () => set((s) => ({ radarUses: s.radarUses + 1, radarReadyAt: Date.now() + RADAR_COOLDOWN_MS })),
+      useRadar: () => set((s) => ({ radarUses: s.radarUses + 1, radarReadyAt: Date.now() + monetization.radarCooldownMs() })),
       beginCelebration: () => set((s) => ({ status: 'celebrating', finalTime: elapsedSeconds(s) })),
       finish: (stars) => set((s) => {
         const best = s.bestTimes[s.levelId];

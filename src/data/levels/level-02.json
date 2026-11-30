@@ -1,0 +1,154 @@
+{
+  "id": "level-02",
+  "name": "Saturday Afternoon at IKEA",
+  "theme": "ikea",
+  "world": {
+    "width": 4096,
+    "height": 2732
+  },
+  "parSeconds": 75,
+  "layers": [
+    {
+      "id": "base",
+      "kind": "base"
+    },
+    {
+      "id": "box-stack",
+      "kind": "foreground"
+    }
+  ],
+  "primary": {
+    "id": "flying-fck",
+    "name": "The Flying F*ck",
+    "hitbox": {
+      "x": 3400,
+      "y": 2000,
+      "radius": 44
+    },
+    "occludedBy": "box-stack"
+  },
+  "bonus": [
+    {
+      "id": "dignity",
+      "name": "Your Last Shred of Dignity",
+      "hitbox": {
+        "x": 3500,
+        "y": 2560,
+        "radius": 38
+      }
+    },
+    {
+      "id": "allen-key",
+      "name": "The One Missing Allen Key",
+      "hitbox": {
+        "x": 640,
+        "y": 1290,
+        "radius": 38
+      }
+    },
+    {
+      "id": "meatball",
+      "name": "A Lone Swedish Meatball",
+      "hitbox": {
+        "x": 2000,
+        "y": 2480,
+        "radius": 34
+      }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "hotdog",
+      "hitbox": {
+        "x": 3700,
+        "y": 2330,
+        "radius": 80
+      },
+      "animation": "burst",
+      "fxColor": "#dc2626",
+      "sfx": "boing",
+      "message": "Ketchup everywhere. Somehow it's still only 50p."
+    },
+    {
+      "id": "couple",
+      "hitbox": {
+        "x": 1000,
+        "y": 1810,
+        "radius": 100
+      },
+      "animation": "shake",
+      "fxColor": "#fca5a5",
+      "fxText": "WE ARE NOT BUYING IT",
+      "sfx": "squawk",
+      "message": "They've been arguing about the sofa since 2019."
+    },
+    {
+      "id": "bed",
+      "hitbox": {
+        "x": 3180,
+        "y": 650,
+        "radius": 110
+      },
+      "animation": "burst",
+      "fxColor": "#ffffff",
+      "fxText": "BOING",
+      "sfx": "boing",
+      "message": "A child is bouncing on the display bed. Security is not coming."
+    },
+    {
+      "id": "shelf",
+      "hitbox": {
+        "x": 2200,
+        "y": 1130,
+        "radius": 90
+      },
+      "animation": "spray",
+      "fxColor": "#d97706",
+      "sfx": "crash",
+      "message": "Shelf collapsed. Assembly instructions were, of course, pictographic."
+    },
+    {
+      "id": "lamp",
+      "hitbox": {
+        "x": 1500,
+        "y": 620,
+        "radius": 90
+      },
+      "animation": "flash",
+      "fxColor": "#ca8a04",
+      "fxText": "LIGHT BULB MOMENT",
+      "sfx": "boing",
+      "message": "A light bulb moment. Not yours, sadly."
+    }
+  ],
+  "roastZones": [
+    {
+      "x": 600,
+      "y": 600,
+      "radius": 500,
+      "messages": [
+        "Sofa tap detected. It's called 'Klippan'. It's not hiding anything."
+      ]
+    },
+    {
+      "x": 1500,
+      "y": 2020,
+      "radius": 500,
+      "messages": [
+        "Checkout queue. Abandon all hope, and all taps."
+      ]
+    }
+  ],
+  "roasts": [
+    "That's a flat-pack. It's all flat-packs.",
+    "Wrong. Like your Billy bookcase, it's already leaning.",
+    "You've been lost for hours. Why start finding things now?",
+    "That's a Swedish meatball. Not a fuck. Different aisle.",
+    "Nope. Not even the instructions can help you.",
+    "That's someone's husband. Leave him.",
+    "Bold. Like a bunk bed with one missing screw.",
+    "Wrong. But the hot dog was 50p, so you're up on the day.",
+    "You tapped a couple mid-argument. Brave. Wrong. Brave.",
+    "Tap harder. It won't help. But tap harder."
+  ]
+}

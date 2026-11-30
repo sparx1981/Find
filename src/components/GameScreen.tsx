@@ -4,31 +4,30 @@ import GameCanvas from './GameCanvas';
 import HUD from './HUD';
 import RoastToast from './RoastToast';
 import VictoryModal, { starRating } from './VictoryModal';
-import { buildOffice, type OfficeScene } from '../game/office';
+import { buildScene, type GameScene } from '../game/engine';
 import { useGameStore } from '../store/useGameStore';
 import { audio } from '../services/audio';
 import { haptics } from '../services/haptics';
 import { FALLBACK_ROASTS, WARM_ROASTS } from '../data/roasts';
 import type { LevelSchema } from '../types/level';
-import level01 from '../data/levels/level-01.json';
-
-const level = level01 as unknown as LevelSchema;
 const HIT_PAD_PX = 14; // forgiving finger-sized padding, in screen pixels
 
-export default function GameScreen() {
-  const sceneRef = useRef<OfficeScene | null>(null);
+interface Props { level: LevelSchema; hasNext: boolean; onNext: () => void; onExit: () => void }
+
+export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
+  const sceneRef = useRef<GameScene | null>(null);
   const lastRoast = useRef('');
   const [round, setRound] = useState(0);
 
-  // Until the Phase 4 menu exists, quitting simply restarts the level.
-  useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') setRound((r) => r + 1); }), []);
+  // Quitting from pause / victory returns to the level select.
+  useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') onExit(); }), [onExit]);
 
-  const onReady = useCallback((world: Container, viewport: Parameters<typeof buildOffice>[2], app: Parameters<typeof buildOffice>[0]) => {
-    const scene = buildOffice(app, world, viewport, level);
+  const onReady = useCallback((world: Container, viewport: Parameters<typeof buildScene>[2], app: Parameters<typeof buildScene>[0]) => {
+    const scene = buildScene(app, world, viewport, level);
     sceneRef.current = scene;
     useGameStore.getState().startLevel(level.id);
     return () => { scene.destroy(); sceneRef.current = null; };
-  }, []);
+  }, [level]);
 
   const roast = (x: number, y: number) => {
     const { primary, roastZones = [], roasts } = level;
@@ -78,7 +77,7 @@ export default function GameScreen() {
     scene.ripple(x, y); scene.shake();
     audio.play('miss'); haptics.light();
     st.showToast(roast(x, y));
-  }, []);
+  }, [level]);
 
   const onRadar = () => {
     const st = useGameStore.getState();
@@ -95,10 +94,10 @@ export default function GameScreen() {
 
   return (
     <div className="fixed inset-0 bg-neutral-950">
-      <GameCanvas key={round} worldWidth={level.world.width} worldHeight={level.world.height} onTap={onTap} onReady={onReady} />
+      <GameCanvas key={`${level.id}-${round}`} worldWidth={level.world.width} worldHeight={level.world.height} onTap={onTap} onReady={onReady} />
       <HUD level={level} onRadar={onRadar} />
       <RoastToast />
-      <VictoryModal level={level} onReplay={() => setRound((r) => r + 1)} />
+      <VictoryModal level={level} hasNext={hasNext} onNext={onNext} onReplay={() => setRound((r) => r + 1)} />
     </div>
   );
 }
