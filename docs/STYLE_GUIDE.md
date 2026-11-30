@@ -34,8 +34,14 @@ humour. Own art, own characters, own jokes. We take the **approach**, never the 
   full word.
 
 ## Restyle status
-- **Level 1 (office): done**: shared character generator (`src/game/characters.ts`), oblique 3-D blocks (`block()` in `common.ts`), 450+ y-sorted characters, litter, landmarks (giant pie chart, birthday cake) and background gags, plus the HUD "find" panel.
+- **Level 1 (office): done, now isometric** (`src/game/iso.ts`, `themes/office.ts`; follows `ART_DIRECTION_SPEC.md`). Static background is cached as a texture while zoomed out for speed. Shared character generator (`src/game/characters.ts`), oblique 3-D blocks (`block()` in `common.ts`), 450+ y-sorted characters, litter, landmarks (giant pie chart, birthday cake) and background gags, plus the HUD "find" panel.
 - **Levels 2-4: still the old sparse look.** Roll out once Level 1 is approved.
+
+## Isometric scene recipe (used by Level 1, reuse for 2-4)
+1. Pick floor axes u (down-right) and v (down-left) via `iso.ts`; place everything in (u, v, z), not screen px.
+2. `drawBase`: sky/outside, floor tiles with outlined details, walls, then a y-sorted `items[]` list keyed by `u + v`.
+3. Set `absolute: true` on the theme and derive decoy/bonus visuals from their hitbox (`unproject`).
+4. Compute level JSON hitboxes by projecting the chosen floor points (same constants as `iso.ts`).
 
 ## What to do next (restyle backlog)
 1. Redraw people with the shared character generator (bigger heads, more poses, accessories).

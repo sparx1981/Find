@@ -30,10 +30,22 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
   const addFx = (dur: number, step: (p: number) => void, done?: () => void) => fx.push({ t: 0, dur, step, done });
   const avoid = [level.primary, ...level.bonus].map((t) => t.hitbox).concat(level.decoys.map((d) => d.hitbox));
   const clear = (x: number, y: number, pad = 90) => avoid.every((h) => Math.hypot(h.x - x, h.y - y) > h.radius + pad);
-  const ctx: ThemeCtx = { world, W, H, r, level, clear };
+  // The static background lives in its own container so it can be cached as one texture while zoomed out.
+  const staticLayer = new Container();
+  world.addChild(staticLayer);
+  const ctx: ThemeCtx = { world: staticLayer, W, H, r, level, clear };
 
   // ---------- background (theme) ----------
   theme.drawBase(ctx);
+  const fitScale = Math.min(viewport.screenWidth / W, viewport.screenHeight / H);
+  let cached = false;
+  const syncCache = () => {
+    // Hysteresis: texture (1 world px per texel) while zoomed out, live vectors when zoomed in so lines stay crisp.
+    const z = viewport.scaled / fitScale;
+    if (!cached && z < 1.5) { staticLayer.cacheAsTexture({ resolution: 1, antialias: true }); cached = true; }
+    else if (cached && z > 1.9) { staticLayer.cacheAsTexture(false); cached = false; }
+  };
+  syncCache();
 
   // ---------- mascot, hidden behind the theme's occluder ----------
   const mp = level.primary.hitbox;
@@ -60,7 +72,8 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
     const c = new Container();
     c.position.set(b.hitbox.x, b.hitbox.y);
     const g = new Graphics();
-    theme.drawBonus(b.id, g, r);
+    if (theme.absolute) g.position.set(-b.hitbox.x, -b.hitbox.y);
+    theme.drawBonus(b.id, g, r, b.hitbox);
     c.addChild(g);
     bonusLayer.addChild(c);
   }
@@ -73,7 +86,8 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
     const c = new Container();
     c.position.set(d.hitbox.x, d.hitbox.y);
     const g = new Graphics();
-    theme.drawDecoy(d.id, g, r);
+    if (theme.absolute) g.position.set(-d.hitbox.x, -d.hitbox.y);
+    theme.drawDecoy(d.id, g, r, d.hitbox);
     c.addChild(g);
     decoyLayer.addChild(c);
     decoyNodes.set(d.id, c);
@@ -82,7 +96,7 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
   // ---------- effect layers ----------
   const fxLayer = new Container();
   world.addChild(fxLayer);
-  const ambientTick = theme.ambient?.({ ...ctx, fxLayer });
+  const ambientTick = theme.ambient?.({ ...ctx, world, fxLayer });
 
   const pop = (parent: Container, x: number, y: number, color: number, n: number, speed: number, gravity: number, dur: number, size = 10) => {
     for (let i = 0; i < n; i++) {
@@ -114,6 +128,7 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
       if (p >= 1) { f.done?.(); fx.splice(i, 1); }
     }
     ambientTick?.(dt, now);
+    syncCache();
     if (mascot) { mascot.y = mp.y + Math.sin(now * 2.2) * 2; mascot.scale.x = Math.abs(mascot.scale.y) * (1 + Math.sin(now * 9) * 0.03); }
     if (shakeT > 0) {
       shakeT -= dt;

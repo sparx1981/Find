@@ -32,8 +32,8 @@
     "id": "flying-fck",
     "name": "The Flying F*ck",
     "hitbox": {
-      "x": 3190,
-      "y": 1018,
+      "x": 1199,
+      "y": 606,
       "radius": 44
     },
     "occludedBy": "plant-occluder"
@@ -43,8 +43,8 @@
       "id": "dignity",
       "name": "Your Last Shred of Dignity",
       "hitbox": {
-        "x": 640,
-        "y": 2640,
+        "x": 359,
+        "y": 1741,
         "radius": 38
       },
       "icon": "\ud83d\ude14"
@@ -53,8 +53,8 @@
       "id": "dumpster-fire",
       "name": "A Tiny Dumpster Fire",
       "hitbox": {
-        "x": 3760,
-        "y": 2450,
+        "x": 3390,
+        "y": 2091,
         "radius": 42
       },
       "icon": "\ud83d\udd25"
@@ -63,8 +63,8 @@
       "id": "terms-reader",
       "name": "Someone Who Read the T&Cs",
       "hitbox": {
-        "x": 1900,
-        "y": 1740,
+        "x": 1875,
+        "y": 1416,
         "radius": 52
       },
       "icon": "\ud83d\udcdc"
@@ -74,8 +74,8 @@
     {
       "id": "coffee",
       "hitbox": {
-        "x": 520,
-        "y": 620,
+        "x": 2698,
+        "y": 241,
         "radius": 80
       },
       "animation": "burst",
@@ -86,8 +86,8 @@
     {
       "id": "laptop-guy",
       "hitbox": {
-        "x": 1500,
-        "y": 1340,
+        "x": 2048,
+        "y": 1706,
         "radius": 70
       },
       "animation": "shake",
@@ -99,8 +99,8 @@
     {
       "id": "printer",
       "hitbox": {
-        "x": 3400,
-        "y": 1800,
+        "x": 3174,
+        "y": 1356,
         "radius": 90
       },
       "animation": "spray",
@@ -111,8 +111,8 @@
     {
       "id": "pigeon",
       "hitbox": {
-        "x": 2300,
-        "y": 262,
+        "x": 688,
+        "y": 581,
         "radius": 56
       },
       "animation": "fly-away",
@@ -122,8 +122,8 @@
     {
       "id": "tv",
       "hitbox": {
-        "x": 1500,
-        "y": 560,
+        "x": 3685,
+        "y": 581,
         "radius": 120
       },
       "animation": "flash",
@@ -135,17 +135,17 @@
   ],
   "roastZones": [
     {
-      "x": 520,
-      "y": 650,
-      "radius": 420,
+      "x": 2698,
+      "y": 241,
+      "radius": 520,
       "messages": [
         "The kitchen? Seriously? There's nothing here but passive-aggressive sticky notes.",
         "Not a fuck in the kitchen. Just someone's stolen yoghurt."
       ]
     },
     {
-      "x": 3400,
-      "y": 800,
+      "x": 1199,
+      "y": 806,
       "radius": 650,
       "messages": [
         "The meeting room could have been an email. So could this guess."

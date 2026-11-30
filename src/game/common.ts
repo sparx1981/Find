@@ -1,5 +1,5 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import type { LevelSchema } from '../types/level';
+import type { Hitbox, LevelSchema } from '../types/level';
 
 export type Rnd = () => number;
 
@@ -26,10 +26,12 @@ export interface ThemeCtx {
 
 export interface Theme {
   drawBase(c: ThemeCtx): void;
-  /** Draw a bonus target around local (0,0). */
-  drawBonus(id: string, g: Graphics, r: Rnd): void;
-  /** Draw a decoy around local (0,0). */
-  drawDecoy(id: string, g: Graphics, r: Rnd): void;
+  /** Draw a bonus target around local (0,0) (or at `hit` in absolute coords when `absolute`). */
+  drawBonus(id: string, g: Graphics, r: Rnd, hit: Hitbox): void;
+  /** Draw a decoy around local (0,0) (or at `hit` in absolute coords when `absolute`). */
+  drawDecoy(id: string, g: Graphics, r: Rnd, hit: Hitbox): void;
+  /** When true, drawBonus/drawDecoy draw in absolute world coordinates (needed for isometric scenes). */
+  absolute?: boolean;
   /** Draw whatever hides the mascot; (x,y) is a good anchor just left of it. */
   drawOccluder(g: Graphics, x: number, y: number): void;
   /** Optional ambient animation; returns a per-frame updater. */
