@@ -1,0 +1,96 @@
+# "Where's the Flying F*ck?": current art rules (as implemented)
+
+Purpose: hand this to a reviewer (e.g. Gemini) to suggest improvements. It describes what the code does
+TODAY for Level 1 (the isometric office), the only level restyled so far. Target look: dense, flat-colour,
+ink-outlined search-and-find book spreads (*Where's the Poo?*, *Where's Spidey?*) but with adult humour.
+All art is procedural vector drawn in code (PixiJS v8 `Graphics`); there are no image assets except the mascot SVG.
+
+## Tech constraints that shape the art
+- World canvas is 4096 x 2732 px. On a phone the whole world is shown at about 0.3x ("fit"), and the player
+  can pinch-zoom up to 4.5x fit. So detail must read at both scales.
+- Everything is flat vector. Anything drawn per-frame must stay cheap; the static background is cached as a
+  single texture while zoomed out, and drawn as live vectors when zoomed in.
+- Hidden target: "The Flying F*ck", a small (about 84 px wide) white-winged mascot with red "F*CK" lettering,
+  a yellow halo and sunglasses, partly hidden behind a plant. Bonus items are tiny props (a sad scrap of cloth,
+  a tiny dumpster fire, a person reading a long scroll).
+
+## 1. Projection and layout
+- Axonometric: floor axes u (down-right) and v (down-left), each at 30 degrees from horizontal.
+  screen_x = 2048 + (u - v) * 0.866 ; screen_y = -134 + (u + v) * 0.5 - z.
+- Everything is placed in (u, v, z) floor coordinates and projected, so architecture runs on diagonals.
+- Two back walls meet at a corner at the top centre: wall A runs down-right, wall B down-left. Outside the
+  walls is a flat sky with an outlined skyline. The floor bleeds off the other screen edges.
+- Y-sorting (painter's algorithm) by depth = u + v for all entities: desks, seated workers, standing crowd,
+  props, landmarks. Foreground big plants and a cut-off desk are drawn last along the bottom edge.
+
+## 2. Line work
+- One monoline ink colour #181818 around everything (people, props, tiles, walls, foliage).
+- Stroke width 5 world px (about 1.5 px on screen at fit zoom). Smaller details use 2.5-3.
+- Round joins and round caps everywhere. No lineless shapes (except the faint carpet speckle).
+
+## 3. Colour and shading
+- 100% flat fills. No gradients, no blur, no textures except flat outlined patterns.
+- Scene palette: ochre carpet (#E3C987 / #D6BB76 checker with outlined diamond motif), teal walls
+  (#8FD3C9 lit, 20% darker on the shaded wall), bold orange desks (#F5A54E top / #DF7F2A / #B35F1C),
+  purple sofa, green and blue bins, red giant stapler, pastel sky (#BFE3F5).
+- Boxes use three flat shades: top (lightest), left face (about 82%), right face (about 68%).
+- Shadows: flat black ellipses at 18% alpha under every character and large prop. Glass is 22% alpha pale blue.
+- Clothing palette: white, pale blue, pink, mint, yellow, lilac, dark navy, slate, peach, orange plus bright accents.
+
+## 4. Characters (all drawn by one generator)
+- About 124 px tall at scale 1 (crowd uses scale 0.78-1.3, slightly bigger lower on screen for depth).
+- Head radius 29 px (about 47% of body height). Round head, C-shaped ears, thick outline.
+- Eyes: either two black dots, or white circles with black pupils looking in random directions (55% of people).
+- Eyebrows (5 types: none / angry / worried / suspicious / raised), mouths (open with pink tongue, smile, flat, smirk), pink cheeks 45%.
+- 8 hair styles (short cap, long, afro, bald, bun, curly tufts, mohawk) in natural colours; 8% wild colours (green, pink, blue, purple).
+- Skin: 6 tones. Outfits: shirt, suit with tie, dress, hoodie, hi-vis, lab coat, striped jumper. Optional lanyard + badge.
+- Accessories (random): round glasses, shades, cap, headphones, party hat, chef hat, pirate bandana, bowler,
+  moustache, beard, clown nose + wig. Props held: coffee cup, paper, box, megaphone, cake.
+- Poses: stand, walk, wave, cheer, carry, phone, point, sit, sleep, cry. Limbs are thick round-capped strokes with mitten hands.
+- Special: a superhero with a red cape; a crying man in a suit; sleeping workers at desks.
+
+## 5. Crowd composition
+- About 600+ characters. Seated workers at jittered diagonal desk rows; the rest are:
+  - 70 clusters of 6-9 overlapping people (overlap about 20-40%),
+  - queues of 4-6 (coffee machine, printer, water cooler),
+  - about 26 micro-stories of 2-4 people (high-five, gossip, boss watching someone carry boxes, conga line, couple,
+    argument, hangover with party hat, superhero + clown),
+  - rings of cheering people around landmarks (birthday cake, stapler, tree, etc.),
+  - 90 uniformly scattered strays.
+- Desks are NOT on a perfect grid: positions are jittered +-25 px and alternate rows are offset.
+
+## 6. Landmarks (oversized props, 3-5x a person)
+- Giant red stapler, giant potted tree with fruit, giant filing-cabinet tower, giant water cooler with glowing jug,
+  four-panel colourful video wall, plus a birthday cake with candles ("HAPPY BIRTHDAY KAREN (nobody knows who Karen is)").
+- Architecture: glass-walled meeting room with oval table and attendees, kitchenette with counter/fridge/cabinets,
+  lounge with sofa, ping-pong table, vending machine, recycling bins, wall TV showing a bar chart.
+
+## 7. Density and micro-detail
+- Floor: 160 px tiles with 35%-alpha outlines, alternating colour, outlined diamond motif on half the tiles, small cracks.
+- About 500 pieces of litter: paper balls, cups, coffee spills, confetti, cables, footprints.
+- Walls: wainscot slats, rail, ceiling pipe with brackets, posters, bookshelf with coloured spines, windows with blinds and pigeons.
+- Skyline: outlined buildings with lit windows and tiny waving people.
+- Ambient animation: toaster smoke, pigeons flapping, mascot gently bobbing.
+
+## 8. Gameplay-driven rules
+- The hidden target must be findable but not obvious: it sits partly behind a plant in the meeting room; only a wing and a bit of red lettering show.
+- Decoys (5) are tappable gags that do not penalise: coffee machine foam, laptop-guy shake, printer paper spray, pigeon flying off, TV blue screen.
+- Wrong taps cost +3s and show a sarcastic roast. A "find panel" (red rounded box with icons for the mascot and 3 bonus items) sits top-left.
+
+## 9. Humour layer
+- Adult office/everyday chaos. Satirical, innuendo-level, no nudity or slurs. Signs and background gags carry jokes
+  (e.g. "WHO STOLE MY YOGHURT??", "RECYCLING (LOL)", a man crying by the window, a couple by the printer).
+
+## What I (the implementer) think is still missing, for the reviewer to challenge
+1. Camouflage fairness: props and clothing do not yet deliberately echo the mascot's colours (white, red, yellow) or its rounded winged silhouette.
+2. Windows/facades with tiny story vignettes inside (the Dutch-city page) are absent; walls are still plain flat panels.
+3. Large surfaces (carpet, walls) could carry more hand-drawn pattern variety so no 200 px patch looks empty.
+4. People are mostly front-facing billboards. Books show many angles (backs, profiles, bird's-eye heads).
+5. Little visual hierarchy: nothing tells the eye where to look first (books use a winding path, colour zones, one hero landmark).
+6. Head size and limb proportions may be too uniform; books vary character scale and silhouette more.
+7. Levels 2-4 (IKEA, airport, portaloo festival) are still in an older, sparser, non-isometric style.
+
+## Request to the reviewer
+Please suggest concrete, implementable changes (parameters, ratios, palettes, composition rules or new element types) that
+would move the output closer to a hand-inked commercial search-and-find spread. Prefer rules that can be applied
+procedurally in code, and call out anything that conflicts with the flat-vector, performance-limited setup above.
