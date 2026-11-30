@@ -4,6 +4,8 @@ export interface Target {
   id: string;
   name: string;
   hitbox: Hitbox;
+  /** Emoji shown in the find panel. */
+  icon?: string;
   /** Optional foreground layer id drawn on top of the target. */
   occludedBy?: string;
 }
@@ -33,6 +35,8 @@ export interface RoastZone { x: number; y: number; radius: number; messages: str
 export interface LevelSchema {
   id: string;
   name: string;
+  /** One-line blurb for the find panel. */
+  blurb?: string;
   /** Selects the scene painter in src/game/themes. */
   theme: 'office' | 'ikea' | 'airport' | 'portaloo';
   world: { width: number; height: number };

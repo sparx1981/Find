@@ -101,3 +101,10 @@ export function drawCommonBonus(id: string, g: Graphics, r: Rnd): boolean {
   }
   return false;
 }
+
+/** Oblique 3-D block: front face, lit top face and darker right side. (x, y) = top-left of the front face. */
+export function block(g: Graphics, x: number, y: number, w: number, h: number, d: number, front: number, top: number, side: number) {
+  g.poly([x, y, x + w, y, x + w + d, y - d, x + d, y - d]).fill(top).stroke({ width: 3, color: 0x1c1917, join: 'round' });
+  g.poly([x + w, y, x + w + d, y - d, x + w + d, y + h - d, x + w, y + h]).fill(side).stroke({ width: 3, color: 0x1c1917, join: 'round' });
+  g.rect(x, y, w, h).fill(front).stroke({ width: 3, color: 0x1c1917, join: 'round' });
+}

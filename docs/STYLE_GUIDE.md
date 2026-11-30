@@ -33,6 +33,10 @@ humour. Own art, own characters, own jokes. We take the **approach**, never the 
 - The mascot art itself uses the asterisk spelling "F*CK" (store-safe); in-game text may use the
   full word.
 
+## Restyle status
+- **Level 1 (office): done**: shared character generator (`src/game/characters.ts`), oblique 3-D blocks (`block()` in `common.ts`), 450+ y-sorted characters, litter, landmarks (giant pie chart, birthday cake) and background gags, plus the HUD "find" panel.
+- **Levels 2-4: still the old sparse look.** Roll out once Level 1 is approved.
+
 ## What to do next (restyle backlog)
 1. Redraw people with the shared character generator (bigger heads, more poses, accessories).
 2. Raise crowd count from ~110 to 500+ per level and fill empty floor with props/litter.

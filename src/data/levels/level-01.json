@@ -46,7 +46,8 @@
         "x": 640,
         "y": 2640,
         "radius": 38
-      }
+      },
+      "icon": "\ud83d\ude14"
     },
     {
       "id": "dumpster-fire",
@@ -55,7 +56,8 @@
         "x": 3760,
         "y": 2450,
         "radius": 42
-      }
+      },
+      "icon": "\ud83d\udd25"
     },
     {
       "id": "terms-reader",
@@ -64,7 +66,8 @@
         "x": 1900,
         "y": 1740,
         "radius": 52
-      }
+      },
+      "icon": "\ud83d\udcdc"
     }
   ],
   "decoys": [
@@ -161,5 +164,6 @@
     "That's Brenda. Brenda gives no fucks either, but she's not the one.",
     "Have you tried looking with your eyes?"
   ],
-  "theme": "office"
+  "theme": "office",
+  "blurb": "It's 9:01 on a Monday. The Flying Fuck is hiding in plain sight. Also spot three things this office has lost."
 }

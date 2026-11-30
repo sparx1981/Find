@@ -35,7 +35,8 @@
         "x": 3850,
         "y": 2620,
         "radius": 38
-      }
+      },
+      "icon": "\ud83d\ude14"
     },
     {
       "id": "dumpster-fire",
@@ -44,7 +45,8 @@
         "x": 2380,
         "y": 2600,
         "radius": 38
-      }
+      },
+      "icon": "\ud83d\udd25"
     },
     {
       "id": "terms-reader",
@@ -53,7 +55,8 @@
         "x": 2100,
         "y": 1210,
         "radius": 38
-      }
+      },
+      "icon": "\ud83d\udcdc"
     }
   ],
   "decoys": [
@@ -152,5 +155,6 @@
     "Wrong. It's not even on the board.",
     "You'd get a refund if you'd read the T&Cs. Nobody does.",
     "Zero fucks detected. Please proceed to the wrong gate."
-  ]
+  ],
+  "blurb": "Delayed again. Find the Flying Fuck and the bonus items before boarding closes."
 }

@@ -29,13 +29,22 @@ export default function HUD({ level, onRadar }: Props) {
             ⏱ {fmt(elapsed)}
             {s.penalties > 0 ? <span className="ml-2 text-sm text-red-400">(+{s.penalties}s)</span> : null}
           </div>
-          <div className="rounded-xl border-2 border-black bg-white/90 px-3 py-1 text-xs font-semibold text-neutral-900">
-            <div data-testid="primary-status">🪽 {level.primary.name}: <b>hidden</b></div>
-            {level.bonus.map((b) => (
-              <div key={b.id} className={s.bonusFound.includes(b.id) ? 'text-green-700' : 'text-neutral-600'}>
-                {s.bonusFound.includes(b.id) ? '✅' : '⬜'} {b.name}
-              </div>
-            ))}
+          <div className="w-52 rounded-2xl border-[3px] border-black bg-gradient-to-b from-rose-500 to-red-600 p-2 text-white shadow-lg sm:w-60" data-testid="find-panel">
+            <div className="text-sm font-black uppercase tracking-wide text-yellow-200">Find</div>
+            <p className="text-[11px] leading-tight text-white/90">{level.blurb ?? 'Find the Flying Fuck, plus the bonus items. Wrong taps cost 3 seconds.'}</p>
+            <div className="mt-2 flex items-center gap-1.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black bg-white" title={level.primary.name}><img src={`${import.meta.env.BASE_URL}assets/mascots/mascot-a-winged-word.svg`} alt={level.primary.name} className="h-6 w-8 object-contain" draggable={false} /></div>
+              {level.bonus.map((b) => {
+                const got = s.bonusFound.includes(b.id);
+                return (
+                  <div key={b.id} title={b.name} className={`relative flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black text-lg ${got ? 'bg-green-300' : 'bg-white/90'}`}>
+                    <span className={got ? 'opacity-40' : ''}>{b.icon ?? '❓'}</span>
+                    {got ? <span className="absolute -right-1 -top-1 text-xs">✅</span> : null}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-1 text-[11px] font-semibold" data-testid="primary-status">{s.bonusFound.length}/{level.bonus.length} bonus found</div>
           </div>
         </div>
         <div className="flex gap-2">

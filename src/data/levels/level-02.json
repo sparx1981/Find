@@ -35,7 +35,8 @@
         "x": 3500,
         "y": 2560,
         "radius": 38
-      }
+      },
+      "icon": "\ud83d\ude14"
     },
     {
       "id": "allen-key",
@@ -44,7 +45,8 @@
         "x": 640,
         "y": 1290,
         "radius": 38
-      }
+      },
+      "icon": "\ud83d\udd27"
     },
     {
       "id": "meatball",
@@ -53,7 +55,8 @@
         "x": 2000,
         "y": 2480,
         "radius": 34
-      }
+      },
+      "icon": "\ud83e\uddc6"
     }
   ],
   "decoys": [
@@ -150,5 +153,6 @@
     "Wrong. But the hot dog was 50p, so you're up on the day.",
     "You tapped a couple mid-argument. Brave. Wrong. Brave.",
     "Tap harder. It won't help. But tap harder."
-  ]
+  ],
+  "blurb": "Flat-packs, arguments and meatballs. Find the Flying Fuck before you lose the will to live."
 }
