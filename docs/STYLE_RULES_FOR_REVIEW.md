@@ -111,3 +111,29 @@ procedurally in code, and call out anything that conflicts with the flat-vector,
 5. **Camouflage + vignettes:** 42 props echoing the mascot (white paper airplanes, some airborne with shadows; red/white mugs; yellow sticky-note bursts;
    plus striped shirts). Five wide windows (4 on wall B, 1 on wall A; wall A has little visible length) with tiny 40 px vignettes
    (waving neighbours, watering a plant, slow dance, cat + owner, tiny meeting), baked into the cached background.
+
+---
+## Changelog: Gemini round 3 ("V5 bible") applied to Level 1
+Config: all tunables now live in `src/game/style.ts` (`LevelStyleConfig`, `OFFICE_STYLE`); `characters.ts`, `iso.ts` and `engine.ts` read it,
+so Levels 2-4 can reuse the engine with their own config + scene painter (their themes are NOT migrated yet).
+- **Ink:** 3.5 px silhouettes / 1.75 px interior, `#181818`, round caps/joins. Mipmaps requested on the baked static texture
+  (`autoGenerateMipmaps`) via `generateTexture`; the texture is swapped for live vectors when zoomed past 1.9x fit.
+- **Projection:** 30 degree axonometric plus a 2.5 degree outward splay on vertical edges (`P(u,v,z)` in `iso.ts`); a cubic Bezier S-curve walkway
+  (bottom-left to top-right) is kept clear of crowd/desks (55 px), with 44 directional walkers, footprints and dropped papers.
+- **Floors:** ochre bullpen with tufts/scuffs, teal/cream checkerboard kitchen + print hub, terracotta/teal diamond rug in the lounge.
+- **Characters:** head radius 22 (35%), 7 px neck, collars/lapels/ties/belts/pockets, 3 builds, scale 0.82-1.18, tilt +-12, hair as a separate larger outer mass
+  (1.15-1.35x) with fringe and strand lines. 6 facings (FL/FR 50%, L/R profile 15% with protruding nose, BL/BR 35%); 3/4 eyes/ears 18% low, outlined 3/4 nose
+  (4 types). 8 coherent expression presets (eyes 68% dots / 20% line / 12% sclera). Clothing patterns (pinstripe/plaid/dots) on 25% of shirts and hoodies,
+  asymmetric arm angles, novelty hats 2.5%.
+- **Shadows:** flat directional shadow swept down-right, filled with a darkened tint of the floor zone colour (no grey alpha); crisp shoe soles.
+- **Comic marks:** `))` motion arcs by waving hands, sweat drops + `!` on panicked faces, steam over cups, `!` / `?` in the meeting room argument.
+- **Architecture:** extruded 20 px wall caps, pillars between windows, 4 ceiling banners, 5 windows with 40 px vignettes, open-cutaway glass meeting room
+  (small oval table, sleeping + arguing attendees), woodgrain/drawer seams/handles/coffee rings on every desk with dual monitors, keyboard, mug, folders;
+  sofa seams, tower labels + sticking-out papers, cooler vents + warning sticker, 6-tile video-call wall, stitched beanbags + cluttered coffee table.
+- **Foliage:** double-layer scalloped canopy (silhouette outline pass, 3 flat greens, U-shaped interior arcs).
+- **Hero arena:** glass meeting room + cake + giant stapler ringed by 130 spectators; ping-pong table with 25 spectators.
+- **Density:** about 1000+ characters; after placement every 256x256 sector with fewer than 12 characters is topped up with a micro-cluster.
+- **Camouflage:** striped shirts 2.5%; red blazers, yellow sweaters and white hoodies with red print about 7%; 44 echo props.
+- **HUD:** FIND panel and Radar button use a 4 px white sticker border with a 3 px ink outline. Camera may pan +220 px past the top/left edges when zoomed in (>0.4x).
+- **Not done / deviations:** desk rows themselves are not curved (only kept off the walkway); paper-airplane motion lines; kitchen checker uses teal/cream
+  (not the #FFFFFF/#D8E2E8 pair); pattern rate applies to shirts/hoodies only.

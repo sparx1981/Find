@@ -10,3 +10,6 @@ html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 @keyframes wff-bob { 50% { transform: translateY(-10px) } }
 .wff-bob { animation: wff-bob 2.6s ease-in-out infinite; }
+
+/* Book-style sticker: 4px white border outlined in 3px ink */
+.sticker { border: 4px solid #fff; outline: 3px solid #181818; }

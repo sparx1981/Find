@@ -29,7 +29,7 @@ export default function HUD({ level, onRadar }: Props) {
             ⏱ {fmt(elapsed)}
             {s.penalties > 0 ? <span className="ml-2 text-sm text-red-400">(+{s.penalties}s)</span> : null}
           </div>
-          <div className="w-52 rounded-2xl border-[3px] border-black bg-gradient-to-b from-rose-500 to-red-600 p-2 text-white shadow-lg sm:w-60" data-testid="find-panel">
+          <div className="sticker w-52 rounded-2xl bg-gradient-to-b from-rose-500 to-red-600 p-2 text-white sm:w-60" data-testid="find-panel">
             <div className="text-sm font-black uppercase tracking-wide text-yellow-200">Find</div>
             <p className="text-[11px] leading-tight text-white/90">{level.blurb ?? 'Find the Flying Fuck, plus the bonus items. Wrong taps cost 3 seconds.'}</p>
             <div className="mt-2 flex items-center gap-1.5">
@@ -54,7 +54,7 @@ export default function HUD({ level, onRadar }: Props) {
       </div>
 
       <div className="pointer-events-none absolute right-0 flex" style={{ bottom: 'max(5.5rem, env(safe-area-inset-bottom))', paddingRight: 'max(0.75rem, env(safe-area-inset-right))' }}>
-        <button className={`${btn} bg-cyan-300/95 text-base`} onClick={onRadar} disabled={!playing || cooldown > 0} data-testid="radar">
+        <button className={`${btn} sticker bg-cyan-300 text-base`} onClick={onRadar} disabled={!playing || cooldown > 0} data-testid="radar">
           📡 Fuck Radar{cooldown > 0 ? ` (${cooldown}s)` : ''}
         </button>
       </div>

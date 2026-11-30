@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Application, Container, Graphics } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
+import { style } from '../game/style';
 
 export const TAP_MAX_DISTANCE = 8; // px
 export const TAP_MAX_DURATION = 250; // ms
@@ -73,11 +74,22 @@ export default function GameCanvas({ worldWidth = 4096, worldHeight = 2732, onTa
         .wheel({ smooth: 4 })
         .decelerate({ friction: 0.93 });
 
+      // When zoomed in, allow panning past the top/left edges so the corner can clear the FIND panel.
+      let clampMargin = -1;
+      const applyClamp = (force = false) => {
+        const m = viewport.scaled > 0.4 ? style.panMargin : 0;
+        if (!force && m === clampMargin) return;
+        clampMargin = m;
+        if (m === 0) viewport.clamp({ direction: 'all', underflow: 'center' });
+        else viewport.clamp({ left: -m, top: -m, right: worldWidth, bottom: worldHeight, underflow: 'center' });
+      };
+      viewport.on('zoomed', () => applyClamp());
+      app.ticker.add(() => applyClamp()); // setZoom() emits no event, so re-check the margin every frame (cheap compare)
       const applyFit = (reset: boolean) => {
         viewport.resize(host.clientWidth, host.clientHeight, worldWidth, worldHeight);
         const fit = Math.min(host.clientWidth / worldWidth, host.clientHeight / worldHeight);
         viewport.clampZoom({ minScale: fit, maxScale: fit * MAX_ZOOM_MULTIPLIER });
-        viewport.clamp({ direction: 'all', underflow: 'center' });
+        applyClamp(true);
         if (reset) {
           viewport.setZoom(fit, true);
           viewport.moveCenter(worldWidth / 2, worldHeight / 2);

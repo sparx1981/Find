@@ -1,4 +1,6 @@
 import { Graphics } from 'pixi.js';
+import { shadowTint } from './common';
+import { darken, style } from './style';
 
 /**
  * Axonometric projection used by diagonal scenes (see docs/ART_DIRECTION_SPEC.md).
@@ -14,7 +16,12 @@ export const INK = 0x181818;
 export const LW = 3.5;
 export const INNER = 1.75;
 
-export const P = (u: number, v: number, z = 0) => ({ x: OX + (u - v) * AX, y: OY + (u + v) * AY - z });
+/** Vertical edges splay outward from the screen centre by `style.perspective.splayDeg` for a hand-drawn, expressive perspective. */
+export const P = (u: number, v: number, z = 0) => {
+  const x = OX + (u - v) * AX;
+  const splay = z * Math.tan((style.perspective.splayDeg * Math.PI) / 180) * Math.max(-1, Math.min(1, (x - OX) / 1400));
+  return { x: x + splay, y: OY + (u + v) * AY - z };
+};
 /** Screen -> floor coordinates (z = 0). */
 export const unproject = (x: number, y: number) => {
   const s = (y - OY) / AY, d = (x - OX) / AX;
@@ -63,7 +70,7 @@ export const shade = (c: number, f: number) => {
   const r = Math.round(((c >> 16) & 255) * f), gg = Math.round(((c >> 8) & 255) * f), b = Math.round((c & 255) * f);
   return (r << 16) | (gg << 8) | b;
 };
-export const lit = (base: number): Shades => ({ top: base, left: shade(base, 0.82), right: shade(base, 0.68) });
+export const lit = (base: number): Shades => ({ top: shade(base, style.shade.top), left: shade(base, style.shade.left), right: shade(base, style.shade.right) });
 
 /** Flat floor quad on the ground plane. */
 export function isoFloor(g: Graphics, u0: number, v0: number, w: number, d: number, fill: number, alpha = 1, outline = true) {
@@ -89,4 +96,13 @@ export function wallQuad(g: Graphics, plane: 'A' | 'B', at: number, a1: number, 
   if (ink) { inkPath(g, pts, 1.6, 3); g.stroke({ width: LW, color: INK, join: 'round', cap: 'round' }); }
 }
 
-export const shadowOval = (g: Graphics, x: number, y: number, rx: number) => g.ellipse(x, y, rx, rx * 0.34).fill({ color: 0x000000, alpha: 0.18 });
+/**
+ * Directional cast shadow: a tight ellipse swept 35 degrees down-right, filled with a darkened tint of the floor colour
+ * underneath (flat, no alpha, no grey halo).
+ */
+export function shadowOval(g: Graphics, x: number, y: number, rx: number) {
+  const ry = rx * 0.3, rot = (20 * Math.PI) / 180, cx = x + rx * 0.28, cy = y + ry * 0.35;
+  const pts: number[] = [];
+  for (let i = 0; i < 20; i++) { const t = (i / 20) * Math.PI * 2, px = Math.cos(t) * rx, py = Math.sin(t) * ry; pts.push(cx + px * Math.cos(rot) - py * Math.sin(rot), cy + px * Math.sin(rot) + py * Math.cos(rot)); }
+  g.poly(pts).fill(darken(shadowTint(x, y), 0.75));
+}

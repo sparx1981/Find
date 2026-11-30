@@ -1,7 +1,8 @@
-import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import type { Viewport } from 'pixi-viewport';
 import type { LevelSchema, Target } from '../types/level';
 import { label, seeded, type Theme, type ThemeCtx } from './common';
+import { style } from './style';
 import { getTheme } from './themes';
 
 const MASCOT_URL = `${import.meta.env.BASE_URL}assets/mascots/mascot-a-winged-word.svg`;
@@ -40,12 +41,30 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
   theme.drawBase(ctx);
   if (import.meta.env.DEV) console.info(`[scene] drawBase ${Math.round(performance.now() - tBuild)}ms`);
   const fitScale = Math.min(viewport.screenWidth / W, viewport.screenHeight / H);
-  let cached = false;
+  // Bake the static background to ONE mipmapped texture while zoomed out (thin 1.75px ink stays crisp at 0.3x);
+  // switch back to live vectors when zoomed in, where the texture would be magnified.
+  let bakeSprite: Sprite | null = null;
+  let baked = false;
+  const setBaked = (on: boolean) => {
+    if (on) {
+      if (!bakeSprite) {
+        const tex = app.renderer.generateTexture({
+          target: staticLayer, resolution: 1, antialias: true, frame: new Rectangle(0, 0, W, H),
+          textureSourceOptions: { autoGenerateMipmaps: style.mipmaps, scaleMode: 'linear' },
+        });
+        bakeSprite = new Sprite(tex);
+        world.addChildAt(bakeSprite, world.getChildIndex(staticLayer) + 1);
+      }
+      bakeSprite.visible = true; staticLayer.visible = false; baked = true;
+    } else {
+      if (bakeSprite) bakeSprite.visible = false;
+      staticLayer.visible = true; baked = false;
+    }
+  };
   const syncCache = () => {
-    // Hysteresis: texture (1 world px per texel) while zoomed out, live vectors when zoomed in so lines stay crisp.
     const z = viewport.scaled / fitScale;
-    if (!cached && z < 1.5) { staticLayer.cacheAsTexture({ resolution: 1, antialias: true }); cached = true; }
-    else if (cached && z > 1.9) { staticLayer.cacheAsTexture(false); cached = false; }
+    if (!baked && z < 1.5) setBaked(true);
+    else if (baked && z > 1.9) setBaked(false);
   };
   syncCache();
 
@@ -149,7 +168,7 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
   app.ticker.add(onTick);
 
   return {
-    destroy() { destroyed = true; app.ticker.remove(onTick); spotlight?.destroy(); },
+    destroy() { destroyed = true; app.ticker.remove(onTick); spotlight?.destroy(); bakeSprite?.texture.destroy(true); },
     ripple(x, y) {
       const g = new Graphics(); fxLayer.addChild(g);
       const s = 1 / viewport.scaled;
