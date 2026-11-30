@@ -16,7 +16,7 @@ interface Item { k: number; draw: (g: Graphics) => void }
 interface Rect { u0: number; v0: number; u1: number; v1: number }
 
 const COUNTER: Shades = { top: 0xeee8dc, left: 0x8f9aa8, right: 0x717c8a };
-const WOOD: Shades = { top: 0xd9a35f, left: 0xa86f35, right: 0x8a5a2b };
+const WOOD: Shades = { top: 0xf5a54e, left: 0xdf7f2a, right: 0xb35f1c };
 
 const inside = (u: number, v: number, r: Rect, pad = 0) => u > r.u0 - pad && u < r.u1 + pad && v > r.v0 - pad && v < r.v1 + pad;
 
@@ -41,15 +41,23 @@ function drawSkyline(g: Graphics, W: number, r: Rnd) {
   }
 }
 
+function skylineWavers(g: Graphics, r: Rnd) {
+  for (let i = 0; i < 16; i++) { const x = 100 + r() * 3900, y = 260 + r() * 520; drawChar(g, x, y, seeded(300 + i), 0.3, { pose: i % 2 ? 'wave' : 'cheer', palette: OFFICE_PALETTE }); }
+}
+
 function drawFloor(g: Graphics, W: number, H: number, r: Rnd) {
   const T = 160;
   for (let iu = 0; iu < 40; iu++) for (let iv = 0; iv < 40; iv++) {
     const u = WALL + iu * T, v = WALL + iv * T;
     const c = P(u + T / 2, v + T / 2);
     if (!onScreen(c.x, c.y, W, H, 200)) continue;
-    isoFloor(g, u, v, T, T, (iu + iv) % 2 ? 0xa9b4bf : 0x9ca8b4, 1, false);
+    isoFloor(g, u, v, T, T, (iu + iv) % 2 ? 0xe3c987 : 0xd6bb76, 1, false);
     const q = [P(u, v), P(u + T, v), P(u + T, v + T), P(u, v + T)];
     g.poly(q.flatMap((p) => [p.x, p.y])).stroke({ width: 3, color: INK, join: 'round', cap: 'round', alpha: 0.35 });
+    if ((iu + iv) % 2 === 0) { // carpet motif: outlined diamond
+      const m = [P(u + T / 2, v + 36), P(u + T - 36, v + T / 2), P(u + T / 2, v + T - 36), P(u + 36, v + T / 2)];
+      g.poly(m.flatMap((q) => [q.x, q.y])).fill(0xc9a864).stroke({ width: 2.5, color: INK, join: 'round', cap: 'round', alpha: 0.4 });
+    }
     // small outlined surface details (cracks, scuffs)
     if (r() < 0.35) { const a = P(u + 20 + r() * 100, v + 20 + r() * 100); g.moveTo(a.x, a.y).lineTo(a.x + 16 + r() * 22, a.y + 8 + r() * 10).lineTo(a.x + 30 + r() * 20, a.y + 2).stroke({ width: 2.5, color: INK, alpha: 0.45, join: 'round', cap: 'round' }); }
   }
@@ -72,10 +80,15 @@ function drawLitter(g: Graphics, W: number, H: number, r: Rnd, clear: ThemeCtx['
 
 function drawWalls(g: Graphics, r: Rnd) {
   // wall A (v = WALL, faces viewer's right) and wall B (u = WALL, faces left); flat lit / shaded
-  wallQuad(g, 'A', WALL, WALL, 3800, 0, WALL_H, 0xf1e4c8);
-  wallQuad(g, 'B', WALL, WALL, 3800, 0, WALL_H, shade(0xf1e4c8, 0.8));
-  wallQuad(g, 'A', WALL, WALL, 3800, 0, 36, 0xb9a98a);
-  wallQuad(g, 'B', WALL, WALL, 3800, 0, 36, shade(0xb9a98a, 0.8));
+  wallQuad(g, 'A', WALL, WALL, 3800, 0, WALL_H, 0x8fd3c9);
+  wallQuad(g, 'B', WALL, WALL, 3800, 0, WALL_H, shade(0x8fd3c9, 0.8));
+  for (let u = WALL; u < 3800; u += 120) { wallQuad(g, 'A', WALL, u, u + 6, 36, 160, 0x6dbab0, 1, false); wallQuad(g, 'B', WALL, u, u + 6, 36, 160, shade(0x6dbab0, 0.8), 1, false); } // wainscot slats
+  wallQuad(g, 'A', WALL, WALL, 3800, 160, 176, 0xf4efe0); wallQuad(g, 'B', WALL, WALL, 3800, 160, 176, shade(0xf4efe0, 0.8)); // rail
+  wallQuad(g, 'A', WALL, WALL, 3800, 396, 416, 0x9ca3af); wallQuad(g, 'B', WALL, WALL, 3800, 396, 416, shade(0x9ca3af, 0.8)); // ceiling pipe
+  for (let u = 200; u < 3800; u += 360) { wallQuad(g, 'A', WALL, u, u + 20, 380, 420, 0x6b7280); wallQuad(g, 'B', WALL, u, u + 20, 380, 420, shade(0x6b7280, 0.8)); } // pipe brackets
+  for (let v = 1450; v < 2450; v += 28) wallQuad(g, 'B', WALL, v, v + 24, 222, 222 + 30 + ((v * 7) % 40), [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e, 0xa855f7][(v / 28 | 0) % 5], 1, true); // bookshelf spines
+  wallQuad(g, 'A', WALL, WALL, 3800, 0, 36, 0x4b8f86);
+  wallQuad(g, 'B', WALL, WALL, 3800, 0, 36, shade(0x4b8f86, 0.8));
   // wall A: kitchen upper cabinets, posters
   wallQuad(g, 'A', WALL, 600, 1420, 215, 345, 0xe7e5e4);
   for (let u = 600; u < 1420; u += 164) wallQuad(g, 'A', WALL, u, u + 164, 215, 345, 0xe7e5e4);
@@ -137,6 +150,79 @@ function crowdAt(c: ThemeCtx, items: Item[], count: number, pred: (u: number, v:
   }
 }
 
+/* ---------------- landmarks, queues, stories, clusters ---------------- */
+
+/** Oversized props (3-5x a person) in floor coordinates; desks and crowd keep clear of them. */
+const LANDMARKS: Rect[] = [
+  { u0: 820, v0: 2200, u1: 1300, v1: 2420 },   // giant stapler
+  { u0: 2150, v0: 2780, u1: 2450, v1: 3020 },  // giant potted tree
+  { u0: 3000, v0: 2300, u1: 3250, v1: 2520 },  // giant water cooler
+  { u0: 2600, v0: 2120, u1: 2820, v1: 2320 },  // giant filing-cabinet tower
+  { u0: 1480, v0: 3250, u1: 2040, v1: 3360 },  // video wall
+];
+
+function landmarkItems(items: Item[], r: Rnd) {
+  // giant stapler
+  items.push({ k: depth(1300, 2420), draw: (g) => { shadowOval(g, P(1060, 2310).x, P(1060, 2310).y + 24, 330); isoBox(g, 840, 2230, 440, 160, 64, lit(0xdc2626)); isoBox(g, 870, 2250, 360, 120, 56, lit(0xb91c1c), 64); isoBox(g, 1190, 2236, 80, 148, 12, lit(0xcbd5e1), 64); for (let i = 0; i < 5; i++) isoBox(g, 920 + i * 60, 2370, 36, 8, 14, lit(0x9ca3af), 4); } });
+  // giant potted tree
+  items.push({ k: depth(2450, 3020), draw: (g) => {
+    const b = P(2300, 2900); shadowOval(g, b.x, b.y + 30, 260);
+    isoBox(g, 2170, 2790, 260, 220, 110, lit(0xc2410c)); isoBox(g, 2270, 2870, 60, 60, 330, lit(0x92400e), 110);
+    const c0 = P(2300, 2900, 460);
+    for (const [dx, dy, rx, ry, col] of [[-170, 40, 190, 120, 0x15803d], [170, 30, 200, 130, 0x16a34a], [0, -70, 230, 150, 0x22c55e], [-60, 100, 170, 110, 0x16a34a], [90, 110, 150, 100, 0x15803d]] as const) g.ellipse(c0.x + dx, c0.y + dy, rx, ry).fill(col).stroke(stroke);
+    for (let i = 0; i < 9; i++) { const a = r() * Math.PI * 2, d = 60 + r() * 150; g.circle(c0.x + Math.cos(a) * d, c0.y + Math.sin(a) * d * 0.6, 14).fill(pick(r, [0xef4444, 0xfacc15, 0xf472b6])).stroke(stroke); }
+  } });
+  // giant water cooler
+  items.push({ k: depth(3250, 2520), draw: (g) => { const b = P(3120, 2410); shadowOval(g, b.x, b.y + 20, 170); isoBox(g, 3040, 2330, 180, 160, 200, lit(0xe0f2fe)); isoBox(g, 3100, 2380, 60, 60, 70, lit(0x38bdf8), 200); const j = P(3130, 2410, 360); g.ellipse(j.x, j.y, 74, 100).fill(0x7dd3fc).stroke(stroke); g.ellipse(j.x - 18, j.y - 24, 18, 30).fill(0xffffff); const t = P(3220, 2410, 130); g.circle(t.x, t.y, 12).fill(0xef4444).stroke(stroke); } });
+  // filing-cabinet tower
+  items.push({ k: depth(2820, 2320), draw: (g) => { const b = P(2710, 2220); shadowOval(g, b.x, b.y + 20, 150); for (let i = 0; i < 3; i++) { isoBox(g, 2620, 2140, 180, 160, 150, lit([0x64748b, 0x94a3b8, 0x475569][i]), i * 150); const d = P(2800, 2280, i * 150 + 75); g.roundRect(d.x - 30, d.y - 8, 60, 14, 5).fill(0xe2e8f0).stroke(stroke); } } });
+  // video wall
+  items.push({ k: depth(2040, 3360), draw: (g) => { const b = P(1760, 3300); shadowOval(g, b.x, b.y + 16, 330); isoBox(g, 1500, 3270, 520, 40, 330, lit(0x1f2937)); for (let c = 0; c < 4; c++) for (let rr = 0; rr < 2; rr++) wallQuad(g, 'A', 3310, 1520 + c * 124, 1630 + c * 124, 30 + rr * 150, 170 + rr * 150, pick(r, [0x38bdf8, 0xf472b6, 0xfacc15, 0x22c55e, 0xa855f7, 0xef4444])); } });
+}
+
+function put(items: Item[], u: number, v: number, seed: number, o: CharOpts = {}, s = 1) {
+  const f = P(u, v);
+  items.push({ k: depth(u, v), draw: (g) => drawChar(g, f.x, f.y, seeded(seed), s, { palette: OFFICE_PALETTE, ...o }) });
+}
+
+function queue(items: Item[], u: number, v: number, du: number, dv: number, n: number, seed: number, o: CharOpts) {
+  for (let i = 0; i < n; i++) put(items, u + du * i + (i % 2) * 12, v + dv * i, seed + i, { pose: i === 0 ? 'stand' : pick(() => (i * 0.37) % 1, ['stand', 'phone', 'walk'] as Pose[]), ...o });
+}
+
+/** Tiny two-to-four person scenes. */
+function story(items: Item[], kind: number, u: number, v: number, seed: number) {
+  switch (kind % 8) {
+    case 0: put(items, u, v, seed, { pose: 'wave', flip: false }); put(items, u + 90, v - 20, seed + 1, { pose: 'wave', flip: true }); break; // high five
+    case 1: put(items, u, v, seed, { pose: 'phone' }); put(items, u + 70, v + 10, seed + 1, { pose: 'point', flip: true }); break; // gossip
+    case 2: put(items, u, v, seed, { pose: 'carry', holding: 'box' }); put(items, u + 80, v - 30, seed + 1, { pose: 'point', outfit: 'suit', flip: true }); break; // boss watches
+    case 3: for (let i = 0; i < 4; i++) put(items, u + i * 60, v + i * 20, seed + i, { pose: 'cheer' }); break; // conga
+    case 4: put(items, u, v, seed, { pose: 'stand', outfit: 'dress' }); put(items, u + 66, v - 6, seed + 1, { pose: 'stand', outfit: 'suit', flip: true }); break; // romance
+    case 5: put(items, u, v, seed, { pose: 'point' }); put(items, u + 100, v - 10, seed + 1, { pose: 'point', flip: true }); break; // argument
+    case 6: put(items, u, v, seed, { pose: 'stand', accessory: 'party', holding: 'cup', outfit: 'jumper' }); break; // last night's party hat
+    default: put(items, u, v, seed, { pose: 'cheer', cape: 0xdc2626, accessory: 'none', outfit: 'shirt' }); put(items, u + 70, v + 14, seed + 1, { pose: 'wave', accessory: 'clown' }); break; // superhero + clown
+  }
+}
+
+function clusterCrowd(c: ThemeCtx, items: Item[], clusters: number, per: number, pred: (u: number, v: number) => boolean) {
+  const { r, W, H } = c;
+  let made = 0, guard = 0;
+  while (made < clusters && guard++ < clusters * 60) {
+    const cx = 120 + r() * (W - 240), cy = 380 + r() * (H - 380);
+    const { u, v } = unproject(cx, cy);
+    if (u < WALL + 100 || v < WALL + 100 || !pred(u, v)) continue;
+    const n = per - 2 + Math.floor(r() * 5);
+    for (let i = 0; i < n; i++) {
+      const x = cx + (r() - 0.5) * 300, y = cy + (r() - 0.5) * 170;
+      const q = unproject(x, y);
+      if (!onScreen(x, y, W, H, 20) || q.u < WALL + 60 || q.v < WALL + 60 || !pred(q.u, q.v) || !c.clear(x, y - 50, 55)) continue;
+      const seed = Math.floor(r() * 1e9), s = 0.86 + r() * 0.26 + (y / H) * 0.16;
+      const o: CharOpts = { palette: OFFICE_PALETTE, lanyard: r() < 0.5, flip: (cx - x) < 0 ? true : r() < 0.2, holding: r() < 0.25 ? 'cup' : 'none' };
+      items.push({ k: depth(q.u, q.v), draw: (g) => drawChar(g, x, y, seeded(seed), s, o) });
+    }
+    made++;
+  }
+}
+
 export const officeTheme: Theme = {
   absolute: true,
 
@@ -145,6 +231,7 @@ export const officeTheme: Theme = {
     const ground = new Graphics();
     world.addChild(ground);
     drawSkyline(ground, W, r);
+    skylineWavers(ground, r);
     drawFloor(ground, W, H, r);
     drawWalls(ground, r);
     drawLitter(ground, W, H, r, clear);
@@ -189,7 +276,7 @@ export const officeTheme: Theme = {
       const u0 = bu + (((bv / 560) | 0) % 2 ? 160 : 0) + (r() - 0.5) * 50, v0 = bv + (r() - 0.5) * 50;
       const c0 = P(u0 + 130, v0 + 55);
       if (!onScreen(c0.x, c0.y, W, H, 120)) continue;
-      if (inside(u0 + 130, v0 + 55, KITCHEN, 120) || inside(u0 + 130, v0 + 55, MEETING, 160) || inside(u0 + 130, v0 + 55, LOUNGE, 140)) continue;
+      if (inside(u0 + 130, v0 + 55, KITCHEN, 120) || inside(u0 + 130, v0 + 55, MEETING, 160) || inside(u0 + 130, v0 + 55, LOUNGE, 140) || LANDMARKS.some((l) => inside(u0 + 130, v0 + 55, l, 200))) continue;
       if (!c.clear(c0.x, c0.y, 130)) continue;
       const idx = di++;
       deskAt(items, u0, v0, r);
@@ -206,7 +293,21 @@ export const officeTheme: Theme = {
 
     // ---- crowd: seated + standing, clustered in aisles ----
     const free = (u: number, v: number) => !blocked.some((b) => inside(u, v, b, 30));
-    crowdAt(c, items, 560, (u, v) => free(u, v));
+    landmarkItems(items, r);
+    for (const l of LANDMARKS) blocked.push({ u0: l.u0 - 20, v0: l.v0 - 20, u1: l.u1 + 20, v1: l.v1 + 20 });
+    // queues and crowds gathered around the landmarks
+    queue(items, 900, 330, 0, 70, 6, 4000, { holding: 'cup', lanyard: true }); // kitchen queue for the coffee machine
+    queue(items, 2200, 1010, 0, 70, 5, 4100, { holding: 'paper' }); // printer queue
+    queue(items, 3150, 2560, -60, -12, 4, 4200, { holding: 'cup' }); // water cooler queue
+    for (const [cu, cv] of [[1060, 2480], [2300, 3080], [2710, 2400], [3130, 2640], [1760, 3400]] as const) { const f = P(cu, cv); for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI + Math.PI * 0.15; const x = f.x + Math.cos(a) * 260 - 130, y = f.y + Math.sin(a) * 40 + 20; const q = unproject(x, y); if (!onScreen(x, y, W, H, 10)) continue; const seed = 5000 + i * 13 + Math.floor(cu); items.push({ k: depth(q.u, q.v), draw: (g) => drawChar(g, x, y, seeded(seed), 0.95, { pose: i % 2 ? 'cheer' : 'point', palette: OFFICE_PALETTE, lanyard: true }) }); } }
+    // micro-stories scattered through the aisles
+    for (let i = 0, placed = 0, guard = 0; placed < 26 && guard++ < 600; i++) {
+      const x = 120 + r() * (W - 240), y = 420 + r() * (H - 520), q = unproject(x, y);
+      if (q.u < WALL + 120 || q.v < WALL + 120 || !free(q.u, q.v) || !c.clear(x, y - 50, 120)) continue;
+      story(items, placed, q.u, q.v, 7000 + placed * 17); placed++;
+    }
+    clusterCrowd(c, items, 70, 7, (u, v) => free(u, v));
+    crowdAt(c, items, 90, (u, v) => free(u, v));
     items.sort((a, b) => a.k - b.k);
     const scene = new Graphics();
     world.addChild(scene);

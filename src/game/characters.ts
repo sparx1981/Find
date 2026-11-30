@@ -19,7 +19,13 @@ export interface CharOpts {
   flip?: boolean;
   /** Item held in the free hand. */
   holding?: 'cup' | 'box' | 'phone' | 'megaphone' | 'cake' | 'paper' | 'none';
+  /** Force a head accessory instead of a random one. */
+  accessory?: 'party' | 'chef' | 'pirate' | 'bowler' | 'moustache' | 'beard' | 'clown' | 'none';
+  /** Superhero cape colour. */
+  cape?: number;
 }
+
+const WILD_HAIR = [0x22c55e, 0xec4899, 0x38bdf8, 0xa855f7];
 
 const OUT = 0x181818;
 /** Monoline weight in world px: ~1.5-2px on screen at fit zoom (world is 4096 wide). */
@@ -38,7 +44,7 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
   const pose = o.pose ?? pick(r, POSES);
   const outfit = o.outfit ?? pick(r, OUTFITS);
   const col = pick(r, o.palette ?? SHIRTS);
-  const skin = pick(r, SKINS), hair = pick(r, HAIRS);
+  const skin = pick(r, SKINS), hair = r() < 0.08 ? pick(r, WILD_HAIR) : pick(r, HAIRS);
   const sit = pose === 'sit' || pose === 'sleep';
   const f = o.flip ? -1 : 1;
   const bob = pose === 'walk' ? (r() - 0.5) * 6 : 0;
@@ -93,6 +99,8 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
   const behind = pose === 'stand' || pose === 'walk' || pose === 'sit' || pose === 'sleep';
   if (behind) arms[pose]();
 
+  if (o.cape !== undefined) g.poly([x - 22 * s, torsoTop + 4 * s, x + 22 * s, torsoTop + 4 * s, x + 40 * s, legTop + 20 * s, x - 40 * s, legTop + 20 * s]).fill(o.cape).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' });
+
   // --- torso ---
   if (outfit === 'dress') {
     g.poly([x - 20 * s, torsoTop, x + 20 * s, torsoTop, x + 30 * s, legTop + 16 * s, x - 30 * s, legTop + 16 * s]).fill(col).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' });
@@ -133,20 +141,37 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
     const lx = (r() - 0.5) * 5 * s, ly = (r() - 0.5) * 4 * s; // pupils look in varied directions
     for (const dx of [-10, 10]) g.circle(hx + dx * s, ey, 7.5 * s).fill(0xffffff).stroke({ width: 2.5, color: OUT, join: 'round', cap: 'round' }).circle(hx + dx * s + lx, ey + ly, 3.4 * s).fill(OUT);
   } else { g.circle(hx - 10 * s, ey, 3.4 * s).fill(OUT).circle(hx + 10 * s, ey, 3.4 * s).fill(OUT); }
+  if (pose !== 'sleep') {
+    const bt = Math.floor(r() * 5), by = ey - 13 * s;
+    const brow = (x0: number, y0: number, x1: number, y1: number) => g.moveTo(x0, y0).lineTo(x1, y1).stroke({ width: 3.5 * s + 1, color: OUT, join: 'round', cap: 'round' });
+    if (bt === 1) { brow(hx - 16 * s, by - 2 * s, hx - 5 * s, by + 4 * s); brow(hx + 16 * s, by - 2 * s, hx + 5 * s, by + 4 * s); } // angry
+    else if (bt === 2) { brow(hx - 16 * s, by + 4 * s, hx - 5 * s, by - 3 * s); brow(hx + 16 * s, by + 4 * s, hx + 5 * s, by - 3 * s); } // worried
+    else if (bt === 3) { brow(hx - 15 * s, by - 3 * s, hx - 5 * s, by - 3 * s); brow(hx + 5 * s, by + 3 * s, hx + 15 * s, by - 6 * s); } // suspicious
+  }
   if (pose === 'cry') { g.moveTo(hx - 12 * s, ey + 4 * s).lineTo(hx - 14 * s, ey + 22 * s).moveTo(hx + 12 * s, ey + 4 * s).lineTo(hx + 14 * s, ey + 22 * s).stroke({ width: 3, color: 0x38bdf8, join: 'round', cap: 'round' }); }
   const mouth = Math.floor(r() * 4);
   if (pose === 'cry') g.moveTo(hx - 8 * s, ey + 18 * s).quadraticCurveTo(hx, ey + 10 * s, hx + 8 * s, ey + 18 * s).stroke({ width: 2.5, color: OUT, join: 'round', cap: 'round' });
-  else if (pose === 'cheer' || mouth === 0) g.ellipse(hx, ey + 15 * s, 7 * s, 5 * s).fill(0x7f1d1d).stroke({ width: 2, color: OUT, join: 'round', cap: 'round' });
+  else if (pose === 'cheer' || mouth === 0) { g.ellipse(hx, ey + 15 * s, 8 * s, 6 * s).fill(0x7f1d1d).stroke({ width: 2.5, color: OUT, join: 'round', cap: 'round' }); g.ellipse(hx, ey + 18 * s, 4.5 * s, 2.6 * s).fill(0xf9a8d4); }
   else if (mouth === 1) g.moveTo(hx - 8 * s, ey + 13 * s).quadraticCurveTo(hx, ey + 21 * s, hx + 8 * s, ey + 13 * s).stroke({ width: 2.5, color: OUT, join: 'round', cap: 'round' });
   else if (mouth === 2) g.moveTo(hx - 7 * s, ey + 16 * s).lineTo(hx + 7 * s, ey + 16 * s).stroke({ width: 2.5, color: OUT, join: 'round', cap: 'round' });
   else g.moveTo(hx - 7 * s, ey + 16 * s).quadraticCurveTo(hx + 2 * s, ey + 18 * s, hx + 9 * s, ey + 11 * s).stroke({ width: 2.5, color: OUT, join: 'round', cap: 'round' });
   if (r() < 0.45) g.circle(hx - 18 * s, ey + 10 * s, 4 * s).fill({ color: 0xf87171, alpha: 0.5 }).circle(hx + 18 * s, ey + 10 * s, 4 * s).fill({ color: 0xf87171, alpha: 0.5 });
   // accessories
-  const acc = r();
-  if (acc < 0.22) { g.circle(hx - 10 * s, ey, 8 * s).stroke({ width: 2.5, color: 0x111827, join: 'round', cap: 'round' }).circle(hx + 10 * s, ey, 8 * s).stroke({ width: 2.5, color: 0x111827, join: 'round', cap: 'round' }).moveTo(hx - 2 * s, ey).lineTo(hx + 2 * s, ey).stroke({ width: 2.5, color: 0x111827, join: 'round', cap: 'round' }); }
-  else if (acc < 0.32) { g.roundRect(hx - 15 * s, ey - 4 * s, 30 * s, 9 * s, 3).fill(0x111827); } // shades
-  else if (acc < 0.42) { g.moveTo(hx - hr + 2, hy - 4 * s).arc(hx, hy - 4 * s, hr + 3 * s, Math.PI, 0).closePath().fill(pick(r, [0xdc2626, 0x2563eb, 0x16a34a, 0xf59e0b])).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); g.rect(hx - hr - 6, hy - 6 * s, hr + 20 * s, 6 * s).fill(0x1c1917); } // cap
-  else if (acc < 0.5) { g.moveTo(hx - hr - 2, hy).arc(hx, hy - 2 * s, hr + 3 * s, Math.PI, 0).stroke({ width: 5, color: 0x111827, join: 'round', cap: 'round' }); g.circle(hx - hr - 4 * s, hy + 2 * s, 8 * s).fill(0x111827).circle(hx + hr + 4 * s, hy + 2 * s, 8 * s).fill(0x111827); } // headphones
+  const forced = o.accessory;
+  const acc = forced ? -1 : r();
+  const hatBase = hy - hr * 0.55;
+  const showAcc = (k: string, lo: number, hi: number) => forced === k || (!forced && acc >= lo && acc < hi);
+  if (showAcc('glasses', 0, 0.2)) { g.circle(hx - 10 * s, ey, 8.5 * s).stroke({ width: 3, color: 0x111827, join: 'round', cap: 'round' }).circle(hx + 10 * s, ey, 8.5 * s).stroke({ width: 3, color: 0x111827, join: 'round', cap: 'round' }).moveTo(hx - 2 * s, ey).lineTo(hx + 2 * s, ey).stroke({ width: 3, color: 0x111827, join: 'round', cap: 'round' }); }
+  else if (showAcc('shades', 0.2, 0.28)) { g.roundRect(hx - 17 * s, ey - 5 * s, 34 * s, 11 * s, 4).fill(0x111827).stroke({ width: 2.5, color: OUT, join: 'round', cap: 'round' }); }
+  else if (showAcc('cap', 0.28, 0.37)) { g.moveTo(hx - hr + 2, hy - 4 * s).arc(hx, hy - 4 * s, hr + 3 * s, Math.PI, 0).closePath().fill(pick(r, [0xdc2626, 0x2563eb, 0x16a34a, 0xf59e0b])).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); g.roundRect(hx - hr - 8, hy - 8 * s, hr + 22 * s, 7 * s, 3).fill(0x1c1917); }
+  else if (showAcc('headphones', 0.37, 0.44)) { g.moveTo(hx - hr - 2, hy).arc(hx, hy - 2 * s, hr + 3 * s, Math.PI, 0).stroke({ width: 6, color: 0x111827, join: 'round', cap: 'round' }); g.circle(hx - hr - 4 * s, hy + 2 * s, 9 * s).fill(0x111827).circle(hx + hr + 4 * s, hy + 2 * s, 9 * s).fill(0x111827); }
+  else if (showAcc('party', 0.44, 0.5)) { g.poly([hx - 16 * s, hatBase, hx + 16 * s, hatBase, hx, hatBase - 46 * s]).fill(pick(r, [0xec4899, 0x22d3ee, 0xfacc15])).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); g.circle(hx, hatBase - 48 * s, 6 * s).fill(0xffffff).stroke({ width: 2.5, color: OUT }); }
+  else if (showAcc('chef', 0.5, 0.52)) { g.roundRect(hx - 20 * s, hatBase - 8 * s, 40 * s, 14 * s, 4).fill(0xffffff).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); for (const dx of [-14, 0, 14]) g.circle(hx + dx * s, hatBase - 16 * s, 14 * s).fill(0xffffff).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); }
+  else if (showAcc('pirate', 0.52, 0.58)) { g.moveTo(hx - hr, hy - 6 * s).arc(hx, hy - 6 * s, hr + 2 * s, Math.PI, 0).closePath().fill(0xdc2626).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); g.circle(hx + 10 * s, ey, 8 * s).fill(0x111827); }
+  else if (showAcc('bowler', 0.59, 0.64)) { g.ellipse(hx, hatBase + 2 * s, 28 * s, 6 * s).fill(0x1f2937).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); g.moveTo(hx - 17 * s, hatBase).arc(hx, hatBase, 17 * s, Math.PI, 0).closePath().fill(0x1f2937).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); }
+  else if (showAcc('moustache', 0.64, 0.7)) { g.moveTo(hx - 15 * s, ey + 12 * s).quadraticCurveTo(hx - 6 * s, ey + 6 * s, hx, ey + 12 * s).quadraticCurveTo(hx + 6 * s, ey + 6 * s, hx + 15 * s, ey + 12 * s).stroke({ width: 7, color: hair, join: 'round', cap: 'round' }); }
+  else if (showAcc('beard', 0.7, 0.74)) { g.moveTo(hx - hr + 3, hy + 6 * s).quadraticCurveTo(hx, hy + hr + 20 * s, hx + hr - 3, hy + 6 * s).closePath().fill(hair).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); }
+  else if (showAcc('clown', 0.74, 0.78)) { g.circle(hx, ey + 8 * s, 7 * s).fill(0xef4444).stroke({ width: 2.5, color: OUT }); for (const dx of [-26, 26]) g.circle(hx + dx * s, hy - 8 * s, 13 * s).fill(0xf97316).stroke({ width: LINE, color: OUT, join: 'round', cap: 'round' }); }
 }
 
 function rsxOf(x: number, s: number) { return x + 22 * s; }

@@ -37,6 +37,12 @@ humour. Own art, own characters, own jokes. We take the **approach**, never the 
 - **Level 1 (office): done, now isometric** (`src/game/iso.ts`, `themes/office.ts`; follows `ART_DIRECTION_SPEC.md`). Static background is cached as a texture while zoomed out for speed. Shared character generator (`src/game/characters.ts`), oblique 3-D blocks (`block()` in `common.ts`), 450+ y-sorted characters, litter, landmarks (giant pie chart, birthday cake) and background gags, plus the HUD "find" panel.
 - **Levels 2-4: still the old sparse look.** Roll out once Level 1 is approved.
 
+## Round 2 learnings (Level 1)
+- Giant landmarks (3-5x a person) fix "too many small desks": stapler, tree, filing tower, water cooler, video wall.
+- Cluster the crowd (6-9 overlapping figures), form queues, and add 2-4 person micro-stories.
+- One bold base colour scheme (ochre carpet, teal walls, orange desks) with bright accents on people.
+- Expressive faces (eyebrows, tongues, varied pupils) and costume hats do more for personality than extra people.
+
 ## Isometric scene recipe (used by Level 1, reuse for 2-4)
 1. Pick floor axes u (down-right) and v (down-left) via `iso.ts`; place everything in (u, v, z), not screen px.
 2. `drawBase`: sky/outside, floor tiles with outlined details, walls, then a y-sorted `items[]` list keyed by `u + v`.
