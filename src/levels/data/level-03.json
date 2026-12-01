@@ -38,7 +38,7 @@
         "radius": 38
       },
       "artwork": "bird-gull.png",
-      "artWidth": 59
+      "artWidth": 73
     },
     {
       "id": "bird-magpie",
@@ -49,7 +49,7 @@
         "radius": 38
       },
       "artwork": "bird-magpie.png",
-      "artWidth": 59
+      "artWidth": 73
     },
     {
       "id": "bird-eye-roller",
@@ -60,7 +60,7 @@
         "radius": 38
       },
       "artwork": "bird-eye-roller.png",
-      "artWidth": 42
+      "artWidth": 52
     }
   ],
   "decoys": [

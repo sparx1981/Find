@@ -49,7 +49,7 @@
         "radius": 38
       },
       "artwork": "bird-commuter.png",
-      "artWidth": 41
+      "artWidth": 51
     },
     {
       "id": "bird-robin",
@@ -60,7 +60,7 @@
         "radius": 42
       },
       "artwork": "bird-robin.png",
-      "artWidth": 59
+      "artWidth": 73
     },
     {
       "id": "bird-comic",
@@ -71,7 +71,7 @@
         "radius": 52
       },
       "artwork": "bird-comic.png",
-      "artWidth": 40
+      "artWidth": 50
     }
   ],
   "decoys": [

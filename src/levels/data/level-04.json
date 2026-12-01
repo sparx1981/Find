@@ -38,7 +38,7 @@
         "radius": 38
       },
       "artwork": "bird-crow.png",
-      "artWidth": 49
+      "artWidth": 61
     },
     {
       "id": "bird-goose",
@@ -49,7 +49,7 @@
         "radius": 38
       },
       "artwork": "bird-goose.png",
-      "artWidth": 59
+      "artWidth": 73
     },
     {
       "id": "bird-protester",
@@ -60,7 +60,7 @@
         "radius": 38
       },
       "artwork": "bird-protester.png",
-      "artWidth": 59
+      "artWidth": 73
     }
   ],
   "decoys": [

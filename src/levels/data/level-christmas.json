@@ -33,7 +33,7 @@
       "id": "bird-jackdaw",
       "name": "Paper-Crown Jackdaw",
       "artwork": "bird-jackdaw.png",
-      "artWidth": 43,
+      "artWidth": 53,
       "hitbox": {
         "x": 800,
         "y": 1470,
@@ -44,7 +44,7 @@
       "id": "bird-woodpigeon",
       "name": "Judgemental Woodpigeon",
       "artwork": "bird-woodpigeon.png",
-      "artWidth": 47,
+      "artWidth": 58,
       "hitbox": {
         "x": 1750,
         "y": 2505,
@@ -55,7 +55,7 @@
       "id": "bird-starling",
       "name": "Pudding-Watching Starling",
       "artwork": "bird-starling.png",
-      "artWidth": 28,
+      "artWidth": 35,
       "hitbox": {
         "x": 3280,
         "y": 1350,

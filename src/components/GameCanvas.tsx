@@ -5,7 +5,7 @@ import { style } from '../engine/style';
 
 export const TAP_MAX_DISTANCE = 8; // px
 export const TAP_MAX_DURATION = 250; // ms
-export const MAX_ZOOM_MULTIPLIER = 4.5; // relative to fit-to-screen
+export const MAX_ZOOM_MULTIPLIER = 9; // relative to fit-to-screen
 
 export interface GameCanvasProps {
   worldWidth?: number;
@@ -88,7 +88,7 @@ export default function GameCanvas({ worldWidth = 4096, worldHeight = 2732, onTa
       const applyFit = (reset: boolean) => {
         viewport.resize(host.clientWidth, host.clientHeight, worldWidth, worldHeight);
         const fit = Math.min(host.clientWidth / worldWidth, host.clientHeight / worldHeight);
-        viewport.clampZoom({ minScale: fit, maxScale: fit * MAX_ZOOM_MULTIPLIER });
+        viewport.clampZoom({ minScale: fit, maxScale: Math.max(1.15, fit * MAX_ZOOM_MULTIPLIER) });
         applyClamp(true);
         if (reset) {
           viewport.setZoom(fit, true);
@@ -146,7 +146,7 @@ export default function GameCanvas({ worldWidth = 4096, worldHeight = 2732, onTa
           const zoomedIn = viewport.scaled > fit * 1.5;
           viewport.animate({
             time: 300,
-            scale: zoomedIn ? fit : fit * 2.5,
+            scale: zoomedIn ? fit : fit * 4,
             position: zoomedIn ? { x: worldWidth / 2, y: worldHeight / 2 } : p,
             ease: 'easeInOutSine',
           });
@@ -160,7 +160,7 @@ export default function GameCanvas({ worldWidth = 4096, worldHeight = 2732, onTa
       // --- Keyboard pan (WASD / arrows) ---
       const keys = new Set<string>();
       const keyMap: Record<string, string> = { arrowup: 'u', w: 'u', arrowdown: 'd', s: 'd', arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r' };
-      const onKeyDown = (e: KeyboardEvent) => { const k = keyMap[e.key.toLowerCase()]; if (k) { keys.add(k); e.preventDefault(); } };
+      const onKeyDown = (e: KeyboardEvent) => { const k = keyMap[e.key.toLowerCase()]; if (k && !document.querySelector('dialog[open]')) { keys.add(k); e.preventDefault(); } };
       const onKeyUp = (e: KeyboardEvent) => { const k = keyMap[e.key.toLowerCase()]; if (k) keys.delete(k); };
       window.addEventListener('keydown', onKeyDown);
       window.addEventListener('keyup', onKeyUp);

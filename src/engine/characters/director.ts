@@ -58,7 +58,7 @@ export const POSE_SETS: Record<PoseKind, readonly number[]> = {
 };
 
 const CHAR_SCALE = 124 / 240; // world px per SVG unit (a 124px-tall adult)
-export const CHAR_VIEWBOX: ViewBox = { x: -125, y: -300, w: 250, h: 314 };
+export const CHAR_VIEWBOX: ViewBox = { x: -125, y: -336, w: 250, h: 350 };
 
 const wpick = <T extends string>(r: Rnd, w: Partial<Record<T, number>>, fallback: T): T => {
   const e = Object.entries(w) as [T, number][];

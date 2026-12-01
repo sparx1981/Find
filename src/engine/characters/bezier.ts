@@ -193,8 +193,8 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   const acting = rng(seed * 113 + poseIdx * 47 + 91);
   if (!pose.back && !pose.box && !pose.seated && (pose.pockets || pose.crossed || pose.holdCup || poseIdx === 6)) {
     // Small weight shifts keep both soles planted while the pelvis and shoulders counterbalance.
-    const shift = (acting() - 0.5) * 15;
-    const dy = Math.abs(shift) * 0.2;
+    const shift = (acting() - 0.5) * 32;
+    const dy = Math.abs(shift) * 0.18;
     const arm = (a, slope) => ({
       sh: add(a.sh, [-shift * 0.38, slope]),
       el: add(a.el, [-shift * 0.2, slope * 0.55]),
@@ -205,7 +205,7 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
       ...pose,
       S: add(pose.S, [-shift * 0.38, dy]),
       P: add(pose.P, [shift, dy]),
-      tilt: pose.tilt - shift * 0.7,
+      tilt: pose.tilt - shift * 0.56,
       spine: pose.spine + shift * 0.55,
       far: arm(pose.far, dy - shift * 0.18),
       near: arm(pose.near, dy + shift * 0.18),
@@ -217,7 +217,7 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   let hairCol = opts.hairCol || pick(r, HAIR);
   if (arch === 'elderly') hairCol = pick(r, ['#9a9a9a', '#c9c9c9', '#e6e6e6']);
   const build = arch === 'stocky' ? 1.22 : arch === 'tall_lanky' ? 0.88 : arch === 'child' ? 0.9 : pick(r, [0.92, 1, 1, 1.06]);
-  const hsc = arch === 'child' ? 1.32 : 1; // children keep proportionally big heads
+  const hsc = arch === 'child' ? 1.32 : arch === 'tall_lanky' ? 1.04 : 1.12; // children keep proportionally big heads
   const headKey = opts.headKey || pick(r, HEAD_KEYS);
   let hairKey = opts.hairKey || pick(r, HAIR_KEYS.filter((k) => k !== 'tufts'));
   if (!opts.hairKey && (arch === 'elderly' ? r() < 0.22 : arch !== 'child' && r() < 0.04)) hairKey = 'tufts';
@@ -241,7 +241,7 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   // back-view detail: backpack 35%, hood over collar 25%, jacket seam + collar flaps 25%, low ponytail / hair clip 15%
   const backDetail = isBack ? (pose.backpack || opts.held === 'backpack' ? 'backpack' : (() => { const x = r(); return x < 0.35 ? 'backpack' : x < 0.6 ? 'hood' : x < 0.85 ? 'flaps' : (r() < 0.5 ? 'ponytail' : 'clip'); })()) : null;
   const Hh = 74 * hsc, Wh = 62 * hsc;
-  SW = (Wh / 30) * (opts.ink || 1); SWI = SW * 0.67; // opts.ink thickens lines for in-game sprites (small on screen)
+  SW = (Wh / 29) * (opts.ink || 1); SWI = SW * 0.57; // opts.ink thickens lines for in-game sprites (small on screen)
 
   const S = pose.S, P = pose.P;
   const out = [];
@@ -330,6 +330,14 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
     let s = path(torsoD, top);
     if (pattern === 'stripes') { let st = ''; for (let y = S[1]; y < P[1] + 50; y += 11) st += `<path d="M${S[0] - 40} ${f(y)} C${S[0] - 10} ${f(y + 2)} ${S[0] + 10} ${f(y - 2)} ${S[0] + 40} ${f(y)}" stroke="${under}" stroke-width="3.2" fill="none" opacity=".85"/>`; s += `<g clip-path="url(#${clipId})">${st}</g>`; }
     if (pattern === 'checks') { let st = ''; for (let y = S[1]; y < P[1] + 50; y += 13) st += `<path d="M${S[0] - 40} ${f(y)} L${S[0] + 40} ${f(y)}" stroke="${under}" stroke-width="2" fill="none" opacity=".7"/>`; for (let x = S[0] - 34; x < S[0] + 36; x += 13) st += `<path d="M${f(x)} ${S[1] - 4} L${f(x + (P[0] - S[0]) * 0.1)} ${P[1] + 50}" stroke="${under}" stroke-width="2" fill="none" opacity=".7"/>`; s += `<g clip-path="url(#${clipId})">${st}</g>`; }
+    if (garment === 'sweater') {
+      const x = P[0], y = P[1];
+      s += line(`M${f(x - hw - 1)} ${f(y + 4)} Q${f(x)} ${f(y + 12)} ${f(x + hw + 1)} ${f(y + 4)}`);
+      for (const dx of [-10, -3, 4, 11]) {
+        const rise = Math.abs(dx) * 0.25;
+        s += line(`M${f(x + dx)} ${f(y + 8 - rise)} L${f(x + dx + 0.6)} ${f(y + 13 - rise)}`);
+      }
+    }
     s += path(torsoD, 'none');
     return s;
   };
@@ -415,11 +423,11 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
       : pick(acting, ['neutral', 'neutral', 'smile', 'smile', 'amused']));
     const expr = { neutral: 'flat', smile: 'smile', amused: 'laugh', focused: 'flat', surprised: 'panic' }[mood];
     const gaze = opts.gaze || (pose.holdCup || pose.box || poseIdx === 2 ? 'down' : pose.overShoulder ? 'back' : 'ahead');
-    const pupilX = gaze === 'back' ? -1.7 : gaze === 'ahead' ? 0.8 : 0;
+    const pupilX = gaze === 'back' ? -2.0 : gaze === 'ahead' ? 1.35 : 0;
     const pupilY = gaze === 'down' ? 1.4 : 0;
     const eyesX = headMode === 'F' ? [fcx - Wh * 0.145, fcx + Wh * 0.145] : [HX(0.36)];
     for (const [i, x] of eyesX.entries()) {
-      const y = eyeY, showWhite = gaze !== 'ahead' || mood === 'surprised';
+      const y = eyeY, showWhite = gaze !== 'ahead' || mood !== 'neutral';
       if (showWhite) {
         const rw = headMode === 'P' ? 4.8 : 5.8, rh = mood === 'surprised' ? 5.5 : 4.6;
         out.push(path(`M${f(x - rw)} ${f(y)} Q${f(x)} ${f(y - rh * 1.35)} ${f(x + rw)} ${f(y)} Q${f(x)} ${f(y + rh * 1.55)} ${f(x - rw)} ${f(y)} Z`, '#FFFAEC', SWI * 0.75));

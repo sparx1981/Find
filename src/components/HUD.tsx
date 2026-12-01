@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { elapsedSeconds, useGameStore } from '../store/useGameStore';
 import type { LevelSchema } from '../types/level';
 import { bonusArtworkUrl } from '../levels/bonusArtwork';
@@ -16,6 +16,11 @@ export default function HUD({ level, onRadar, onResults }: Props) {
   const s = useGameStore();
   const [now, setNow] = useState(Date.now());
   const [muted, setMuted] = useState(audio.muted);
+  const [preview, setPreview] = useState<{ name: string; src: string } | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (preview && !dialog.current?.open) dialog.current?.showModal();
+  }, [preview]);
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 100); return () => clearInterval(i); }, []);
 
   const elapsed = elapsedSeconds(s, now);
@@ -34,18 +39,25 @@ export default function HUD({ level, onRadar, onResults }: Props) {
           </div>
           <div className="sticker w-52 rounded-2xl bg-gradient-to-b from-rose-500 to-red-600 p-2 text-white sm:w-60" data-testid="find-panel">
             <div className="text-sm font-black uppercase tracking-wide text-yellow-200">Find</div>
-            <p className="text-[11px] leading-tight text-white/90">{level.blurb ?? 'Find the Flying Fuck, plus the bonus items. Wrong taps cost 3 seconds.'}</p>
+            <p className="text-[11px] leading-tight text-white/90">{level.blurb ?? 'Find the Flying Fuck, plus the bonus birds. Wrong taps cost 3 seconds.'}</p>
             <div className="mt-2 flex items-center gap-1.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black bg-white" title={level.primary.name}><img src={mascotUrl(level.primary)} alt={level.primary.name} className="h-6 w-8 object-contain" draggable={false} /></div>
+              <button type="button" className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black bg-white"
+                aria-label={`Preview ${level.primary.name}`} aria-haspopup="dialog"
+                onClick={() => setPreview({ name: level.primary.name, src: mascotUrl(level.primary) })}>
+                <img src={mascotUrl(level.primary)} alt="" className="h-7 w-8 object-contain" draggable={false} />
+              </button>
               {level.bonus.map((b) => {
                 const got = s.bonusFound.includes(b.id);
+                const src = b.artwork ? bonusArtworkUrl(b.artwork) : undefined;
                 return (
-                  <div key={b.id} title={b.name} className={`relative flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black text-lg ${got ? 'bg-green-300' : 'bg-white/90'}`}>
-                    {b.artwork
-                      ? <img src={bonusArtworkUrl(b.artwork)} alt={b.name} className={`h-6 w-7 object-contain ${got ? 'opacity-40' : ''}`} draggable={false} />
-                      : <span className={got ? 'opacity-40' : ''}>{b.icon ?? '❓'}</span>}
-                    {got ? <span className="absolute -right-1 -top-1 text-xs">✅</span> : null}
-                  </div>
+                  <button key={b.id} type="button" disabled={!src} aria-label={`Preview ${b.name}${got ? ' (found)' : ''}`}
+                    aria-haspopup="dialog" onClick={() => src && setPreview({ name: b.name, src })}
+                    className={`pointer-events-auto relative flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black text-lg ${got ? 'bg-green-300' : 'bg-white'}`}>
+                    {src
+                      ? <img src={src} alt="" className="h-7 w-8 object-contain" draggable={false} />
+                      : <span>{b.icon ?? '❓'}</span>}
+                    {got ? <span aria-hidden="true" className="absolute -right-1 -top-1 text-xs">✅</span> : null}
+                  </button>
                 );
               })}
             </div>
@@ -67,6 +79,17 @@ export default function HUD({ level, onRadar, onResults }: Props) {
           </button>
         )}
       </div>
+
+      <dialog ref={dialog} onClose={() => setPreview(null)} aria-labelledby="target-preview-name"
+        className="m-auto w-[min(20rem,calc(100%-2rem))] rounded-2xl border-2 border-black bg-white p-4 text-center text-neutral-900 backdrop:bg-black/65">
+        {preview ? (
+          <>
+            <h2 id="target-preview-name" className="text-lg font-black">{preview.name}</h2>
+            <img src={preview.src} alt="" className="mx-auto my-3 h-[min(45vh,15rem)] w-full object-contain" draggable={false} />
+            <form method="dialog"><button className={btn}>Close preview</button></form>
+          </>
+        ) : null}
+      </dialog>
 
       {s.floaters.map((f) => (
         <span key={f.id} className="wff-float pointer-events-none absolute text-2xl font-black text-red-500 drop-shadow" style={{ left: f.x, top: f.y }} onAnimationEnd={() => s.removeFloater(f.id)}>

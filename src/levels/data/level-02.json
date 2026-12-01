@@ -38,7 +38,7 @@
         "radius": 38
       },
       "artwork": "bird-sulker.png",
-      "artWidth": 59
+      "artWidth": 73
     },
     {
       "id": "bird-fancier",
@@ -49,7 +49,7 @@
         "radius": 38
       },
       "artwork": "bird-fancier.png",
-      "artWidth": 59
+      "artWidth": 73
     },
     {
       "id": "bird-geometric",
@@ -60,7 +60,7 @@
         "radius": 34
       },
       "artwork": "bird-geometric.png",
-      "artWidth": 59
+      "artWidth": 73
     }
   ],
   "decoys": [

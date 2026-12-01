@@ -42,7 +42,7 @@ export async function buildScene(app: Application, world: Container, viewport: V
   setShadowTint(bp.shadowTint);
 
   const bonusTextures = await Promise.all(level.bonus.map((target) => target.artwork
-    ? Assets.load<Texture>({ src: bonusArtworkUrl(target.artwork), data: { resolution: 3 } })
+    ? Assets.load<Texture>(bonusArtworkUrl(target.artwork))
     : null));
   const { tiles } = await renderWorld(app, level, bp, { r, clear, onProgress });
   world.addChild(tiles);
@@ -78,8 +78,10 @@ export async function buildScene(app: Application, world: Container, viewport: V
     if (texture) {
       const sprite = new Sprite(texture);
       sprite.anchor.set(0.5);
-      sprite.width = b.artWidth ?? b.hitbox.radius * 1.4;
-      sprite.scale.y = sprite.scale.x;
+      // Match the FIND artwork's palette and proportions using the source frame.
+      const scale = (b.artWidth ?? b.hitbox.radius * 1.4) / texture.orig.width;
+      sprite.scale.set(scale);
+      sprite.label = b.id;
       c.addChild(sprite);
       bonusLayer.addChild(c);
       continue;
