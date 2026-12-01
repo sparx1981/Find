@@ -53,6 +53,21 @@ export function isoBox(g: Graphics, u0: number, v0: number, w: number, d: number
   poly(g, [P(u1, v0, z0), P(u1, v1, z0), P(u1, v1, z1), P(u1, v0, z1)], c.right); // faces +u (right)
   poly(g, [P(u0, v1, z0), P(u1, v1, z0), P(u1, v1, z1), P(u0, v1, z1)], c.left); // faces +v (left)
   poly(g, [P(u0, v0, z1), P(u1, v0, z1), P(u1, v1, z1), P(u0, v1, z1)], c.top);
+  // no blank surface > 40px: 1.25px interior detail (inset panel line + seam) on every large face
+  if (d > 40 && h > 40) faceDetail(g, [P(u1, v0, z0 + 6), P(u1, v1, z0 + 6), P(u1, v1, z1 - 6), P(u1, v0, z1 - 6)], c.right);
+  if (w > 40 && h > 40) faceDetail(g, [P(u0, v1, z0 + 6), P(u1, v1, z0 + 6), P(u1, v1, z1 - 6), P(u0, v1, z1 - 6)], c.left);
+  if (w > 40 && d > 40) faceDetail(g, [P(u0 + 8, v0 + 8, z1), P(u1 - 8, v0 + 8, z1), P(u1 - 8, v1 - 8, z1), P(u0 + 8, v1 - 8, z1)], c.top, true);
+}
+
+/** Inset hand-inked panel outline (+ a seam line) at INNER weight. */
+function faceDetail(g: Graphics, q: Pt[], fill: number, top = false) {
+  g.moveTo(q[0].x, q[0].y);
+  for (let i = 1; i <= 4; i++) { const a = q[i - 1], b = q[i % 4]; inkLineTo(g, a.x, a.y, b.x, b.y, 0.8); }
+  g.stroke({ width: INNER, color: INK, alpha: 0.55 });
+  const m = top ? [q[0], q[3], q[1], q[2]] : [q[0], q[3], q[1], q[2]];
+  const a = { x: (m[0].x + m[2].x) / 2, y: (m[0].y + m[2].y) / 2 }, b = { x: (m[1].x + m[3].x) / 2, y: (m[1].y + m[3].y) / 2 };
+  g.moveTo(a.x, a.y); inkLineTo(g, a.x, a.y, b.x, b.y, 0.8); g.stroke({ width: INNER, color: INK, alpha: 0.4 });
+  void fill;
 }
 
 /** Vertical quad on a wall plane. plane 'A': v = at (spans u). plane 'B': u = at (spans v). */

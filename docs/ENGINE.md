@@ -27,3 +27,6 @@ come from the Bezier library (`public/character-workbench.html` is the source of
 
 **New level checklist:** write a `SceneBlueprint` (zones, walls?, walkway, landmarks, props, `crowd` wardrobe/archetypes/held props, queues, rings,
 micro-stories, `targetPlacement`, live `visuals`), add JSON gameplay data and register it in `src/levels/index.ts`.
+
+## Permanent art spec (see ART_BIBLE.md)
+`worldRenderer.ts` owns the static pipeline (moved out of `scene.ts`) and the quality gates: `densityPass` + `densityGate`, `injectCamouflage`, tile baking. `isoBox` adds interior detail automatically. New levels must pass the self-audit in `ART_BIBLE.md`.

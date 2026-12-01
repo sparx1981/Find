@@ -86,7 +86,6 @@ function roomBox(ctx: PaintCtx, room: typeof ROOMS[number]) {
   wallQuad(g, 'A', WALL, rect.u0, rect.u1, 40, 330, wall);   // wallpaper on the main wall
   wallQuad(g, 'B', rect.u0, rect.v0, rect.v1, 0, 330, shade(wall, 0.85)); // the room's side wall
   for (let u = rect.u0 + 40; u < rect.u1 - 60; u += 150) wallQuad(g, 'A', WALL, u, u + 80, 170, 280, 0xffffff); // framed pictures
-  ctx.blocked.push(rect);
   const p = P((rect.u0 + rect.u1) / 2, rect.v1, 340);
   ctx.late(() => label(room.name, p.x, p.y, 26, 0x26201e, ctx.overlay));
 }
@@ -116,6 +115,21 @@ function decor(ctx: PaintCtx) {
 
 function showrooms(ctx: PaintCtx) {
   const items = sinkOf(ctx);
+  // block furniture footprints only, so the open floor of every room-box is filled by the density pass
+  for (const b of [
+    { u0: 620, v0: 80, u1: 740, v1: 300 }, { u0: 190, v0: 90, u1: 290, v1: 170 }, { u0: 330, v0: 170, u1: 600, v1: 340 },
+    { u0: 870, v0: 290, u1: 1150, v1: 460 }, { u0: 950, v0: 470, u1: 1070, v1: 560 }, { u0: 1280, v0: 80, u1: 1390, v1: 280 },
+    { u0: 1460, v0: 80, u1: 1940, v1: 190 }, { u0: 1550, v0: 370, u1: 1810, v1: 550 },
+  ]) ctx.blocked.push(b);
+  // micro-props: rugs, plants, cushions, lamps on every room floor
+  const micro = (u: number, v: number, kind: number) => items.push({ k: depth(u, v), draw: (g) => {
+    const f = P(u, v);
+    if (kind === 0) { g.ellipse(f.x, f.y, 46, 17).fill(0xfef08a).stroke({ width: LW, color: INK }); g.ellipse(f.x, f.y, 30, 10).stroke({ width: INNER, color: INK, alpha: 0.7 }); g.ellipse(f.x, f.y, 14, 5).stroke({ width: INNER, color: INK, alpha: 0.6 }); }
+    else if (kind === 1) { isoBox(g, u - 14, v - 14, 28, 28, 22, lit(0xb7791f)); const a = P(u, v, 22); for (let i = 0; i < 5; i++) g.ellipse(a.x + (i - 2) * 9, a.y - 14 - (i % 2) * 10, 7, 14).fill(0x2e8b57).stroke({ width: INNER, color: INK }); }
+    else if (kind === 2) { isoBox(g, u - 24, v - 24, 48, 48, 14, lit(BLUE)); const a = P(u, v, 14); g.roundRect(a.x - 17, a.y - 12, 34, 14, 6).fill(0xffffff).stroke({ width: INNER, color: INK }); g.moveTo(a.x - 10, a.y - 5).lineTo(a.x + 10, a.y - 5).stroke({ width: INNER, color: INK, alpha: 0.6 }); }
+    else { isoBox(g, u - 5, v - 5, 10, 10, 90, lit(0x6b7280)); const a = P(u, v, 90); g.poly([a.x - 22, a.y, a.x + 22, a.y, a.x + 14, a.y - 28, a.x - 14, a.y - 28]).fill(0xfef08a).stroke({ width: LW, color: INK, join: 'round' }); g.moveTo(a.x - 10, a.y - 14).lineTo(a.x + 10, a.y - 14).stroke({ width: INNER, color: INK, alpha: 0.6 }); }
+  } });
+  ROOMS.forEach((rm, ri) => { for (let i = 0; i < 8; i++) { const u = rm.rect.u0 + 50 + ctx.r() * (rm.rect.u1 - rm.rect.u0 - 100), v = rm.rect.v0 + 30 + ctx.r() * (rm.rect.v1 - rm.rect.v0 - 60); if (ctx.free(u, v)) micro(u, v, (i + ri) % 4); } });
   // bedroom: wardrobe + nightstand (the bed itself is the live "bed" decoy)
   items.push({ k: depth(720, 200), draw: (g) => { isoBox(g, 640, 90, 90, 200, 300, lit(0xe9e3d6)); for (let i = 0; i < 2; i++) { const a = P(640 + i * 45, 290, 20), b = P(640 + i * 45, 290, 280); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK }); } const h = P(670, 290, 150); g.circle(h.x, h.y, 4).fill(0x6b7280); } });
   items.push({ k: depth(330, 140), draw: (g) => { isoBox(g, 200, 100, 80, 60, 70, lit(0xd2a679)); isoBox(g, 220, 110, 30, 30, 50, lit(YELLOW), 70); } });
@@ -143,7 +157,11 @@ function warehouse(ctx: PaintCtx) {
 function restaurant(ctx: PaintCtx) {
   const items = sinkOf(ctx);
   // serving counter with trays of meatballs
-  items.push({ k: depth(3400, 1330), draw: (g) => { isoBox(g, 2300, 1260, 1100, 70, 80, lit(0xd2a679)); isoBox(g, 2300, 1260, 1100, 70, 8, lit(0xefe6d2), 80); for (let i = 0; i < 8; i++) { const q = P(2340 + i * 130, 1295, 90); g.ellipse(q.x, q.y, 26, 10).fill(0xffffff).stroke({ width: INNER, color: INK }); for (let m = 0; m < 3; m++) g.circle(q.x - 8 + m * 8, q.y - 4, 6).fill(0x92400e).stroke({ width: 1.2, color: INK }); } } });
+  items.push({ k: depth(3400, 1330), draw: (g) => { isoBox(g, 2300, 1260, 1100, 70, 80, lit(0xd2a679)); isoBox(g, 2300, 1260, 1100, 70, 8, lit(0xefe6d2), 80); for (let i = 0; i < 8; i++) { const q = P(2340 + i * 130, 1295, 90); g.ellipse(q.x, q.y, 26, 10).fill(0xffffff).stroke({ width: INNER, color: INK }); for (let m = 0; m < 3; m++) g.circle(q.x - 8 + m * 8, q.y - 4, 6).fill(0x92400e).stroke({ width: 1.25, color: INK });
+      const cup = P(2340 + i * 130 + 70, 1295, 88); g.roundRect(cup.x - 5, cup.y - 14, 10, 14, 2).fill(i % 2 ? 0xffffff : YELLOW).stroke({ width: INNER, color: INK }); g.moveTo(cup.x - 3, cup.y - 8).lineTo(cup.x + 3, cup.y - 8).stroke({ width: INNER, color: INK, alpha: 0.6 });
+    }
+    for (let i = 0; i < 11; i++) { const a = P(2300 + i * 100, 1330, 6), b = P(2300 + i * 100, 1330, 74); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, alpha: 0.6 }); const hd = P(2300 + i * 100 + 50, 1330, 44); g.roundRect(hd.x - 9, hd.y - 2, 18, 4, 2).fill(0xe5e7eb).stroke({ width: INNER, color: INK }); if (i % 3 === 0) { const t = P(2300 + i * 100 + 30, 1330, 22); g.rect(t.x - 10, t.y - 6, 20, 12).fill(0xffffff).stroke({ width: INNER, color: INK }); g.moveTo(t.x - 6, t.y).lineTo(t.x + 6, t.y).stroke({ width: INNER, color: INK, alpha: 0.6 }); } }
+    for (const du of [140, 560, 980]) { const a = P(2300 + du, 1262, 96), b = P(2300 + du, 1262, 170); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK }); } } });
   ctx.blocked.push({ u0: 2280, v0: 1240, u1: 3420, v1: 1350 });
   // bistro tables with seated diners
   const tables: [number, number][] = [[2300, 1600], [2600, 1450], [2950, 1700], [3250, 1550], [2350, 2250], [3100, 2150], [3250, 1950], [2800, 2350]];
@@ -192,6 +210,11 @@ function landmarks(ctx: PaintCtx) {
   items.push({ k: depth(900, 2420), draw: (g) => {
     const b = P(730, 2310); shadowOval(g, b.x, b.y + 16, 200);
     carton(g, 580, 2230, 300, 160, 130);
+    // flat-pack face details: assembly diagram, screw icons, barcode, seams, arrow (1.25px)
+    for (let i = 0; i < 4; i++) { const c = P(640 + i * 60, 2390, 66); g.rect(c.x - 12, c.y - 10, 24, 20).fill(0xffffff).stroke({ width: INNER, color: INK }); g.circle(c.x, c.y, 4).stroke({ width: INNER, color: INK }); g.moveTo(c.x - 8, c.y + 7).lineTo(c.x + 8, c.y + 7).stroke({ width: INNER, color: INK, alpha: 0.6 }); }
+    for (let i = 0; i < 12; i++) { const b0 = P(780 + (i % 4) * 4, 2390, 30 + i * 3); g.moveTo(b0.x, b0.y).lineTo(b0.x + 3 + (i % 3), b0.y).stroke({ width: INNER, color: INK }); }
+    for (const d of [1, 2]) { const a = P(580 + d * 100, 2390, 10), b = P(580 + d * 100, 2390, 118); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, alpha: 0.5 }); }
+    const ar = P(700, 2230, 125); g.poly([ar.x, ar.y - 16, ar.x + 18, ar.y, ar.x + 7, ar.y, ar.x + 7, ar.y + 16, ar.x - 7, ar.y + 16, ar.x - 7, ar.y, ar.x - 18, ar.y]).fill(YELLOW).stroke({ width: INNER, color: INK, join: 'round' });
     const a = P(850, 2330, 150), c = P(850, 2330, 380), d = P(930, 2330, 380);
     for (const [w, col] of [[16, INK], [10, 0xcbd5e1]] as const) { g.moveTo(a.x, a.y).lineTo(c.x, c.y).lineTo(d.x, d.y).stroke({ width: w, color: col, join: 'round', cap: 'round' }); }
   } });
@@ -258,6 +281,8 @@ const ikeaVisuals: LiveVisuals = {
 export function ikeaBlueprint(): SceneBlueprint {
   return {
     id: 'ikea',
+    environmentMode: 'walled',
+    densityWall: 40,
     style: { ...DEFAULT_STYLE },
     world: { width: 4096, height: 2732 },
     shadowTint(x, y) {
@@ -283,7 +308,7 @@ export function ikeaBlueprint(): SceneBlueprint {
     landmarks: LANDMARKS.map((rect, i) => ({ id: ['meatball-plate', 'floor-lamp', 'flat-pack-allen-key', 'blue-bag'][i], rect, paint: i === 0 ? landmarks : () => {} })),
     props: [showrooms, warehouse, restaurant, clutter],
     crowd: {
-      archetypes: { average: 6, stocky: 2, tall_lanky: 1.4, elderly: 1.2, child: 1.5 },
+      archetypeWeights: { average: 6, stocky: 2, tall_lanky: 1.4, elderly: 1.2, child: 1.5 },
       wardrobe: { tops: TOPS, trousers: TROUSERS },
       heldProps: ['carry', 'phone'],
       camouflage: { rate: 0.05, colours: ['white', 'red', 'yellow'] },

@@ -26,6 +26,7 @@ export function makeCharSprite(spec: CharSpec, x: number, y: number): Sprite {
   const sp = new Sprite(Texture.from(canvas));
   sp.anchor.set(ax / canvas.width, ay / canvas.height);
   sp.position.set(x, y);
+  if (spec.rot) sp.angle = spec.rot;
   return sp;
 }
 

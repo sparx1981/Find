@@ -17,6 +17,8 @@ export interface FloorZone {
   colors: [number, number];
   accent?: number;
   tileSize?: number;
+  /** open mode: Bezier-curved boundary instead of a hard rect edge; closed spline control points in world coords. */
+  shape?: Pt[];
 }
 
 /** A back wall. Plane 'A' runs along u at v = `at`; plane 'B' runs along v at u = `at`. Optional for outdoor scenes. */
@@ -89,8 +91,16 @@ export interface PaintCtx {
 }
 
 /** The complete, engine-readable description of a level's look and population. */
+/** walled: 0/1/2 optional isometric walls (20px caps, pillars, cutaway interiors); open: curved Bezier zone boundaries; floating: no floor/ground shadows, rotated sprites. */
+export type EnvironmentMode = 'walled' | 'open' | 'floating';
+
 export interface SceneBlueprint {
   id: string;
+  environmentMode?: EnvironmentMode;
+  /** Number of engine-injected white/red/yellow wing-silhouette camouflage props (35-45). 0 when the level paints its own. */
+  camouflageCount?: number;
+  /** Margin (floor units) from the u/v origin where the density pass starts; lower it for levels with side rooms. */
+  densityWall?: number;
   style: Partial<LevelStyleConfig>;
   world: { width: number; height: number };
   /** Floor colour under a screen point, used to tint cast shadows. */

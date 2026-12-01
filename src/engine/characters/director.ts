@@ -6,12 +6,28 @@ export type PoseKind = 'stand' | 'walk' | 'walkAway' | 'gesture' | 'phone' | 'ca
 export type Archetype = 'average' | 'stocky' | 'tall_lanky' | 'elderly' | 'child';
 export type CharMode = 'F' | 'P' | 'B';
 
+export type OverlayKind = 'glassHelmet' | 'snorkel' | 'poncho' | 'hardHat';
+/** Per-biome wardrobe: palettes, optional custom skin palette, and overlay accessories. */
+export interface WardrobeConfig {
+  tops: string[]; trousers: string[];
+  skins?: string[];
+  overlays?: OverlayKind[];
+  /** Fraction of the crowd wearing an overlay (default 0.25 when overlays are listed). */
+  overlayRate?: number;
+}
+
 /** Biome-agnostic crowd description; each level supplies its own wardrobe, archetype mix and held props. */
 export interface CrowdConfig {
   /** Relative weights, e.g. { average: 6, stocky: 2, tall_lanky: 1, elderly: 1, child: 0.4 }. */
-  archetypes: Partial<Record<Archetype, number>>;
+  archetypeWeights: Partial<Record<Archetype, number>>;
   /** Hex strings used for shirts / jumpers and trousers in this biome. */
-  wardrobe: { tops: string[]; trousers: string[] };
+  wardrobe: WardrobeConfig;
+  /** 'floor_cast' (default) draws a floor-tinted shadow; 'none' for floating / underwater / zero-g scenes. */
+  shadowMode?: 'floor_cast' | 'none';
+  /** 0-0.65: fraction of the body hidden below a hand-inked waterline (flooded streets, pools). */
+  submergedRatio?: number;
+  /** Random sprite rotation in degrees [min, max] (floating / zero-g environments). */
+  rotationRange?: [number, number];
   /** Carried items that bias pose choice: coffee/phone -> pose 4, carry -> pose 5 (box / flat-pack). */
   heldProps: ('coffee' | 'phone' | 'carry')[];
   /** Mascot colour echoes (#FFFFFF / #E63946 / #FFD166). */
@@ -24,6 +40,7 @@ export interface CrowdConfig {
 export interface CharSpec {
   seed: number; pose: number; mode: CharMode; archetype: Archetype;
   top: string; trousers: string; hairKey: string; camo?: 'white' | 'red' | 'yellow';
+  skin?: string; overlay?: OverlayKind; submerge?: number; rot?: number; noShadow?: boolean;
   scale: number; flip: boolean; ink: number;
 }
 
@@ -54,7 +71,7 @@ export class CrowdDirector {
   next(x: number, y: number, want: { poses?: PoseKind[]; modes?: readonly CharMode[]; archetype?: Archetype; scale?: number } = {}): CharSpec {
     const r = this.r, cfg = this.cfg;
     const nb = this.placed.filter((p) => Math.abs(p.x - x) < 150 && Math.abs(p.y - y) < 150);
-    const archetype = want.archetype ?? wpick(r, cfg.archetypes, 'average');
+    const archetype = want.archetype ?? wpick(r, cfg.archetypeWeights, 'average');
     // pose pool
     let kinds: PoseKind[] = want.poses ?? ['stand', 'stand', 'walk', 'gesture', 'lean'];
     const pool: number[] = [];
@@ -78,8 +95,12 @@ export class CrowdDirector {
     if (archetype !== 'child' && r() < (archetype === 'elderly' ? 0.2 : 0.035)) hairKey = 'tufts';
     const trousers = cfg.wardrobe.trousers[Math.floor(r() * cfg.wardrobe.trousers.length)];
     const camo = r() < cfg.camouflage.rate ? cfg.camouflage.colours[Math.floor(r() * cfg.camouflage.colours.length)] : undefined;
+    const wd = cfg.wardrobe;
+    const skin = wd.skins?.length ? wd.skins[Math.floor(r() * wd.skins.length)] : undefined;
+    const overlay = wd.overlays?.length && r() < (wd.overlayRate ?? 0.25) ? wd.overlays[Math.floor(r() * wd.overlays.length)] : undefined;
+    const rr = cfg.rotationRange;
     this.placed.push({ x, y, top, hair: hairKey, pose });
-    return { seed: this.seed++, pose, mode, archetype, top, trousers, hairKey, camo, scale: want.scale ?? 0.85 + r() * 0.3, flip: r() < 0.5, ink: cfg.inkScale ?? 1.7 };
+    return { skin, overlay, submerge: cfg.submergedRatio, rot: rr ? rr[0] + r() * (rr[1] - rr[0]) : undefined, noShadow: cfg.shadowMode === 'none', seed: this.seed++, pose, mode, archetype, top, trousers, hairKey, camo, scale: want.scale ?? 0.85 + r() * 0.3, flip: r() < 0.5, ink: cfg.inkScale ?? 1.7 };
   }
 
   /** Spec for a hand-placed character (landmarks, gags) with explicit traits; still gets a unique seed. */
@@ -93,10 +114,18 @@ export class CrowdDirector {
 export function renderCharacter(spec: CharSpec): { canvas: HTMLCanvasElement; ax: number; ay: number } {
   const ch = buildCharacter(spec.seed, spec.pose, spec.mode, {
     archetype: spec.archetype, top: spec.top, trousers: spec.trousers, hairKey: spec.hairKey, camo: spec.camo,
-    noShadow: true, noChair: true, ink: spec.ink,
+    noShadow: true, noChair: true, ink: spec.ink, skin: spec.skin, overlay: spec.overlay,
   });
   const scale = CHAR_SCALE * spec.scale;
   const canvas = renderSvgCanvas(ch.svg, CHAR_VIEWBOX, scale, spec.flip);
+  if (spec.submerge && spec.submerge > 0) {
+    const ctx = canvas.getContext('2d')!, ay = -CHAR_VIEWBOX.y * scale, cut = ay - 300 * scale * Math.min(0.65, spec.submerge) * 0.98;
+    ctx.clearRect(0, cut, canvas.width, canvas.height - cut);
+    ctx.strokeStyle = '#26201E'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.fillStyle = 'rgba(140,200,220,0.35)';
+    const cx = canvas.width / 2, w = 34 * spec.scale;
+    ctx.beginPath(); ctx.ellipse(cx, cut, w, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1.25; ctx.beginPath(); ctx.ellipse(cx, cut + 2, w + 10, 8, 0, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
   return { canvas, ax: (spec.flip ? (CHAR_VIEWBOX.x + CHAR_VIEWBOX.w) : -CHAR_VIEWBOX.x) * scale, ay: -CHAR_VIEWBOX.y * scale };
 }
 

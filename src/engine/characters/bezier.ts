@@ -205,7 +205,8 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   // modular accessories (eyewear / facial hair / headwear), overridable, otherwise weighted
   const eyewear = opts.eyewear || (() => { const x = r(); return arch === 'child' ? (x < 0.08 ? 'round' : 'none') : x < 0.14 ? 'round' : x < 0.21 ? 'thick' : x < 0.26 ? 'sun' : 'none'; })();
   const facial = opts.facial || (() => { const x = r(); const k = arch === 'elderly' ? 2 : 1; return arch === 'child' ? 'none' : x < 0.06 * k ? 'beard' : x < 0.11 * k ? 'moustache' : x < 0.15 * k ? 'goatee' : 'none'; })();
-  const headwear = opts.headwear || (() => { const x = r(); return arch === 'child' ? (x < 0.1 ? 'cap' : 'none') : x < 0.045 ? 'beanie' : x < 0.095 ? 'cap' : x < 0.125 ? 'scarf' : 'none'; })();
+  const overlay = opts.overlay || 'none';
+  const headwear = overlay==='hardHat' ? 'hard' : (overlay==='glassHelmet'||overlay==='snorkel') ? 'none' : opts.headwear || (() => { const x = r(); return arch === 'child' ? (x < 0.1 ? 'cap' : 'none') : x < 0.045 ? 'beanie' : x < 0.095 ? 'cap' : x < 0.125 ? 'scarf' : 'none'; })();
   const pattern = r() < 0.3 ? (r() < 0.5 ? 'stripes' : 'checks') : null;
   const isDress = garment === 'dress';
 
@@ -345,6 +346,7 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   if (pose.crossed) out.push(arm({ sh: J.farSh, el: J.farEl, wr: J.farWr }));
   if (pose.holdCup) { const w = J.nearWr; out.push(path(`M${f(w[0] - 7)} ${f(w[1] - 4)} L${f(w[0] - 5)} ${f(w[1] + 14)} C${f(w[0] - 3)} ${f(w[1] + 18)} ${f(w[0] + 5)} ${f(w[1] + 18)} ${f(w[0] + 7)} ${f(w[1] + 14)} L${f(w[0] + 9)} ${f(w[1] - 4)} Z`, '#FBF8EF')); out.push(line(`M${f(w[0] - 4)} ${f(w[1] - 22)} C${f(w[0] - 9)} ${f(w[1] - 28)} ${f(w[0])} ${f(w[1] - 30)} ${f(w[0] - 3)} ${f(w[1] - 38)}`)); out.push(drawHand(w, J.nearEl, skin)); }
   if (arch === 'elderly' && [0, 6, 7, 8, 9].includes(poseIdx) && !pose.seated) { const w = J.nearWr; out.push(`<path d="M${f(w[0])} ${f(w[1] + 6)} L${f(w[0] + 5)} -2" stroke="${INK}" stroke-width="${f(SW * 1.8 + 3)}" stroke-linecap="round" fill="none"/><path d="M${f(w[0])} ${f(w[1] + 6)} L${f(w[0] + 5)} -2" stroke="#8A6A44" stroke-width="3" stroke-linecap="round" fill="none"/>`); }
+  if (overlay === 'poncho') { const px=S[0], py=S[1]; out.push(path(smooth([[px-30,py-6],[px,py-14],[px+30,py-6],[px+40,py+78],[px+10,py+92],[px-24,py+90],[px-42,py+76]], true, 0.4), '#F2C230', SW) + line(`M${f(px-8)} ${f(py-12)} L${f(px-2)} ${f(py+84)}`)); }
   if (backpackSvg) out.push(backpackSvg); // back view: backpack drawn AFTER torso and arms so sleeves never cover its top
   if (pose.box) out.push(path(smooth([[22, -138], [76, -142], [80, -88], [24, -84]], true, 0.5), '#C99B5E', SW) + line('M28 -124 C45 -122 62 -124 76 -126') + line('M50 -141 C50 -120 51 -104 50 -87'));
 
@@ -425,6 +427,7 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
     const hat = pick(rng(seed + 11), ['#C45D3E', '#3E5C8A', '#2F4B6E', '#8DA37B', '#6F7A3E', '#E0A93B', '#3B3F4A']);
     const hp = (arr) => smooth(arr.map(([x, y]) => [HX(x), HY(y)]), true);
     const lowY = headMode === 'B' ? 0.3 : 0;
+    if (headwear === 'hard') { out.push(path(hp([[-.58,.26+lowY],[-.54,-.02],[-.3,-.17],[.1,-.19],[.42,-.1],[.58,.12],[.6,.26+lowY],[0,.2]]), '#F2C230')); out.push(line(`M${f(HX(-.02))} ${f(HY(-.18))} L${f(HX(.02))} ${f(HY(.2))}`)); }
     if (headwear === 'beanie') { out.push(path(hp([[-.55,.34+lowY],[-.55,.12],[-.36,-.06],[0,-.16],[.36,-.06],[.55,.12],[.55,.34+lowY],[.3,.30],[0,.28],[-.3,.30]]), hat)); out.push(path(hp([[-.56,.27+lowY],[.56,.27+lowY],[.58,.4+lowY],[-.58,.4+lowY]]), dark(hat, 0.85), SWI)); }
     if (headwear === 'cap') { out.push(path(hp([[-.53,.3+lowY],[-.5,.05],[-.3,-.09],[.1,-.11],[.42,-.03],[.54,.18],[.52,.32+lowY],[0,.26],[-.3,.3]]), hat)); if (headMode !== 'B') out.push(path(hp([[.28,.25],[.74,.29],[.8,.36],[.3,.36]]), dark(hat, 0.8), SWI)); }
     if (headwear === 'scarf') { out.push(path(hp([[-.55,.42+lowY],[-.54,.1],[-.34,-.05],[0,-.1],[.34,-.05],[.54,.1],[.55,.42+lowY],[.3,.28],[0,.2],[-.3,.28]]), hat)); out.push(path(hp([[-.58,.5],[-.7,.56],[-.64,.7],[-.52,.58]]), dark(hat, 0.85), SWI)); out.push(line(`M${f(HX(-.3))} ${f(HY(.02))} C${f(HX(-.1))} ${f(HY(.12))} ${f(HX(.2))} ${f(HY(.12))} ${f(HX(.4))} ${f(HY(.02))}`)); }
@@ -435,6 +438,8 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
     if (eyewear === 'thick') { for (const x of ex) out.push(`<path d="M${f(x - 8)} ${f(eyeY - 4)} C${f(x - 4)} ${f(eyeY - 6)} ${f(x + 4)} ${f(eyeY - 6)} ${f(x + 8)} ${f(eyeY - 4)} L${f(x + 8)} ${f(eyeY + 3)} C${f(x + 4)} ${f(eyeY + 6)} ${f(x - 4)} ${f(eyeY + 6)} ${f(x - 8)} ${f(eyeY + 3)} Z" fill="#FFFFFF" fill-opacity=".35" stroke="${INK}" stroke-width="${f(SWI * 2.1)}" stroke-linejoin="round"/>`); if (!single) out.push(path(`M${f(ex[0] + 8)} ${f(eyeY - 1)} L${f(ex[1] - 8)} ${f(eyeY - 1)}`, 'none', SWI * 1.6)); }
     if (eyewear === 'sun') { for (const x of ex) out.push(`<path d="M${f(x - 8)} ${f(eyeY - 5)} C${f(x - 3)} ${f(eyeY - 7)} ${f(x + 3)} ${f(eyeY - 7)} ${f(x + 8)} ${f(eyeY - 5)} C${f(x + 9)} ${f(eyeY + 3)} ${f(x + 3)} ${f(eyeY + 7)} ${f(x)} ${f(eyeY + 6)} C${f(x - 3)} ${f(eyeY + 7)} ${f(x - 9)} ${f(eyeY + 3)} ${f(x - 8)} ${f(eyeY - 5)} Z" fill="#2b2b30" stroke="${INK}" stroke-width="${f(SWI)}" stroke-linejoin="round"/>`); if (!single) out.push(line(`M${f(ex[0] + 8)} ${f(eyeY - 3)} L${f(ex[1] - 8)} ${f(eyeY - 3)}`)); }
   }
+  if (overlay === 'snorkel' && headMode !== 'B') { const x0=HX(headMode==='F'?dFace+.3:.36), y0=HY(.62); out.push(path(smooth([[x0-12,y0-3],[x0+12,y0-3],[x0+12,y0+9],[x0-12,y0+9]],true,0.3),'#3E5C8A',SWI)); out.push(line(`M${f(x0+12)} ${f(y0)} C${f(x0+30)} ${f(y0-20)} ${f(x0+30)} ${f(y0-60)} ${f(x0+24)} ${f(y0-86)}`)); }
+  if (overlay === 'glassHelmet') { const cx=HX(headMode==='F'?dFace:0.3), cy=HY(.45), R=Wh*0.78; out.push(`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(R)}" ry="${f(R*1.02)}" fill="#BFE3F2" fill-opacity="0.28" stroke="${INK}" stroke-width="${SW}"/><path d="M${f(cx-R*.6)} ${f(cy-R*.4)} Q${f(cx-R*.35)} ${f(cy-R*.8)} ${f(cx)} ${f(cy-R*.85)}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`); }
   out.push('</g>');
   const wrap = arch === 'child' ? 'scale(0.64 0.64)' : arch === 'tall_lanky' ? 'scale(0.97 1.15)' : '';
   return { svg: `<defs>${defs.join('')}</defs>${wrap ? `<g transform="${wrap}">${out.join('')}</g>` : out.join('')}`, label: `${pose.name} · ${headMode === 'F' ? '3/4' : headMode === 'P' ? 'profile' : 'back'} · ${headKey}/${hairKey}` };

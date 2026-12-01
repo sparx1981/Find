@@ -99,3 +99,26 @@ export function densityPass(ctx: PaintCtx, wall = 180) {
     }
   }
 }
+
+/**
+ * Hard gate (run after densityPass): any walkable sector still under the minimum - side rooms, counters, corners -
+ * receives a biome micro-story cluster, then single characters, with relaxed margins. Returns sectors that could not be filled.
+ */
+export function densityGate(ctx: PaintCtx, templates: StoryTemplate[] = [], wall = 30): number {
+  const { r, H } = ctx, sec = style.density.sector;
+  let short = 0;
+  for (let sy = 340; sy < H; sy += sec) for (let sx = 0; sx < ctx.W; sx += sec) {
+    const cx = sx + sec / 2, cy = sy + sec / 2, q = unproject(cx, cy);
+    if (q.u < wall || q.v < wall || !ctx.free(q.u, q.v)) continue;
+    const count = () => ctx.census.filter((p) => p.x >= sx && p.x < sx + sec && p.y >= sy && p.y < sy + sec).length;
+    for (let guard = 0; count() < style.density.minPerSector && guard < 60; guard++) {
+      const x = sx + 14 + r() * (sec - 28), y = sy + 14 + r() * (sec - 28), w = unproject(x, y);
+      if (!ctx.free(w.u, w.v) || !ctx.clear(x, y - 50, 40)) continue;
+      if (templates.length && guard % 3 === 0) story(ctx, templates[Math.floor(r() * templates.length)], w.u, w.v);
+      else ctx.crowdChar(x, y, { poses: ['stand', 'gesture', 'phone', 'carry', 'lean'] });
+    }
+    if (count() < style.density.minPerSector) short++;
+  }
+  if (import.meta.env.DEV && short) console.warn(`[density] ${short} sectors below minimum`);
+  return short;
+}

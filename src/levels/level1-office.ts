@@ -555,6 +555,8 @@ const officeVisuals: LiveVisuals = {
 export function officeBlueprint(): SceneBlueprint {
   return {
     id: 'office',
+    environmentMode: 'walled',
+    camouflageCount: 0,
     style: { ...DEFAULT_STYLE },
     world: { width: 4096, height: 2732 },
     shadowTint(x, y) {
@@ -581,7 +583,7 @@ export function officeBlueprint(): SceneBlueprint {
     landmarks: LANDMARKS.map((rect, i) => ({ id: ['stapler', 'cake', 'tree', 'cooler', 'filing-tower', 'video-wall'][i], rect, paint: i === 0 ? (ctx: PaintCtx) => landmarkItems(sinkOf(ctx), ctx.r) : () => {} })),
     props: [paintProps],
     crowd: {
-      archetypes: { average: 6, stocky: 2, tall_lanky: 1.5, elderly: 1, child: 0.35 },
+      archetypeWeights: { average: 6, stocky: 2, tall_lanky: 1.5, elderly: 1, child: 0.35 },
       wardrobe: { tops: TOPS, trousers: TROUSERS },
       heldProps: ['coffee', 'phone', 'carry'],
       camouflage: { rate: 0.05, colours: ['white', 'red', 'yellow'] },

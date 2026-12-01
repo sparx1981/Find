@@ -1,20 +1,14 @@
 import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import type { Viewport } from 'pixi-viewport';
 import type { LevelSchema, Target } from '../types/level';
-import type { PaintCtx, Pt, Rect, SceneBlueprint } from '../levels/schema';
+import type { SceneBlueprint } from '../levels/schema';
 import { label, seeded, setShadowTint } from './common';
 import { applyStyle, DEFAULT_STYLE } from './style';
-import { CrowdDirector, type CharSpec } from './characters/director';
-import { makeCharSprite, makeShadow } from './characters/live';
-import { bakeTiles } from './bake';
-import { clusters, densityPass, queue, ring, scatter, stories, walkers } from './crowd';
-import { depth, unproject } from './iso';
-import { drawFloorZones, drawWalkway, drawWalls, splinePoints } from './zones';
+import { renderWorld } from './worldRenderer';
 
 const MASCOT_URL = `${import.meta.env.BASE_URL}assets/mascots/mascot-a-winged-word.svg`;
 
 interface Fx { t: number; dur: number; step: (p: number) => void; done?: () => void }
-interface SceneItem { k: number; draw?: (g: Graphics) => void; char?: { spec: CharSpec; x: number; y: number } }
 
 export interface GameScene {
   destroy: () => void;
@@ -29,8 +23,6 @@ export interface GameScene {
 }
 
 const hex = (s: string | undefined, fallback = 0xffffff) => (s ? parseInt(s.replace('#', ''), 16) : fallback);
-const insideRect = (u: number, v: number, r: Rect, pad = 0) => u > r.u0 - pad && u < r.u1 + pad && v > r.v0 - pad && v < r.v1 + pad;
-const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
 
 /**
  * Assemble a level from its SceneBlueprint, bake the entire static world (floor, walls, furniture and every unique,
@@ -48,78 +40,8 @@ export async function buildScene(app: Application, world: Container, viewport: V
   applyStyle({ ...DEFAULT_STYLE, ...bp.style });
   setShadowTint(bp.shadowTint);
 
-  // ---------- static pipeline ----------
-  const tBuild = performance.now();
-  const staticRoot = new Container();
-  const backdrop = new Container(), ground = new Container(), overlay = new Container();
-  const charTextures: Texture[] = [];
-  const items: SceneItem[] = [], census: Pt[] = [], blocked: Rect[] = [], lates: (() => void)[] = [];
-  const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
-  const director = new CrowdDirector(bp.crowd, r);
-  const ctx: PaintCtx = {
-    W, H, r, backdrop, ground, overlay, director, census, blocked,
-    free: (u, v) => !blocked.some((b) => insideRect(u, v, b, 30)),
-    nearWalkway: (x, y, d) => !!spline && spline.some((q) => Math.hypot(q.x - x, q.y - y) < d),
-    clear,
-    prop: (k, draw) => { items.push({ k, draw }); },
-    char: (x, y, spec, k) => { const q = unproject(x, y); items.push({ k: k ?? depth(q.u, q.v), char: { spec, x, y } }); census.push({ x, y }); },
-    crowdChar: (x, y, want, k) => ctx.char(x, y, director.next(x, y, want), k),
-    miniChar: (parent, x, y, scale, want) => { parent.addChild(makeCharSprite(director.next(x, y, { ...want, scale }), x, y)); },
-    late: (fn) => { lates.push(fn); },
-  };
-
-  if (bp.legacy) {
-    staticRoot.addChild(ground);
-    bp.legacy.drawBase({ world: ground, W, H, r, level, clear });
-  } else {
-    const floorG = new Graphics();
-    ground.addChild(floorG);
-    bp.backdrop?.(ctx);
-    drawFloorZones(floorG, bp.floorZones, bp.floorOrigin ?? 60, W, H, r);
-    if (bp.walls) drawWalls(floorG, bp.walls);
-    if (bp.walkwaySpline) drawWalkway(floorG, bp.walkwaySpline, r);
-    bp.decor?.(ctx);
-    for (const l of bp.landmarks) blocked.push({ u0: l.rect.u0 - 20, v0: l.rect.v0 - 20, u1: l.rect.u1 + 20, v1: l.rect.v1 + 20 });
-    for (const l of bp.landmarks) l.paint(ctx);
-    for (const p of bp.props) p(ctx);
-    for (const rg of bp.rings) ring(ctx, rg);
-    for (const q of bp.queues) queue(ctx, q);
-    if (bp.walkwaySpline) walkers(ctx, bp.walkwaySpline);
-    stories(ctx, bp.microStories, bp.microStoryCount);
-    clusters(ctx, bp.clusters.count, bp.clusters.per);
-    scatter(ctx, bp.strays);
-    densityPass(ctx);
-    bp.foreground?.(ctx);
-
-    // y-sort and materialise: props draw into Graphics runs; every character is its OWN uniquely generated sprite
-    items.sort((a, b) => a.k - b.k);
-    const sorted = new Container();
-    let run = new Graphics();
-    sorted.addChild(run);
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      if (it.draw) it.draw(run);
-      else if (it.char) {
-        const { spec, x, y } = it.char;
-        const cs = makeCharSprite(spec, x, y);
-        charTextures.push(cs.texture);
-        sorted.addChild(makeShadow(x, y, spec.scale), cs);
-        run = new Graphics();
-        sorted.addChild(run);
-      }
-      if (i % 60 === 0) { onProgress?.(i / items.length); await nextTick(); }
-    }
-    staticRoot.addChild(backdrop, ground, sorted, overlay);
-    for (const fn of lates) fn();
-  }
-  if (import.meta.env.DEV) console.info(`[scene] assembled ${items.filter((i) => i.char).length} unique characters + ${items.filter((i) => i.draw).length} props in ${Math.round(performance.now() - tBuild)}ms`);
-
-  // bake the whole static world into 12 mipmapped tiles, then free every per-character texture
-  const tiles = bakeTiles(app, staticRoot, W, H);
+  const { tiles } = await renderWorld(app, level, bp, { r, clear, onProgress });
   world.addChild(tiles);
-  staticRoot.destroy({ children: true }); // keep shared textures (shadow) alive
-  for (const t of charTextures) t.destroy(true); // free every unique character texture; only the baked tiles remain
-  if (import.meta.env.DEV) console.info(`[scene] baked ${tiles.children.length} tiles in ${Math.round(performance.now() - tBuild)}ms total`);
   void label;
 
   // ---------- mascot, hidden behind the theme's occluder ----------
