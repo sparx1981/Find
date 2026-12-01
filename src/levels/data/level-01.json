@@ -12,10 +12,6 @@
       "kind": "base"
     },
     {
-      "id": "ambient-smoke",
-      "kind": "ambient"
-    },
-    {
       "id": "ambient-screens",
       "kind": "ambient"
     },

@@ -270,15 +270,14 @@ function camouflageItems(c: PaintCtx, items: Sink, free: (u: number, v: number) 
   while (placed < count && guard++ < count * 80) {
     const x = 80 + r() * (W - 160), y = 420 + r() * (H - 460), q = unproject(x, y);
     if (q.u < WALL + 80 || q.v < WALL + 80 || !free(q.u, q.v) || !c.clear(x, y, 70)) continue;
-    const k = placed % 3, air = k === 0 && placed % 2 === 0 ? 50 + r() * 70 : 0, u = q.u, v = q.v, sc = 0.8 + r() * 0.5;
-    items.push({ k: depth(u, v) + (air ? 3 : 0), draw: (g) => {
-      const f = P(u, v, air);
-      if (k === 0) { // folded white paper airplane (wing silhouette)
-        if (air) shadowOval(g, f.x + 6, f.y + air + 4, 26 * sc);
-        g.poly([f.x - 40 * sc, f.y + 4, f.x + 40 * sc, f.y - 8, f.x - 8 * sc, f.y + 20 * sc]).fill(0xffffff).stroke(stroke);
-        g.poly([f.x - 8 * sc, f.y + 20 * sc, f.x + 40 * sc, f.y - 8, f.x - 6 * sc, f.y - 4 * sc]).fill(0xe5e7eb).stroke(stroke);
-        inkLine(g, f.x - 40 * sc, f.y + 4, f.x - 6 * sc, f.y - 4 * sc); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' });
-        g.poly([f.x - 40 * sc, f.y + 4, f.x - 46 * sc, f.y - 8 * sc, f.x - 30 * sc, f.y]).fill(0xdc2626).stroke({ width: INNER + 0.5, color: INK, join: 'round' });
+    const k = placed % 3, u = q.u, v = q.v, sc = 0.8 + r() * 0.5;
+    items.push({ k: depth(u, v), draw: (g) => {
+      const f = P(u, v);
+      if (k === 0) { // scattered office forms, flat on the floor
+        g.poly([f.x - 23 * sc,f.y - 7, f.x + 14 * sc,f.y - 13, f.x + 25 * sc,f.y + 3, f.x - 12 * sc,f.y + 10])
+          .fill(0xf7f0dd).stroke(stroke);
+        g.moveTo(f.x - 10 * sc,f.y - 4).lineTo(f.x + 12 * sc,f.y - 7)
+          .moveTo(f.x - 7 * sc,f.y + 1).lineTo(f.x + 15 * sc,f.y - 2).stroke({ width: INNER, color: INK, alpha: 0.55 });
       } else if (k === 1) { // red / white mug
         shadowOval(g, f.x, f.y + 6, 22 * sc);
         g.roundRect(f.x - 16 * sc, f.y - 30 * sc, 32 * sc, 34 * sc, 6).fill(placed % 2 ? 0xdc2626 : 0xffffff).stroke(stroke);
@@ -498,22 +497,11 @@ const officeVisuals: LiveVisuals = {
   },
 
   drawOccluder(g, x, y) {
-    const px = x + 43, rim = y + 6, scale = 0.75, floorY = rim + 70 * scale;
+    const px = x + 44, scale = 0.66, floorY = y + 50, rim = floorY - 70 * scale;
     g.ellipse(px + 4, floorY - 1, 28, 7).fill({ color: 0x59432d, alpha: 0.28 });
     drawPlant(g, px, rim, scale);
   },
 
-  ambient(c) {
-    const { r, fxLayer } = c;
-    const smoke: { g: Graphics; life: number }[] = [];
-    let smokeT = 0;
-    const sp = P(1295, 140, 175);
-    return (dt) => {
-      smokeT += dt;
-      if (smokeT > 0.2) { smokeT = 0; const g = new Graphics().circle(0, 0, 14 + r() * 10).fill({ color: 0xcbd5e1, alpha: 0.7 }).stroke({ width: INNER, color: INK, alpha: 0.5 }); g.position.set(sp.x + (r() - 0.5) * 24, sp.y); fxLayer.addChild(g); smoke.push({ g, life: 0 }); }
-      for (let i = smoke.length - 1; i >= 0; i--) { const s = smoke[i]; s.life += dt; s.g.y -= 55 * dt; s.g.x += Math.sin(s.life * 3) * 0.6; s.g.alpha = Math.max(0, 0.9 - s.life * 0.5); s.g.scale.set(1 + s.life * 0.8); if (s.life > 1.8) { s.g.destroy(); smoke.splice(i, 1); } }
-    };
-  },
 };
 
 export function officeBlueprint(): SceneBlueprint {
@@ -581,7 +569,7 @@ export function officeBlueprint(): SceneBlueprint {
       for (const [txt, x, y, col] of [['SYNERGY ZONE', 900, 336, 0xfde68a], ['Q4 PANIC', 1740, 306, 0xfecaca], ['BRING YOUR OWN STAPLER', 3000, 346, 0xbbf7d0], ['WE ARE A FAMILY (LEGALLY)', 3500, 300, 0xbfdbfe]] as const) banner(dummy, ctx.overlay, txt, x, y, col);
     },
     targetPlacement: {
-      primary: { u: 425, v: 1425, z: 92 },
+      primary: { u: 2070, v: 2690, z: 84 },
       bonus: { 'bird-commuter': { u: 900, v: 2850 }, 'bird-robin': { u: 3000, v: 1450 }, 'bird-comic': { u: 1500, v: 1700, z: 50 } },
       decoys: { coffee: { u: 900, v: 150, z: 150 }, 'laptop-guy': { u: 1900, v: 1900, z: 60 }, printer: { u: 2200, v: 900, z: 60 }, tv: { u: 1950, v: 60, z: 290 } },
     },
