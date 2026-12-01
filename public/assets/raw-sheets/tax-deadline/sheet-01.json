@@ -1,0 +1,32 @@
+[
+  {
+    "mode": "F",
+    "pose": "carry",
+    "expression": "stressed"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "F",
+    "pose": "phone",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "expression": "detached"
+  },
+  {
+    "mode": "B",
+    "pose": "carry",
+    "expression": "stressed"
+  },
+  {
+    "mode": "P",
+    "pose": "stand",
+    "expression": "detached"
+  }
+]

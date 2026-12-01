@@ -18,7 +18,7 @@ export const campaignLevels = VENUES.map<LevelSchema>(venue => ({
   theme: venue.key,
   name: venue.name,
   blurb: venue.blurb,
-  world,
+  world: venue.smallCast ? { width: 3200, height: 2050 } : world,
   previewFocus: venue.preview,
   parSeconds: 95 + (venue.slot % 5) * 5,
   layers: [{ id: 'base', kind: 'base' }],
@@ -49,7 +49,7 @@ function floors(venue: CampaignVenue): FloorZone[] {
       accent: shade(local,1.53),
     };
   });
-  return [...zones, {tile: venue.open ? 'tufts' : 'checker', colors: [base,light], tileSize: 90}];
+  return [...zones, {tile: venue.open ? 'tufts' : venue.smallCast ? 'plain' : 'checker', colors: [base,light], tileSize: 90}];
 }
 
 function paintBackdrop(ctx: PaintCtx, venue: CampaignVenue) {
@@ -112,6 +112,13 @@ function furniture(ctx: PaintCtx, venue: CampaignVenue) {
     const u0 = u - width*scale/2, v0 = v - length*scale/2;
     const w = width*scale, d = length*scale;
     const color = index % 3 === 0 ? accent : index % 3 === 1 ? shade(accent,1.13) : shade(second,0.83);
+    if (!caption) {
+      ctx.fixture({u0,v0,u1:u0+w,v1:v0+d},g => {
+        shadowOval(g,x,y+16,w*0.62);
+        paintFixture(g,kind,u0,v0,scale,color,second);
+      });
+      continue;
+    }
     const signWidth = Math.min(w-10, Math.max(125,caption.length*14));
     const signStart = u - signWidth/2, signEnd = u + signWidth/2;
     const z = height*scale+47, signFace = v0+d-13;
@@ -126,6 +133,17 @@ function furniture(ctx: PaintCtx, venue: CampaignVenue) {
     });
     wallLabel(ctx.overlay,caption,'A',signFace,signStart,signEnd,z,16,warmInk);
   }
+  // Give alternate hiding spots the same scenery whether or not a bird uses them.
+  for (const [i,[x,y]] of (venue.alternateSpots ?? []).entries()) {
+    const kind = venue.smallCast ? 'playroom' : venue.open ? 'barrier' : 'moving-crates';
+    const [w,d] = fixtureDimensions[kind];
+    const scale = 0.27;
+    for (const direction of [i % 2 ? -1 : 1, i % 2 ? 1 : -1]) {
+      const p = unproject(x + direction * 71, y + 34);
+      const shape = { u0:p.u-w*scale/2,v0:p.v-d*scale/2,u1:p.u+w*scale/2,v1:p.v+d*scale/2 };
+      if (ctx.floorProp(shape,g => paintFixture(g,kind,shape.u0,shape.v0,scale,accent,second))) break;
+    }
+  }
   // Each room repeats a few useful objects from its own venue family around the perimeter.
   const sideKind = venue.fixtures[venue.fixtures.length-1][0];
   const [w,d] = fixtureDimensions[sideKind];
@@ -133,10 +151,10 @@ function furniture(ctx: PaintCtx, venue: CampaignVenue) {
     const {u,v} = unproject(x,y);
     const scale = 0.58+angle*0.035;
     const shape = {u0:u-w*scale/2,v0:v-d*scale/2,u1:u+w*scale/2,v1:v+d*scale/2};
-    if (ctx.clear(x,y-30,95)) ctx.floorProp(shape,g => paintFixture(g,sideKind,shape.u0,shape.v0,scale,accent,second));
+    if (!venue.smallCast && ctx.clear(x,y-30,95)) ctx.floorProp(shape,g => paintFixture(g,sideKind,shape.u0,shape.v0,scale,accent,second));
   }
   // Portable equipment, low bags, sample boxes and bins follow the scene's palette.
-  for(let placed=0, attempt=0;placed<84&&attempt<780;attempt++) {
+  for(let placed=0, attempt=0;!venue.smallCast&&placed<84&&attempt<780;attempt++) {
     const x=110+ctx.r()*(ctx.W-220),y=460+ctx.r()*(ctx.H-545);
     if(!ctx.clear(x,y-36,87) || ctx.nearWalkway(x,y,100)) continue;
     const q=unproject(x,y);
@@ -198,13 +216,18 @@ function vignettes(ctx: PaintCtx, venue: CampaignVenue) {
     const { u,v } = unproject(x,y);
     const rack = {u0:u-45,v0:v-34,u1:u+45,v1:v+34};
     ctx.fixture(rack,g => {
-      isoBox(g,rack.u0,rack.v0,90,68,66,lit(venue.palette[3]));
+      if (venue.smallCast) {
+        for (const u of [rack.u0+6,rack.u1-15]) for (const v of [rack.v0+4,rack.v1-13]) {
+          isoBox(g,u,v,9,9,58,lit(venue.palette[3]));
+        }
+        isoBox(g,rack.u0,rack.v0,90,68,8,lit(0xad825b),58);
+      } else isoBox(g,rack.u0,rack.v0,90,68,66,lit(venue.palette[3]));
       const top = P(u,v,65);
       drawJoke(g,top.x,top.y-5,object);
     });
     ctx.crowdChar(x-110,y-15,{ poses:['gesture'],modes:['F','P'],archetype:'average', expression:'surprised', gaze:'down', flip:true });
-    ctx.crowdChar(x+112,y+18,{ poses:['lean','stand'],modes:['F','P'],archetype:'average', expression:'amused', gaze:'back', flip:false });
-    if (i!==1) ctx.crowdChar(x+132,y-56,{ poses:['stand'],modes:['B','P'],archetype:'elderly', expression:'focused', gaze:'down' });
+    ctx.crowdChar(x+112,y+18,{ poses:['lean','stand'],modes:['F','P'],archetype:'average', expression:venue.smallCast ? 'detached' : 'amused', gaze:'back', flip:false });
+    if (!venue.smallCast && i!==1) ctx.crowdChar(x+132,y-56,{ poses:['stand'],modes:['B','P'],archetype:'elderly', expression:'focused', gaze:'down' });
     const caption = unproject(x,y+39);
     const text = label(punchline,x,y+43,14,warmInk,ctx.overlay);
     text.style.stroke = {color:cream,width:5};
@@ -215,6 +238,7 @@ function vignettes(ctx: PaintCtx, venue: CampaignVenue) {
 
 export function campaignBlueprint(venue: CampaignVenue): SceneBlueprint {
   const [,light,wall,accent,second] = venue.palette;
+  const dimensions = venue.smallCast ? { width:3200,height:2050 } : world;
   const targetPlacement = venue.targets.map(([x,y]) => unproject(x,y));
   const [targetX, targetY] = venue.targets[0];
   const hidingProp = unproject(targetX-21,targetY+25);
@@ -222,7 +246,7 @@ export function campaignBlueprint(venue: CampaignVenue): SceneBlueprint {
   const right = venue.slot%2===0;
   return {
     id:venue.key, biome:venue.key, environmentMode:venue.open?'open':'walled',
-    style:{}, world, walkablePolygon:floorBoundary(world.width,world.height,venue.open?undefined:60),
+    style:{}, world:dimensions, walkablePolygon:floorBoundary(dimensions.width,dimensions.height,venue.open?undefined:60),
     shadowTint:(x,y) => (x+y*0.5)>2500 ? light : venue.palette[0],
     targetTint: venue.slot%3===0 ? 0xe9f2ed : venue.slot%3===1 ? 0xfff2e0 : 0xf4eaf3,
     backdrop:ctx=>paintBackdrop(ctx,venue), decor:ctx=>trimRooms(ctx,venue), floorZones:floors(venue),
@@ -230,12 +254,24 @@ export function campaignBlueprint(venue: CampaignVenue): SceneBlueprint {
       plane,at:60,from:60,to:4150,height:390,face:wall,trim:accent,
       wainscot:{color:shade(accent,0.93),height:105},cap:true,
     })),
-    walkwaySpline:{
+    walkwaySpline:venue.smallCast ? undefined : {
       points:[{x:right?290:3750,y:2280},{x:1550+bow,y:1970},{x:2750-bow,y:950},{x:right?3450:550,y:1140}],
       walkers:82,decoration:venue.open?'footprints':'arrows',arrowColors:[cream,second],clearance:100,
     },
-    densityWall:64, landmarks:[], props:[ctx=>furniture(ctx,venue),ctx=>vignettes(ctx,venue)],
-    crowdConfig:{archetypeWeights:{average:6,stocky:2,tall_lanky:1,elderly:1},
+    densityWall:64, landmarks:[], props:[ctx=>furniture(ctx,venue),ctx=>{
+      vignettes(ctx,venue);
+      if (venue.smallCast) {
+        for (const [i,[x,y]] of [[1500,1190],[2210,1430],[2660,1455],[1750,1890]].entries()) {
+          ctx.crowdChar(x,y,{archetype:i===3 ? 'elderly' : 'child',poses:[i%2 ? 'gesture' : 'carry'],
+            modes:i%2 ? ['F','P'] : ['B','P'], expression:i===3 ? 'detached' : 'surprised',flip:i%2===0});
+        }
+      }
+    }],
+    camouflageCount: venue.smallCast ? 12 : undefined,
+    crowdIntensity: venue.smallCast ? 0 : venue.crowdIntensity,
+    crowdConfig:{minPerSector: venue.smallCast ? 0 : venue.slot >= 21 ? 1 : undefined,
+      maxCharacters: venue.smallCast ? 12 : venue.slot >= 21 ? 245 : undefined,
+      archetypeWeights:{average:6,stocky:2,tall_lanky:1,elderly:1},
       heldProps:venue.key==='brunch'||venue.key==='rail'?['coffee','phone']:['carry','phone'],
       facing:{F:0.5,B:0.33,P:0.17}},
     queues:venue.fixtures.slice(0,3).map(([,x,y],i)=>({
@@ -250,6 +286,7 @@ export function campaignBlueprint(venue: CampaignVenue): SceneBlueprint {
     targetPlacement:{
       primary:targetPlacement[0],
       bonus:Object.fromEntries(targetPlacement.slice(1).map((p,i)=>[venue.key+'-bird-'+(i+1),p])),
+      alternateSpots: venue.alternateSpots?.map(([x,y]) => unproject(x,y)),
       decoys:{},
     },
     bakedOccluder:{

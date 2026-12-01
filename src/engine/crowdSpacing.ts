@@ -1,8 +1,8 @@
 import type { Pt } from '../levels/schema';
 
-const GROUP_RADIUS = 96;
-const MAX_LOCAL_PEOPLE = 6;
-const MIN_SEPARATION = 42;
+const GROUP_RADIUS = 110;
+const MAX_LOCAL_PEOPLE = 4;
+const MIN_SEPARATION = 62;
 const STAGED_SEPARATION = 26;
 
 interface CrowdPoint extends Pt { neighbours: number }

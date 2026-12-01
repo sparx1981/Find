@@ -6,7 +6,7 @@ import RoastToast from './RoastToast';
 import VictoryModal, { starRating } from './VictoryModal';
 import { buildScene, type GameScene } from '../engine/scene';
 import { getBlueprint, resolveLevel } from '../levels';
-import { useGameStore } from '../store/useGameStore';
+import { radarUnlocked, useGameStore } from '../store/useGameStore';
 import { audio } from '../services/audio';
 import { haptics } from '../services/haptics';
 import { FALLBACK_ROASTS, WARM_ROASTS } from '../data/roasts';
@@ -23,7 +23,6 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
     const level = structuredClone(authoredLevel);
     const bp = getBlueprint(level);
     resolveLevel(level, bp);
-    (window as unknown as { __level?: LevelSchema }).__level = level;
     return { level, bp };
   }, [authoredLevel, round]);
   const [showResults, setShowResults] = useState(true);
@@ -31,9 +30,16 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
   // Quitting from pause / victory returns to the level select.
   useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') onExit(); }), [onExit]);
 
+  useEffect(() => {
+    const pauseWhenHidden = () => { if (document.hidden) useGameStore.getState().pause(); };
+    document.addEventListener('visibilitychange', pauseWhenHidden);
+    return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
+  }, []);
+
   const onReady = useCallback(async (world: Container, viewport: Parameters<typeof buildScene>[2], app: Parameters<typeof buildScene>[0]) => {
     const scene = await buildScene(app, world, viewport, level, bp);
     sceneRef.current = scene;
+    if (import.meta.env.DEV) (window as unknown as { __level?: LevelSchema }).__level = level;
     useGameStore.getState().startLevel(level.id);
     return () => { scene.destroy(); sceneRef.current = null; };
   }, [level, bp]);
@@ -93,7 +99,8 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
   const onRadar = () => {
     const st = useGameStore.getState();
     const scene = sceneRef.current;
-    if (st.status !== 'playing' || !scene || Date.now() < st.radarReadyAt) return;
+    const now = Date.now();
+    if (st.status !== 'playing' || !scene || !radarUnlocked(st, now) || now < st.radarReadyAt) return;
     // ~25% of the map on first use, narrowing by 40% (in area) each time.
     const areaFraction = Math.max(0.03, 0.25 * Math.pow(0.6, st.radarUses));
     const radius = Math.sqrt((areaFraction * level.world.width * level.world.height) / Math.PI);

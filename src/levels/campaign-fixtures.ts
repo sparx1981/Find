@@ -16,6 +16,9 @@ export const fixtureDimensions: Record<FixtureKind, readonly [number, number, nu
   art:[371,110,190], sculpture:[192,172,158], gym:[373,227,148], weights:[294,148,105],
   car:[310,168,111], trestle:[290,160,87], ink:[230,180,157], flash:[305,116,168],
   shuttle:[435,230,172], airlock:[226,196,198],
+  bunk:[255,162,156], playroom:[255,152,82], sofa:[235,133,100], 'kitchen-island':[263,146,96],
+  learner:[290,156,115], papers:[285,170,100], 'removal-van':[376,179,158],
+  'moving-crates':[216,164,93], ferry:[495,207,160], barrier:[250,88,81],
 };
 
 type Paint = (g: Graphics, accent: number, second: number) => void;
@@ -341,6 +344,100 @@ const painters: Record<FixtureKind, Paint> = {
       g.moveTo(-26,0).lineTo(26,0).stroke({...detail,width:4,color:b});
     });
     box(g,0,0,226,196,18,cream,181);
+  },
+  bunk(g,a,b) {
+    for (const u of [8,224]) for (const v of [8,129]) box(g,u,v,18,17,153,a);
+    for (const z of [35,108]) {
+      box(g,12,13,223,128,17,dark,z);
+      box(g,16,18,214,117,14,cream,z+17);
+      box(g,52,19,176,114,7,b,z+30);
+      box(g,20,41,45,66,9,cream,z+29);
+    }
+    for (const z of [23,48,73,98,123]) box(g,178,143,46,16,7,a,z);
+    for (const u of [176,220]) box(g,u,143,8,17,139,a);
+  },
+  playroom(g,a,b) {
+    cupboard(g,255,130,75,a,4);
+    for(const [u,v,z,c] of [[10,16,0,b],[55,63,0,cream],[119,22,0,0x986e61],[178,55,0,0xc19960],
+      [173,88,15,b],[54,111,22,0x71988d],[101,86,11,b]]) {
+      box(g,u,v,24,19,12,c,75+z);
+    }
+    tube(g,147,125,17,24,cream,75);
+    tube(g,147,125,14,3,b,99);
+  },
+  sofa(g,a,b) {
+    const fabric=shade(a,1.1);
+    for (const u of [12,200]) for (const v of [10,104]) box(g,u,v,15,16,13,dark);
+    box(g,9,8,216,115,28,a,12);
+    box(g,8,1,222,28,69,fabric,32);
+    for (const u of [10,84,157]) box(g,u,32,66,85,16,fabric,40);
+    for (const u of [0,213]) box(g,u,22,21,100,58,a,23);
+    for (const [u,c] of [[42,b],[151,cream]]) box(g,u,24,43,34,25,c,59);
+    box(g,111,98,47,27,4,b,56);
+  },
+  'kitchen-island'(g,a,b) {
+    cupboard(g,263,142,83,a,4);
+    box(g,0,0,263,146,7,cream,83);
+    for(const [u,v] of [[46,70],[180,45],[207,104]]) {
+      crockery(g,u,v,91,b);
+      tube(g,u+5,v-22,8,13,a,90);
+    }
+    box(g,74,65,54,40,20,b,90);
+    tube(g,101,82,14,3,cream,110);
+  },
+  learner(g,a,b) {
+    painters.car(g,a,b);
+    box(g,124,64,42,17,15,cream,118);
+    face(g,140,81,128,()=>g.moveTo(-6,-5).lineTo(-6,5).lineTo(6,5).stroke({...detail,width:3,color:scarlet}));
+    box(g,70,139,49,5,19,cream,24);
+    face(g,93,144,33,()=>g.moveTo(-6,-5).lineTo(-6,5).lineTo(6,5).stroke({...detail,width:3,color:scarlet}));
+  },
+  papers(g,a,b) {
+    table(g,285,170,81,a);
+    screen(g,186,38,66,48,81,glass);
+    for (const [i,u] of [17,85,142,211].entries()) {
+      for(let k=0;k<3+i;k++) box(g,u+k%2*5,100-k%3*7,43,31,3,k%4===0?b:cream,81+k*4);
+    }
+    tube(g,130,44,8,14,b,81);
+  },
+  'removal-van'(g,a,b) {
+    box(g,5,13,355,159,24,dark,22);
+    box(g,9,14,100,157,100,a,44);
+    box(g,114,0,262,179,126,b,33);
+    wallQuad(g,'A',171,31,89,91,125,glass);
+    wallQuad(g,'A',179,132,358,56,145,shade(b,0.93));
+    for (let j=0;j<9;j++) wallQuad(g,'A',179,133,356,58+j*9,61+j*9,shade(b,0.73),0.8,false);
+    for (const u of [63,292]) face(g,u,174,31,()=>g.circle(0,0,25).fill(dark).stroke(ink).circle(0,0,11).fill(glass).stroke(detail));
+    box(g,290,174,57,11,10,cream,45);
+  },
+  'moving-crates'(g,a,b) {
+    for(const [u,v,w,h,z] of [[8,8,85,42,0],[16,15,67,34,42],[102,25,69,54,0],[77,89,103,49,0],[111,97,60,31,49]]) {
+      box(g,u,v,w,w*0.7,h,iColor(u,b),z);
+      box(g,u+w*0.45,v,w*0.12,w*0.7,1,cream,z+h);
+      wallQuad(g,'A',v+w*0.7,u+10,u+31,z+9,z+17,a,1,false);
+    }
+  },
+  ferry(g,a,b) {
+    box(g,25,7,455,175,20,dark);
+    box(g,30,11,438,166,42,a,20);
+    box(g,111,30,273,130,18,cream,62);
+    box(g,154,40,201,100,57,cream,80);
+    box(g,173,37,161,106,9,b,137);
+    for(let i=0;i<6;i++)wallQuad(g,'A',140,163+i*31,186+i*31,99,122,glass);
+    for (const u of [69,400]) tube(g,u,121,11,65,b,62);
+    for (const u of [86,419]) face(g,u,176,46,()=>g.circle(0,0,13).stroke({...ink,width:5,color:0xb95940}));
+  },
+  barrier(g,a,b) {
+    for (const u of [10,113,220]) {
+      box(g,u,29,22,25,8,dark);
+      box(g,u+7,36,8,8,69,a,8);
+    }
+    box(g,14,38,222,8,11,b,63);
+    for(let i=0;i<9;i++) box(g,28+i*22,37,8,9,11,cream,63);
+    for(const u of [30,193]) {
+      tube(g,u,72,13,8,a);
+      tube(g,u,72,12,30,b,8,5);
+    }
   },
 };
 

@@ -3,7 +3,8 @@ export type FixtureKind =
   | 'triage' | 'beds' | 'keynote' | 'bar' | 'washers' | 'laundry'
   | 'tank' | 'jellyfish' | 'cake' | 'banquet' | 'groceries' | 'freezer'
   | 'train' | 'ticket' | 'art' | 'sculpture' | 'gym' | 'weights'
-  | 'car' | 'trestle' | 'ink' | 'flash' | 'shuttle' | 'airlock';
+  | 'car' | 'trestle' | 'ink' | 'flash' | 'shuttle' | 'airlock'
+  | 'bunk' | 'playroom' | 'sofa' | 'kitchen-island' | 'learner' | 'papers' | 'removal-van' | 'moving-crates' | 'ferry' | 'barrier';
 
 type Point = readonly [x: number, y: number];
 type Site = readonly [kind: FixtureKind, x: number, y: number, caption: string, scale?: number];
@@ -17,8 +18,11 @@ export interface CampaignVenue {
   blurb: string;
   palette: Palette;
   open?: true;
+  smallCast?: true;
+  crowdIntensity?: number;
   /** Approximate screen positions for the four birds and the spoiler-free preview framing. */
   targets: readonly [Point, Point, Point, Point];
+  alternateSpots?: readonly [Point, Point, Point];
   preview: Point;
   mascot: readonly [name: string, direction: string];
   birds: readonly [string, string, string];
@@ -248,5 +252,83 @@ export const VENUES: readonly CampaignVenue[] = [
     ],
     jokes: [[1460,1560,'receipt','One personal item. Zero emotional baggage.'],[2590,1480,'tie','The captain dressed from the waist up.'],[3520,1880,'heart','Long distance. Very long distance.']],
     roasts: ['That is an actual satellite. Leave it be.','Please stow all grudges beneath the seat.','The moon’s in a different terminal.'],
+  },
+  {
+    slot: 21, key: 'bedtime', name: 'Bedtime Negotiations',
+    blurb: 'Three children want water. One pigeon wants everyone to go away.',
+    palette: [0xb89474,0xe2c3a1,0xb9aeae,0x67857b,0xb47571],
+    smallCast: true,
+    targets: [[1380,1325],[2450,1455],[1910,960],[2250,1780]], alternateSpots: [[1530,1000],[2280,1020],[1950,1790]], preview: [1835,1260],
+    mascot: ['One More Story','His shoulders sag and a tiny nightcap droops behind a deeply unimpressed stare.'],
+    birds: ['Duvet Dove','Night-Light Nuthatch','Snack-Cup Sparrow'],
+    fixtures: [
+      ['bunk',1900,780,'',1.25],['playroom',1200,1160,'',1.18],['sofa',2450,1190,'',1.26],
+      ['kitchen-island',1650,1630,'',1.12],['sofa',2240,1910,'',0.82],['playroom',990,1470,'',0.8],
+      ['laundry',2540,1690,'',0.69],['bunk',2800,1470,'',0.72],
+    ],
+    jokes: [[2030,1250,'mug','Who reheated this tea four times?'],[1280,1600,'sock','We found the missing sock. In the toaster.'],[2750,1830,'phone','The babysitter has left the group chat.']],
+    roasts: ['Somebody needs water again.','The dinosaur is also refusing to go to bed.','That sound was the clean laundry hitting the floor.'],
+  },
+  {
+    slot: 22, key: 'driving-test', name: 'Driving Test Centre',
+    blurb: 'The pigeon has already failed you on observation.',
+    palette: [0x9ea4a0,0xc1c3a6,0xa6aeae,0x576f61,0xbd785a],
+    open: true, crowdIntensity: 0.37,
+    targets: [[2930,1660],[1160,1250],[1885,2080],[3390,1250]], alternateSpots: [[720,1860],[2440,1250],[3220,2380]], preview: [2250,1300],
+    mascot: ['Mirror Signal Sulk','He cranes one eye backwards as though checking a blind spot.'],
+    birds: ['Mirror Magpie','Parallel-Park Pipit','Examiner’s Egret'],
+    fixtures: [
+      ['learner',2040,960,'BAY ONE',1.5],['learner',1010,1510,'BAY TWO',1.2],['learner',3350,1490,'BAY THREE'],
+      ['ticket',2730,1030,'TEST CENTRE'],['barrier',2090,1740,'REVERSE HERE',1.1],['learner',3030,2180,'NOBODY PASSES HERE'],['barrier',1190,2150,'EXIT'],
+    ],
+    jokes: [[1460,1720,'receipt','First minor fault: turning up.'],[2630,1880,'phone','Mum says to drive it like you stole it.'],[3490,1930,'mug','Emergency stop. The coffee did not stop.']],
+    roasts: ['Have you considered the bus?','That cone was already nervous.','Slow down. There’s a clipboard.'],
+  },
+  {
+    slot: 23, key: 'tax-deadline', name: 'Tax Deadline at 11:59',
+    blurb: 'The pigeon has declared zero interest and zero patience.',
+    palette: [0xb4a38f,0xd0c1a5,0x9eaeab,0x627477,0x9f6b75],
+    crowdIntensity: 0.34,
+    targets: [[1150,1720],[2990,1150],[2460,2210],[1790,1240]], alternateSpots: [[780,2110],[2630,1040],[3210,2370]], preview: [2080,1340],
+    mascot: ['Deduct This','His wing lifts one curled receipt with a look of contempt.'],
+    birds: ['Receipt Rook','Audit Auk','Late-Filing Linnet'],
+    fixtures: [
+      ['papers',2050,880,'SELF ASSESSMENT',1.42],['papers',1110,1360,'RECEIPT SORTING',1.22],
+      ['checkout',2960,1450,'DEADLINE SUPPORT'],['papers',3250,1870,'PENDING'],['bistro',1510,1990,'TEA AND PANIC'],
+      ['papers',2070,2300,'FORM 43B'],['papers',2740,1810,'NO REFUNDS'],
+    ],
+    jokes: [[1580,1480,'box','A shoebox is not a filing system.'],[2500,1490,'receipt','Can a divorce be a business expense?'],[2910,2190,'phone','Estimated wait: next tax year.']],
+    roasts: ['That’s a receipt for a receipt.','Somebody has deducted a vape as a chimney.','The printer is also self-employed.'],
+  },
+  {
+    slot: 24, key: 'moving-day', name: 'Moving Day, Third Floor',
+    blurb: 'The lift is out. The pigeon has chosen to be completely unhelpful.',
+    palette: [0xb99b7b,0xe1c9a0,0xaeb4a1,0x7b8567,0xa96856],
+    crowdIntensity: 0.3,
+    targets: [[2780,1770],[1330,1220],[3320,1970],[1640,2320]], alternateSpots: [[850,1285],[2390,1160],[2920,2030]], preview: [2000,1420],
+    mascot: ['Pivot, Apparently','He braces one wing against the floor and refuses to lift his end.'],
+    birds: ['Bubble-Wrap Bunting','Van-Door Vireo','Deposit Dove'],
+    fixtures: [
+      ['removal-van',2050,870,'',1.42],['sofa',1120,1530,'',1.15],['moving-crates',2820,1350,'KITCHEN?'],
+      ['moving-crates',1060,1970,'FRAGILE-ish'],['moving-crates',2180,1810,'WHOSE STUFF?'],
+      ['removal-van',2830,2320,'UNLOAD HERE'],['sofa',3320,1510,''],
+    ],
+    jokes: [[1560,1610,'tie','He brought a laser measure. He did not measure the sofa.'],[2510,1510,'ring','Box 6: things we are definitely dividing amicably.'],[2250,2210,'receipt','The lift will be fixed yesterday.']],
+    roasts: ['Everything is labelled MISC.','That box has your kettle. Allegedly.','You couldn’t pay the pigeon to hold the door.'],
+  },
+  {
+    slot: 25, key: 'ferry-fiasco', name: 'Ferry Cancelled Again',
+    blurb: 'Everyone packed for the crossing. The pigeon packed a grudge.',
+    palette: [0x83999b,0xafbbb3,0x789496,0x537584,0xb88858],
+    open: true, crowdIntensity: 0.44,
+    targets: [[3050,1675],[1230,1240],[3380,2090],[1525,2140]], alternateSpots: [[805,1810],[2660,1260],[2400,2040]], preview: [2090,1150],
+    mascot: ['Sea Change','He hunkers into a headwind with one eye open and his red scarf whipping behind.'],
+    birds: ['Stowaway Storm-Petrel','Refund Razorbill','Crossing Cormorant'],
+    fixtures: [
+      ['ferry',2080,920,'SAILINGS SUSPENDED',1.6],['ticket',1100,1480,'REFUNDS',1.22],['barrier',2970,1190,'WAIT HERE'],
+      ['ticket',3330,1730,'DO NOT WAIT HERE'],['barrier',2020,1810,'BOARDING LANE'],['trestle',1050,2160,'LOST LUGGAGE'],['ferry',2580,2230,'SPARE FERRY',0.75],
+    ],
+    jokes: [[1530,1590,'receipt','Refund valid for a ferry that actually exists.'],[2650,1510,'mug','He’s seasick on land out of habit.'],[3010,2010,'heart','Honeymoon night one: the car park.']],
+    roasts: ['It was “five minutes” in the other queue too.','The wind has put in a formal complaint.','That’s a bird with a better travel plan.'],
   },
 ];

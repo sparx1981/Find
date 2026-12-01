@@ -12,12 +12,12 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 
 ## 2. Hard invariants (enforced in `src/engine/worldRenderer.ts`)
 1. **Seeded sprite baking.** Give each character a unique seed and bake the scene into 4×3 mipmapped 1024×1024 tiles. Cycle through the combined eligible packs evenly. Keep repeat silhouettes at least 260 px apart, or 160 px apart with opposite mirroring when no silhouette clears 260 px. Dark ink and skin are preserved during clothing recolouring.
-2. **256x256 crowd coverage.** `densityPass` then `densityGate`: walkable sectors target eight characters when their unobstructed floor can hold them. The Office targets five and caps its baked cast at 900.
+2. **256×256 crowd coverage.** Walkable sectors may target three characters indoors and four outdoors after set dressing. Busy venues may use a higher crowd budget than a room at home. The Office targets two per sector and caps its cast at 360. Use staging, clear aisles and prop clusters to control the rhythm of the scene.
 3. **No blank surface > 40px.** Large primitives use `inkLineTo` / `inkPath` (#26201E, 2.2px outer, 1.25px inner); `isoBox` adds inset panel + seam lines automatically on faces > 40px.
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).
 5. **HUD pan margin.** `style.panMargin` >= 220px top/left when zoomed in.
 
-Crowd groups contain up to four procedural members. Keep regular floor actors at least 42 screen pixels apart. An intentionally staged pair may use 26 px, and every floor actor has at most five neighbours within 96 px. Spacing and target clearance take priority over sector density.
+Keep regular floor actors at least 62 world-screen pixels apart. An intentionally staged pair may use 26 px. Every floor actor has at most three neighbours within 110 px. Give furniture and small objects space and leave walkways clear. Spacing and target clearance take priority over sector counts.
 
 ## 3. Background comedy
 
@@ -55,5 +55,5 @@ Check legibility and layer placement on the actual baked level. Mount signs on o
 - [ ] Held props scaled naturally against the body.
 - [ ] Every large counter, table and landmark has 1.25px interior ink and micro-props.
 - [ ] Characters come from a biome sprite pack or everyday fallback. Verify ink and skin survive recolouring, with floor anchors and authored seats aligned.
-- [ ] Console shows no `[density] ... below minimum` warning.
+- [ ] Crowd density fits the setting and clear walkways connect activity areas.
 - [ ] `tsc`, `vite build`, and a playthrough pass.

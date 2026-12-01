@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export const MISS_PENALTY_S = 3;
+export const RADAR_DELAY_SECONDS = 180;
 import { monetization } from '../services/monetization';
 
 export type Status = 'idle' | 'playing' | 'paused' | 'celebrating' | 'won';
@@ -61,6 +62,11 @@ export function elapsedSeconds(s: Pick<Session, 'status' | 'startedAt' | 'paused
   return Math.max(0, (end - s.startedAt - s.pausedTotal) / 1000) + s.penalties;
 }
 
+export function radarUnlocked(s: Session, now = Date.now()) {
+  return (s.status === 'playing' || s.status === 'paused')
+    && elapsedSeconds(s, now) - s.penalties >= RADAR_DELAY_SECONDS;
+}
+
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -89,7 +95,11 @@ export const useGameStore = create<GameState>()(
           },
         };
       }),
-      useRadar: () => set((s) => ({ radarUses: s.radarUses + 1, radarReadyAt: Date.now() + monetization.radarCooldownMs() })),
+      useRadar: () => set((s) => {
+        const now = Date.now();
+        if (s.status !== 'playing' || !radarUnlocked(s, now) || now < s.radarReadyAt) return s;
+        return { radarUses: s.radarUses + 1, radarReadyAt: now + monetization.radarCooldownMs() };
+      }),
       beginCelebration: () => set((s) => ({ status: 'celebrating', finalTime: elapsedSeconds(s) })),
       finish: (stars) => set((s) => {
         const best = s.bestTimes[s.levelId];

@@ -1,0 +1,8 @@
+[
+  { "mode": "F", "pose": "carry", "expression": "stressed" },
+  { "mode": "F", "pose": "gesture", "expression": "detached" },
+  { "mode": "B", "pose": "carry", "expression": "stressed", "gaze": "back" },
+  { "mode": "B", "pose": "carry", "archetype": "child", "expression": "annoyed", "gaze": "back" },
+  { "mode": "P", "pose": "stand", "archetype": "child", "expression": "annoyed", "facing": "right" },
+  { "mode": "F", "pose": "gesture", "archetype": "child", "expression": "annoyed" }
+]
