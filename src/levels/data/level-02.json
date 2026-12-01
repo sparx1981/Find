@@ -30,34 +30,37 @@
   },
   "bonus": [
     {
-      "id": "dignity",
-      "name": "Your Last Shred of Dignity",
+      "id": "nest-kit",
+      "name": "Flat-Pack Nest Kit",
       "hitbox": {
         "x": 3500,
         "y": 2560,
         "radius": 38
       },
-      "icon": "\ud83d\ude14"
+      "artwork": "nest-kit.svg",
+      "artWidth": 53
     },
     {
-      "id": "allen-key",
-      "name": "The One Missing Allen Key",
+      "id": "perch-tool",
+      "name": "Perch Assembly Tool",
       "hitbox": {
         "x": 640,
         "y": 1290,
         "radius": 38
       },
-      "icon": "\ud83d\udd27"
+      "artwork": "perch-tool.svg",
+      "artWidth": 46
     },
     {
-      "id": "meatball",
-      "name": "A Lone Swedish Meatball",
+      "id": "pocket-meatball",
+      "name": "Pigeon’s Pocket Meatball",
       "hitbox": {
         "x": 2000,
         "y": 2480,
         "radius": 34
       },
-      "icon": "\ud83e\uddc6"
+      "artwork": "pocket-meatball.svg",
+      "artWidth": 44
     }
   ],
   "decoys": [

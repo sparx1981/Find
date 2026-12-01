@@ -619,7 +619,7 @@ export function officeBlueprint(): SceneBlueprint {
     },
     targetPlacement: {
       primary: { u: 300, v: 1280, z: 50 },
-      bonus: { dignity: { u: 900, v: 2850 }, 'dumpster-fire': { u: 3000, v: 1450 }, 'terms-reader': { u: 1500, v: 1700, z: 50 } },
+      bonus: { 'cold-coffee': { u: 900, v: 2850 }, 'stolen-biscuit': { u: 3000, v: 1450 }, 'resignation-note': { u: 1500, v: 1700, z: 50 } },
       decoys: { coffee: { u: 900, v: 150, z: 150 }, 'laptop-guy': { u: 1900, v: 1900, z: 60 }, printer: { u: 2200, v: 900, z: 60 }, pigeon: { u: 80, v: 1650, z: 150 }, tv: { u: 1950, v: 60, z: 290 } },
     },
     visuals: officeVisuals,

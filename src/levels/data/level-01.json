@@ -41,34 +41,37 @@
   },
   "bonus": [
     {
-      "id": "dignity",
-      "name": "Your Last Shred of Dignity",
+      "id": "cold-coffee",
+      "name": "Pigeon’s Cold Coffee",
       "hitbox": {
         "x": 359,
         "y": 1741,
         "radius": 38
       },
-      "icon": "\ud83d\ude14"
+      "artwork": "cold-coffee.svg",
+      "artWidth": 48
     },
     {
-      "id": "dumpster-fire",
-      "name": "A Tiny Dumpster Fire",
+      "id": "stolen-biscuit",
+      "name": "Stolen Office Biscuit",
       "hitbox": {
         "x": 3390,
         "y": 2091,
         "radius": 42
       },
-      "icon": "\ud83d\udd25"
+      "artwork": "stolen-biscuit.svg",
+      "artWidth": 45
     },
     {
-      "id": "terms-reader",
-      "name": "Someone Who Read the T&Cs",
+      "id": "resignation-note",
+      "name": "Pigeon’s Resignation Note",
       "hitbox": {
         "x": 1875,
         "y": 1416,
         "radius": 52
       },
-      "icon": "\ud83d\udcdc"
+      "artwork": "resignation-note.svg",
+      "artWidth": 47
     }
   ],
   "decoys": [

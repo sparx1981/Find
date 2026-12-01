@@ -6,6 +6,10 @@ export interface Target {
   hitbox: Hitbox;
   /** Emoji shown in the find panel. */
   icon?: string;
+  /** Optional shared scene and FIND panel illustration for a bonus target. */
+  artwork?: string;
+  /** World-space illustration width for a themed bonus target. */
+  artWidth?: number;
   /** Optional foreground layer id drawn on top of the target. */
   occludedBy?: string;
 }

@@ -24,3 +24,17 @@ The Flying F*ck is a city pigeon with a red neckerchief and very little patience
 2. Export standalone SVG artwork on the transparent `0 0 128 112` viewBox to `public/assets/mascots/`. Keep the usable art close to the bounds so the world’s 84 px sprite width stays comparable across variants.
 3. Set `primary.artwork` in the level’s JSON. The scene and FIND panel resolve the same filename. Add the variant to the table and the `?mascots` lab.
 4. Check the art in the FIND panel and in its actual scene at fit and at search zoom. Use the scene’s existing palette echoes and an occluder that leaves a recognisable portion of the pigeon. Keep a visible part within the primary hitbox and verify that a tap registers a win.
+
+## Bonus finds
+
+Give each level three objects the pigeon might carry, steal or leave behind. Use props specific to the scene and give each one a distinct silhouette. The FIND panel uses the same illustration as the scene.
+
+| Level | Bonus finds |
+| --- | --- |
+| Office | Cold coffee, stolen biscuit, resignation note |
+| IKEA | Flat-pack nest kit, perch assembly tool, pocket meatball |
+| Portaloo Festival | Muddy welly, backstage pass, spare earplugs |
+| Airport | Luggage tag, emergency crumbs, rejected boarding pass |
+| Original Portaloo Queue | Queue ticket, emergency roll, moulted feather |
+
+Save the SVG in `public/assets/bonus/` and set `artwork` and `artWidth` on the bonus target in the level JSON. Match its target ID in the blueprint placement when the level uses one. Check the silhouette in the FIND panel and tap it in the scene to verify the hitbox.

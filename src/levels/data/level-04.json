@@ -30,34 +30,37 @@
   },
   "bonus": [
     {
-      "id": "dignity",
-      "name": "Your Last Shred of Dignity",
+      "id": "queue-ticket",
+      "name": "Pigeon’s Queue Ticket",
       "hitbox": {
         "x": 400,
         "y": 1300,
         "radius": 38
       },
-      "icon": "\ud83d\ude14"
+      "artwork": "queue-ticket.svg",
+      "artWidth": 45
     },
     {
-      "id": "loo-roll",
-      "name": "The Last Sheet of Loo Roll",
+      "id": "emergency-roll",
+      "name": "Pigeon’s Emergency Roll",
       "hitbox": {
         "x": 3600,
         "y": 2550,
         "radius": 38
       },
-      "icon": "\ud83e\uddfb"
+      "artwork": "emergency-roll.svg",
+      "artWidth": 46
     },
     {
-      "id": "dumpster-fire",
-      "name": "A Tiny Dumpster Fire",
+      "id": "moulting-feather",
+      "name": "Grumpy Pigeon Feather",
       "hitbox": {
         "x": 1500,
         "y": 2500,
         "radius": 38
       },
-      "icon": "\ud83d\udd25"
+      "artwork": "moulting-feather.svg",
+      "artWidth": 47
     }
   ],
   "decoys": [

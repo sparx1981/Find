@@ -16,9 +16,15 @@
     "occludedBy": "cup-crate"
   },
   "bonus": [
-    { "id": "welly", "name": "Lost Welly", "hitbox": { "x": 698, "y": 1896, "radius": 24 }, "icon": "🥾" },
-    { "id": "phone", "name": "Dropped Phone", "hitbox": { "x": 1875, "y": 1054, "radius": 22 }, "icon": "📱" },
-    { "id": "loo-roll", "name": "Rogue Toilet Roll", "hitbox": { "x": 3653, "y": 2114, "radius": 23 }, "icon": "🧻" }
+    { "id": "muddy-boot",
+      "name": "Pigeon’s Muddy Welly", "hitbox": { "x": 698, "y": 1896, "radius": 24 }, "artwork": "muddy-boot.svg",
+      "artWidth": 42 },
+    { "id": "backstage-pass",
+      "name": "Pigeon’s Backstage Pass", "hitbox": { "x": 1875, "y": 1054, "radius": 22 }, "artwork": "backstage-pass.svg",
+      "artWidth": 42 },
+    { "id": "beak-plugs",
+      "name": "Spare Earplugs", "hitbox": { "x": 3653, "y": 2114, "radius": 23 }, "artwork": "beak-plugs.svg",
+      "artWidth": 38 }
   ],
   "decoys": [],
   "roastZones": [],

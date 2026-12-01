@@ -340,7 +340,7 @@ export function ikeaBlueprint(): SceneBlueprint {
     },
     targetPlacement: {
       primary: { u: 600, v: 1650, z: 40 },
-      bonus: { dignity: { u: 3100, v: 2300 }, 'allen-key': { u: 1750, v: 520 }, meatball: { u: 2840, v: 1800 } },
+      bonus: { 'nest-kit': { u: 3100, v: 2300 }, 'perch-tool': { u: 1750, v: 520 }, 'pocket-meatball': { u: 2840, v: 1800 } },
       decoys: { hotdog: { u: 3000, v: 1500, z: 40 }, couple: { u: 1400, v: 1800, z: 40 }, bed: { u: 450, v: 250, z: 40 }, shelf: { u: 1100, v: 1560, z: 60 }, lamp: { u: 1300, v: 300, z: 160 } },
     },
     visuals: ikeaVisuals,

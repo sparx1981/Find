@@ -6,6 +6,7 @@ import { label, seeded, setShadowTint } from './common';
 import { applyStyle, DEFAULT_STYLE } from './style';
 import { renderWorld } from './worldRenderer';
 
+import { bonusArtworkUrl } from '../levels/bonusArtwork';
 import { mascotUrl } from '../levels/mascot';
 
 interface Fx { t: number; dur: number; step: (p: number) => void; done?: () => void }
@@ -40,6 +41,9 @@ export async function buildScene(app: Application, world: Container, viewport: V
   applyStyle({ ...DEFAULT_STYLE, ...bp.style });
   setShadowTint(bp.shadowTint);
 
+  const bonusTextures = await Promise.all(level.bonus.map((target) => target.artwork
+    ? Assets.load<Texture>({ src: bonusArtworkUrl(target.artwork), data: { resolution: 3 } })
+    : null));
   const { tiles } = await renderWorld(app, level, bp, { r, clear, onProgress });
   world.addChild(tiles);
   void label;
@@ -67,9 +71,19 @@ export async function buildScene(app: Application, world: Container, viewport: V
   // ---------- bonus targets ----------
   const bonusLayer = new Container();
   world.addChild(bonusLayer);
-  for (const b of level.bonus) {
+  for (const [index, b] of level.bonus.entries()) {
     const c = new Container();
     c.position.set(b.hitbox.x, b.hitbox.y);
+    const texture = bonusTextures[index];
+    if (texture) {
+      const sprite = new Sprite(texture);
+      sprite.anchor.set(0.5);
+      sprite.width = b.artWidth ?? b.hitbox.radius * 1.4;
+      sprite.scale.y = sprite.scale.x;
+      c.addChild(sprite);
+      bonusLayer.addChild(c);
+      continue;
+    }
     const g = new Graphics();
     if (theme.absolute) g.position.set(-b.hitbox.x, -b.hitbox.y);
     theme.drawBonus(b.id, g, r, b.hitbox);

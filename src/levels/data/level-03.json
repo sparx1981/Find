@@ -30,34 +30,37 @@
   },
   "bonus": [
     {
-      "id": "dignity",
-      "name": "Your Last Shred of Dignity",
+      "id": "luggage-tag",
+      "name": "Grumpy Luggage Tag",
       "hitbox": {
         "x": 3850,
         "y": 2620,
         "radius": 38
       },
-      "icon": "\ud83d\ude14"
+      "artwork": "luggage-tag.svg",
+      "artWidth": 49
     },
     {
-      "id": "dumpster-fire",
-      "name": "A Tiny Dumpster Fire",
+      "id": "gate-snack",
+      "name": "Emergency Crumbs",
       "hitbox": {
         "x": 2380,
         "y": 2600,
         "radius": 38
       },
-      "icon": "\ud83d\udd25"
+      "artwork": "gate-snack.svg",
+      "artWidth": 45
     },
     {
-      "id": "terms-reader",
-      "name": "Someone Who Read the T&Cs",
+      "id": "boarding-pass",
+      "name": "Rejected Boarding Pass",
       "hitbox": {
         "x": 2100,
         "y": 1210,
         "radius": 38
       },
-      "icon": "\ud83d\udcdc"
+      "artwork": "boarding-pass.svg",
+      "artWidth": 52
     }
   ],
   "decoys": [

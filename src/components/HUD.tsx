@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { elapsedSeconds, useGameStore } from '../store/useGameStore';
 import type { LevelSchema } from '../types/level';
+import { bonusArtworkUrl } from '../levels/bonusArtwork';
 import { mascotUrl } from '../levels/mascot';
 import { audio } from '../services/audio';
 
@@ -39,7 +40,9 @@ export default function HUD({ level, onRadar }: Props) {
                 const got = s.bonusFound.includes(b.id);
                 return (
                   <div key={b.id} title={b.name} className={`relative flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black text-lg ${got ? 'bg-green-300' : 'bg-white/90'}`}>
-                    <span className={got ? 'opacity-40' : ''}>{b.icon ?? '❓'}</span>
+                    {b.artwork
+                      ? <img src={bonusArtworkUrl(b.artwork)} alt={b.name} className={`h-6 w-7 object-contain ${got ? 'opacity-40' : ''}`} draggable={false} />
+                      : <span className={got ? 'opacity-40' : ''}>{b.icon ?? '❓'}</span>}
                     {got ? <span className="absolute -right-1 -top-1 text-xs">✅</span> : null}
                   </div>
                 );

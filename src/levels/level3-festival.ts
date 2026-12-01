@@ -307,7 +307,7 @@ export const festivalBlueprint = (): SceneBlueprint => ({
   strays: 480,
   targetPlacement: {
     primary: unproject(2988, 1851),
-    bonus: { welly: unproject(698, 1896), phone: unproject(1875, 1054), 'loo-roll': unproject(3653, 2114) },
+    bonus: { 'muddy-boot': unproject(698, 1896), 'backstage-pass': unproject(1875, 1054), 'beak-plugs': unproject(3653, 2114) },
     decoys: {},
   },
   visuals: {
