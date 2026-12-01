@@ -308,6 +308,8 @@ function paintProps(ctx: PaintCtx) {
   const items = sinkOf(ctx);
   const { W, H, r } = ctx;
   const blocked = ctx.blocked;
+  // Leave floor space on both sides of the live potted-plant silhouette, including foreground feet.
+  blocked.push({ u0: 2500, v0: 2520, u1: 2700, v1: 2720 });
   const ground = new Graphics();
   ctx.ground.addChild(ground);
     // ---- kitchenette along wall A ----
