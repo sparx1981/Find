@@ -10,7 +10,7 @@ import { bakeTiles } from './bake';
 import { clusters, densityGate, densityPass, queue, ring, scatter, stories, walkers } from './crowd';
 import { injectCamouflage } from './camouflage';
 import { depth, unproject } from './iso';
-import { drawFloorZones, drawWalkway, drawWalls, splinePoints } from './zones';
+import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } from './zones';
 import type { CharSpec } from './characters/director';
 
 interface SceneItem { k: number; draw?: (g: Graphics) => void; char?: { spec: CharSpec; x: number; y: number } }
@@ -36,14 +36,15 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const charTextures: Texture[] = [];
   const items: SceneItem[] = [], census: Pt[] = [], blocked: Rect[] = [], lates: (() => void)[] = [];
   const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
+  const mode = bp.environmentMode ?? 'walled';
   const director = new CrowdDirector(bp.crowd, r);
   const ctx: PaintCtx = {
     W, H, r, backdrop, ground, overlay, director, census, blocked,
-    free: (u, v) => !blocked.some((b) => insideRect(u, v, b, 30)),
+    free: (u, v, padding = 30) => !blocked.some((b) => insideRect(u, v, b, padding)),
     nearWalkway: (x, y, d) => !!spline && spline.some((q) => Math.hypot(q.x - x, q.y - y) < d),
     clear,
     prop: (k, draw) => { items.push({ k, draw }); },
-    char: (x, y, spec, k) => { const q = unproject(x, y); items.push({ k: k ?? depth(q.u, q.v), char: { spec, x, y } }); census.push({ x, y }); },
+    char: (x, y, spec, k) => { if (mode === 'floating') spec = { ...spec, noShadow: true }; const q = unproject(x, y); items.push({ k: k ?? depth(q.u, q.v), char: { spec, x, y } }); census.push({ x, y }); },
     crowdChar: (x, y, want, k) => ctx.char(x, y, director.next(x, y, want), k),
     miniChar: (parent, x, y, scale, want) => { parent.addChild(makeCharSprite(director.next(x, y, { ...want, scale }), x, y)); },
     late: (fn) => { lates.push(fn); },
@@ -56,8 +57,11 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     const floorG = new Graphics();
     ground.addChild(floorG);
     bp.backdrop?.(ctx);
-    drawFloorZones(floorG, bp.floorZones, bp.floorOrigin ?? 60, W, H, r);
-    if (bp.walls) drawWalls(floorG, bp.walls);
+    if (mode === 'open') drawOpenZones(floorG, bp.floorZones, W, H, r);
+    if (mode === 'walled') {
+      drawFloorZones(floorG, bp.floorZones, bp.floorOrigin ?? 60, W, H, r);
+      if (bp.walls) drawWalls(floorG, bp.walls);
+    }
     if (bp.walkwaySpline) drawWalkway(floorG, bp.walkwaySpline, r);
     bp.decor?.(ctx);
     for (const l of bp.landmarks) blocked.push({ u0: l.rect.u0 - 20, v0: l.rect.v0 - 20, u1: l.rect.u1 + 20, v1: l.rect.v1 + 20 });
@@ -71,7 +75,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     scatter(ctx, bp.strays);
     densityPass(ctx, bp.densityWall ?? 180);
     injectCamouflage(ctx, bp.camouflageCount ?? 40);
-    densityGate(ctx, bp.microStories, bp.densityWall ?? 30);
+    densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30);
     bp.foreground?.(ctx);
 
     // y-sort and materialise: props draw into Graphics runs; every character is its OWN uniquely generated sprite

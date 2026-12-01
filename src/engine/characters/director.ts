@@ -6,7 +6,7 @@ export type PoseKind = 'stand' | 'walk' | 'walkAway' | 'gesture' | 'phone' | 'ca
 export type Archetype = 'average' | 'stocky' | 'tall_lanky' | 'elderly' | 'child';
 export type CharMode = 'F' | 'P' | 'B';
 
-export type OverlayKind = 'glassHelmet' | 'snorkel' | 'poncho' | 'hardHat';
+export type OverlayKind = 'glassHelmet' | 'snorkel' | 'poncho' | 'hardHat' | 'bucketHat' | 'sunglasses' | 'lanyard' | 'wellies';
 /** Per-biome wardrobe: palettes, optional custom skin palette, and overlay accessories. */
 export interface WardrobeConfig {
   tops: string[]; trousers: string[];
@@ -29,7 +29,7 @@ export interface CrowdConfig {
   /** Random sprite rotation in degrees [min, max] (floating / zero-g environments). */
   rotationRange?: [number, number];
   /** Carried items that bias pose choice: coffee/phone -> pose 4, carry -> pose 5 (box / flat-pack). */
-  heldProps: ('coffee' | 'phone' | 'carry')[];
+  heldProps: ('coffee' | 'phone' | 'carry' | 'pint' | 'campChair' | 'backpack')[];
   /** Mascot colour echoes (#FFFFFF / #E63946 / #FFD166). */
   camouflage: { rate: number; colours: ('white' | 'red' | 'yellow')[] };
   /** Line thickening for on-screen readability. */
@@ -37,10 +37,13 @@ export interface CrowdConfig {
   facing?: { F: number; P: number; B: number };
 }
 
+const CAMO_TOP = { white: '#FFFFFF', red: '#E63946', yellow: '#FFD166' } as const;
+
 export interface CharSpec {
   seed: number; pose: number; mode: CharMode; archetype: Archetype;
   top: string; trousers: string; hairKey: string; camo?: 'white' | 'red' | 'yellow';
   skin?: string; overlay?: OverlayKind; submerge?: number; rot?: number; noShadow?: boolean;
+  held?: 'pint' | 'campChair' | 'backpack';
   scale: number; flip: boolean; ink: number;
 }
 
@@ -61,7 +64,7 @@ const wpick = <T extends string>(r: Rnd, w: Partial<Record<T, number>>, fallback
 
 /**
  * Assigns every character a unique seed and picks traits that differ from its neighbours:
- * no two characters within ~150px share a shirt colour, hairstyle or pose.
+ * prioritises variety in shirt, hairstyle and pose within 150px.
  */
 export class CrowdDirector {
   private placed: { x: number; y: number; top: string; hair: string; pose: number }[] = [];
@@ -76,7 +79,7 @@ export class CrowdDirector {
     let kinds: PoseKind[] = want.poses ?? ['stand', 'stand', 'walk', 'gesture', 'lean'];
     const pool: number[] = [];
     for (const k of kinds) pool.push(...POSE_SETS[k]);
-    if (!want.poses) { if (cfg.heldProps.includes('coffee') || cfg.heldProps.includes('phone')) pool.push(4); if (cfg.heldProps.includes('carry')) pool.push(5); }
+    if (!want.poses) { if (cfg.heldProps.includes('coffee') || cfg.heldProps.includes('phone') || cfg.heldProps.includes('pint')) pool.push(4); if (cfg.heldProps.includes('carry') || cfg.heldProps.includes('campChair')) pool.push(5); }
     let pose = pool[Math.floor(r() * pool.length)];
     for (let i = 0; i < 8 && nb.some((p) => p.pose === pose); i++) pose = pool[Math.floor(r() * pool.length)];
     // facing mode
@@ -94,13 +97,28 @@ export class CrowdDirector {
     for (let i = 0; i < 10 && nb.some((p) => p.hair === hairKey); i++) hairKey = hairs[Math.floor(r() * hairs.length)];
     if (archetype !== 'child' && r() < (archetype === 'elderly' ? 0.2 : 0.035)) hairKey = 'tufts';
     const trousers = cfg.wardrobe.trousers[Math.floor(r() * cfg.wardrobe.trousers.length)];
-    const camo = r() < cfg.camouflage.rate ? cfg.camouflage.colours[Math.floor(r() * cfg.camouflage.colours.length)] : undefined;
+    let camo = r() < cfg.camouflage.rate ? cfg.camouflage.colours[Math.floor(r() * cfg.camouflage.colours.length)] : undefined;
+    const matches = (t: string, h: string, p: number) => nb.some((n) => n.top === t && n.hair === h && n.pose === p);
+    const effectiveTop = () => camo ? CAMO_TOP[camo] : top;
+    if (matches(effectiveTop(), hairKey, pose)) {
+      // A requested pose and a camouflaged shirt can both stay fixed if another hairstyle is free.
+      const hair = hairs.find((h) => !matches(effectiveTop(), h, pose));
+      if (hair) hairKey = hair;
+      else {
+        const alternative = tops.find((t) => !matches(t, hairKey, pose));
+        if (alternative) { top = alternative; camo = undefined; }
+      }
+    }
     const wd = cfg.wardrobe;
     const skin = wd.skins?.length ? wd.skins[Math.floor(r() * wd.skins.length)] : undefined;
     const overlay = wd.overlays?.length && r() < (wd.overlayRate ?? 0.25) ? wd.overlays[Math.floor(r() * wd.overlays.length)] : undefined;
+    const held = pose === 4 && cfg.heldProps.includes('pint') ? 'pint'
+      : pose === 5 && cfg.heldProps.includes('campChair') ? 'campChair'
+      : mode === 'B' && cfg.heldProps.includes('backpack') && r() < 0.65 ? 'backpack'
+      : undefined;
     const rr = cfg.rotationRange;
-    this.placed.push({ x, y, top, hair: hairKey, pose });
-    return { skin, overlay, submerge: cfg.submergedRatio, rot: rr ? rr[0] + r() * (rr[1] - rr[0]) : undefined, noShadow: cfg.shadowMode === 'none', seed: this.seed++, pose, mode, archetype, top, trousers, hairKey, camo, scale: want.scale ?? 0.85 + r() * 0.3, flip: r() < 0.5, ink: cfg.inkScale ?? 1.7 };
+    this.placed.push({ x, y, top: effectiveTop(), hair: hairKey, pose });
+    return { skin, overlay, held, submerge: cfg.submergedRatio, rot: rr ? rr[0] + r() * (rr[1] - rr[0]) : undefined, noShadow: cfg.shadowMode === 'none', seed: this.seed++, pose, mode, archetype, top, trousers, hairKey, camo, scale: want.scale ?? 0.85 + r() * 0.3, flip: r() < 0.5, ink: cfg.inkScale ?? 1.7 };
   }
 
   /** Spec for a hand-placed character (landmarks, gags) with explicit traits; still gets a unique seed. */
@@ -114,7 +132,7 @@ export class CrowdDirector {
 export function renderCharacter(spec: CharSpec): { canvas: HTMLCanvasElement; ax: number; ay: number } {
   const ch = buildCharacter(spec.seed, spec.pose, spec.mode, {
     archetype: spec.archetype, top: spec.top, trousers: spec.trousers, hairKey: spec.hairKey, camo: spec.camo,
-    noShadow: true, noChair: true, ink: spec.ink, skin: spec.skin, overlay: spec.overlay,
+    noShadow: true, noChair: true, ink: spec.ink, skin: spec.skin, overlay: spec.overlay, held: spec.held,
   });
   const scale = CHAR_SCALE * spec.scale;
   const canvas = renderSvgCanvas(ch.svg, CHAR_VIEWBOX, scale, spec.flip);

@@ -1,0 +1,30 @@
+{
+  "id": "level-festival",
+  "name": "Portaloo Festival",
+  "theme": "festival",
+  "world": { "width": 4096, "height": 2732 },
+  "parSeconds": 95,
+  "layers": [
+    { "id": "base", "kind": "base" },
+    { "id": "cup-crate", "kind": "foreground" }
+  ],
+  "primary": {
+    "id": "flying-fck",
+    "name": "The Flying F*ck",
+    "hitbox": { "x": 2988, "y": 1851, "radius": 39 },
+    "occludedBy": "cup-crate"
+  },
+  "bonus": [
+    { "id": "welly", "name": "Lost Welly", "hitbox": { "x": 698, "y": 1896, "radius": 24 }, "icon": "🥾" },
+    { "id": "phone", "name": "Dropped Phone", "hitbox": { "x": 1875, "y": 1054, "radius": 22 }, "icon": "📱" },
+    { "id": "loo-roll", "name": "Rogue Toilet Roll", "hitbox": { "x": 3653, "y": 2114, "radius": 23 }, "icon": "🧻" }
+  ],
+  "decoys": [],
+  "roastZones": [],
+  "roasts": [
+    "That's not it. What the fuck is it, though?",
+    "Wrong. The mud has claimed another guess.",
+    "That's someone waiting for a loo. They were younger when they joined."
+  ],
+  "blurb": "The band is playing, the loos are overflowing, and there's one Flying Fuck left to give."
+}

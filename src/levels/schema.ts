@@ -17,7 +17,7 @@ export interface FloorZone {
   colors: [number, number];
   accent?: number;
   tileSize?: number;
-  /** open mode: Bezier-curved boundary instead of a hard rect edge; closed spline control points in world coords. */
+  /** open mode: Bezier-curved boundary instead of a hard rect edge; world-space knots of a closed interpolating cubic spline. */
   shape?: Pt[];
 }
 
@@ -73,7 +73,7 @@ export interface PaintCtx {
   director: CrowdDirector;
   census: Pt[];
   blocked: Rect[];
-  free(u: number, v: number): boolean;
+  free(u: number, v: number, padding?: number): boolean;
   /** True when a screen point is within `d` px of the walkway spline (false when the level has none). */
   nearWalkway(x: number, y: number, d: number): boolean;
   /** True when a screen point is far enough from every target and decoy. */

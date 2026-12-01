@@ -10,7 +10,11 @@ type Screen = { name: 'menu' } | { name: 'levels' } | { name: 'play'; levelId: s
 
 /** `?mascots` shows the mascot lab; otherwise menu → level select → game. */
 export default function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'menu' });
+  const [screen, setScreen] = useState<Screen>(() => {
+    const id = new URLSearchParams(location.search).get('level');
+    const level = import.meta.env.DEV && id ? getLevel(id) : undefined;
+    return level ? { name: 'play', levelId: level.id } : { name: 'menu' };
+  });
   const stars = useGameStore((s) => s.stars);
   const toLevels = useCallback(() => setScreen({ name: 'levels' }), []);
 

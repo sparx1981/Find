@@ -38,7 +38,7 @@ export interface LevelSchema {
   /** One-line blurb for the find panel. */
   blurb?: string;
   /** Selects the scene painter in src/game/themes. */
-  theme: 'office' | 'ikea' | 'airport' | 'portaloo';
+  theme: 'office' | 'ikea' | 'airport' | 'portaloo' | 'festival';
   world: { width: number; height: number };
   parSeconds: number;
   layers: Layer[];
