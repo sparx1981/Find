@@ -35,9 +35,12 @@ function line(g: Graphics, x: number, y: number, a: number, b: number) {
 /** Shared festival fixtures are sorted by the front edge of their floor footprint. */
 function fixture(ctx: PaintCtx, x: number, y: number, width: number, length: number, draw: (g: Graphics) => void, crowdClearance = 0) {
   const { u, v } = unproject(x, y);
-  const halfW = width / 2 + crowdClearance, halfL = length / 2 + crowdClearance;
-  ctx.obstacle(rectangleFootprint({ u0: u - halfW, u1: u + halfW, v0: v - halfL, v1: v + halfL }));
-  ctx.prop(depth(u, v) + (width + length) / 2, draw);
+  const halfW = width / 2, halfL = length / 2;
+  if (crowdClearance) ctx.obstacle(rectangleFootprint({
+    u0: u - halfW - crowdClearance, u1: u + halfW + crowdClearance,
+    v0: v - halfL - crowdClearance, v1: v + halfL + crowdClearance,
+  }));
+  ctx.fixture({ u0: u - halfW, u1: u + halfW, v0: v - halfL, v1: v + halfL }, draw);
 }
 
 function speaker(g: Graphics, x: number, y: number, w: number, h: number) {
@@ -243,10 +246,10 @@ function bunting(ctx: PaintCtx) {
   const strings = [[107,267, 820,355], [2590,432, 3710,579], [1120,1190, 1940,1042], [3160,2360, 3970,2412]];
   for (const [x, y, end, ey] of strings) {
     const anchor = unproject(x, Math.max(y, ey) + 160);
+    for (const [px, py] of [[x, y], [end, ey]]) {
+      fixture(ctx, px, py + 150, 9, 9, g => g.rect(px - 3, py, 6, 150).fill(0xc0a987).stroke(OUTLINE));
+    }
     ctx.prop(depth(anchor.u, anchor.v), (g) => {
-      for (const [px, py] of [[x, y], [end, ey]]) {
-        g.rect(px - 3, py, 6, 150).fill(0xc0a987).stroke(OUTLINE);
-      }
       const curve: [Pt, Pt, Pt, Pt] = [
         { x, y }, { x: x + (end - x) / 3, y: y + 82 },
         { x: end - (end - x) / 3, y: ey + 82 }, { x: end, y: ey },
@@ -289,8 +292,7 @@ function festivalGags(ctx: PaintCtx) {
     ctx.crowdChar(x, y, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', flip });
   }
   ctx.crowdChar(1388, 1060, { archetype: 'average', poses: ['carry'], modes: ['F'], expression: 'amused', flip: true });
-  const camp = unproject(1308, 1080);
-  ctx.prop(depth(camp.u, camp.v), (g) => {
+  fixture(ctx, 1341, 1041, 33, 28, (g) => {
     for (const x of [1320, 1342]) g.poly([x,1008, x+13,1008, x+12,1032, x+22,1038, x+20,1043, x,1041]).fill(0x617663).stroke(DETAIL);
   });
 
@@ -313,8 +315,10 @@ function festivalGags(ctx: PaintCtx) {
   seatGuest(ctx, seat.u, seat.v, 37, 'left', depth(seat.u, seat.v) + 57);
   ctx.crowdChar(3100, 2420, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', flip: true });
   const vip = unproject(3006, 2430);
+  for (const x of [2950, 3062]) {
+    fixture(ctx, x + 4, 2435, 10, 10, g => g.rect(x, 2382, 8, 53).fill(0xd6a760).stroke(DETAIL));
+  }
   ctx.prop(depth(vip.u, vip.v), (g) => {
-    for (const x of [2950, 3062]) g.rect(x, 2382, 8, 53).fill(0xd6a760).stroke(DETAIL);
     g.moveTo(2954,2388).quadraticCurveTo(3006,2422,3066,2388).stroke({ width: 6, color: 0x902c40 });
     g.roundRect(2977, 2393, 62, 25, 3).fill(0x46363b).stroke(DETAIL);
   });

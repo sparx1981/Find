@@ -1,15 +1,14 @@
 /** Shared by the static tile baker and the character workbench. */
 export const CHARACTER_HEIGHT = 124;
 export const FOOT_ANCHOR = { x: 0.5, y: 0.96 } as const;
+export const crowdScale = (roll: number) => 0.95 + 0.1 * roll;
 
 /** Older packs used a per-sprite 124px height. New packs share a standing reference. */
 export function characterScale(spriteHeight: number, referenceHeight?: number) {
   return CHARACTER_HEIGHT / (referenceHeight ?? (spriteHeight * FOOT_ANCHOR.y));
 }
-const PALETTE = [
-  [75, 0.22], [44, 0.56], [319, 0.24], [211, 0.29], [12, 0.45],
-  [33, 0.33], [179, 0.20], [261, 0.24], [101, 0.17], [222, 0.39, -0.17],
-] as const;
+const PALETTE = [0x3b526b, 0xb84a39, 0x8a5a7b, 0xd9a434, 0x3e7a78, 0x5d6b4a, 0xede3d0]
+  .map(rgb => hsl((rgb >> 16) / 255, (rgb >> 8 & 255) / 255, (rgb & 255) / 255));
 const ECHOES = ['#E63946', '#FFD166', '#FFFFFF'] as const;
 
 type Canvas = HTMLCanvasElement | OffscreenCanvas;
@@ -65,7 +64,7 @@ export function shiftClothing(data: Uint8ClampedArray, width: number, height: nu
   const [hueTarget, saturationTarget, lightTarget] =
     echo === '#E63946' ? [356, 0.73, 0.56]
     : echo === '#FFD166' ? [42, 0.91, 0.7]
-    : echo === '#FFFFFF' ? [47, 0.12, 0.94] : [editorial[0], editorial[1], 0];
+    : echo === '#FFFFFF' ? [47, 0.12, 0.94] : editorial;
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i + 3]) continue;
     const y = Math.floor(i / 4 / width) / height;
@@ -85,17 +84,12 @@ export function shiftClothing(data: Uint8ClampedArray, width: number, height: nu
     if (!mustard && (hue <= 57 || hue >= 352) && skinSaturation
       && cb >= -0.28 && cb < 0.012 && cr >= 0.008 && cr <= 0.36) continue;
 
-    // Keep the original light/dark folds and mix toward the wardrobe's assigned colour.
-    const strength = mustard ? 1 : echo ? 0.93 : 0.68;
-    const turn = ((hueTarget - hue + 540) % 360) - 180;
-    const nextHue = (hue + turn * strength + 360) % 360;
-    const nextSaturation = saturation + (saturationTarget - saturation) * strength;
-    const nextLight = echo
-      ? Math.min(0.97, Math.max(0.18, lightTarget + (light - 0.55) * 0.68))
-      : Math.max(0.18, light + (mustard ? editorial[2] ?? 0 : 0));
-    data[i] = channel(nextHue, nextSaturation, nextLight, 0);
-    data[i + 1] = channel(nextHue, nextSaturation, nextLight, 8);
-    data[i + 2] = channel(nextHue, nextSaturation, nextLight, 4);
+    // Give clothing each swatch's hue while retaining local shading and cel folds.
+    const nextSaturation = saturationTarget * 0.9 + saturation * 0.1;
+    const nextLight = Math.min(0.97, Math.max(0.18, lightTarget + (light - 0.5) * 0.66));
+    data[i] = channel(hueTarget, nextSaturation, nextLight, 0);
+    data[i + 1] = channel(hueTarget, nextSaturation, nextLight, 8);
+    data[i + 2] = channel(hueTarget, nextSaturation, nextLight, 4);
   }
 }
 

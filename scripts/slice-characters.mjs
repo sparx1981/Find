@@ -136,15 +136,18 @@ async function sliceSheet(path, destination, name) {
     };
   });
   const seated = note => note?.pose === 'seated' || note?.pose === 'sit' || Boolean(note?.hip && note?.omitForSeat);
-  // For untagged sheets, the three tallest cutouts act as the standing reference.
-  const standing = boxes.filter((_, index) => !seated(notes[index]))
+  const adultStanding = note => !seated(note) && note?.archetype !== 'child';
+  // Use the median of the tallest three adults to retain the natural height of seated and child sprites.
+  const standing = boxes.filter((_, index) => adultStanding(notes[index]))
     .map(box => box.bottom - box.top + 1).sort((a, b) => b - a).slice(0, 3);
-  if (standing.length < 3) throw new Error(`${path}: at least three standing sprites are needed to normalize the sheet`);
-  const scale = referenceHeight / standing[1];
+  if (standing.length < 3) throw new Error(`${path}: at least three standing adults are needed to normalize the sheet`);
+  const sheetScale = referenceHeight / standing[1];
 
   const result = [];
   for (const [i, box] of boxes.entries()) {
     const stem = `${name}-${i + 1}`, filename = stem + '.webp';
+    const inkHeight = box.bottom - box.top + 1;
+    const scale = adultStanding(notes[i]) ? referenceHeight / inkHeight : sheetScale;
     const dimensions = await writeSprite(data, info.width, box, scale, join(destination, filename));
     const { omitForSeat, hip, ...tags } = notes[i] ?? {};
     const entry = { ...tags, filename, ...dimensions, anchor };
@@ -166,14 +169,19 @@ for (const biome of (await readdir(rawRoot, { withFileTypes: true })).filter(ent
   const folder = join(rawRoot, biome.name), destination = join(outputRoot, biome.name);
   await mkdir(destination, { recursive: true });
   const sprites = [];
-  for (const file of (await readdir(folder)).sort()) {
-    if (!/\.(png|jpe?g)$/i.test(file)) continue;
-    sprites.push(...await sliceSheet(join(folder, file), destination, basename(file, extname(file))));
+  const sheets = [];
+  const files = (await readdir(folder)).filter(file => /\.(png|jpe?g)$/i.test(file)).sort();
+  const stems = files.map(file => basename(file, extname(file)).toLowerCase());
+  if (new Set(stems).size !== files.length) throw new Error(`${folder}: duplicate sheet filenames`);
+  for (const file of files) {
+    const cutouts = await sliceSheet(join(folder, file), destination, basename(file, extname(file)));
+    sprites.push(...cutouts);
+    sheets.push({ file, sprites: cutouts.length });
   }
   const manifest = join(destination, 'manifest.json');
-  await writeFile(manifest + '.tmp', JSON.stringify({ referenceHeight, sprites }, null, 2) + '\n');
+  await writeFile(manifest + '.tmp', JSON.stringify({ referenceHeight, sheets, sprites }, null, 2) + '\n');
   await rename(manifest + '.tmp', manifest);
-  console.log(`${biome.name}: ${sprites.length} sprites`);
+  console.log(`${biome.name}: ${sprites.length} sprites from ${sheets.length} sheets`);
 }
 
 if (!process.argv[3]) {

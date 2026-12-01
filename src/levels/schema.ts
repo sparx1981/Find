@@ -55,7 +55,7 @@ export interface LandmarkSpec {
   /** Footprint kept clear of desks/crowd. */
   rect: Rect;
   footprint: Footprint;
-  /** Pushes y-sorted props via ctx.prop(...). */
+  /** Draws its fixtures through the floor depth queue. */
   paint(ctx: PaintCtx): void;
 }
 
@@ -76,7 +76,9 @@ export interface PaintCtx {
   overlay: Container;
   director: CrowdDirector;
   census: Pt[];
-  /** Polygon and obstacle test. Extra clearance can never lower the 24px minimum. */
+  /** Available capacity and space between floor actors, measured in world-screen pixels. */
+  canPlaceCrowd(x: number, y: number): boolean;
+  /** Polygon and obstacle test. Extra clearance can never lower the 28px minimum. */
   isWalkable(u: number, v: number, padding?: number): boolean;
   obstacle(footprint: Footprint): void;
   /** Protect authored scenes from procedural clutter and passers-by. */
@@ -85,14 +87,14 @@ export interface PaintCtx {
   nearWalkway(x: number, y: number, d: number): boolean;
   /** True when a screen point is far enough from every target and decoy. */
   clear(x: number, y: number, pad?: number): boolean;
-  /** Add a y-sorted static prop (draw into a shared Graphics run). */
+  /** Add a y-sorted detail with no independent floor contact, such as a shadow or a tabletop item. */
   prop(k: number, draw: (g: Graphics) => void): void;
-  /** Register a solid floor prop only when its entire rectangular footprint is clear. */
-  floorProp(rect: Rect, draw: (g: Graphics) => void): boolean;
+  /** Register and sort an authored fixture at the front edge of its floor footprint. */
+  fixture(shape: Rect | Footprint, draw: (g: Graphics) => void): void;
+  /** Place a procedural fixture only when its entire footprint clears existing fixtures. */
+  floorProp(shape: Rect | Footprint, draw: (g: Graphics) => void): boolean;
   /** Register and draw a long structure in local depth order. */
   structure(rect: Rect, axis: 'u' | 'v', draw: (g: Graphics, section: { from: number; to: number; index: number; count: number }) => void): void;
-  /** Register a broad rounded structure and interleave its silhouette with local foot traffic. */
-  curvedStructure(footprint: Footprint, draw: (g: Graphics) => void): void;
   /** Add a character anchored to authored furniture or a raised platform. */
   supportedChar(x: number, y: number, spec: CharSpec, depth: number): void;
   /** Add a y-sorted character at screen (x, y); `spec` may be a CharSpec or a request. */

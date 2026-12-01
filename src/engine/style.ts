@@ -19,7 +19,7 @@ export interface LevelStyleConfig {
 export const DEFAULT_STYLE: LevelStyleConfig = {
   ink: { color: 0x26201e, outer: 2.2, inner: 1.25 },
   shade: { top: 1, left: 0.82, right: 0.68 },
-  density: { sector: 256, minPerSector: 12 },
+  density: { sector: 256, minPerSector: 8 },
   mascot: { white: 0xffffff, red: 0xe63946, yellow: 0xffd166 },
   perspective: { walkwayClear: 55 },
   panMargin: 220,

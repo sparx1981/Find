@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { LEVELS } from '../levels';
 import { mascotUrl } from '../levels/mascot';
+import { VENUES } from '../levels/campaign-data';
 
 const descriptions: Record<string, { name: string; pitch: string }> = {
   'pigeon-family-photo.png': { name: 'Family Photo', pitch: 'Stiff wings and a stare that says he has been here since lunch.' },
@@ -10,6 +11,7 @@ const descriptions: Record<string, { name: string; pitch: string }> = {
   'pigeon-zero-fucks.svg': { name: 'Zero Fucks', pitch: 'A dismissive mid-air shrug and a sideways glance.' },
   'pigeon-over-it.svg': { name: 'Over It', pitch: 'A weary side-eye and a drooping wing after hours at the gate.' },
   'pigeon-last-straw.svg': { name: 'Last Straw', pitch: 'Hard glare, forward lean and a neckerchief streaming behind.' },
+  ...Object.fromEntries(VENUES.map(({key,mascot:[name,pitch]}) => ['pigeon-' + key + '.svg', {name,pitch}])),
 };
 
 const CONCEPTS = LEVELS.map((level, i) => ({

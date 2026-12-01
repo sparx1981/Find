@@ -1,0 +1,33 @@
+[
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "detached"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "detached"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "detached"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "expression": "detached"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "expression": "detached"
+  },
+  {
+    "mode": "P",
+    "pose": "walk",
+    "facing": "right",
+    "expression": "detached"
+  }
+]

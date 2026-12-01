@@ -1,0 +1,33 @@
+[
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "P",
+    "pose": "walk",
+    "facing": "right",
+    "expression": "annoyed"
+  }
+]

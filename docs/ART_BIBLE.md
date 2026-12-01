@@ -11,11 +11,13 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 - Blueprint knobs: `camouflageCount` (default 40; 0 if the level paints its own), `densityWall` (margin where the density pass starts; lower for side rooms).
 
 ## 2. Hard invariants (enforced in `src/engine/worldRenderer.ts`)
-1. **Seeded sprite baking.** Give each character a unique seed, vary nearby silhouettes when the pack allows, and bake the scene into 4×3 mipmapped 1024×1024 tiles. Dark ink and skin are preserved during clothing recolouring.
-2. **256x256 density guarantee.** `densityPass` then `densityGate`: walkable sectors get a default minimum of 12 characters, including side rooms, counters and corners. The Office uses a five-character minimum and caps its baked cast at 900.
+1. **Seeded sprite baking.** Give each character a unique seed and bake the scene into 4×3 mipmapped 1024×1024 tiles. Cycle through the combined eligible packs evenly. Keep repeat silhouettes at least 260 px apart, or 160 px apart with opposite mirroring when no silhouette clears 260 px. Dark ink and skin are preserved during clothing recolouring.
+2. **256x256 crowd coverage.** `densityPass` then `densityGate`: walkable sectors target eight characters when their unobstructed floor can hold them. The Office targets five and caps its baked cast at 900.
 3. **No blank surface > 40px.** Large primitives use `inkLineTo` / `inkPath` (#26201E, 2.2px outer, 1.25px inner); `isoBox` adds inset panel + seam lines automatically on faces > 40px.
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).
 5. **HUD pan margin.** `style.panMargin` >= 220px top/left when zoomed in.
+
+Crowd groups contain up to four procedural members. Keep regular floor actors at least 42 screen pixels apart. An intentionally staged pair may use 26 px, and every floor actor has at most five neighbours within 96 px. Spacing and target clearance take priority over sector density.
 
 ## 3. Background comedy
 
@@ -25,7 +27,7 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 - Adult toys such as dildos, vibrators and novelty handcuffs can occasionally feature as props in a fully clothed gag. Build the punchline around a surprise reveal, a mix-up or a deadpan reaction. For example, an open suitcase at airport security reveals fuzzy handcuffs and the traveller immediately points at their partner.
 - Keep the action at crowd scale. At map fit, it should sit naturally among the people and clutter. At search zoom, the gag should read without tapping. Save the brightest accents and strongest silhouettes for the level's landmarks and search cues. Leave breathing room around targets and their hitboxes.
 - Mark standalone jokes that read on a single standing sprite with `backgroundGag: true` in the sheet sidecar. Each tagged design is used at most once per scene, with at most one gag per map area. Use the original painted colours for their visual clues.
-- Keep the human cast expressive and reserve the signature grumpy stare for the birds. Match the face and gaze to the action. Use a neutral or friendly face for idle characters, a focused glance for tasks and a surprised or amused reaction for comedy.
+- Give the humans their own range of stressed, irritated and checked-out expressions. Use tired, impatient or detached faces for everyday background action, with occasional surprise or amusement where the joke calls for it. Keep Grumpy Pigeon's costume and expressions recognisable.
 - Stage each vignette with the shared sprite cast, depth-sorted props and natural prop scale. Pick locations players are likely to pass while searching, including quieter corners.
 
 Examples for tone and staging

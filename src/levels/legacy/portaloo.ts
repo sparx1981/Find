@@ -19,49 +19,56 @@ function bale(g: Graphics, x: number, y: number) {
 
 export const portalooTheme: Theme = {
   drawBase(c) {
-    const { world, W, H, r } = c;
+    const { world, overlay, W, H, r } = c;
     // This older overhead level draws in screen coordinates. Register its ground
     // fixtures in the same inverse-projected floor units used by the modern levels.
-    const exclude = (left: number, top: number, right: number, bottom: number) => {
-      c.obstacle([unproject(left, top), unproject(right, top), unproject(right, bottom), unproject(left, bottom)]);
-    };
-    exclude(1400, 100, 2700, 700);
-    for (const [x, y] of [[300, 300], [820, 360], [3200, 300], [3700, 360]]) exclude(x - 200, y + 150, x + 200, y + 260);
-    for (const x of [3500, 3350]) exclude(x - 130, 1700, x + 130, 1900);
-    for (let i = 0; i < 12; i++) {
-      const x = 1300 + i * 140, fence = 1180 + i * 210;
-      exclude(x - 60, 1050, x + 60, 1200);
-      exclude(fence, 1320, fence + 160, 1330);
-      exclude(fence, 1384, fence + 160, 1394);
-    }
+    const footprint = (left: number, top: number, right: number, bottom: number) =>
+      [unproject(left, top), unproject(right, top), unproject(right, bottom), unproject(left, bottom)];
     const g = new Graphics();
     world.addChild(g);
     g.rect(0, 0, W, H).fill(0x86a35a);
     for (let i = 0; i < 40; i++) g.ellipse(r() * W, 500 + r() * (H - 500), 80 + r() * 160, 30 + r() * 50).fill({ color: 0x6b4f2a, alpha: 0.5 }); // mud
     // main stage backdrop
-    g.rect(1400, 100, 1300, 600).fill(0x1f2937).stroke({ width: 10, color: 0x1c1917 });
-    g.rect(1400, 100, 1300, 70).fill(0xdc2626);
-    label('THE HEADLINERS (PROBABLY)', 2048, 135, 40, 0xffffff, world);
-    for (const lx of [1500, 1800, 2300, 2600]) g.poly([lx, 170, lx + 40, 170, lx + 200, 700, lx - 160, 700]).fill({ color: 0xfef08a, alpha: 0.2 });
+    c.fixture(footprint(1400, 100, 2700, 700), stage => {
+      stage.rect(1400, 100, 1300, 600).fill(0x1f2937).stroke({ width: 10, color: 0x1c1917 });
+      stage.rect(1400, 100, 1300, 70).fill(0xdc2626);
+      for (const lx of [1500, 1800, 2300, 2600]) stage.poly([lx, 170, lx + 40, 170, lx + 200, 700, lx - 160, 700]).fill({ color: 0xfef08a, alpha: 0.2 });
+    });
+    label('THE HEADLINERS (PROBABLY)', 2048, 135, 40, 0xffffff, overlay);
     // bunting
     for (let i = 0; i < 30; i++) g.poly([60 + i * 135, 20, 120 + i * 135, 20, 90 + i * 135, 80]).fill(pick(r, [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6, 0xec4899]));
     // tents left & right
     for (const [tx, ty, col] of [[300, 300, 0xf97316], [820, 360, 0x8b5cf6], [3200, 300, 0x14b8a6], [3700, 360, 0xec4899]] as const) {
-      g.poly([tx - 200, ty + 260, tx, ty, tx + 200, ty + 260]).fill(col).stroke({ width: 6, color: 0x1c1917 });
-      g.rect(tx - 40, ty + 150, 80, 110).fill(0x1c1917);
+      c.fixture(footprint(tx - 200, ty + 150, tx + 200, ty + 260), tent => {
+        tent.poly([tx - 200, ty + 260, tx, ty, tx + 200, ty + 260]).fill(col).stroke({ width: 6, color: 0x1c1917 });
+        tent.rect(tx - 40, ty + 150, 80, 110).fill(0x1c1917);
+      });
     }
     // portaloo row
-    const row = new Graphics(); world.addChild(row);
-    for (let i = 0; i < 12; i++) cabin(row, 1300 + i * 140, 1060, pick(r, [0x2563eb, 0x16a34a, 0x2563eb, 0x0891b2]));
+    for (let i = 0; i < 12; i++) {
+      const x = 1300 + i * 140, color = pick(r, [0x2563eb, 0x16a34a, 0x2563eb, 0x0891b2]);
+      c.fixture(footprint(x - 60, 1050, x + 60, 1200), row => cabin(row, x, 1060, color));
+    }
     label('THE LOOS', 2000, 810, 44, 0x1c1917, world);
     // fences + snaking queue
-    for (let i = 0; i < 12; i++) { g.rect(1180 + i * 210, 1320, 160, 10).fill(0x78716c); g.rect(1180 + i * 210, 1380 + 4, 160, 10).fill(0x78716c); }
+    for (let i = 0; i < 12; i++) {
+      const x = 1180 + i * 210;
+      for (const y of [1320, 1384]) c.fixture(footprint(x, y, x + 160, y + 10), fence => fence.rect(x, y, 160, 10).fill(0x78716c));
+    }
+    for (const [x, color, name] of [[3500, 0xef4444, 'BURGERS £14'], [3350, 0xfacc15, 'ARTISAN CHIPS']] as const) {
+      c.fixture(footprint(x - 130, 1700, x + 130, 1900), truck => {
+        truck.roundRect(x - 130, 1700, 260, 200, 12).fill(color).stroke({ width: 5, color: 0x1c1917 });
+      });
+      label(name, x, 1680, 24, 0x1c1917, world);
+    }
+    for (let i = 0; i < 18; i++) {
+      const x = 150 + r() * 3700, y = 900 + r() * 1700;
+      if (!c.clear(x, y, 60)) continue;
+      const color = pick(r, [0x16a34a, 0xdc2626, 0x2563eb]);
+      c.floorProp(footprint(x, y, x + 50, y + 22), prop => prop.roundRect(x, y, 50, 22, 10).fill(color).stroke({ width: 3, color: 0x1c1917 }));
+    }
     scatterCrowd(c, [[1250, 1400, 3050, 1520], [1250, 1640, 3050, 1760], [1250, 1880, 3050, 2000]], 70);
     scatterCrowd(c, [[150, 900, 1150, 2600], [3200, 900, 3980, 2600], [1250, 2100, 3050, 2650]], 80);
-    // food row
-    for (const [fx, col, name] of [[3500, 0xef4444, 'BURGERS £14'], [3350, 0xfacc15, 'ARTISAN CHIPS']] as const) { g.roundRect(fx - 130, 1700, 260, 200, 12).fill(col).stroke({ width: 5, color: 0x1c1917 }); label(name, fx, 1680, 24, 0x1c1917, world); }
-    // wellies and sleeping bags
-    for (let i = 0; i < 18; i++) { const x = 150 + r() * 3700, y = 900 + r() * 1700; const { u, v } = unproject(x + 25, y + 11); if (c.isWalkable(u, v) && c.clear(x, y, 60)) g.roundRect(x, y, 50, 22, 10).fill(pick(r, [0x16a34a, 0xdc2626, 0x2563eb])).stroke({ width: 3, color: 0x1c1917 }); }
   },
 
   drawBonus(id, g) {

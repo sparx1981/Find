@@ -27,6 +27,7 @@ interface Session {
 interface Progress {
   bestTimes: Record<string, number>;
   stars: Record<string, number>;
+  collectedBonuses: Record<string, string[]>;
 }
 
 interface Actions {
@@ -66,6 +67,7 @@ export const useGameStore = create<GameState>()(
       ...blank,
       bestTimes: {},
       stars: {},
+      collectedBonuses: {},
       startLevel: (levelId) => set({ ...blank, levelId, status: 'playing', startedAt: Date.now() }),
       pause: () => { if (get().status === 'playing') set({ status: 'paused', pausedAt: Date.now() }); },
       resume: () => {
@@ -77,7 +79,16 @@ export const useGameStore = create<GameState>()(
         misses: s.misses + 1,
         floaters: [...s.floaters, { id: uid++, x, y, text: `+${MISS_PENALTY_S}s` }],
       })),
-      foundBonus: (id) => set((s) => (s.bonusFound.includes(id) ? s : { bonusFound: [...s.bonusFound, id] })),
+      foundBonus: (id) => set((s) => {
+        if (!s.levelId || s.bonusFound.includes(id)) return s;
+        const collected = s.collectedBonuses[s.levelId] ?? [];
+        return {
+          bonusFound: [...s.bonusFound, id],
+          collectedBonuses: collected.includes(id) ? s.collectedBonuses : {
+            ...s.collectedBonuses, [s.levelId]: [...collected, id],
+          },
+        };
+      }),
       useRadar: () => set((s) => ({ radarUses: s.radarUses + 1, radarReadyAt: Date.now() + monetization.radarCooldownMs() })),
       beginCelebration: () => set((s) => ({ status: 'celebrating', finalTime: elapsedSeconds(s) })),
       finish: (stars) => set((s) => {
@@ -94,7 +105,7 @@ export const useGameStore = create<GameState>()(
     }),
     {
       name: 'wff-progress',
-      partialize: (s) => ({ bestTimes: s.bestTimes, stars: s.stars }),
+      partialize: (s) => ({ bestTimes: s.bestTimes, stars: s.stars, collectedBonuses: s.collectedBonuses }),
     },
   ),
 );

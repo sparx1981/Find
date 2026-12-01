@@ -33,7 +33,8 @@ const poly = (g: Graphics, pts: Pt[], fill: number, alpha = 1) => {
 
 /** Shade a colour: factor < 1 darkens (flat, no gradients). */
 export const shade = (c: number, f: number) => {
-  const r = Math.round(((c >> 16) & 255) * f), gg = Math.round(((c >> 8) & 255) * f), b = Math.round((c & 255) * f);
+  const shadeChannel = (value: number) => Math.max(0, Math.min(255, Math.round(value * f)));
+  const r = shadeChannel((c >> 16) & 255), gg = shadeChannel((c >> 8) & 255), b = shadeChannel(c & 255);
   return (r << 16) | (gg << 8) | b;
 };
 export const lit = (base: number): Shades => ({ top: shade(base, style.shade.top), left: shade(base, style.shade.left), right: shade(base, style.shade.right) });
