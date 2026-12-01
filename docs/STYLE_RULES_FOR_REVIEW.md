@@ -149,3 +149,13 @@ so Levels 2-4 can reuse the engine with their own config + scene painter (their 
 - **Meeting room / props:** 14 seated workers in swivel chairs around the oval table, laptops, mugs, bar-chart handouts and papers on the table,
   a presenter at a free-standing whiteboard; giant stapler with metal staples, brand stamp and a paper jam; purple sofa with seams, wrinkles, throw pillows
   and someone napping across it; the floating text labels are now outlined cardboard/wooden signs on sticks, stands or ceiling cords.
+
+---
+## Round 7: character reset (workbench first)
+`public/character-workbench.html` is a standalone page (open the file directly, or `/character-workbench.html` under `npm run dev`) that draws 24 characters at
+240 px with a modular cubic-Bezier SVG path library (no circles/rects for body parts): 6 head templates, 6 two-layer hair styles (back layer behind the body,
+front layer wrapping the forehead; curls are a scalloped cloud), tapered smooth limbs with skin mitten hands + thumb, tailored torsos (sweater, shirt,
+jacket, dress, scarf), angled sneakers/loafers/boots with white soles, and 10 pose rigs (walk mid-stride, hands in pockets, leaning, arms crossed, coffee,
+carrying a box, chatting, walking away, over the shoulder, seated/slumped). Ink `#231F20`, stroke = head width / 30 (interior = 2/3 of that),
+eyes 80% tiny dots (4.5% of head width) / 20% arcs, eye+nose line 57.5% down the head, face cluster offset 15% toward the facing side.
+Not yet integrated into the PixiJS engine.
