@@ -7,9 +7,9 @@ export function starRating(found: number, total: number, time: number, par: numb
   return 1 + (found === total ? 1 : 0) + (time <= par ? 1 : 0);
 }
 
-interface Props { level: LevelSchema; hasNext: boolean; onNext: () => void; onReplay: () => void }
+interface Props { level: LevelSchema; hasNext: boolean; onNext: () => void; onReplay: () => void; onKeepSearching: () => void }
 
-export default function VictoryModal({ level, hasNext, onNext, onReplay }: Props) {
+export default function VictoryModal({ level, hasNext, onNext, onReplay, onKeepSearching }: Props) {
   const s = useGameStore();
   const [shared, setShared] = useState<ShareResult | null>(null);
   if (s.status !== 'won') return null;
@@ -25,7 +25,7 @@ export default function VictoryModal({ level, hasNext, onNext, onReplay }: Props
         <dl className="grid grid-cols-2 gap-y-1 text-left text-sm">
           <dt>Final time</dt><dd className="text-right font-mono font-bold">{s.finalTime.toFixed(1)}s</dd>
           <dt>Penalties</dt><dd className="text-right font-mono">{s.misses} misses (+{s.penalties}s)</dd>
-          <dt>Bonus items</dt><dd className="text-right font-mono">{s.bonusFound.length}/{level.bonus.length}</dd>
+          <dt>Bonus birds</dt><dd className="text-right font-mono">{s.bonusFound.length}/{level.bonus.length}</dd>
           <dt>Par</dt><dd className="text-right font-mono">{level.parSeconds}s</dd>
           <dt>Best</dt><dd className="text-right font-mono">{(s.bestTimes[s.levelId] ?? s.finalTime).toFixed(1)}s</dd>
         </dl>
@@ -34,11 +34,14 @@ export default function VictoryModal({ level, hasNext, onNext, onReplay }: Props
           onClick={async () => setShared(await brag({ levelName: level.name, seconds: s.finalTime, bonusFound: s.bonusFound.length, bonusTotal: level.bonus.length }))}
           data-testid="brag"
         >
-          📣 Brag / Share
+          Share your time
         </button>
         <p className="mt-1 h-4 text-xs text-neutral-500" aria-live="polite">
           {shared === 'copied' ? 'Copied to clipboard. Go annoy someone.' : shared === 'shared' ? 'Shared!' : shared === 'failed' ? "Couldn't copy. Screenshot it like a peasant." : ''}
         </p>
+        {s.bonusFound.length < level.bonus.length ? (
+          <button className={`${b} mt-2 w-full bg-yellow-300`} onClick={onKeepSearching}>Keep searching</button>
+        ) : null}
         <div className="mt-2 flex gap-2">
           <button className={`${b} bg-white`} onClick={onReplay}>Replay</button>
           {hasNext ? <button className={`${b} bg-yellow-300`} onClick={onNext}>Next level →</button> : null}

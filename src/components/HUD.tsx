@@ -10,9 +10,9 @@ function fmt(s: number) {
   return `${m}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 }
 
-interface Props { level: LevelSchema; onRadar: () => void }
+interface Props { level: LevelSchema; onRadar: () => void; onResults?: () => void }
 
-export default function HUD({ level, onRadar }: Props) {
+export default function HUD({ level, onRadar, onResults }: Props) {
   const s = useGameStore();
   const [now, setNow] = useState(Date.now());
   const [muted, setMuted] = useState(audio.muted);
@@ -20,6 +20,7 @@ export default function HUD({ level, onRadar }: Props) {
 
   const elapsed = elapsedSeconds(s, now);
   const cooldown = Math.max(0, Math.ceil((s.radarReadyAt - now) / 1000));
+  const clockStopped = s.status === 'celebrating' || s.status === 'won';
   const playing = s.status === 'playing';
   const btn = 'pointer-events-auto rounded-full border-2 border-black bg-white/90 px-3 py-2 text-sm font-bold text-neutral-900 shadow active:scale-95 disabled:opacity-50';
 
@@ -28,7 +29,7 @@ export default function HUD({ level, onRadar }: Props) {
       <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-3" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))', paddingLeft: 'max(0.75rem, env(safe-area-inset-left))', paddingRight: 'max(0.75rem, env(safe-area-inset-right))' }}>
         <div className="flex flex-col gap-1">
           <div className="rounded-xl border-2 border-black bg-black/80 px-3 py-1 font-mono text-lg font-bold text-white tabular-nums" data-testid="timer">
-            ⏱ {fmt(elapsed)}
+            ⏱ {fmt(elapsed)} {clockStopped ? <span className="text-xs text-green-300">Final</span> : null}
             {s.penalties > 0 ? <span className="ml-2 text-sm text-red-400">(+{s.penalties}s)</span> : null}
           </div>
           <div className="sticker w-52 rounded-2xl bg-gradient-to-b from-rose-500 to-red-600 p-2 text-white sm:w-60" data-testid="find-panel">
@@ -58,9 +59,13 @@ export default function HUD({ level, onRadar }: Props) {
       </div>
 
       <div className="pointer-events-none absolute right-0 flex" style={{ bottom: 'max(5.5rem, env(safe-area-inset-bottom))', paddingRight: 'max(0.75rem, env(safe-area-inset-right))' }}>
-        <button className={`${btn} sticker bg-cyan-300 text-base`} onClick={onRadar} disabled={!playing || cooldown > 0} data-testid="radar">
-          📡 Fuck Radar{cooldown > 0 ? ` (${cooldown}s)` : ''}
-        </button>
+        {clockStopped ? (
+          onResults ? <button className={`${btn} sticker bg-yellow-300`} onClick={onResults}>Results</button> : null
+        ) : (
+          <button className={`${btn} sticker bg-cyan-300 text-base`} onClick={onRadar} disabled={!playing || cooldown > 0} data-testid="radar">
+            📡 Fuck Radar{cooldown > 0 ? ` (${cooldown}s)` : ''}
+          </button>
+        )}
       </div>
 
       {s.floaters.map((f) => (

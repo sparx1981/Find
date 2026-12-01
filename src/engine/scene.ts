@@ -221,7 +221,7 @@ export async function buildScene(app: Application, world: Container, viewport: V
       return new Promise<void>((resolve) => {
         const fit = Math.min(viewport.screenWidth / W, viewport.screenHeight / H);
         viewport.plugins.pause('drag'); viewport.plugins.pause('pinch'); viewport.plugins.pause('wheel'); viewport.plugins.pause('decelerate');
-        viewport.animate({ time: 800, scale: Math.max(viewport.scaled, fit * 3.2), position: { x: mp.x, y: mp.y }, ease: 'easeInOutSine' });
+        viewport.animate({ time: 800, scale: Math.max(viewport.scaled, fit * 3.2), position: { x: mp.x, y: mp.y }, ease: 'easeInOutSine', removeOnInterrupt: true });
         setTimeout(() => {
           if (destroyed) { resolve(); return; }
           const sp = new Graphics(); sp.alpha = 0;
@@ -237,7 +237,17 @@ export async function buildScene(app: Application, world: Container, viewport: V
             for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + p * 2; g.moveTo(mp.x + Math.cos(a) * 40 * s, mp.y + Math.sin(a) * 40 * s).lineTo(mp.x + Math.cos(a) * (60 + p * 60) * s, mp.y + Math.sin(a) * (60 + p * 60) * s).stroke({ width: 4 * s, color: 0xfff3a0, alpha: 1 - p }); }
           }, () => { burst.destroy(); });
           pop(fxLayer, mp.x, mp.y, 0xffd23f, 40, 500, 500, 1.6, 7 * s);
-          setTimeout(() => { sp.destroy(); spotlight = null; resolve(); }, 1500);
+          setTimeout(() => {
+            if (!destroyed) {
+              sp.destroy();
+              spotlight = null;
+              viewport.plugins.resume('drag');
+              viewport.plugins.resume('pinch');
+              viewport.plugins.resume('wheel');
+              viewport.plugins.resume('decelerate');
+            }
+            resolve();
+          }, 1500);
         }, 850);
       });
     },
