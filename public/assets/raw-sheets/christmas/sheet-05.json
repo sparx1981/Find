@@ -1,0 +1,27 @@
+[
+  {
+    "mode": "F",
+    "pose": "carry"
+  },
+  {
+    "mode": "F",
+    "pose": "carry"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway"
+  },
+  {
+    "mode": "P",
+    "pose": "walk",
+    "facing": "right"
+  }
+]

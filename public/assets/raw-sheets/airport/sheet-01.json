@@ -1,0 +1,27 @@
+[
+  {
+    "mode": "F",
+    "pose": "phone"
+  },
+  {
+    "mode": "F",
+    "pose": "carry"
+  },
+  {
+    "mode": "F",
+    "pose": "stand"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway"
+  },
+  {
+    "mode": "P",
+    "pose": "walk",
+    "facing": "right"
+  }
+]
