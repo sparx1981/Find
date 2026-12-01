@@ -91,29 +91,7 @@ export function walkers(ctx: PaintCtx, spec: WalkwaySpec) {
   }
 }
 
-/** 256x256 density guarantee: any sparse sector gets a local micro-cluster so no patch of floor looks empty. */
-export function densityPass(ctx: PaintCtx, wall = 180) {
-  const { r, H } = ctx, sec = style.density.sector;
-  for (let sy = 340; sy < H; sy += sec) for (let sx = 0; sx < ctx.W; sx += sec) {
-    const cx = sx + sec / 2, cy = sy + sec / 2, q = unproject(cx, cy);
-    if (q.u < wall || q.v < wall || !ctx.isWalkable(q.u, q.v) || ctx.nearWalkway(cx, cy, 40)) continue;
-    const have = ctx.census.filter((p) => p.x >= sx && p.x < sx + sec && p.y >= sy && p.y < sy + sec).length;
-    if (have >= style.density.minPerSector) continue;
-    let need = style.density.minPerSector - have + 2;
-    for (let guard = 0; need > 0 && guard < 100; guard++) {
-      const x = sx + 14 + r() * (Math.min(sec, ctx.W - sx) - 28), y = sy + 14 + r() * (Math.min(sec, H - sy) - 28), w = unproject(x, y);
-      if (w.u < wall || w.v < wall || !ctx.isWalkable(w.u, w.v) || !ctx.clear(x, y - 50, 45) || ctx.nearWalkway(x, y, 30)) continue;
-      const before = ctx.census.length;
-      ctx.crowdChar(x, y, { poses: ['stand', 'gesture', 'phone', 'carry'] });
-      if (ctx.census.length > before) need--;
-    }
-  }
-}
-
-/**
- * Hard gate (run after densityPass): any walkable sector still under the minimum - side rooms, counters, corners -
- * receives a biome micro-story cluster, then single characters, with relaxed margins. Returns sectors that could not be filled.
- */
+/** Spread a modest 256×256 sector target across floor space left after props and staged scenes. */
 export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: EnvironmentMode, wall = 30, minPerSector = style.density.minPerSector): number {
   const { r, W, H } = ctx;
   const { sector } = style.density;
@@ -177,6 +155,5 @@ export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: Env
     }
     if (have < minPerSector) short.push({ x: sx, y: sy, have });
   }
-  if (import.meta.env.DEV && short.length) console.warn(`[density] sectors below minimum: ${JSON.stringify(short)}`);
   return short.length;
 }

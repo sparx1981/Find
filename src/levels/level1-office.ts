@@ -572,8 +572,8 @@ export function officeBlueprint(): SceneBlueprint {
     landmarks: LANDMARKS.map((rect, i) => ({ id: ['stapler', 'cake', 'tree', 'cooler', 'filing-tower', 'video-wall'][i], rect, footprint: rectangleFootprint(rect), paint: i === 0 ? (ctx: PaintCtx) => landmarkItems(ctx) : () => {} })),
     props: [paintProps, drawLitter],
     crowdConfig: {
-      maxCharacters: 900,
-      minPerSector: 5,
+      maxCharacters: 360,
+      minPerSector: 2,
       archetypeWeights: { average: 6, stocky: 2, tall_lanky: 1.5, elderly: 1, child: 0.35 },
       heldProps: ['coffee', 'phone', 'carry'],
     },

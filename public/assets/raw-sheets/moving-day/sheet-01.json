@@ -1,0 +1,32 @@
+[
+  {
+    "mode": "F",
+    "pose": "carry",
+    "expression": "detached"
+  },
+  {
+    "mode": "F",
+    "pose": "carry",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "F",
+    "pose": "carry",
+    "expression": "stressed"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "expression": "detached"
+  },
+  {
+    "mode": "B",
+    "pose": "carry",
+    "expression": "annoyed"
+  },
+  {
+    "mode": "P",
+    "pose": "carry",
+    "expression": "stressed"
+  }
+]

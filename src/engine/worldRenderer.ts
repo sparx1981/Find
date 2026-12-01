@@ -8,8 +8,9 @@ import { CrowdDirector } from './characters/director';
 import { createSpriteBake, loadCharacterLibrary } from './characters/spriteLibrary';
 import { makeShadow } from './characters/live';
 import { bakeTiles } from './bake';
-import { clusters, densityGate, densityPass, queue, ring, scatter, stories, walkers } from './crowd';
+import { clusters, densityGate, queue, ring, scatter, stories, walkers } from './crowd';
 import { createCrowdSpacing } from './crowdSpacing';
+import { dressFloor } from './setDressing';
 import { injectCamouflage } from './camouflage';
 import { depth, unproject } from './iso';
 import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } from './zones';
@@ -25,11 +26,11 @@ const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
  *  1. Seeded sprite variants are baked into 4x3 mipmapped 1024 tiles.
  *  2. Density gate: fill walkable 256x256 sectors toward their target without overriding crowd spacing.
  *  3. No blank surface > 40px: all large primitives go through inkLineTo/inkPath and isoBox adds 1.25px interior detail.
- *  4. Camouflage: 35-45 white/red/yellow wing-silhouette echoes injected automatically (bp.camouflageCount, 0 = level supplies its own).
+ *  4. Add camouflage echoes and floor props before allocating space to passers-by.
  *  5. HUD pan margin is enforced by GameCanvas from style.panMargin (>= 220 top/left).
  */
-export async function renderWorld(app: Application, level: LevelSchema, bp: SceneBlueprint, o: { r: Rnd; clear: PaintCtx['clear']; onProgress?: (p: number) => void }): Promise<{ tiles: Container }> {
-  const { r, clear, onProgress } = o;
+export async function renderWorld(app: Application, level: LevelSchema, bp: SceneBlueprint, o: { r: Rnd; clear: PaintCtx['clear']; onProgress?: (p: number) => void; canonicalCover: Pt }): Promise<{ tiles: Container }> {
+  const { r, clear, onProgress, canonicalCover } = o;
   const library = await loadCharacterLibrary(bp.biome);
   const W = level.world.width, H = level.world.height;
   applyStyle({ ...DEFAULT_STYLE, ...bp.style });
@@ -46,7 +47,8 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
   const mode = bp.environmentMode ?? 'walled';
   const director = new CrowdDirector(bp.crowdConfig, r);
-  const maxCharacters = bp.crowdConfig.maxCharacters ?? Infinity;
+  const crowdIntensity = bp.crowdIntensity ?? (mode === 'open' ? 0.72 : 0.52);
+  const maxCharacters = bp.crowdConfig.maxCharacters ?? (mode === 'open' ? 660 : 465);
   let windowCharacters = 0;
   const hasCrowdSpace = () => census.length + windowCharacters < maxCharacters;
   const ctx: PaintCtx = {
@@ -164,7 +166,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       bp.decor?.(ctx);
       if (bp.bakedOccluder) {
         const occluder = bp.bakedOccluder;
-        const target = level.primary.hitbox;
+        const target = canonicalCover;
         if (occluder.paintShadow) ctx.prop(occluder.depth - 1, occluder.paintShadow);
         ctx.fixture(occluder.footprint, g => bp.visuals.drawOccluder(g, target.x - 78, target.y + 34));
       }
@@ -172,21 +174,16 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       for (const l of bp.landmarks) l.paint(ctx);
       for (const p of bp.props) p(ctx);
       injectCamouflage(ctx, bp.camouflageCount ?? 40);
+      dressFloor(ctx, bp);
       pruneObstructedActors();
-      for (const rg of bp.rings) ring(ctx, rg);
-      for (const q of bp.queues) queue(ctx, q);
-      if (bp.walkwaySpline) walkers(ctx, bp.walkwaySpline);
-      stories(ctx, bp.microStories, bp.microStoryCount);
-      clusters(ctx, bp.clusters.count, bp.clusters.per);
-      if (Number.isFinite(maxCharacters)) {
-        // Reserve coverage in quieter rooms before spending the remaining budget on strays.
-        densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30, bp.crowdConfig.minPerSector);
-        scatter(ctx, Math.min(bp.strays, Math.max(0, maxCharacters - census.length - windowCharacters)));
-      } else {
-        scatter(ctx, bp.strays);
-        densityPass(ctx, bp.densityWall ?? 180);
-        densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30, bp.crowdConfig.minPerSector);
-      }
+      for (const rg of bp.rings) ring(ctx, { ...rg, count: Math.round(rg.count * crowdIntensity) });
+      for (const q of bp.queues) queue(ctx, { ...q, n: Math.round(q.n * crowdIntensity) });
+      if (bp.walkwaySpline) walkers(ctx, { ...bp.walkwaySpline, walkers: Math.round(bp.walkwaySpline.walkers * crowdIntensity) });
+      stories(ctx, bp.microStories, Math.round(bp.microStoryCount * crowdIntensity));
+      clusters(ctx, Math.round(bp.clusters.count * crowdIntensity), bp.clusters.per);
+      const sectorTarget = bp.crowdConfig.minPerSector ?? (mode === 'open' ? 4 : 3);
+      if (sectorTarget > 0) densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30, sectorTarget);
+      scatter(ctx, Math.min(Math.round(bp.strays * crowdIntensity), Math.max(0, maxCharacters - census.length - windowCharacters)));
       bp.foreground?.(ctx);
 
     }

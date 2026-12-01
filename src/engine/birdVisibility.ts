@@ -85,24 +85,26 @@ export function createBirdLayout(renderer: Application['renderer'], world: { wid
     const available = (p: Pt) => fits(frame, p, world) && !occupied.some(other => overlaps(at(p), other));
     const visibleAt = occluder ? measure(bird, frame, occluder, origin) : () => 1;
     let fallback: Pt | undefined;
+    let bestPartialFallback: BirdPlacement | undefined;
     for (const point of nearby(origin, !!occluder)) {
       if (!available(point)) continue;
       fallback ??= point;
       const visible = visibleAt(point);
-      if (visible >= MIN_BIRD_VISIBILITY) {
+      if (visible < MIN_BIRD_VISIBILITY) continue;
+      const placement = { point, visible, useOccluder: !!occluder && visible < 1 };
+      if (!occluder || visible <= 0.94) {
         occupied.push(at(point));
-        return { point, visible, useOccluder: !!occluder && visible < 1 };
+        return placement;
       }
+      if (!bestPartialFallback || visible < bestPartialFallback.visible) bestPartialFallback = placement;
     }
 
-    // A prop that fully covers the area loses its mask. Dense authored placements
-    // can still find space elsewhere in the world instead of stacking targets.
-    for (let y = -frame.top; !fallback && y <= world.height - frame.bottom; y += 16) {
-      for (let x = -frame.left; x <= world.width - frame.right; x += 16) {
-        if (available({ x, y })) { fallback = { x, y }; break; }
-      }
+    if (bestPartialFallback) {
+      occupied.push(at(bestPartialFallback.point));
+      return bestPartialFallback;
     }
-    if (!fallback) throw new Error('The scene has no room for another bird.');
+    // Keep the fallback at the authored spot even if the cover cannot be used.
+    if (!fallback) throw new Error('The authored bird spot overlaps another target or the world edge.');
     occupied.push(at(fallback));
     return { point: fallback, visible: 1, useOccluder: false };
   };

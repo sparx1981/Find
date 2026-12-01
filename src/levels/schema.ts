@@ -62,6 +62,8 @@ export interface LandmarkSpec {
 export interface TargetPlacement {
   primary: FloorPt;
   bonus: Record<string, FloorPt>;
+  /** A second group of floor/elevated anchors for the locations beyond the physical cover. */
+  alternateSpots?: readonly FloorPt[];
   decoys: Record<string, FloorPt>;
 }
 
@@ -142,6 +144,8 @@ export interface SceneBlueprint {
   /** Asset pack under sprites/characters. Missing packs use everyday. */
   biome?: string;
   crowdConfig: CrowdConfig;
+  /** Multiplier for discretionary walkers, groups, queues and passers-by. Zero for authored casts. */
+  crowdIntensity?: number;
   queues: QueueSpec[];
   rings: RingSpec[];
   microStories: StoryTemplate[];

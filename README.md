@@ -5,8 +5,8 @@ Adult-humour hidden-object game (Web + Android via Capacitor). See the product s
 ## Status
 - **Phase 1 (done):** mascot concepts; Concept A chosen. Lab at `/?mascots`.
 - **Phase 2 (done):** PixiJS v8 + pixi-viewport `GameCanvas` (pinch, inertia pan, wheel, WASD, double-tap, tap-vs-drag filter), Capacitor config, haptics service.
-- **Phase 3 (done):** playable Level 1 (`src/game/office.ts`, `src/data/levels/level-01.json`): hidden F*ck behind a plant, 3 bonus targets, 5 decoys, +3s miss penalty with roast toasts, Fuck Radar (30s cooldown, narrowing), HUD, victory modal, synthesized SFX.
-- **Campaign:** 20 playable levels with spoiler-free scene previews and best times, stars, and individual bonus-bird progress saved on the device.
+- **Phase 3 (done):** playable Level 1 (`src/game/office.ts`, `src/data/levels/level-01.json`): hidden F*ck behind a plant, 3 bonus targets, 5 decoys, +3s miss penalty with roast toasts, Fuck Radar (unlocks after 3 minutes of active searching, 30s cooldown, narrowing), HUD, victory modal, synthesized SFX.
+- **Campaign:** 25 playable levels with spoiler-free scene previews and best times, stars, and individual bonus-bird progress saved on the device. Each replay changes the bird locations among vetted hiding spots. The five newest levels also alternate between two groups of locations.
 - **Next:** restyle all scenes to match the reference books (see `docs/STYLE_GUIDE.md`, `docs/style-reference/`).
 
 ## Run

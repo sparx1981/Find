@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { elapsedSeconds, useGameStore } from '../store/useGameStore';
+import { elapsedSeconds, radarUnlocked, useGameStore } from '../store/useGameStore';
 import type { LevelSchema } from '../types/level';
 import { bonusArtworkUrl } from '../levels/bonusArtwork';
 import { mascotUrl } from '../levels/mascot';
@@ -89,11 +89,11 @@ export default function HUD({ level, onRadar, onResults }: Props) {
       <div className="pointer-events-none absolute right-0 flex" style={{ bottom: 'max(5.5rem, env(safe-area-inset-bottom))', paddingRight: 'max(0.75rem, env(safe-area-inset-right))' }}>
         {clockStopped ? (
           onResults ? <button className={`${btn} sticker bg-yellow-300`} onClick={onResults}>Results</button> : null
-        ) : (
+        ) : radarUnlocked(s, now) ? (
           <button className={`${btn} sticker bg-cyan-300 text-base`} onClick={onRadar} disabled={!playing || cooldown > 0} data-testid="radar">
             📡 Fuck Radar{cooldown > 0 ? ` (${cooldown}s)` : ''}
           </button>
-        )}
+        ) : null}
       </div>
 
       <dialog ref={dialog} onClose={() => setPreview(null)} aria-labelledby="target-preview-name"
