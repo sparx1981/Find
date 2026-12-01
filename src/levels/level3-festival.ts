@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { label, pick } from '../engine/common';
 import { depth, INK, INNER, LW, inkLineTo, isoBox, lit, P, shadowOval, unproject } from '../engine/iso';
+import { wallLabel } from './signs';
 import { bezierAt } from '../engine/zones';
 import type { FloorZone, PaintCtx, Pt, SceneBlueprint, StoryTemplate } from './schema';
 
@@ -161,18 +162,21 @@ function toilets(ctx: PaintCtx) {
 
 function tent(g: Graphics, x: number, y: number, color: number) {
   shadowOval(g, x, y + 5, 97);
-  const peak = { x: x - 22, y: y - 110 };
-  const ridge = { x: x + 76, y: y - 81 };
-  g.poly([peak.x,peak.y, ridge.x,ridge.y, x + 124,y - 18, x + 30,y + 17]).fill(color).stroke(OUTLINE);
-  g.poly([peak.x,peak.y, x + 30,y + 17, x - 90,y - 3]).fill(color).stroke(OUTLINE);
-  for (let i = 1; i <= 3; i++) {
-    line(g, peak.x + i * 24, peak.y + i * 7, x + 30 + i * 23, y + 17 - i * 8);
+  const { u, v } = unproject(x, y);
+  const w = 155, d = 160;
+  const b = P(u + w / 2, v - d / 2);
+  const c = P(u + w / 2, v + d / 2), f = P(u - w / 2, v + d / 2);
+  const ridge = P(u, v - d / 2, 151), peak = P(u, v + d / 2, 151);
+  g.poly([ridge.x,ridge.y, b.x,b.y, c.x,c.y, peak.x,peak.y]).fill(color).stroke(OUTLINE);
+  g.poly([f.x,f.y, c.x,c.y, peak.x,peak.y]).fill(color).stroke(OUTLINE);
+  const doorL = P(u - 48, v + d / 2, 5), doorR = P(u + 48, v + d / 2, 5);
+  const doorTop = P(u, v + d / 2, 106);
+  g.poly([doorL.x,doorL.y, doorTop.x,doorTop.y, doorR.x,doorR.y]).fill(0x4f484a).stroke(DETAIL);
+  line(g, doorTop.x, doorTop.y, (doorL.x + doorR.x) / 2, (doorL.y + doorR.y) / 2);
+  for (const offset of [31, 76, 121]) {
+    const start = P(u, v - d / 2 + offset, 151), end = P(u + w / 2, v - d / 2 + offset);
+    line(g, start.x, start.y, end.x, end.y);
   }
-  g.poly([x - 29,y - 69, x + 1,y + 10, x - 61,y - 1]).fill(0x4f484a).stroke(DETAIL);
-  line(g, x - 30, y - 62, x - 26, y + 3);
-  line(g, x - 78, y - 19, x - 107, y + 13);
-  line(g, x + 87, y - 61, x + 133, y + 5);
-  g.roundRect(x + 32, y + 9, 23, 10, 3).fill(YELLOW).stroke(DETAIL);
 }
 
 function gazebo(g: Graphics, x: number, y: number) {
@@ -193,9 +197,9 @@ function gazebo(g: Graphics, x: number, y: number) {
 function campsite(ctx: PaintCtx) {
   const colors = [0xe77d6d, 0x7f88c3, 0xe2a955, 0x5ca7a7, 0xb37ba0];
   for (let row = 0; row < 5; row++) for (let col = 0; col < 4; col++) {
-    const x = 210 + col * 170 + (row % 2) * 35, y = 390 + row * 179 + col * 33;
+    const x = 205 + col * 245 + (row % 2) * 34, y = 423 + row * 198 + col * 34;
     const color = colors[(row + col * 2) % colors.length];
-    fixture(ctx, x, y, 126, 119, (g) => tent(g, x, y, color));
+    fixture(ctx, x, y, 155, 160, (g) => tent(g, x, y, color));
   }
   for (const [x, y] of [[2920,570], [3180,680], [3570,890], [1320,2250]]) {
     fixture(ctx, x, y, 126, 116, (g) => gazebo(g, x, y));
@@ -205,7 +209,7 @@ function campsite(ctx: PaintCtx) {
 function truck(ctx: PaintCtx) {
   const x = 3240, y = 826;
   const { u, v } = unproject(x, y);
-  fixture(ctx, x, y + 35, 298, 163, (g) => {
+  fixture(ctx, x + 40, y + 20, 344, 180, (g) => {
     shadowOval(g, x, y + 68, 169);
     for (const dx of [-157, 56, 162]) {
       g.ellipse(x + dx, y + 47, 19, 26).fill(0x3d3438).stroke(OUTLINE);
@@ -225,8 +229,8 @@ function truck(ctx: PaintCtx) {
       g.poly([p.x,p.y,p.x + 32,p.y + 19,p.x + 16,p.y + 41,p.x - 16,p.y + 22]).fill(i % 2 ? WHITE : RED).stroke(DETAIL);
     }
   });
-  const sign = label('OVERPRICED NOODLES', x - 38, y - 173, 21, INK, ctx.overlay);
-  sign.rotation = 0.14;
+  // Lettering belongs on the visible truck face, above the window.
+  wallLabel(ctx.overlay, 'OVERPRICED NOODLES', 'A', v + 88, u - 112, u + 107, 133, 15, INK);
 }
 
 function bunting(ctx: PaintCtx) {
@@ -268,6 +272,39 @@ function litter(ctx: PaintCtx) {
   }
 }
 
+function festivalGags(ctx: PaintCtx) {
+  // Camping neighbours pretend to meet for the first time; the witness holds their left-behind boots.
+  for (const [x, y, flip] of [[1177, 1048, false], [1285, 1032, true]] as const) {
+    ctx.crowdChar(x, y, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', flip });
+  }
+  ctx.crowdChar(1388, 1060, { archetype: 'average', poses: ['carry'], modes: ['F'], expression: 'amused', flip: true });
+  const camp = unproject(1308, 1080);
+  ctx.prop(depth(camp.u, camp.v), (g) => {
+    for (const x of [1320, 1342]) g.poly([x,1008, x+13,1008, x+12,1032, x+22,1038, x+20,1043, x,1041]).fill(0x617663).stroke(DETAIL);
+  });
+
+  // The world's smallest memorial for a spilled pint.
+  ctx.crowdChar(1250, 1985, { archetype: 'average', poses: ['lean'], modes: ['F'], expression: 'surprised', gaze: 'down' });
+  ctx.crowdChar(1419, 1990, { archetype: 'average', poses: ['phone'], modes: ['F'], expression: 'amused', flip: true });
+  const pint = unproject(1340, 1985);
+  ctx.prop(depth(pint.u, pint.v), (g) => {
+    g.ellipse(1340,1980,35,10).fill(0xbb843f).stroke(DETAIL);
+    g.poly([1328,1965, 1341,1967, 1337,1977, 1326,1973]).fill(WHITE).stroke(DETAIL);
+  });
+  label('£9. Gone too soon.', 1345, 2011, 17, INK, ctx.overlay).style.stroke = { color: 0xeedcb0, width: 4 };
+
+  // Someone has turned two camping chairs into a velvet-rope VIP zone.
+  ctx.crowdChar(2920, 2410, { archetype: 'average', poses: ['sit'], modes: ['F'], expression: 'smile' });
+  ctx.crowdChar(3100, 2420, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', flip: true });
+  const vip = unproject(3006, 2430);
+  ctx.prop(depth(vip.u, vip.v), (g) => {
+    for (const x of [2950, 3062]) g.rect(x, 2382, 8, 53).fill(0xd6a760).stroke(DETAIL);
+    g.moveTo(2954,2388).quadraticCurveTo(3006,2422,3066,2388).stroke({ width: 6, color: 0x902c40 });
+    g.roundRect(2977, 2393, 62, 25, 3).fill(0x46363b).stroke(DETAIL);
+  });
+  label('VIP', 3008, 2406, 17, WHITE, ctx.overlay);
+}
+
 const microStories: StoryTemplate[] = [
   { id: 'cheers', members: [{ du: -20, dv: 14, pose: 'phone' }, { du: 20, dv: -15, pose: 'phone' }, { du: 28, dv: 45, pose: 'gesture' }] },
   { id: 'chair-break', members: [{ du: -22, dv: 13, pose: 'carry' }, { du: 34, dv: -10, pose: 'lean' }, { du: 38, dv: 36, pose: 'sit' }],
@@ -287,7 +324,7 @@ export const festivalBlueprint = (): SceneBlueprint => ({
   floorZones: zones,
   decor: litter,
   landmarks: [],
-  props: [stage, toilets, campsite, truck, bunting],
+  props: [stage, toilets, campsite, truck, bunting, festivalGags],
   crowd: {
     archetypeWeights: { average: 7, stocky: 2.5, tall_lanky: 2, elderly: 0.6, child: 0.5 },
     wardrobe: {

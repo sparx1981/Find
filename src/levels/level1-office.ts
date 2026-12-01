@@ -459,7 +459,17 @@ function paintProps(ctx: PaintCtx) {
     // ---- gags ----
     { const f = P(240, 2250); ctx.crowdChar(f.x, f.y, { poses: ['lean'], modes: ['F'], scale: 1.05 }); } // man crying by the window
     { const f = P(1450, 1480); items.push({ k: depth(1450, 1480) + 0.3, draw: (g) => { g.poly([f.x + 20, f.y - 112, f.x + 66, f.y - 134, f.x + 66, f.y - 92, f.x + 20, f.y - 104]).fill(0xe63946).stroke(stroke); } }); ctx.crowdChar(f.x, f.y, { poses: ['gesture'], modes: ['F'], scale: 1.15 }); } // boss with a megaphone
-    { const l1 = P(2090, 1200), l2 = P(2160, 1185); ctx.crowdChar(l1.x, l1.y, { poses: ['stand'], modes: ['F'] }); ctx.crowdChar(l2.x, l2.y, { poses: ['stand'], modes: ['F'] }); items.push({ k: depth(2125, 1195) + 0.3, draw: (g) => { g.circle(l1.x + 34, l1.y - 150, 9).fill(0xe63946).stroke(stroke); g.circle(l1.x + 52, l1.y - 150, 9).fill(0xe63946).stroke(stroke); g.poly([l1.x + 28, l1.y - 144, l1.x + 58, l1.y - 144, l1.x + 43, l1.y - 120]).fill(0xe63946).stroke(stroke); } }); } // office romance by the printer
+    // A printer-side kiss interrupted by someone who suddenly needs the stapler.
+    const left = P(2090, 1200), right = P(2118, 1184), coworker = P(2196, 1167);
+    ctx.crowdChar(left.x, left.y, { poses: ['lean'], modes: ['P'], archetype: 'average', expression: 'surprised', flip: false });
+    ctx.crowdChar(right.x, right.y, { poses: ['lean'], modes: ['P'], archetype: 'average', expression: 'surprised', flip: true });
+    ctx.crowdChar(coworker.x, coworker.y, { poses: ['gesture'], modes: ['F'], archetype: 'average', expression: 'amused', flip: true });
+    const heart = { x: (left.x + right.x) / 2, y: left.y - 137 };
+    items.push({ k: depth(2125, 1195) + 0.3, draw: (g) => {
+      const { x, y } = heart;
+      g.moveTo(x, y + 13).bezierCurveTo(x - 30,y - 2, x - 14,y - 20, x,y - 8)
+        .bezierCurveTo(x + 14,y - 20, x + 30,y - 2, x,y + 13).fill(0xc96069).stroke(stroke);
+    } });
     clutterItems(ctx, items, (u, v) => free(u, v), 150);
     camouflageItems(ctx, items, (u, v) => free(u, v), 44);
 }
@@ -487,7 +497,7 @@ const officeVisuals: LiveVisuals = {
   },
 
   drawDecoy(id, g, r, hit) {
-    const f = unproject(hit.x, hit.y + (id === 'coffee' ? 150 : id === 'tv' ? 290 : id === 'pigeon' ? 150 : 60));
+    const f = unproject(hit.x, hit.y + (id === 'coffee' ? 150 : id === 'tv' ? 290 : id === 'paper-plane' ? 150 : 60));
     switch (id) {
       case 'coffee': {
         isoBox(g, f.u - 50, f.v - 40, 100, 80, 110, lit(0x374151), 110);
@@ -507,13 +517,11 @@ const officeVisuals: LiveVisuals = {
         isoBox(g, f.u - 60, f.v - 40, 120, 60, 16, lit(0xf9fafb), 110);
         break;
       }
-      case 'pigeon': {
-        const s = 1.4;
-        g.ellipse(hit.x, hit.y, 30 * s, 20 * s).fill(0x94a3b8).stroke(stroke);
-        g.circle(hit.x + 26 * s, hit.y - 14 * s, 12 * s).fill(0x64748b).stroke(stroke);
-        g.poly([hit.x + 36 * s, hit.y - 14 * s, hit.x + 48 * s, hit.y - 11 * s, hit.x + 36 * s, hit.y - 8 * s]).fill(0xf59e0b).stroke({ width: INNER, color: INK, join: 'round' });
-        g.circle(hit.x + 29 * s, hit.y - 17 * s, 3).fill(0xffffff).stroke({ width: INNER, color: INK });
-        g.poly([hit.x, hit.y - 6, hit.x - 26 * s, hit.y - 32 * s, hit.x - 10 * s, hit.y]).fill(0x64748b).stroke(stroke);
+      case 'paper-plane': {
+        const { x, y } = hit;
+        g.poly([x - 37,y - 10, x + 34,y - 20, x + 4,y + 17, x - 5,y + 4])
+          .fill(0xebe3cd).stroke(stroke);
+        g.moveTo(x - 5, y + 4).lineTo(x + 34, y - 20).stroke({ width: INNER, color: INK });
         break;
       }
       case 'tv': {
@@ -620,7 +628,7 @@ export function officeBlueprint(): SceneBlueprint {
     targetPlacement: {
       primary: { u: 300, v: 1280, z: 50 },
       bonus: { 'bird-commuter': { u: 900, v: 2850 }, 'bird-robin': { u: 3000, v: 1450 }, 'bird-comic': { u: 1500, v: 1700, z: 50 } },
-      decoys: { coffee: { u: 900, v: 150, z: 150 }, 'laptop-guy': { u: 1900, v: 1900, z: 60 }, printer: { u: 2200, v: 900, z: 60 }, pigeon: { u: 80, v: 1650, z: 150 }, tv: { u: 1950, v: 60, z: 290 } },
+      decoys: { coffee: { u: 900, v: 150, z: 150 }, 'laptop-guy': { u: 1900, v: 1900, z: 60 }, printer: { u: 2200, v: 900, z: 60 }, 'paper-plane': { u: 80, v: 1650, z: 150 }, tv: { u: 1950, v: 60, z: 290 } },
     },
     visuals: officeVisuals,
   };

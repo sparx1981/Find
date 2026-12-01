@@ -1,10 +1,11 @@
 import { Graphics } from 'pixi.js';
-import { label, seeded, type LiveVisuals } from '../engine/common';
+import { seeded, type LiveVisuals } from '../engine/common';
 import { INK, INNER, LW, P, depth, isoBox, isoFloor, lit, shade, shadowOval, unproject, wallQuad } from '../engine/iso';
 import { charSpec, POSE_SETS } from '../engine/characters/director';
 import { liveChar } from '../engine/characters/live';
 import { DEFAULT_STYLE } from '../engine/style';
 import { drawPlant } from './props';
+import { wallLabel } from './signs';
 import type { PaintCtx, Rect, SceneBlueprint } from './schema';
 
 /**
@@ -86,8 +87,9 @@ function roomBox(ctx: PaintCtx, room: typeof ROOMS[number]) {
   wallQuad(g, 'A', WALL, rect.u0, rect.u1, 40, 330, wall);   // wallpaper on the main wall
   wallQuad(g, 'B', rect.u0, rect.v0, rect.v1, 0, 330, shade(wall, 0.85)); // the room's side wall
   for (let u = rect.u0 + 40; u < rect.u1 - 60; u += 150) wallQuad(g, 'A', WALL, u, u + 80, 170, 280, 0xffffff); // framed pictures
-  const p = P((rect.u0 + rect.u1) / 2, rect.v1, 340);
-  ctx.late(() => label(room.name, p.x, p.y, 26, 0x26201e, ctx.overlay));
+  const middle = (rect.u0 + rect.u1) / 2;
+  wallQuad(g, 'A', WALL, middle - 120, middle + 120, 288, 324, BLUE);
+  wallLabel(ctx.ground, room.name, 'A', WALL, middle - 120, middle + 120, 306, 23, 0xffffff);
 }
 
 /* ---------------- painters ---------------- */
@@ -107,8 +109,7 @@ function decor(ctx: PaintCtx) {
   const signs: [string, 'A' | 'B', number, number, number][] = [['SHOWROOM', 'A', 300, 700, 330], ['MARKETPLACE', 'A', 2000, 2400, 330], ['SELF-SERVE FURNITURE WAREHOUSE (GOOD LUCK)', 'B', 700, 1900, 330]];
   for (const [text, plane, a, b, z] of signs) {
     wallQuad(g, plane, WALL, a, b, 340, 410, YELLOW);
-    const c = plane === 'A' ? P((a + b) / 2, WALL, z + 40) : P(WALL, (a + b) / 2, z + 40);
-    ctx.late(() => label(text, c.x, c.y, plane === 'B' ? 20 : 26, BLUE, ctx.overlay));
+    wallLabel(ctx.ground, text, plane, WALL, a, b, z + 45, plane === 'B' ? 26 : 30, 0x152537);
   }
   for (let i = 0; i < 6; i++) { const u = 2100 + i * 90; wallQuad(g, 'A', WALL, u, u + 60, 120, 240, i % 2 ? YELLOW : BLUE); } // hanging flags
 }

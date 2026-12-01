@@ -113,7 +113,7 @@
       "fxColor": "#ffffff"
     },
     {
-      "id": "pigeon",
+      "id": "paper-plane",
       "hitbox": {
         "x": 688,
         "y": 581,
@@ -121,7 +121,7 @@
       },
       "animation": "fly-away",
       "sfx": "squawk",
-      "message": "A pigeon having a full panic attack. Relatable."
+      "message": "A paper plane just left the building. Its expense claim is pending."
     },
     {
       "id": "tv",

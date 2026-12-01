@@ -37,7 +37,11 @@ export function clusters(ctx: PaintCtx, count: number, per: number, wall = 160) 
 }
 
 export function queue(ctx: PaintCtx, q: QueueSpec) {
-  for (let i = 0; i < q.n; i++) { const u = q.u + q.du * i + (i % 2) * 12, v = q.v + q.dv * i, f = P(u, v); ctx.crowdChar(f.x, f.y, { poses: q.poses ?? ['stand', 'phone'] }); }
+  for (let i = 0; i < q.n; i++) {
+    const u = q.u + q.du * i + (i % 2) * 12, v = q.v + q.dv * i, f = P(u, v);
+    if (!ctx.free(u, v) || !ctx.clear(f.x, f.y - 45, 30)) continue;
+    ctx.crowdChar(f.x, f.y, { poses: q.poses ?? ['stand', 'phone'] });
+  }
 }
 
 export function ring(ctx: PaintCtx, rg: RingSpec) {
@@ -64,7 +68,12 @@ export function stories(ctx: PaintCtx, templates: StoryTemplate[], count: number
   for (let placed = 0, guard = 0; placed < count && guard++ < count * 25;) {
     const x = 120 + r() * (W - 240), y = 420 + r() * (H - 520), q = unproject(x, y);
     if (q.u < 180 || q.v < 180 || !ctx.free(q.u, q.v) || ctx.nearWalkway(x, y, 80) || !ctx.clear(x, y - 50, 120)) continue;
-    story(ctx, templates[placed % templates.length], q.u, q.v);
+    const template = templates[placed % templates.length];
+    if (!template.members.every(({ du, dv }) => {
+      const u = q.u + du, v = q.v + dv, feet = P(u, v);
+      return ctx.free(u, v) && ctx.clear(feet.x, feet.y - 45, 35);
+    })) continue;
+    story(ctx, template, q.u, q.v);
     placed++;
   }
 }

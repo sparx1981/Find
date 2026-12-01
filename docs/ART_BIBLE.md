@@ -39,7 +39,13 @@ Examples for tone and staging
 | Airport | A traveller puts on three jumpers at the bag sizer while their partner holds the empty case with both hands. |
 | Portaloo queue | Someone guards the front of the queue while their mate has vanished. A person three places back is taking minutes. |
 
-## 4. Mandatory self-audit before any level is "done"
+## 4. Character likeness and scene readability
+
+Use the approved B-style drawings as a visual reference for the workbench. For each reference pose, compare the head, gesture, silhouette and hand-to-prop contact at native scale and at phone search zoom. Author the torso, hands and limbs together in front, profile and back views before generating wardrobe and body variants. Preserve the approved line hierarchy and facial construction as the generator swaps those parts.
+
+Check legibility and layer placement on the actual baked level. Mount signs on opaque, contrasting surfaces and align their baseline to the projected edge of the surface. Keep prop footprints consistent with their art. Spot-check tents, benches, doors and tile seams at search zoom for severed or floating silhouettes.
+
+## 5. Mandatory self-audit before any level is "done"
 - [ ] Every walkable room / side room / corner is populated (screenshot the corners; no Level-2-style empty showrooms).
 - [ ] `blocked` rects cover furniture footprints only, never whole rooms.
 - [ ] At least three distinct comedy vignettes are visible in different areas. In a search-zoom playtest, each reads without a tap and leaves nearby targets clear.

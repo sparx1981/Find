@@ -72,6 +72,7 @@ export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
       if (st.status === 'won') {
         const found = useGameStore.getState().bonusFound.length;
         st.finish(starRating(found, level.bonus.length, st.finalTime, level.parSeconds));
+        if (found === level.bonus.length) setShowResults(true);
       }
       audio.play('bonus'); haptics.light();
       st.showToast(`Bonus found: ${bonus.name}`);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { elapsedSeconds, useGameStore } from '../store/useGameStore';
 import type { LevelSchema } from '../types/level';
 import { bonusArtworkUrl } from '../levels/bonusArtwork';
@@ -16,11 +16,30 @@ export default function HUD({ level, onRadar, onResults }: Props) {
   const s = useGameStore();
   const [now, setNow] = useState(Date.now());
   const [muted, setMuted] = useState(audio.muted);
-  const [preview, setPreview] = useState<{ name: string; src: string } | null>(null);
+  const [preview, setPreview] = useState<{ name: string; src: string; origin: DOMRect } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (preview && !dialog.current?.open) dialog.current?.showModal();
+  const previewImage = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => {
+    const modal = dialog.current, image = previewImage.current;
+    if (!preview || !modal || !image) return;
+    if (!modal.open) modal.showModal();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = image.getBoundingClientRect();
+    if (!to.width || !to.height) return;
+    const from = preview.origin;
+    const x = from.x + from.width / 2 - to.x - to.width / 2;
+    const y = from.y + from.height / 2 - to.y - to.height / 2;
+    const scale = Math.min(from.width / to.width, from.height / to.height);
+    const animation = image.animate([
+      { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+      { transform: 'translate(0, 0) scale(1)' },
+    ], { duration: 270, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
+    return () => animation.cancel();
   }, [preview]);
+  const openPreview = (button: HTMLButtonElement, name: string, src: string) => {
+    const origin = button.querySelector('img')?.getBoundingClientRect() ?? button.getBoundingClientRect();
+    setPreview({ name, src, origin });
+  };
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 100); return () => clearInterval(i); }, []);
 
   const elapsed = elapsedSeconds(s, now);
@@ -41,17 +60,18 @@ export default function HUD({ level, onRadar, onResults }: Props) {
             <div className="text-sm font-black uppercase tracking-wide text-yellow-200">Find</div>
             <p className="text-[11px] leading-tight text-white/90">{level.blurb ?? 'Find the Flying Fuck, plus the bonus birds. Wrong taps cost 3 seconds.'}</p>
             <div className="mt-2 flex items-center gap-1.5">
-              <button type="button" className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black bg-white"
-                aria-label={`Preview ${level.primary.name}`} aria-haspopup="dialog"
-                onClick={() => setPreview({ name: level.primary.name, src: mascotUrl(level.primary) })}>
+              <button type="button" className={`pointer-events-auto relative flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black ${clockStopped ? 'bg-green-300' : 'bg-white'}`}
+                aria-label={`Preview ${level.primary.name}${clockStopped ? ' (found)' : ''}`} aria-haspopup="dialog"
+                onClick={(event) => openPreview(event.currentTarget, level.primary.name, mascotUrl(level.primary))}>
                 <img src={mascotUrl(level.primary)} alt="" className="h-7 w-8 object-contain" draggable={false} />
+                {clockStopped ? <span aria-hidden="true" className="absolute -right-1 -top-1 text-xs">✅</span> : null}
               </button>
               {level.bonus.map((b) => {
                 const got = s.bonusFound.includes(b.id);
                 const src = b.artwork ? bonusArtworkUrl(b.artwork) : undefined;
                 return (
                   <button key={b.id} type="button" disabled={!src} aria-label={`Preview ${b.name}${got ? ' (found)' : ''}`}
-                    aria-haspopup="dialog" onClick={() => src && setPreview({ name: b.name, src })}
+                    aria-haspopup="dialog" onClick={(event) => src && openPreview(event.currentTarget, b.name, src)}
                     className={`pointer-events-auto relative flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black text-lg ${got ? 'bg-green-300' : 'bg-white'}`}>
                     {src
                       ? <img src={src} alt="" className="h-7 w-8 object-contain" draggable={false} />
@@ -81,11 +101,11 @@ export default function HUD({ level, onRadar, onResults }: Props) {
       </div>
 
       <dialog ref={dialog} onClose={() => setPreview(null)} aria-labelledby="target-preview-name"
-        className="m-auto w-[min(20rem,calc(100%-2rem))] rounded-2xl border-2 border-black bg-white p-4 text-center text-neutral-900 backdrop:bg-black/65">
+        className="m-auto w-[min(20rem,calc(100%-2rem))] overflow-visible rounded-2xl border-2 border-black bg-white p-4 text-center text-neutral-900 backdrop:bg-black/65">
         {preview ? (
           <>
             <h2 id="target-preview-name" className="text-lg font-black">{preview.name}</h2>
-            <img src={preview.src} alt="" className="mx-auto my-3 h-[min(45vh,15rem)] w-full object-contain" draggable={false} />
+            <img ref={previewImage} src={preview.src} alt="" className="mx-auto my-3 h-[min(45vh,15rem)] w-full object-contain" draggable={false} />
             <form method="dialog"><button className={btn}>Close preview</button></form>
           </>
         ) : null}

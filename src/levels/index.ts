@@ -9,7 +9,7 @@ import christmas from './data/level-christmas.json';
 import { christmasBlueprint } from './level6-christmas';
 import l4 from './data/level-04.json';
 import { legacyBlueprint } from './legacy/blueprint';
-import { airportTheme } from './legacy/airport';
+import { airportBlueprint } from './level4-airport';
 import { portalooTheme } from './legacy/portaloo';
 import { officeBlueprint } from './level1-office';
 import { festivalBlueprint } from './level3-festival';
@@ -23,7 +23,7 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   ikea: ikeaBlueprint,
   festival: festivalBlueprint,
   christmas: christmasBlueprint,
-  airport: () => legacyBlueprint('airport', airportTheme, 0xe2e8f0),
+  airport: airportBlueprint,
   portaloo: () => legacyBlueprint('portaloo', portalooTheme, 0x86a35a),
 };
 
