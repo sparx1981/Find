@@ -21,7 +21,7 @@ The full text lives in `docs/ART_BIBLE.md`. Summary:
 Every new level includes at least three distinct, hand-placed adult-comedy vignettes spread across the map. Keep them small and discoverable during the hunt. Stage bawdy gags with fully clothed adults and a clear visual punchline. Follow the staging and playtest checks in `docs/ART_BIBLE.md`.
 
 ## Main search target
-Follow `docs/MASCOT_DESIGN_BIBLE.md` for the Grumpy Pigeon. Each playable level supplies its own artwork for the scene and FIND panel.
+Follow `docs/MASCOT_DESIGN_BIBLE.md` for the Grumpy Pigeon. Each playable level supplies its own artwork for the scene and FIND panel. Every primary and bonus bird must keep at least 70% of its painted silhouette visible during the search.
 
 ## Workflow
 Push to the session branch, PR into `main`. Check with `npx tsc --noEmit -p .` and `npx vite build`.

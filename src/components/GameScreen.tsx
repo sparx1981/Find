@@ -15,12 +15,17 @@ const HIT_PAD_PX = 14; // forgiving finger-sized padding, in screen pixels
 
 interface Props { level: LevelSchema; hasNext: boolean; onNext: () => void; onExit: () => void }
 
-export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
+export default function GameScreen({ level: authoredLevel, hasNext, onNext, onExit }: Props) {
   const sceneRef = useRef<GameScene | null>(null);
-  // convert the blueprint's floor placements to hitboxes before anything reads them
-  const bp = useMemo(() => { const b = getBlueprint(level); resolveLevel(level, b); (window as unknown as { __level?: LevelSchema }).__level = level; return b; }, [level]);
   const lastRoast = useRef('');
   const [round, setRound] = useState(0);
+  const { level, bp } = useMemo(() => {
+    const level = structuredClone(authoredLevel);
+    const bp = getBlueprint(level);
+    resolveLevel(level, bp);
+    (window as unknown as { __level?: LevelSchema }).__level = level;
+    return { level, bp };
+  }, [authoredLevel, round]);
   const [showResults, setShowResults] = useState(true);
 
   // Quitting from pause / victory returns to the level select.

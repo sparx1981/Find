@@ -5,6 +5,7 @@ import type { SceneBlueprint } from '../levels/schema';
 import { seeded, setShadowTint } from './common';
 import { applyStyle, DEFAULT_STYLE } from './style';
 import { renderWorld } from './worldRenderer';
+import { createBirdLayout } from './birdVisibility';
 
 import { bonusArtworkUrl } from '../levels/bonusArtwork';
 import { mascotUrl } from '../levels/mascot';
@@ -31,70 +32,72 @@ export async function buildScene(app: Application, world: Container, viewport: V
   const r = seeded(1337);
   const fx: Fx[] = [];
   const addFx = (dur: number, step: (p: number) => void, done?: () => void) => fx.push({ t: 0, dur, step, done });
-  const avoid = [level.primary, ...level.bonus].map((t) => t.hitbox).concat(level.decoys.map((d) => d.hitbox));
-  const clear = (x: number, y: number, pad = 90) => avoid.every((h) => Math.hypot(h.x - x, h.y - y) > h.radius + pad);
-  const vis = bp.visuals;
-  const theme = vis;
+  const theme = bp.visuals;
   applyStyle({ ...DEFAULT_STYLE, ...bp.style });
   setShadowTint(bp.shadowTint);
 
-  const bonusTextures = await Promise.all(level.bonus.map((target) => target.artwork
-    ? Assets.load<Texture>(bonusArtworkUrl(target.artwork))
-    : null));
-  const { tiles } = await renderWorld(app, level, bp, { r, clear, onProgress });
-  world.addChild(tiles);
-
-  // ---------- mascot, hidden behind the theme's occluder ----------
   const mp = level.primary.hitbox;
-  const mascotLayer = new Container();
-  world.addChild(mascotLayer);
-  let mascot: Sprite | null = null;
-  let destroyed = false;
-  Assets.load<Texture>({ src: mascotUrl(level.primary), data: { resolution: 4 } }).then((tex) => {
-    if (destroyed) return;
-    mascot = new Sprite(tex);
+  const occluder = new Graphics();
+  theme.drawOccluder(occluder, mp.x - 78, mp.y + 34);
+  const [mascotTexture, ...bonusTextures] = await Promise.all([
+    Assets.load<Texture>({ src: mascotUrl(level.primary), data: { resolution: 4 } }).catch(() => null),
+    ...level.bonus.map(target => target.artwork ? Assets.load<Texture>(bonusArtworkUrl(target.artwork)) : null),
+  ]);
+  const mascot = mascotTexture ? new Sprite(mascotTexture) : new Graphics().circle(0, 0, 24).fill(0xe63946);
+  if (mascot instanceof Sprite) {
     mascot.anchor.set(0.5);
     mascot.tint = bp.targetTint ?? 0xffffff;
-    mascot.width = 84; mascot.scale.y = mascot.scale.x;
-    mascot.position.set(mp.x, mp.y);
-    mascotLayer.addChild(mascot);
-  }).catch(() => {
-    if (!destroyed) mascotLayer.addChild(new Graphics().circle(mp.x, mp.y, 24).fill(0xe63946));
-  });
-  const occ = new Graphics();
-  theme.drawOccluder(occ, mp.x - 78, mp.y + 34);
-  world.addChild(occ);
-  if (bp.bakedOccluder) mascotLayer.setMask({ mask: occ, inverse: true });
-
-  // ---------- bonus targets ----------
+    mascot.width = 84;
+    mascot.scale.y = mascot.scale.x;
+  }
+  mascot.label = level.primary.id;
+  const mascotLayer = new Container();
+  mascotLayer.addChild(mascot);
+  const layout = createBirdLayout(app.renderer, level.world);
+  const placedMascot = layout(mascotLayer, mp, occluder);
   const bonusLayer = new Container();
-  world.addChild(bonusLayer);
-  for (const [index, b] of level.bonus.entries()) {
-    const c = new Container();
-    c.position.set(b.hitbox.x, b.hitbox.y);
+  const placedBonuses = level.bonus.map((bird, index) => {
+    const c = bonusLayer.addChild(new Container());
     const texture = bonusTextures[index];
     if (texture) {
       const sprite = new Sprite(texture);
       sprite.anchor.set(0.5);
-      // Match the FIND artwork's palette and proportions using the source frame.
-      const scale = (b.artWidth ?? b.hitbox.radius * 1.4) / texture.orig.width;
-      sprite.scale.set(scale);
+      sprite.scale.set((bird.artWidth ?? bird.hitbox.radius * 1.4) / texture.orig.width);
       sprite.tint = bp.targetTint ?? 0xffffff;
       const shadow = new Graphics().ellipse(1, sprite.height / 2 - 2, sprite.width * 0.33, 3.5)
         .fill({ color: 0x342a21, alpha: 0.2 });
-      c.addChild(shadow);
-      sprite.label = b.id;
-      c.addChild(sprite);
-      bonusLayer.addChild(c);
-      continue;
+      sprite.label = bird.id;
+      c.addChild(shadow, sprite);
+    } else {
+      const g = c.addChild(new Graphics());
+      if (theme.absolute) g.position.set(-bird.hitbox.x, -bird.hitbox.y);
+      theme.drawBonus(bird.id, g, r, bird.hitbox);
+      const extra = theme.extra?.(bird.id, r, bird.hitbox);
+      if (extra) {
+        if (theme.absolute) extra.position.set(-bird.hitbox.x, -bird.hitbox.y);
+        c.addChild(extra);
+      }
     }
-    const g = new Graphics();
-    if (theme.absolute) g.position.set(-b.hitbox.x, -b.hitbox.y);
-    theme.drawBonus(b.id, g, r, b.hitbox);
-    c.addChild(g);
-    const bx = theme.extra?.(b.id, r, b.hitbox);
-    if (bx) { if (theme.absolute) bx.position.set(-b.hitbox.x, -b.hitbox.y); c.addChild(bx); }
-    bonusLayer.addChild(c);
+    const { point, visible } = layout(c, bird.hitbox);
+    c.position.copyFrom(point);
+    return { bird, point, visible };
+  });
+
+  const avoid = [
+    { ...mp, ...placedMascot.point },
+    ...placedBonuses.map(({ bird, point }) => ({ ...bird.hitbox, ...point })),
+    ...level.decoys.map(d => d.hitbox),
+  ];
+  const clear = (x: number, y: number, pad = 90) => avoid.every(h => Math.hypot(h.x - x, h.y - y) > h.radius + pad);
+  const { tiles } = await renderWorld(app, level, bp, { r, clear, onProgress });
+  world.addChild(tiles);
+  Object.assign(mp, placedMascot.point);
+  for (const { bird, point } of placedBonuses) Object.assign(bird.hitbox, point);
+  if (import.meta.env.DEV) {
+    console.info(`[birds] ${level.id}`, JSON.stringify([
+      { id: level.primary.id, visible: placedMascot.visible },
+      ...placedBonuses.map(({ bird, visible }) => ({ id: bird.id, visible })),
+    ]));
   }
 
   // ---------- non-interactive scene dressing ----------
@@ -117,6 +120,22 @@ export async function buildScene(app: Application, world: Container, viewport: V
   world.addChild(fxLayer);
   const ambientTick = theme.ambient?.({ world, W, H, r, level, clear, fxLayer });
 
+  // Persistent scenery sits below the search targets. Only the primary hiding
+  // prop can mask a bird, with its coverage measured before rendering.
+  if (!bp.bakedOccluder) {
+    world.addChild(placedMascot.useOccluder ? occluder.clone(true) : occluder);
+  }
+  // Keep the mask and its content in world coordinates.
+  world.addChild(mascotLayer);
+  mascot.position.copyFrom(placedMascot.point);
+  if (placedMascot.useOccluder) {
+    world.addChild(occluder);
+    mascotLayer.setMask({ mask: occluder, inverse: true });
+  } else if (bp.bakedOccluder) {
+    occluder.destroy();
+  }
+  world.addChild(bonusLayer);
+
   const pop = (parent: Container, x: number, y: number, color: number, n: number, speed: number, gravity: number, dur: number, size = 10) => {
     for (let i = 0; i < n; i++) {
       const g = new Graphics().circle(0, 0, size * (0.5 + r())).fill(color);
@@ -132,6 +151,7 @@ export async function buildScene(app: Application, world: Container, viewport: V
   let radarDur = 0;
   let spotlight: Graphics | null = null;
 
+  let destroyed = false;
   const onTick = (tk: { deltaMS: number }) => {
     const dt = tk.deltaMS / 1000;
     const now = performance.now() / 1000;
@@ -142,7 +162,6 @@ export async function buildScene(app: Application, world: Container, viewport: V
       if (p >= 1) { f.done?.(); fx.splice(i, 1); }
     }
     ambientTick?.(dt, now);
-    if (mascot) { mascot.y = mp.y + Math.sin(now * 2.2) * 2; mascot.scale.x = Math.abs(mascot.scale.y) * (1 + Math.sin(now * 9) * 0.03); }
     if (shakeT > 0) {
       shakeT -= dt;
       const k = 7 / viewport.scaled;
