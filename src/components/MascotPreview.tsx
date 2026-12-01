@@ -1,39 +1,22 @@
 import { useMemo, useState } from 'react';
 
-interface Concept {
-  id: string;
-  name: string;
-  pitch: string;
-  src: string;
-  /** Rough aspect (w/h) of the SVG viewBox. */
-  aspect: number;
-}
+import { LEVELS } from '../levels';
+import { mascotUrl } from '../levels/mascot';
 
-const BASE = import.meta.env.BASE_URL;
+const descriptions: Record<string, { name: string; pitch: string }> = {
+  'pigeon-fed-up.svg': { name: 'Fed Up', pitch: 'Flat beak, half-lidded stare and one grudgingly raised wing.' },
+  'pigeon-sulking.svg': { name: 'Sulking', pitch: 'Hunched shoulders, tucked wings and a downturned beak.' },
+  'pigeon-zero-fucks.svg': { name: 'Zero Fucks', pitch: 'A dismissive mid-air shrug and a sideways glance.' },
+  'pigeon-over-it.svg': { name: 'Over It', pitch: 'A weary side-eye and a drooping wing after hours at the gate.' },
+  'pigeon-last-straw.svg': { name: 'Last Straw', pitch: 'Hard glare, forward lean and a neckerchief streaming behind.' },
+};
 
-const CONCEPTS: Concept[] = [
-  {
-    id: 'a',
-    name: 'A · The Winged Word',
-    pitch: 'Bold red "F*CK" lettering with a halo, angel wings and shades on the asterisk. Reads instantly, but is wide.',
-    src: `${BASE}assets/mascots/mascot-a-winged-word.svg`,
-    aspect: 160 / 100,
-  },
-  {
-    id: 'b',
-    name: 'B · The Smug Sprite',
-    pitch: 'Round yellow blob in sunglasses with bat wings, a halo and a smirk. Cutest, most "character".',
-    src: `${BASE}assets/mascots/mascot-b-smug-sprite.svg`,
-    aspect: 160 / 120,
-  },
-  {
-    id: 'c',
-    name: 'C · The Letter Imp',
-    pitch: 'A giant red "F" with legs, angel wings, devil tail and a tiny cocktail. Most jokes, most silhouette.',
-    src: `${BASE}assets/mascots/mascot-c-letter-imp.svg`,
-    aspect: 160 / 130,
-  },
-];
+const CONCEPTS = LEVELS.map((level, i) => ({
+  id: level.id,
+  ...descriptions[level.primary.artwork],
+  level: `Level ${i + 1} · ${level.name}`,
+  src: mascotUrl(level.primary),
+}));
 
 type Scene = 'clean' | 'office';
 
@@ -85,7 +68,7 @@ function Clutter({ w, h }: { w: number; h: number }) {
 }
 
 export default function MascotPreview() {
-  const [selected, setSelected] = useState('a');
+  const [selected, setSelected] = useState(CONCEPTS[0].id);
   const [scene, setScene] = useState<Scene>('office');
   // Rendered height of the mascot in screen pixels. Game-scale is ~24-64px.
   const [size, setSize] = useState(48);
@@ -101,7 +84,7 @@ export default function MascotPreview() {
     <div className="min-h-screen bg-neutral-950 px-4 py-6 text-neutral-100" style={{ paddingLeft: 'max(1rem, env(safe-area-inset-left))', paddingRight: 'max(1rem, env(safe-area-inset-right))' }}>
       <div className="mx-auto max-w-5xl">
         <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Where's the Flying F*ck? <span className="text-rose-400">· Mascot lab</span></h1>
-        <p className="mt-1 text-sm text-neutral-400">Pick the winner. Shrink it to game scale, hide it in the clutter, and see whether you can find it.</p>
+        <p className="mt-1 text-sm text-neutral-400">Compare the campaign pigeons at game scale and try finding each one in the clutter.</p>
 
         {/* Concept cards */}
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -116,6 +99,7 @@ export default function MascotPreview() {
                 <img src={c.src} alt={c.name} className="h-24 select-none" draggable={false} />
               </div>
               <div className="mt-2 font-bold">{c.name}</div>
+              <p className="text-xs text-rose-300">{c.level}</p>
               <p className="mt-1 text-xs text-neutral-400">{c.pitch}</p>
             </button>
           ))}

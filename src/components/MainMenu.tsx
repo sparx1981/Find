@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { audio } from '../services/audio';
 
-const MASCOT = `${import.meta.env.BASE_URL}assets/mascots/mascot-a-winged-word.svg`;
+const MASCOT = `${import.meta.env.BASE_URL}assets/mascots/pigeon-zero-fucks.svg`;
 
 export default function MainMenu({ onPlay, onLevels }: { onPlay: () => void; onLevels: () => void }) {
   const [muted, setMuted] = useState(audio.muted);

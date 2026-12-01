@@ -42,7 +42,10 @@ export interface LevelSchema {
   world: { width: number; height: number };
   parSeconds: number;
   layers: Layer[];
-  primary: Target;
+  primary: Target & {
+    /** SVG filename in public/assets/mascots, shared by the scene and FIND panel. */
+    artwork: string;
+  };
   bonus: Target[];
   decoys: Decoy[];
   roastZones?: RoastZone[];

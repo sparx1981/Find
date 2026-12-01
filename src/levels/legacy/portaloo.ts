@@ -82,5 +82,5 @@ export const portalooTheme: Theme = {
     }
   },
 
-  drawOccluder(g, x, y) { bale(g, x - 10, y + 40); bale(g, x - 30, y - 30); bale(g, x + 40, y + 50); },
+  drawOccluder(g, x, y) { bale(g, x - 10, y + 40); bale(g, x - 30, y + 15); bale(g, x + 40, y + 50); },
 };

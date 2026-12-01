@@ -30,6 +30,7 @@
   ],
   "primary": {
     "id": "flying-fck",
+    "artwork": "pigeon-fed-up.svg",
     "name": "The Flying F*ck",
     "hitbox": {
       "x": 1199,

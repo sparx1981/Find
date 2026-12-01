@@ -6,7 +6,7 @@ import { label, seeded, setShadowTint } from './common';
 import { applyStyle, DEFAULT_STYLE } from './style';
 import { renderWorld } from './worldRenderer';
 
-const MASCOT_URL = `${import.meta.env.BASE_URL}assets/mascots/mascot-a-winged-word.svg`;
+import { mascotUrl } from '../levels/mascot';
 
 interface Fx { t: number; dur: number; step: (p: number) => void; done?: () => void }
 
@@ -50,14 +50,16 @@ export async function buildScene(app: Application, world: Container, viewport: V
   world.addChild(mascotLayer);
   let mascot: Sprite | null = null;
   let destroyed = false;
-  Assets.load<Texture>({ src: MASCOT_URL, data: { resolution: 4 } }).then((tex) => {
+  Assets.load<Texture>({ src: mascotUrl(level.primary), data: { resolution: 4 } }).then((tex) => {
     if (destroyed) return;
     mascot = new Sprite(tex);
     mascot.anchor.set(0.5);
     mascot.width = 84; mascot.scale.y = mascot.scale.x;
     mascot.position.set(mp.x, mp.y);
     mascotLayer.addChild(mascot);
-  }).catch(() => { mascotLayer.addChild(new Graphics().circle(mp.x, mp.y, 24).fill(0xff3b30)); });
+  }).catch(() => {
+    if (!destroyed) mascotLayer.addChild(new Graphics().circle(mp.x, mp.y, 24).fill(0xe63946));
+  });
   const occ = new Graphics();
   theme.drawOccluder(occ, mp.x - 78, mp.y + 34);
   world.addChild(occ);

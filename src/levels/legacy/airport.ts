@@ -82,7 +82,7 @@ export const airportTheme: Theme = {
 
   drawOccluder(g, x, y) {
     suitcase(g, x - 80, y - 10, 130, 100, 0x7c3aed);
-    suitcase(g, x - 20, y - 120, 110, 100, 0x0ea5e9);
+    suitcase(g, x - 50, y - 100, 110, 100, 0x0ea5e9);
     suitcase(g, x - 100, y - 100, 90, 90, 0xf59e0b);
   },
 };

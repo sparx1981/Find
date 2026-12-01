@@ -1,6 +1,8 @@
 # Art Bible: Permanent Art Engine Specification
 
-Governs every level of *Where's the Flying F\*ck?* (in-game text uncensored; title / store text "F\*ck"; mascot art "F\*CK").
+Governs every level of *Where's the Flying F\*ck?* (in-game text uncensored; title / store text "F\*ck").
+The [Mascot Design Bible](MASCOT_DESIGN_BIBLE.md) defines the Grumpy Pigeon and its per-level variations.
+
 Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / Where's Spidey?*.
 
 ## 1. Universal hooks (`src/engine/`, set per level in the `SceneBlueprint`)

@@ -30,8 +30,7 @@ humour. Own art, own characters, own jokes. We take the **approach**, never the 
 - Keep it satirical / observational, innuendo-level. No nudity, no slurs, nothing targeting
   real people or protected groups, so Google Play content rating stays at "Mature 17+" at worst.
 - Written copy (roasts, decoy messages, find-panel blurbs) is where most of the swearing lives.
-- The mascot art itself uses the asterisk spelling "F*CK" (store-safe); in-game text may use the
-  full word.
+- The Grumpy Pigeon carries the joke through expression and posture. See the [Mascot Design Bible](MASCOT_DESIGN_BIBLE.md).
 
 ## Restyle status
 - **Level 1 (office): done, now isometric** (`src/game/iso.ts`, `themes/office.ts`; follows `ART_DIRECTION_SPEC.md`). Static background is cached as a texture while zoomed out for speed. Shared character generator (`src/game/characters.ts`), oblique 3-D blocks (`block()` in `common.ts`), 450+ y-sorted characters, litter, landmarks (giant pie chart, birthday cake) and background gags, plus the HUD "find" panel.

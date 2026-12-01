@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { elapsedSeconds, useGameStore } from '../store/useGameStore';
 import type { LevelSchema } from '../types/level';
+import { mascotUrl } from '../levels/mascot';
 import { audio } from '../services/audio';
 
 function fmt(s: number) {
@@ -33,7 +34,7 @@ export default function HUD({ level, onRadar }: Props) {
             <div className="text-sm font-black uppercase tracking-wide text-yellow-200">Find</div>
             <p className="text-[11px] leading-tight text-white/90">{level.blurb ?? 'Find the Flying Fuck, plus the bonus items. Wrong taps cost 3 seconds.'}</p>
             <div className="mt-2 flex items-center gap-1.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black bg-white" title={level.primary.name}><img src={`${import.meta.env.BASE_URL}assets/mascots/mascot-a-winged-word.svg`} alt={level.primary.name} className="h-6 w-8 object-contain" draggable={false} /></div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black bg-white" title={level.primary.name}><img src={mascotUrl(level.primary)} alt={level.primary.name} className="h-6 w-8 object-contain" draggable={false} /></div>
               {level.bonus.map((b) => {
                 const got = s.bonusFound.includes(b.id);
                 return (

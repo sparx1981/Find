@@ -9,5 +9,8 @@ The full text lives in `docs/ART_BIBLE.md`. Summary:
 - Before finishing any level run the self-audit checklist in `docs/ART_BIBLE.md` (populate every room, natural prop scale, detail on big counters/landmarks, Bezier-library characters).
 - Character look source of truth: `public/character-workbench.html` -> `python3 scripts/gen-bezier-chars.py` regenerates `src/engine/characters/bezier.ts`.
 
+## Main search target
+Follow `docs/MASCOT_DESIGN_BIBLE.md` for the Grumpy Pigeon. Each playable level supplies its own artwork for the scene and FIND panel.
+
 ## Workflow
 Push to the session branch, PR into `main`. Check with `npx tsc --noEmit -p .` and `npx vite build`.
