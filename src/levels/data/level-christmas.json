@@ -1,0 +1,74 @@
+{
+  "id": "level-christmas",
+  "name": "Chaotic Family Christmas Dinner",
+  "theme": "christmas",
+  "world": {
+    "width": 4096,
+    "height": 2732
+  },
+  "parSeconds": 95,
+  "layers": [
+    {
+      "id": "base",
+      "kind": "base"
+    },
+    {
+      "id": "plant",
+      "kind": "foreground"
+    }
+  ],
+  "primary": {
+    "id": "flying-fck",
+    "name": "The Flying F*ck",
+    "artwork": "pigeon-family-photo.png",
+    "hitbox": {
+      "x": 2700,
+      "y": 1510,
+      "radius": 38
+    },
+    "occludedBy": "plant"
+  },
+  "bonus": [
+    {
+      "id": "bird-jackdaw",
+      "name": "Paper-Crown Jackdaw",
+      "artwork": "bird-jackdaw.png",
+      "artWidth": 53,
+      "hitbox": {
+        "x": 800,
+        "y": 1470,
+        "radius": 26
+      }
+    },
+    {
+      "id": "bird-woodpigeon",
+      "name": "Judgemental Woodpigeon",
+      "artwork": "bird-woodpigeon.png",
+      "artWidth": 58,
+      "hitbox": {
+        "x": 1750,
+        "y": 2505,
+        "radius": 26
+      }
+    },
+    {
+      "id": "bird-starling",
+      "name": "Pudding-Watching Starling",
+      "artwork": "bird-starling.png",
+      "artWidth": 35,
+      "hitbox": {
+        "x": 3280,
+        "y": 1350,
+        "radius": 26
+      }
+    }
+  ],
+  "decoys": [],
+  "roastZones": [],
+  "roasts": [
+    "Wrong bird. Pass the gravy, though.",
+    "You found the good napkins. Nan wants them back.",
+    "If you ask about the turkey, you will be asked to take over."
+  ],
+  "blurb": "Find Grumpy Pigeon and three uninvited guests before the family photo."
+}

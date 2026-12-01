@@ -35,6 +35,49 @@ export function drawFloorZones(g: Graphics, zones: FloorZone[], origin: number, 
   }
 }
 
+/** Paint continuous outdoor ground, with closed cubic splines through the authored knots. */
+export function drawOpenZones(g: Graphics, zones: FloorZone[], W: number, H: number, r: Rnd) {
+  const base = zones.at(-1);
+  if (!base) return;
+  g.rect(0, 0, W, H).fill(base.colors[0]);
+  const patches = zones.slice(0, -1).reverse().flatMap((zone) => {
+    const knots = zone.shape;
+    if (!knots || knots.length < 3) return [];
+    const boundary: Pt[] = [];
+    g.moveTo(knots[0].x, knots[0].y);
+    for (let i = 0; i < knots.length; i++) {
+      const a = knots[(i + knots.length - 1) % knots.length], b = knots[i];
+      const c = knots[(i + 1) % knots.length], d = knots[(i + 2) % knots.length];
+      const p = { x: b.x + (c.x - a.x) / 6, y: b.y + (c.y - a.y) / 6 };
+      const q = { x: c.x - (d.x - b.x) / 6, y: c.y - (d.y - b.y) / 6 };
+      g.bezierCurveTo(p.x, p.y, q.x, q.y, c.x, c.y);
+      for (let j = 0; j < 12; j++) boundary.push(bezierAt([b, p, q, c], j / 12));
+    }
+    g.closePath().fill(zone.colors[0]).stroke({ color: INK, width: INNER, alpha: 0.55 });
+    return [{ zone, boundary }];
+  });
+  patches.reverse();
+  const contains = (path: Pt[], x: number, y: number) => {
+    let inPatch = false;
+    for (let i = 0, j = path.length - 1; i < path.length; j = i++) {
+      const a = path[i], b = path[j];
+      if ((a.y > y) !== (b.y > y) && x < a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y)) inPatch = !inPatch;
+    }
+    return inPatch;
+  };
+  for (let sy = 0; sy < H; sy += 25) for (let sx = 0; sx < W; sx += 25) {
+    const x = sx + r() * 21, y = sy + r() * 21;
+    const zone = patches.find(({ boundary }) => contains(boundary, x, y))?.zone ?? base;
+    if (zone.tile === 'tufts') {
+      g.moveTo(x, y - 6).quadraticCurveTo(x + 3, y - 4, x + 4, y)
+        .moveTo(x + 4, y).lineTo(x + 8, y - 7)
+        .stroke({ color: zone.colors[1], width: INNER, cap: 'round' });
+    } else {
+      g.ellipse(x, y, 3 + r() * 9, 1 + r() * 2).fill(zone.colors[1]);
+    }
+  }
+}
+
 /** Back walls (optional per level; outdoor scenes simply omit them). */
 export function drawWalls(g: Graphics, walls: WallSpec[]) {
   for (const w of walls) {

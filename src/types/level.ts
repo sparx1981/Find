@@ -6,6 +6,10 @@ export interface Target {
   hitbox: Hitbox;
   /** Emoji shown in the find panel. */
   icon?: string;
+  /** Optional shared scene and FIND panel illustration for a bonus target. */
+  artwork?: string;
+  /** World-space illustration width for a themed bonus target. */
+  artWidth?: number;
   /** Optional foreground layer id drawn on top of the target. */
   occludedBy?: string;
 }
@@ -38,11 +42,14 @@ export interface LevelSchema {
   /** One-line blurb for the find panel. */
   blurb?: string;
   /** Selects the scene painter in src/game/themes. */
-  theme: 'office' | 'ikea' | 'airport' | 'portaloo';
+  theme: 'office' | 'ikea' | 'airport' | 'portaloo' | 'festival' | 'christmas';
   world: { width: number; height: number };
   parSeconds: number;
   layers: Layer[];
-  primary: Target;
+  primary: Target & {
+    /** Artwork filename in public/assets/mascots, shared by the scene and FIND panel. */
+    artwork: string;
+  };
   bonus: Target[];
   decoys: Decoy[];
   roastZones?: RoastZone[];

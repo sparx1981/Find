@@ -19,6 +19,7 @@
   ],
   "primary": {
     "id": "flying-fck",
+    "artwork": "pigeon-over-it.svg",
     "name": "The Flying F*ck",
     "hitbox": {
       "x": 600,
@@ -29,34 +30,37 @@
   },
   "bonus": [
     {
-      "id": "dignity",
-      "name": "Your Last Shred of Dignity",
+      "id": "bird-gull",
+      "name": "Shouting Gull",
       "hitbox": {
         "x": 3850,
         "y": 2620,
         "radius": 38
       },
-      "icon": "\ud83d\ude14"
+      "artwork": "bird-gull.png",
+      "artWidth": 73
     },
     {
-      "id": "dumpster-fire",
-      "name": "A Tiny Dumpster Fire",
+      "id": "bird-magpie",
+      "name": "Suspicious Magpie",
       "hitbox": {
         "x": 2380,
         "y": 2600,
         "radius": 38
       },
-      "icon": "\ud83d\udd25"
+      "artwork": "bird-magpie.png",
+      "artWidth": 73
     },
     {
-      "id": "terms-reader",
-      "name": "Someone Who Read the T&Cs",
+      "id": "bird-eye-roller",
+      "name": "Scruffy Eye-Roller",
       "hitbox": {
         "x": 2100,
         "y": 1210,
         "radius": 38
       },
-      "icon": "\ud83d\udcdc"
+      "artwork": "bird-eye-roller.png",
+      "artWidth": 52
     }
   ],
   "decoys": [

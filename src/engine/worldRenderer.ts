@@ -1,6 +1,6 @@
 import { Container, Graphics, Texture, type Application } from 'pixi.js';
 import type { LevelSchema } from '../types/level';
-import type { PaintCtx, Pt, Rect, SceneBlueprint } from '../levels/schema';
+import type { PaintCtx, Pt, SceneBlueprint } from '../levels/schema';
 import type { Rnd } from './common';
 import { setShadowTint } from './common';
 import { applyStyle, DEFAULT_STYLE } from './style';
@@ -10,11 +10,12 @@ import { bakeTiles } from './bake';
 import { clusters, densityGate, densityPass, queue, ring, scatter, stories, walkers } from './crowd';
 import { injectCamouflage } from './camouflage';
 import { depth, unproject } from './iso';
-import { drawFloorZones, drawWalkway, drawWalls, splinePoints } from './zones';
+import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } from './zones';
+import { createWalkability, rectangleFootprint, silhouetteSections, structureSections } from './spatial';
+import { maskedPanel } from './planes';
 import type { CharSpec } from './characters/director';
 
-interface SceneItem { k: number; draw?: (g: Graphics) => void; char?: { spec: CharSpec; x: number; y: number } }
-const insideRect = (u: number, v: number, r: Rect, pad = 0) => u > r.u0 - pad && u < r.u1 + pad && v > r.v0 - pad && v < r.v1 + pad;
+interface SceneItem { k: number; mount?: (parent: Container) => void; draw?: (g: Graphics) => void; char?: { spec: CharSpec; x: number; y: number; floor?: true } }
 const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
 
 /**
@@ -33,36 +34,113 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const tBuild = performance.now();
   const staticRoot = new Container();
   const backdrop = new Container(), ground = new Container(), overlay = new Container();
-  const charTextures: Texture[] = [];
-  const items: SceneItem[] = [], census: Pt[] = [], blocked: Rect[] = [], lates: (() => void)[] = [];
+  const charTextures: Texture[] = [], sharedGraphics: Graphics[] = [];
+  const items: SceneItem[] = [], census: Pt[] = [], lates: (() => void)[] = [];
+  const floor = createWalkability(bp.walkablePolygon);
+  const reservations = createWalkability(bp.walkablePolygon);
   const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
+  const mode = bp.environmentMode ?? 'walled';
   const director = new CrowdDirector(bp.crowd, r);
   const ctx: PaintCtx = {
-    W, H, r, backdrop, ground, overlay, director, census, blocked,
-    free: (u, v) => !blocked.some((b) => insideRect(u, v, b, 30)),
+    W, H, r, backdrop, ground, overlay, director, census,
+    isWalkable: (u, v, pad) => floor.isWalkable(u, v, pad) && reservations.isWalkable(u, v, pad),
+    obstacle: floor.register,
+    reserveCrowdSpace: reservations.register,
     nearWalkway: (x, y, d) => !!spline && spline.some((q) => Math.hypot(q.x - x, q.y - y) < d),
     clear,
     prop: (k, draw) => { items.push({ k, draw }); },
-    char: (x, y, spec, k) => { const q = unproject(x, y); items.push({ k: k ?? depth(q.u, q.v), char: { spec, x, y } }); census.push({ x, y }); },
+    floorProp: (rect, draw) => {
+      const polygon = rectangleFootprint(rect);
+      if (!floor.canPlace(polygon) || !reservations.canPlace(polygon)) return false;
+      ctx.obstacle(polygon);
+      ctx.prop(depth(rect.u1, rect.v1), draw);
+      return true;
+    },
+    structure: (rect, axis, draw) => {
+      ctx.obstacle(rectangleFootprint(rect));
+      for (const section of structureSections(rect, axis)) {
+        ctx.prop(section.depth, (g) => draw(g, section));
+      }
+    },
+    curvedStructure: (footprint, draw) => {
+      floor.register(footprint);
+      const artwork = new Graphics();
+      draw(artwork);
+      sharedGraphics.push(artwork);
+      for (const { from, to, depth: k } of silhouetteSections(footprint)) {
+        items.push({ k, mount: (parent) => {
+          const slice = [{ x: from, y: 0 }, { x: to, y: 0 }, { x: to, y: H }, { x: from, y: H }];
+          maskedPanel(parent, slice).addChild(new Graphics(artwork.context));
+        } });
+      }
+    },
+    supportedChar: (x, y, spec, k) => {
+      if (mode === 'floating') spec = { ...spec, noShadow: true };
+      items.push({ k, char: { spec, x, y } });
+      census.push({ x, y });
+    },
+    char: (x, y, spec, k) => {
+      const q = unproject(x, y);
+      if (!floor.isWalkable(q.u, q.v)) return;
+      if (mode === 'floating') spec = { ...spec, noShadow: true };
+      items.push({ k: k ?? depth(q.u, q.v), char: { spec, x, y, floor: true } });
+      census.push({ x, y });
+    },
     crowdChar: (x, y, want, k) => ctx.char(x, y, director.next(x, y, want), k),
-    miniChar: (parent, x, y, scale, want) => { parent.addChild(makeCharSprite(director.next(x, y, { ...want, scale }), x, y)); },
+    windowVignette: (parent, polygon, paint) => {
+      const contents = maskedPanel(parent, polygon);
+      paint(contents, (x, y, scale, want) => {
+        const spec = director.next(x, y, { ...want, scale: Math.min(scale, 0.32) });
+        const sprite = makeCharSprite({ ...spec, noShadow: true }, x, y);
+        contents.addChild(sprite);
+        charTextures.push(sprite.texture);
+      });
+    },
     late: (fn) => { lates.push(fn); },
   };
 
   if (bp.legacy) {
     staticRoot.addChild(ground);
-    bp.legacy.drawBase({ world: ground, W, H, r, level, clear });
+    bp.legacy.drawBase({ world: ground, W, H, r, level, clear, isWalkable: ctx.isWalkable, obstacle: ctx.obstacle });
   } else {
     const floorG = new Graphics();
     ground.addChild(floorG);
     bp.backdrop?.(ctx);
-    drawFloorZones(floorG, bp.floorZones, bp.floorOrigin ?? 60, W, H, r);
-    if (bp.walls) drawWalls(floorG, bp.walls);
+    if (mode === 'open') drawOpenZones(floorG, bp.floorZones, W, H, r);
+    if (mode === 'walled') {
+      drawFloorZones(floorG, bp.floorZones, bp.floorOrigin ?? 60, W, H, r);
+      if (bp.walls) {
+        drawWalls(floorG, bp.walls);
+        for (const wall of bp.walls) for (const pillar of wall.pillars ?? []) {
+          const { pos, w, d } = pillar, at = wall.at;
+          floor.register(rectangleFootprint(wall.plane === 'A'
+            ? { u0: pos, v0: at, u1: pos + w, v1: at + d }
+            : { u0: at, v0: pos, u1: at + d, v1: pos + w }));
+        }
+      }
+    }
     if (bp.walkwaySpline) drawWalkway(floorG, bp.walkwaySpline, r);
     bp.decor?.(ctx);
-    for (const l of bp.landmarks) blocked.push({ u0: l.rect.u0 - 20, v0: l.rect.v0 - 20, u1: l.rect.u1 + 20, v1: l.rect.v1 + 20 });
+    if (bp.bakedOccluder) {
+      const occluder = bp.bakedOccluder;
+      const target = level.primary.hitbox;
+      ctx.obstacle(occluder.footprint);
+      if (occluder.paintShadow) ctx.prop(occluder.depth - 1, occluder.paintShadow);
+      ctx.prop(occluder.depth, g => bp.visuals.drawOccluder(g, target.x - 78, target.y + 34));
+    }
+    for (const l of bp.landmarks) ctx.obstacle(l.footprint);
     for (const l of bp.landmarks) l.paint(ctx);
     for (const p of bp.props) p(ctx);
+    injectCamouflage(ctx, bp.camouflageCount ?? 40);
+    // Later fixtures can invalidate an earlier, hand-placed background actor.
+    for (let i = items.length - 1; i >= 0; i--) {
+      const actor = items[i].char;
+      if (!actor?.floor) continue;
+      const { u, v } = unproject(actor.x, actor.y);
+      if (!floor.isWalkable(u, v)) items.splice(i, 1);
+    }
+    census.length = 0;
+    for (const item of items) if (item.char) census.push({ x: item.char.x, y: item.char.y });
     for (const rg of bp.rings) ring(ctx, rg);
     for (const q of bp.queues) queue(ctx, q);
     if (bp.walkwaySpline) walkers(ctx, bp.walkwaySpline);
@@ -70,8 +148,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     clusters(ctx, bp.clusters.count, bp.clusters.per);
     scatter(ctx, bp.strays);
     densityPass(ctx, bp.densityWall ?? 180);
-    injectCamouflage(ctx, bp.camouflageCount ?? 40);
-    densityGate(ctx, bp.microStories, bp.densityWall ?? 30);
+    densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30);
     bp.foreground?.(ctx);
 
     // y-sort and materialise: props draw into Graphics runs; every character is its OWN uniquely generated sprite
@@ -82,7 +159,10 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       if (it.draw) it.draw(run);
-      else if (it.char) {
+      else if (it.mount) {
+        it.mount(sorted);
+        run = sorted.addChild(new Graphics());
+      } else if (it.char) {
         const { spec, x, y } = it.char;
         const cs = makeCharSprite(spec, x, y);
         charTextures.push(cs.texture);
@@ -100,6 +180,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   // bake the whole static world into 12 mipmapped tiles, then free every per-character texture
   const tiles = bakeTiles(app, staticRoot, W, H);
   staticRoot.destroy({ children: true }); // keep shared textures (shadow) alive
+  for (const art of sharedGraphics) art.destroy({ context: true });
   for (const t of charTextures) t.destroy(true); // free every unique character texture; only the baked tiles remain
   if (import.meta.env.DEV) console.info(`[scene] baked ${tiles.children.length} tiles in ${Math.round(performance.now() - tBuild)}ms total`);
   return { tiles };

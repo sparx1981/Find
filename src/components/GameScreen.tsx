@@ -21,6 +21,7 @@ export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
   const bp = useMemo(() => { const b = getBlueprint(level); resolveLevel(level, b); (window as unknown as { __level?: LevelSchema }).__level = level; return b; }, [level]);
   const lastRoast = useRef('');
   const [round, setRound] = useState(0);
+  const [showResults, setShowResults] = useState(true);
 
   // Quitting from pause / victory returns to the level select.
   useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') onExit(); }), [onExit]);
@@ -49,33 +50,35 @@ export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
   const onTap = useCallback((x: number, y: number, sx: number, sy: number, scale: number) => {
     const st = useGameStore.getState();
     const scene = sceneRef.current;
-    if (st.status !== 'playing' || !scene) return;
+    if ((st.status !== 'playing' && st.status !== 'won') || !scene) return;
     const hit = (h: { x: number; y: number; radius: number }) => Math.hypot(h.x - x, h.y - y) <= h.radius + HIT_PAD_PX / scale;
 
-    if (hit(level.primary.hitbox)) {
+    if (st.status === 'playing' && hit(level.primary.hitbox)) {
+      setShowResults(true);
       st.beginCelebration();
       audio.play('found'); haptics.heavy();
       st.showToast('FOUND IT! Smug little fuck.');
       void scene.celebrate().then(() => {
         const s = useGameStore.getState();
-        st.finish(starRating(s.bonusFound.length, level.bonus.length, s.finalTime, level.parSeconds));
+        if (sceneRef.current === scene && s.status === 'celebrating') {
+          st.finish(starRating(s.bonusFound.length, level.bonus.length, s.finalTime, level.parSeconds));
+        }
       });
       return;
     }
     const bonus = level.bonus.find((b) => !st.bonusFound.includes(b.id) && hit(b.hitbox));
     if (bonus) {
       st.foundBonus(bonus.id); scene.markBonus(bonus.id);
+      if (st.status === 'won') {
+        const found = useGameStore.getState().bonusFound.length;
+        st.finish(starRating(found, level.bonus.length, st.finalTime, level.parSeconds));
+        if (found === level.bonus.length) setShowResults(true);
+      }
       audio.play('bonus'); haptics.light();
       st.showToast(`Bonus found: ${bonus.name}`);
       return;
     }
-    const decoy = level.decoys.find((d) => hit(d.hitbox));
-    if (decoy) {
-      scene.triggerDecoy(decoy.id);
-      audio.play(decoy.sfx ?? 'boing');
-      if (decoy.message) st.showToast(decoy.message);
-      return;
-    }
+    if (st.status === 'won') return;
     st.addMiss(sx, sy);
     scene.ripple(x, y); scene.shake();
     audio.play('miss'); haptics.light();
@@ -98,9 +101,12 @@ export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
   return (
     <div className="fixed inset-0 bg-neutral-950">
       <GameCanvas key={`${level.id}-${round}`} worldWidth={level.world.width} worldHeight={level.world.height} onTap={onTap} onReady={onReady} />
-      <HUD level={level} onRadar={onRadar} />
+      <HUD level={level} onRadar={onRadar} onResults={showResults ? undefined : () => setShowResults(true)} />
       <RoastToast />
-      <VictoryModal level={level} hasNext={hasNext} onNext={onNext} onReplay={() => setRound((r) => r + 1)} />
+      {showResults ? (
+        <VictoryModal key={`${level.id}-${round}`} level={level} hasNext={hasNext}
+          onNext={onNext} onReplay={() => setRound((r) => r + 1)} onKeepSearching={() => setShowResults(false)} />
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 # Art Bible: Permanent Art Engine Specification
 
-Governs every level of *Where's the Flying F\*ck?* (in-game text uncensored; title / store text "F\*ck"; mascot art "F\*CK").
+Governs every level of *Where's the Flying F\*ck?* (in-game text uncensored; title / store text "F\*ck").
+The [Mascot Design Bible](MASCOT_DESIGN_BIBLE.md) defines the Grumpy Pigeon and its per-level variations.
+
 Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / Where's Spidey?*.
 
 ## 1. Universal hooks (`src/engine/`, set per level in the `SceneBlueprint`)
@@ -15,9 +17,38 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).
 5. **HUD pan margin.** `style.panMargin` >= 220px top/left when zoomed in.
 
-## 3. Mandatory self-audit before any level is "done"
+## 3. Background comedy
+
+- Author at least three distinct vignettes in different search areas. Give each a setup, an action and a reaction players can read from the characters' poses, gazes and props. Hand-place each scene once. The engine's repeated crowd micro-stories provide background activity.
+- Use adult observational humour that belongs to the setting. Think petty bureaucracy, awkward relationships, rip-off prices, late-night regrets and mild innuendo. Show the joke visually first. A short sign or receipt can add a second beat at search zoom.
+- Bawdy gags can show fully clothed adults flirting, kissing or getting caught in an intimate moment. No nudity. Use a clear visual beat such as a door opening, a guilty scramble or a witness trying very hard to look elsewhere. The setup and reaction should explain the joke at search zoom.
+- Adult toys such as dildos, vibrators and novelty handcuffs can occasionally feature as props in a fully clothed gag. Build the punchline around a surprise reveal, a mix-up or a deadpan reaction. For example, an open suitcase at airport security reveals fuzzy handcuffs and the traveller immediately points at their partner.
+- Keep the action at crowd scale. At map fit, it should sit naturally among the people and clutter. At search zoom, the gag should read without tapping. Save the brightest accents and strongest silhouettes for the level's landmarks and search cues. Leave breathing room around targets and their hitboxes.
+- Keep the human cast expressive and reserve the signature grumpy stare for the birds. Match the face and gaze to the action. Use a neutral or friendly face for idle characters, a focused glance for tasks and a surprised or amused reaction for comedy.
+- Stage each vignette with the shared Bézier cast, depth-sorted props and natural prop scale. Pick locations players are likely to pass while searching, including quieter corners.
+
+Examples for tone and staging
+
+| Setting | What the player stumbles upon |
+| --- | --- |
+| Office | A manager presents a chart titled “Mandatory Fun” to two people quietly inching their chairs toward the door. |
+| IKEA | Two adults argue over a flat-pack manual while one uses the unfinished chair as a drinks table. |
+| Festival | Someone drops a £9 pint. Their mate holds a moment of silence while a third person takes a photo. |
+| Festival campsite | Two adults emerge from the same single-person tent and theatrically pretend to meet for the first time. Their friend holds up the boots they left outside. |
+| Office supply cupboard | A colleague opens the door on two fully clothed adults kissing. All three immediately reach for the same ream of paper. |
+| Airport | A traveller puts on three jumpers at the bag sizer while their partner holds the empty case with both hands. |
+| Portaloo queue | Someone guards the front of the queue while their mate has vanished. A person three places back is taking minutes. |
+
+## 4. Character likeness and scene readability
+
+Use the approved B-style drawings as a visual reference for the workbench. For each reference pose, compare the head, gesture, silhouette and hand-to-prop contact at native scale and at phone search zoom. Author the torso, hands and limbs together in front, profile and back views before generating wardrobe and body variants. Preserve the approved line hierarchy and facial construction as the generator swaps those parts.
+
+Check legibility and layer placement on the actual baked level. Mount signs on opaque, contrasting surfaces and align their baseline to the projected edge of the surface. Keep prop footprints consistent with their art. Spot-check tents, benches, doors and tile seams at search zoom for severed or floating silhouettes. Use the seat-placement helper to anchor hips on the cushion, align knees to the open side and keep shoes at floor height.
+
+## 5. Mandatory self-audit before any level is "done"
 - [ ] Every walkable room / side room / corner is populated (screenshot the corners; no Level-2-style empty showrooms).
-- [ ] `blocked` rects cover furniture footprints only, never whole rooms.
+- [ ] `blocked` rects cover occupied footprints and narrow edge clearances. Leave walkable room areas available to the crowd.
+- [ ] At least three distinct comedy vignettes are visible in different areas. In a search-zoom playtest, each reads without a tap and leaves nearby targets clear.
 - [ ] Held props scaled naturally against the body.
 - [ ] Every large counter, table and landmark has 1.25px interior ink and micro-props.
 - [ ] Characters come from the Bezier library: tiny dot eyes / arcs, warm legible skin, two-layer hair, skin hands, angled white-soled shoes.

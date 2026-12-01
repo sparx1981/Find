@@ -118,7 +118,7 @@ Config: all tunables now live in `src/game/style.ts` (`LevelStyleConfig`, `OFFIC
 so Levels 2-4 can reuse the engine with their own config + scene painter (their themes are NOT migrated yet).
 - **Ink:** 3.5 px silhouettes / 1.75 px interior, `#181818`, round caps/joins. Mipmaps requested on the baked static texture
   (`autoGenerateMipmaps`) via `generateTexture`; the texture is swapped for live vectors when zoomed past 1.9x fit.
-- **Projection:** 30 degree axonometric plus a 2.5 degree outward splay on vertical edges (`P(u,v,z)` in `iso.ts`); a cubic Bezier S-curve walkway
+- **Projection:** exact 30 degree axonometric with vertical edges that stay plumb (`P(u,v,z)` in `iso.ts`); a cubic Bezier S-curve walkway
   (bottom-left to top-right) is kept clear of crowd/desks (55 px), with 44 directional walkers, footprints and dropped papers.
 - **Floors:** ochre bullpen with tufts/scuffs, teal/cream checkerboard kitchen + print hub, terracotta/teal diamond rug in the lounge.
 - **Characters:** head radius 22 (35%), 7 px neck, collars/lapels/ties/belts/pockets, 3 builds, scale 0.82-1.18, tilt +-12, hair as a separate larger outer mass

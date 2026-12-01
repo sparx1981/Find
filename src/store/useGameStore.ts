@@ -54,7 +54,7 @@ const blank: Session = {
 
 /** Elapsed seconds including penalties. Pass `now` for deterministic UI ticks. */
 export function elapsedSeconds(s: Pick<Session, 'status' | 'startedAt' | 'pausedAt' | 'pausedTotal' | 'penalties' | 'finalTime'>, now = Date.now()) {
-  if (s.status === 'won') return s.finalTime;
+  if (s.status === 'celebrating' || s.status === 'won') return s.finalTime;
   if (s.status === 'idle') return 0;
   const end = s.status === 'paused' ? s.pausedAt : now;
   return Math.max(0, (end - s.startedAt - s.pausedTotal) / 1000) + s.penalties;

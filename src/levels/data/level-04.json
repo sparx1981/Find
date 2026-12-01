@@ -19,6 +19,7 @@
   ],
   "primary": {
     "id": "flying-fck",
+    "artwork": "pigeon-last-straw.svg",
     "name": "The Flying F*ck",
     "hitbox": {
       "x": 700,
@@ -29,34 +30,37 @@
   },
   "bonus": [
     {
-      "id": "dignity",
-      "name": "Your Last Shred of Dignity",
+      "id": "bird-crow",
+      "name": "Brooding Crow",
       "hitbox": {
         "x": 400,
         "y": 1300,
         "radius": 38
       },
-      "icon": "\ud83d\ude14"
+      "artwork": "bird-crow.png",
+      "artWidth": 61
     },
     {
-      "id": "loo-roll",
-      "name": "The Last Sheet of Loo Roll",
+      "id": "bird-goose",
+      "name": "Glaring Goose",
       "hitbox": {
         "x": 3600,
         "y": 2550,
         "radius": 38
       },
-      "icon": "\ud83e\uddfb"
+      "artwork": "bird-goose.png",
+      "artWidth": 73
     },
     {
-      "id": "dumpster-fire",
-      "name": "A Tiny Dumpster Fire",
+      "id": "bird-protester",
+      "name": "Cut-Paper Protester",
       "hitbox": {
         "x": 1500,
         "y": 2500,
         "radius": 38
       },
-      "icon": "\ud83d\udd25"
+      "artwork": "bird-protester.png",
+      "artWidth": 73
     }
   ],
   "decoys": [

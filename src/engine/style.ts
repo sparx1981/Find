@@ -9,7 +9,7 @@ export interface LevelStyleConfig {
   density: { sector: number; minPerSector: number };
   /** Mascot palette echoed by props/outfits so the hidden target camouflages fairly. */
   mascot: { white: number; red: number; yellow: number };
-  perspective: { splayDeg: number; walkwayClear: number };
+  perspective: { walkwayClear: number };
   /** Extra world px the camera may pan past the top/left edges when zoomed in. */
   panMargin: number;
   /** Generate mipmaps for baked static tiles so thin ink lines stay crisp when zoomed out. */
@@ -21,7 +21,7 @@ export const DEFAULT_STYLE: LevelStyleConfig = {
   shade: { top: 1, left: 0.82, right: 0.68 },
   density: { sector: 256, minPerSector: 12 },
   mascot: { white: 0xffffff, red: 0xe63946, yellow: 0xffd166 },
-  perspective: { splayDeg: 2.5, walkwayClear: 55 },
+  perspective: { walkwayClear: 55 },
   panMargin: 220,
   mipmaps: true,
 };

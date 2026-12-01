@@ -1,3 +1,4 @@
+import { floorBoundary } from '../../engine/spatial';
 import type { SceneBlueprint } from '../schema';
 import type { Theme } from '../../engine/common';
 import { DEFAULT_STYLE } from '../../engine/style';
@@ -9,6 +10,7 @@ import { DEFAULT_STYLE } from '../../engine/style';
 export function legacyBlueprint(id: string, theme: Theme, tint: number): SceneBlueprint {
   return {
     id, style: DEFAULT_STYLE, world: { width: 4096, height: 2732 }, shadowTint: () => tint,
+    walkablePolygon: floorBoundary(4096, 2732),
     floorZones: [{ tile: 'plain', colors: [tint, tint] }], landmarks: [], props: [],
     crowd: { archetypeWeights: { average: 1 }, wardrobe: { tops: ['#888888'], trousers: ['#333333'] }, heldProps: [], camouflage: { rate: 0, colours: [] } },
     queues: [], rings: [], microStories: [], microStoryCount: 0, clusters: { count: 0, per: 0 }, strays: 0,

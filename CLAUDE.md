@@ -9,5 +9,19 @@ The full text lives in `docs/ART_BIBLE.md`. Summary:
 - Before finishing any level run the self-audit checklist in `docs/ART_BIBLE.md` (populate every room, natural prop scale, detail on big counters/landmarks, Bezier-library characters).
 - Character look source of truth: `public/character-workbench.html` -> `python3 scripts/gen-bezier-chars.py` regenerates `src/engine/characters/bezier.ts`.
 
+## Spatial and perspective integrity
+
+- Every `SceneBlueprint` declares its walkable floor polygon in `(u, v)`. Every landmark and solid floor fixture declares its actual footprint polygon before procedural placement. Use `rectangleFootprint` for rectangular fixtures. The engine adds 24 px of clearance to registered footprints. Crowd, 256×256 sector fill, and procedural floor props use `isWalkable` or `floorProp` and must never lower that clearance. Authored seating and stage performers use explicit support anchors. Solid mascot hiding props are baked in depth order and mask the live mascot independently.
+- Use the engine's segmented depth queue for structures over 140 px, including counters, shelving, sofas, and interior partitions. Axis-aligned sections may be at most 120 px long. Broad rounded structures use locally sorted silhouette sections. Backdrop walls behind the walkable floor may remain in the background layer.
+- Build solid world props with `isoBox` or `isoCylinder`. Draw wall signs, posters, decals, and monitor graphics in their host plane using the shared exact 30° `wallPlane` transform.
+- Window vignette figures must be clipped to their exact pane via `windowVignette`, with shadows disabled. Held accessories stay within 45% of their character's height. Ground room plants at the pot base and use the shared room-plant scale. Oversized landmark plants require their own registered footprint.
+- Audit each level at search zoom. Check both ends of long structures, landmarks and floor contact, panes and wall art, prop silhouettes, and seated contact.
+
+## Background comedy
+Every new level includes at least three distinct, hand-placed adult-comedy vignettes spread across the map. Keep them small and discoverable during the hunt. Stage bawdy gags with fully clothed adults and a clear visual punchline. Follow the staging and playtest checks in `docs/ART_BIBLE.md`.
+
+## Main search target
+Follow `docs/MASCOT_DESIGN_BIBLE.md` for the Grumpy Pigeon. Each playable level supplies its own artwork for the scene and FIND panel.
+
 ## Workflow
 Push to the session branch, PR into `main`. Check with `npx tsc --noEmit -p .` and `npx vite build`.

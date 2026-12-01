@@ -12,15 +12,7 @@
       "kind": "base"
     },
     {
-      "id": "ambient-smoke",
-      "kind": "ambient"
-    },
-    {
       "id": "ambient-screens",
-      "kind": "ambient"
-    },
-    {
-      "id": "ambient-pigeons",
       "kind": "ambient"
     },
     {
@@ -30,6 +22,7 @@
   ],
   "primary": {
     "id": "flying-fck",
+    "artwork": "pigeon-fed-up.svg",
     "name": "The Flying F*ck",
     "hitbox": {
       "x": 1199,
@@ -40,34 +33,37 @@
   },
   "bonus": [
     {
-      "id": "dignity",
-      "name": "Your Last Shred of Dignity",
+      "id": "bird-commuter",
+      "name": "Commuter Pigeon",
       "hitbox": {
         "x": 359,
         "y": 1741,
         "radius": 38
       },
-      "icon": "\ud83d\ude14"
+      "artwork": "bird-commuter.png",
+      "artWidth": 51
     },
     {
-      "id": "dumpster-fire",
-      "name": "A Tiny Dumpster Fire",
+      "id": "bird-robin",
+      "name": "Furious Robin",
       "hitbox": {
         "x": 3390,
         "y": 2091,
         "radius": 42
       },
-      "icon": "\ud83d\udd25"
+      "artwork": "bird-robin.png",
+      "artWidth": 73
     },
     {
-      "id": "terms-reader",
-      "name": "Someone Who Read the T&Cs",
+      "id": "bird-comic",
+      "name": "Comic Grump",
       "hitbox": {
         "x": 1875,
         "y": 1416,
         "radius": 52
       },
-      "icon": "\ud83d\udcdc"
+      "artwork": "bird-comic.png",
+      "artWidth": 50
     }
   ],
   "decoys": [
@@ -107,17 +103,6 @@
       "sfx": "boing",
       "message": "PC LOAD LETTER. Nobody knows what that means.",
       "fxColor": "#ffffff"
-    },
-    {
-      "id": "pigeon",
-      "hitbox": {
-        "x": 688,
-        "y": 581,
-        "radius": 56
-      },
-      "animation": "fly-away",
-      "sfx": "squawk",
-      "message": "A pigeon having a full panic attack. Relatable."
     },
     {
       "id": "tv",

@@ -19,6 +19,7 @@
   ],
   "primary": {
     "id": "flying-fck",
+    "artwork": "pigeon-sulking.svg",
     "name": "The Flying F*ck",
     "hitbox": {
       "x": 3400,
@@ -29,34 +30,37 @@
   },
   "bonus": [
     {
-      "id": "dignity",
-      "name": "Your Last Shred of Dignity",
+      "id": "bird-sulker",
+      "name": "One-Footed Sulker",
       "hitbox": {
         "x": 3500,
         "y": 2560,
         "radius": 38
       },
-      "icon": "\ud83d\ude14"
+      "artwork": "bird-sulker.png",
+      "artWidth": 73
     },
     {
-      "id": "allen-key",
-      "name": "The One Missing Allen Key",
+      "id": "bird-fancier",
+      "name": "Puffed-Up Fancier",
       "hitbox": {
         "x": 640,
         "y": 1290,
         "radius": 38
       },
-      "icon": "\ud83d\udd27"
+      "artwork": "bird-fancier.png",
+      "artWidth": 73
     },
     {
-      "id": "meatball",
-      "name": "A Lone Swedish Meatball",
+      "id": "bird-geometric",
+      "name": "Geometric Heckler",
       "hitbox": {
         "x": 2000,
         "y": 2480,
         "radius": 34
       },
-      "icon": "\ud83e\uddc6"
+      "artwork": "bird-geometric.png",
+      "artWidth": 73
     }
   ],
   "decoys": [
