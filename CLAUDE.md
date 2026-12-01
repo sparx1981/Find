@@ -10,7 +10,7 @@ The full text lives in `docs/ART_BIBLE.md`. Summary:
 - Character look source of truth: `public/character-workbench.html` -> `python3 scripts/gen-bezier-chars.py` regenerates `src/engine/characters/bezier.ts`.
 
 ## Background comedy
-Every new level includes at least three distinct, hand-placed adult-comedy vignettes spread across the map. Keep them small and discoverable during the hunt. Follow the staging and playtest checks in `docs/ART_BIBLE.md`.
+Every new level includes at least three distinct, hand-placed adult-comedy vignettes spread across the map. Keep them small and discoverable during the hunt. Stage bawdy gags with fully clothed adults and a clear visual punchline. Follow the staging and playtest checks in `docs/ART_BIBLE.md`.
 
 ## Main search target
 Follow `docs/MASCOT_DESIGN_BIBLE.md` for the Grumpy Pigeon. Each playable level supplies its own artwork for the scene and FIND panel.

@@ -21,6 +21,7 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 
 - Author at least three distinct vignettes in different search areas. Give each a setup, an action and a reaction players can read from the characters' poses, gazes and props. Hand-place each scene once. The engine's repeated crowd micro-stories provide background activity.
 - Use adult observational humour that belongs to the setting. Think petty bureaucracy, awkward relationships, rip-off prices, late-night regrets and mild innuendo. Show the joke visually first. A short sign or receipt can add a second beat at search zoom.
+- Bawdy gags can show fully clothed adults flirting, kissing or getting caught in an intimate moment. No nudity. Use a clear visual beat such as a door opening, a guilty scramble or a witness trying very hard to look elsewhere. The setup and reaction should explain the joke at search zoom.
 - Keep the action at crowd scale. At map fit, it should sit naturally among the people and clutter. At search zoom, the gag should read without tapping. Save the brightest accents and strongest silhouettes for the level's landmarks and search cues. Leave breathing room around targets and their hitboxes.
 - Stage each vignette with the shared Bézier cast, depth-sorted props and natural prop scale. Pick locations players are likely to pass while searching, including quieter corners.
 
@@ -31,6 +32,8 @@ Examples for tone and staging
 | Office | A manager presents a chart titled “Mandatory Fun” to two people quietly inching their chairs toward the door. |
 | IKEA | Two adults argue over a flat-pack manual while one uses the unfinished chair as a drinks table. |
 | Festival | Someone drops a £9 pint. Their mate holds a moment of silence while a third person takes a photo. |
+| Festival campsite | Two adults emerge from the same single-person tent and theatrically pretend to meet for the first time. Their friend holds up the boots they left outside. |
+| Office supply cupboard | A colleague opens the door on two fully clothed adults kissing. All three immediately reach for the same ream of paper. |
 | Airport | A traveller puts on three jumpers at the bag sizer while their partner holds the empty case with both hands. |
 | Portaloo queue | Someone guards the front of the queue while their mate has vanished. A person three places back is taking minutes. |
 
