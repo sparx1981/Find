@@ -6,7 +6,7 @@
       "pose": "phone",
       "facing": "right",
       "expression": "neutral",
-      "filename": "office-workers-1.webp",
+      "filename": "sheet-01-1.webp",
       "width": 144,
       "height": 264,
       "anchor": {
@@ -19,7 +19,7 @@
       "pose": "carry",
       "facing": "right",
       "expression": "amused",
-      "filename": "office-workers-2.webp",
+      "filename": "sheet-01-2.webp",
       "width": 144,
       "height": 268,
       "anchor": {
@@ -33,7 +33,7 @@
       "facing": "right",
       "gaze": "back",
       "expression": "smile",
-      "filename": "office-workers-3.webp",
+      "filename": "sheet-01-3.webp",
       "width": 122,
       "height": 267,
       "anchor": {
@@ -47,7 +47,7 @@
       "facing": "right",
       "gaze": "back",
       "expression": "amused",
-      "filename": "office-workers-4.webp",
+      "filename": "sheet-01-4.webp",
       "width": 116,
       "height": 257,
       "anchor": {
@@ -60,7 +60,7 @@
       "pose": "walk",
       "facing": "right",
       "expression": "focused",
-      "filename": "office-workers-5.webp",
+      "filename": "sheet-01-5.webp",
       "width": 128,
       "height": 251,
       "anchor": {
@@ -73,14 +73,14 @@
       "pose": "seated",
       "facing": "right",
       "gaze": "down",
-      "filename": "office-workers-6.webp",
+      "filename": "sheet-01-6.webp",
       "width": 149,
       "height": 240,
       "anchor": {
         "x": 0.5,
         "y": 0.96
       },
-      "supportedFilename": "office-workers-6-supported.webp",
+      "supportedFilename": "sheet-01-6-supported.webp",
       "seat": {
         "x": 0.19811320754716982,
         "y": 0.6720020325203252
