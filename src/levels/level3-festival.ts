@@ -31,9 +31,10 @@ function line(g: Graphics, x: number, y: number, a: number, b: number) {
 }
 
 /** Shared festival fixtures are sorted by the front edge of their floor footprint. */
-function fixture(ctx: PaintCtx, x: number, y: number, width: number, length: number, draw: (g: Graphics) => void) {
+function fixture(ctx: PaintCtx, x: number, y: number, width: number, length: number, draw: (g: Graphics) => void, crowdClearance = 0) {
   const { u, v } = unproject(x, y);
-  ctx.blocked.push({ u0: u - width / 2, u1: u + width / 2, v0: v - length / 2, v1: v + length / 2 });
+  const halfW = width / 2 + crowdClearance, halfL = length / 2 + crowdClearance;
+  ctx.blocked.push({ u0: u - halfW, u1: u + halfW, v0: v - halfL, v1: v + halfL });
   ctx.prop(depth(u, v) + (width + length) / 2, draw);
 }
 
@@ -199,7 +200,7 @@ function campsite(ctx: PaintCtx) {
   for (let row = 0; row < 5; row++) for (let col = 0; col < 4; col++) {
     const x = 205 + col * 245 + (row % 2) * 34, y = 423 + row * 198 + col * 34;
     const color = colors[(row + col * 2) % colors.length];
-    fixture(ctx, x, y, 155, 160, (g) => tent(g, x, y, color));
+    fixture(ctx, x, y, 155, 160, (g) => tent(g, x, y, color), 45);
   }
   for (const [x, y] of [[2920,570], [3180,680], [3570,890], [1320,2250]]) {
     fixture(ctx, x, y, 126, 116, (g) => gazebo(g, x, y));
@@ -273,6 +274,10 @@ function litter(ctx: PaintCtx) {
 }
 
 function festivalGags(ctx: PaintCtx) {
+  for (const [x, y] of [[1285, 1048], [1340, 1985], [3006, 2420]]) {
+    const { u, v } = unproject(x, y);
+    ctx.blocked.push({ u0: u - 88, u1: u + 88, v0: v - 88, v1: v + 88 });
+  }
   // Camping neighbours pretend to meet for the first time; the witness holds their left-behind boots.
   for (const [x, y, flip] of [[1177, 1048, false], [1285, 1032, true]] as const) {
     ctx.crowdChar(x, y, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', flip });

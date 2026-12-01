@@ -9,6 +9,7 @@ const outline = { color: INK, width: LW, join: 'round' } as const;
 const detail = { ...outline, width: INNER };
 const NAVY = 0x334857, OCHRE = 0xffd166;
 const world = { width: 4096, height: 2732 };
+const vignetteFootprints = [[1265, 1260], [2635, 1550], [3400, 2070]] as const;
 
 function apron(ctx: PaintCtx) {
   const g = ctx.backdrop.addChild(new Graphics());
@@ -54,7 +55,7 @@ function benches(ctx: PaintCtx) {
   for (let row = 0; row < 5; row++) for (let col = 0; col < 5; col++) {
     const x = 550 + col * 710 + (row % 2) * 55;
     const y = 1040 + row * 299 + col * 19;
-    if (!ctx.clear(x, y - 40, 175)) continue;
+    if (!ctx.clear(x, y - 40, 175) || vignetteFootprints.some(([cx, cy]) => Math.abs(cx - x) < 385 && Math.abs(cy - y) < 245)) continue;
     const upholstery = (row + col) % 2 ? 0x678385 : 0x8d6a75;
     object(ctx, x, y, 280, 94, (g, u, v) => {
       for (let i = 0; i < 4; i++) {
@@ -95,6 +96,11 @@ function benches(ctx: PaintCtx) {
 }
 
 function airportGags(ctx: PaintCtx) {
+  // Keep the physical footprint of each little group clear of generated passengers.
+  for (const [x, y] of vignetteFootprints) {
+    const { u, v } = unproject(x, y);
+    ctx.blocked.push({ u0: u - 94, u1: u + 94, v0: v - 94, v1: v + 94 });
+  }
   // A bag check with fuzzy cuffs and two customers blaming each other.
   ctx.crowdChar(1180, 1266, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', gaze: 'ahead', flip: false });
   ctx.crowdChar(1348, 1264, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', gaze: 'ahead', flip: true });
@@ -108,7 +114,9 @@ function airportGags(ctx: PaintCtx) {
       g.ellipse(x, 1198, 14, 10).stroke(detail);
     }
     g.moveTo(1256,1198).lineTo(1268,1198).stroke({ width: 3, color: 0xd7c8a9 });
+    g.roundRect(1214,1228,102,26,4).fill(NAVY).stroke(detail);
   });
+  label('BAG CHECK', 1265, 1241, 14, 0xffffff, ctx.overlay);
 
   // A traveller puts on a pile of jumpers next to the bag sizer.
   ctx.crowdChar(2550, 1549, { archetype: 'average', poses: ['carry'], modes: ['F'], expression: 'focused', gaze: 'down' });

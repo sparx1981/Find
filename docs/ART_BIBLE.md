@@ -47,7 +47,7 @@ Check legibility and layer placement on the actual baked level. Mount signs on o
 
 ## 5. Mandatory self-audit before any level is "done"
 - [ ] Every walkable room / side room / corner is populated (screenshot the corners; no Level-2-style empty showrooms).
-- [ ] `blocked` rects cover furniture footprints only, never whole rooms.
+- [ ] `blocked` rects cover occupied footprints and narrow edge clearances. Leave walkable room areas available to the crowd.
 - [ ] At least three distinct comedy vignettes are visible in different areas. In a search-zoom playtest, each reads without a tap and leaves nearby targets clear.
 - [ ] Held props scaled naturally against the body.
 - [ ] Every large counter, table and landmark has 1.25px interior ink and micro-props.
