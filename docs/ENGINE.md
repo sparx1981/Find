@@ -23,7 +23,7 @@ placed y-sorted by `u + v`. The whole static world is then baked into 12 mipmapp
 only decoys, the mascot, ambient FX and the radar stay live.
 
 **Archetypes** (`average`, `stocky`, `tall_lanky`, `elderly` with cane + grey hair, `child` 0.65x) and modular **eyewear / facial hair / headwear**
-come from the Bezier library (`public/character-workbench.html` is the source of truth; run `python3 scripts/gen-bezier-chars.py`).
+come from the checked-in Bézier library in `src/engine/characters/bezier.ts`. The D–I candidate is isolated in `public/character-workbench.html` for review at 240 px, 124 px, and 30% fit. The regeneration script protects the shipped library while the candidate awaits approval.
 
 **New level checklist:** write a `SceneBlueprint` (zones, walls?, walkway, landmarks, props, `crowd` wardrobe/archetypes/held props, queues, rings,
 micro-stories, `targetPlacement`, live `visuals`), add JSON gameplay data and register it in `src/levels/index.ts`.
