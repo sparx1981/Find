@@ -1,0 +1,128 @@
+[
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "facing": "right",
+    "expression": "amused"
+  },
+  {
+    "mode": "F",
+    "pose": "phone",
+    "facing": "right",
+    "gaze": "down"
+  },
+  {
+    "mode": "P",
+    "pose": "lean",
+    "facing": "right",
+    "expression": "surprised"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "facing": "right",
+    "gaze": "back"
+  },
+  {
+    "mode": "P",
+    "pose": "sit",
+    "facing": "right",
+    "hip": [
+      640,
+      869
+    ],
+    "omitForSeat": [
+      [
+        [
+          580,
+          858
+        ],
+        [
+          614,
+          858
+        ],
+        [
+          622,
+          865
+        ],
+        [
+          645,
+          868
+        ],
+        [
+          647,
+          893
+        ],
+        [
+          652,
+          930
+        ],
+        [
+          653,
+          987
+        ],
+        [
+          580,
+          990
+        ]
+      ],
+      [
+        [
+          714,
+          868
+        ],
+        [
+          729,
+          866
+        ],
+        [
+          737,
+          876
+        ],
+        [
+          760,
+          865
+        ],
+        [
+          768,
+          892
+        ],
+        [
+          777,
+          992
+        ],
+        [
+          727,
+          995
+        ],
+        [
+          725,
+          978
+        ],
+        [
+          715,
+          965
+        ],
+        [
+          705,
+          960
+        ],
+        [
+          706,
+          937
+        ],
+        [
+          712,
+          926
+        ]
+      ]
+    ],
+    "gaze": "down"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "facing": "right",
+    "expression": "surprised"
+  }
+]

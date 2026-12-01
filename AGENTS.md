@@ -4,10 +4,11 @@ Hidden-object game (React 19 + TS + Vite + PixiJS v8 + pixi-viewport + Tailwind 
 
 ## Permanent art engine specification (binding for ALL levels)
 The full text lives in `docs/ART_BIBLE.md`. Summary:
-- Use the blueprint hooks: `environmentMode`, `shadowMode`, `submergedRatio`, `rotationRange`, `wardrobe` overlays/skins, `archetypeWeights`.
-- `worldRenderer.ts` enforces: unique-seed zero-clone baking into 4x3 mipmapped 1024 tiles; 256x256 sectors with >= 12 characters; no blank surface > 40px (ink 2.2 / 1.25px, #26201E); 35-45 white/red/yellow wing-silhouette camouflage echoes; 220px HUD pan margin.
-- Before finishing any level run the self-audit checklist in `docs/ART_BIBLE.md` (populate every room, natural prop scale, detail on big counters/landmarks, Bezier-library characters).
-- Character look source of truth: `public/character-workbench.html` -> `python3 scripts/gen-bezier-chars.py` regenerates `src/engine/characters/bezier.ts`.
+- Use the blueprint hooks: `environmentMode`, `shadowMode`, `submergedRatio`, `rotationRange`, `biome`, `crowdConfig.archetypeWeights`.
+- `worldRenderer.ts` enforces: seeded clothing variants baked into 4x3 mipmapped 1024 tiles; 256x256 sectors with >= 12 characters; no blank surface > 40px (ink 2.2 / 1.25px, #26201E); 35-45 white/red/yellow wing-silhouette camouflage echoes; 220px HUD pan margin.
+- Before finishing any level run the self-audit checklist in `docs/ART_BIBLE.md` (populate every room, natural prop scale, detail on big counters/landmarks, sprite cutouts and palette variety).
+- Character art comes from the 3×2 sheets in `public/assets/raw-sheets/<biome>/`. Run `node scripts/slice-characters.mjs` to generate the transparent 256 px WebPs, manifests, and shared palette code for the workbench. Review at 124 px in `/character-workbench.html`.
+- Load `everyday` alongside `SceneBlueprint.biome`. Keep the manifest foot anchor at `(0.5, 0.96)` and use a hip anchor plus a chairless sprite for authored seating. Apply hue shifts during baking, preserve ink and skin, and release the variant textures after the tiles are ready.
 
 ## Spatial and perspective integrity
 

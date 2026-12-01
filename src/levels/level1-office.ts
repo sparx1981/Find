@@ -8,7 +8,6 @@ import { INK, INNER, LW, P, depth, hash, inkLine, inkLineTo, inkPath, isoBox, is
 import { actionMark } from '../engine/marks';
 import { drawLeaf, leafCluster } from '../engine/foliage';
 import { charSpec, POSE_SETS } from '../engine/characters/director';
-import { liveChar } from '../engine/characters/live';
 import { DEFAULT_STYLE } from '../engine/style';
 import { drawPlant } from './props';
 import type { PaintCtx, Rect, SceneBlueprint } from './schema';
@@ -482,8 +481,6 @@ function paintProps(ctx: PaintCtx) {
 
 /* ---------------- the blueprint ---------------- */
 
-const TOPS = ['#FFFFFF', '#93C5FD', '#FCA5A5', '#86EFAC', '#FDE68A', '#C4B5FD', '#1F2937', '#64748B', '#F9A8D4', '#FDBA74', '#3E8E8B', '#C45D3E', '#2F4B6E', '#8DA37B', '#E0A93B', '#9A7B9C', '#4F6D8F'];
-const TROUSERS = ['#4F6D8F', '#3B3F4A', '#B9A07A', '#2B2D35', '#7A4B3A', '#5B6B54'];
 
 const officeVisuals: LiveVisuals = {
   absolute: true,
@@ -494,9 +491,9 @@ const officeVisuals: LiveVisuals = {
     } else drawOffset(id, g, hit.x, hit.y);
   },
 
-  extra(id, r, hit) {
-    if (id === 'terms-reader') return liveChar(charSpec(99, POSE_SETS.carry[0], 'F', { scale: 0.62, archetype: 'elderly', top: '#4F6D8F' }), hit.x, hit.y + 40);
-    if (id === 'laptop-guy') return liveChar(charSpec(7, POSE_SETS.stand[0], 'F', { scale: 1.15, top: '#1F2937' }), hit.x, hit.y + 70);
+  extra(id, r, hit, actor) {
+    if (id === 'terms-reader') return actor(charSpec(99, POSE_SETS.carry[0], 'F', { scale: 0.62, archetype: 'elderly' }), hit.x, hit.y + 40);
+    if (id === 'laptop-guy') return actor(charSpec(7, POSE_SETS.stand[0], 'F', { scale: 1.15 }), hit.x, hit.y + 70);
     void r;
     return null;
   },
@@ -550,7 +547,7 @@ export function officeBlueprint(): SceneBlueprint {
       depth: depth(u, v) + 24,
       paintShadow: (g) => g.ellipse(x + 4, y - 1, 28, 7).fill({ color: 0x59432d, alpha: 0.28 }),
     },
-    id: 'office', targetTint: 0xfff2dc,
+    id: 'office', biome: 'office', targetTint: 0xfff2dc,
     environmentMode: 'walled',
     camouflageCount: 0,
     style: { ...DEFAULT_STYLE },
@@ -579,12 +576,9 @@ export function officeBlueprint(): SceneBlueprint {
     decor,
     landmarks: LANDMARKS.map((rect, i) => ({ id: ['stapler', 'cake', 'tree', 'cooler', 'filing-tower', 'video-wall'][i], rect, footprint: rectangleFootprint(rect), paint: i === 0 ? (ctx: PaintCtx) => landmarkItems(ctx) : () => {} })),
     props: [paintProps, drawLitter],
-    crowd: {
+    crowdConfig: {
       archetypeWeights: { average: 6, stocky: 2, tall_lanky: 1.5, elderly: 1, child: 0.35 },
-      wardrobe: { tops: TOPS, trousers: TROUSERS },
       heldProps: ['coffee', 'phone', 'carry'],
-      camouflage: { rate: 0.05, colours: ['white', 'red', 'yellow'] },
-      inkScale: 1.7,
     },
     queues: [
       { u: 900, v: 330, du: 0, dv: 70, n: 9 },

@@ -5,6 +5,9 @@ import type { SceneBlueprint } from '../levels/schema';
 import { seeded, setShadowTint } from './common';
 import { applyStyle, DEFAULT_STYLE } from './style';
 import { renderWorld } from './worldRenderer';
+import { baseCharacter, loadCharacterLibrary } from './characters/spriteLibrary';
+import { makeShadow } from './characters/live';
+import type { LiveActor } from './common';
 import { createBirdLayout } from './birdVisibility';
 
 import { bonusArtworkUrl } from '../levels/bonusArtwork';
@@ -36,6 +39,13 @@ export async function buildScene(app: Application, world: Container, viewport: V
   applyStyle({ ...DEFAULT_STYLE, ...bp.style });
   setShadowTint(bp.shadowTint);
 
+  const library = await loadCharacterLibrary(bp.biome);
+  const actor: LiveActor = (spec, x, y) => {
+    const container = new Container();
+    if (!spec.noShadow) container.addChild(makeShadow(x, y, spec.scale));
+    container.addChild(baseCharacter(library, spec, x, y, bp.biome));
+    return container;
+  };
   const mp = level.primary.hitbox;
   const occluder = new Graphics();
   theme.drawOccluder(occluder, mp.x - 78, mp.y + 34);
@@ -72,7 +82,7 @@ export async function buildScene(app: Application, world: Container, viewport: V
       const g = c.addChild(new Graphics());
       if (theme.absolute) g.position.set(-bird.hitbox.x, -bird.hitbox.y);
       theme.drawBonus(bird.id, g, r, bird.hitbox);
-      const extra = theme.extra?.(bird.id, r, bird.hitbox);
+      const extra = theme.extra?.(bird.id, r, bird.hitbox, actor);
       if (extra) {
         if (theme.absolute) extra.position.set(-bird.hitbox.x, -bird.hitbox.y);
         c.addChild(extra);
@@ -110,7 +120,7 @@ export async function buildScene(app: Application, world: Container, viewport: V
     if (theme.absolute) g.position.set(-d.hitbox.x, -d.hitbox.y);
     theme.drawDecoy(d.id, g, r, d.hitbox);
     c.addChild(g);
-    const dx = theme.extra?.(d.id, r, d.hitbox);
+    const dx = theme.extra?.(d.id, r, d.hitbox, actor);
     if (dx) { if (theme.absolute) dx.position.set(-d.hitbox.x, -d.hitbox.y); c.addChild(dx); }
     decoyLayer.addChild(c);
   }

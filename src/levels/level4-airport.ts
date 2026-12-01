@@ -141,7 +141,7 @@ function airportGags(ctx: PaintCtx) {
 const spot = (x: number, y: number) => unproject(x, y);
 
 export const airportBlueprint = (): SceneBlueprint => ({
-  id: 'airport', targetTint: 0xebf5fb, environmentMode: 'walled', style: {}, world,
+  id: 'airport', biome: 'airport', targetTint: 0xebf5fb, environmentMode: 'walled', style: {}, world,
   shadowTint: (x, y) => x > 2800 && y > 1550 ? 0xc8b18a : 0xb7c5c4,
   backdrop: apron, decor: terminal,
   walkablePolygon: floorBoundary(4096, 2732, 60),
@@ -155,10 +155,9 @@ export const airportBlueprint = (): SceneBlueprint => ({
     { plane: 'B', at: 60, from: 60, to: 3800, height: 425, face: 0xaebdb7, base: 0x819b9e, cap: true },
   ],
   landmarks: [], props: [airportGags, benches],
-  crowd: {
+  crowdConfig: {
     archetypeWeights: { average: 7, stocky: 2.2, child: 0.6, elderly: 1.2, tall_lanky: 1.2 },
-    wardrobe: { tops: ['#627F91', '#A8757C', '#A28863', '#547D75', '#7D708A', '#B48B72', '#D0C2A3'], trousers: ['#454F5B', '#67685F', '#574E56'] },
-    heldProps: ['carry', 'coffee', 'phone'], camouflage: { rate: 0.025, colours: ['white', 'red', 'yellow'] },
+    heldProps: ['carry', 'coffee', 'phone'],
   },
   queues: [], rings: [],
   microStories: [{ id: 'still-waiting', members: [{ du: -24, dv: 26, pose: 'gesture', expression: 'amused' }, { du: 32, dv: -20, pose: 'stand' }] }],

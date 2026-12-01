@@ -1,0 +1,87 @@
+{
+  "sprites": [
+    {
+      "filename": "di-reference-1.webp",
+      "width": 174,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "mode": "F",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "amused"
+    },
+    {
+      "filename": "di-reference-2.webp",
+      "width": 132,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "mode": "F",
+      "pose": "phone",
+      "facing": "right",
+      "gaze": "down"
+    },
+    {
+      "filename": "di-reference-3.webp",
+      "width": 161,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "mode": "P",
+      "pose": "lean",
+      "facing": "right",
+      "expression": "surprised"
+    },
+    {
+      "filename": "di-reference-4.webp",
+      "width": 109,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "mode": "B",
+      "pose": "walkAway",
+      "facing": "right",
+      "gaze": "back"
+    },
+    {
+      "filename": "di-reference-5.webp",
+      "width": 193,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "mode": "P",
+      "pose": "sit",
+      "facing": "right",
+      "gaze": "down",
+      "supportedFilename": "di-reference-5-supported.webp",
+      "seat": {
+        "x": 0.17699115044247787,
+        "y": 0.6695421006944445
+      }
+    },
+    {
+      "filename": "di-reference-6.webp",
+      "width": 119,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "mode": "F",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "surprised"
+    }
+  ]
+}

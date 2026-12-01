@@ -1,11 +1,12 @@
-import { Container, Graphics, Texture, type Application } from 'pixi.js';
+import { Container, Graphics, type Application } from 'pixi.js';
 import type { LevelSchema } from '../types/level';
 import type { PaintCtx, Pt, SceneBlueprint } from '../levels/schema';
 import type { Rnd } from './common';
 import { setShadowTint } from './common';
 import { applyStyle, DEFAULT_STYLE } from './style';
 import { CrowdDirector } from './characters/director';
-import { makeCharSprite, makeShadow } from './characters/live';
+import { createSpriteBake, loadCharacterLibrary } from './characters/spriteLibrary';
+import { makeShadow } from './characters/live';
 import { bakeTiles } from './bake';
 import { clusters, densityGate, densityPass, queue, ring, scatter, stories, walkers } from './crowd';
 import { injectCamouflage } from './camouflage';
@@ -20,7 +21,7 @@ const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
 
 /**
  * World renderer: assembles a blueprint into the static world and enforces the permanent art invariants.
- *  1. Zero-clone: every character is a unique seed (CrowdDirector) baked into 4x3 mipmapped 1024 tiles.
+ *  1. Seeded sprite variants are baked into 4x3 mipmapped 1024 tiles.
  *  2. Density gate: every walkable 256x256 sector holds >= style.density.minPerSector characters (densityPass + densityGate).
  *  3. No blank surface > 40px: all large primitives go through inkLineTo/inkPath and isoBox adds 1.25px interior detail.
  *  4. Camouflage: 35-45 white/red/yellow wing-silhouette echoes injected automatically (bp.camouflageCount, 0 = level supplies its own).
@@ -28,19 +29,21 @@ const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
  */
 export async function renderWorld(app: Application, level: LevelSchema, bp: SceneBlueprint, o: { r: Rnd; clear: PaintCtx['clear']; onProgress?: (p: number) => void }): Promise<{ tiles: Container }> {
   const { r, clear, onProgress } = o;
+  const library = await loadCharacterLibrary(bp.biome);
   const W = level.world.width, H = level.world.height;
   applyStyle({ ...DEFAULT_STYLE, ...bp.style });
   setShadowTint(bp.shadowTint);
   const tBuild = performance.now();
   const staticRoot = new Container();
   const backdrop = new Container(), ground = new Container(), overlay = new Container();
-  const charTextures: Texture[] = [], sharedGraphics: Graphics[] = [];
+  const spriteBake = createSpriteBake(library, bp.biome);
+  const sharedGraphics: Graphics[] = [];
   const items: SceneItem[] = [], census: Pt[] = [], lates: (() => void)[] = [];
   const floor = createWalkability(bp.walkablePolygon);
   const reservations = createWalkability(bp.walkablePolygon);
   const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
   const mode = bp.environmentMode ?? 'walled';
-  const director = new CrowdDirector(bp.crowd, r);
+  const director = new CrowdDirector(bp.crowdConfig, r);
   const ctx: PaintCtx = {
     W, H, r, backdrop, ground, overlay, director, census,
     isWalkable: (u, v, pad) => floor.isWalkable(u, v, pad) && reservations.isWalkable(u, v, pad),
@@ -91,69 +94,73 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       const contents = maskedPanel(parent, polygon);
       paint(contents, (x, y, scale, want) => {
         const spec = director.next(x, y, { ...want, scale: Math.min(scale, 0.32) });
-        const sprite = makeCharSprite({ ...spec, noShadow: true }, x, y);
-        contents.addChild(sprite);
-        charTextures.push(sprite.texture);
+        contents.addChild(spriteBake.make({ ...spec, noShadow: true }, x, y));
       });
     },
     late: (fn) => { lates.push(fn); },
   };
 
-  if (bp.legacy) {
-    staticRoot.addChild(ground);
-    bp.legacy.drawBase({ world: ground, W, H, r, level, clear, isWalkable: ctx.isWalkable, obstacle: ctx.obstacle });
-  } else {
-    const floorG = new Graphics();
-    ground.addChild(floorG);
-    bp.backdrop?.(ctx);
-    if (mode === 'open') drawOpenZones(floorG, bp.floorZones, W, H, r);
-    if (mode === 'walled') {
-      drawFloorZones(floorG, bp.floorZones, bp.floorOrigin ?? 60, W, H, r);
-      if (bp.walls) {
-        drawWalls(floorG, bp.walls);
-        for (const wall of bp.walls) for (const pillar of wall.pillars ?? []) {
-          const { pos, w, d } = pillar, at = wall.at;
-          floor.register(rectangleFootprint(wall.plane === 'A'
-            ? { u0: pos, v0: at, u1: pos + w, v1: at + d }
-            : { u0: at, v0: pos, u1: at + d, v1: pos + w }));
+  staticRoot.addChild(backdrop, ground);
+  try {
+    if (bp.legacy) {
+      bp.legacy.drawBase({
+        world: ground, W, H, r, level, clear, isWalkable: ctx.isWalkable, obstacle: ctx.obstacle,
+        crowdChar: (x, y, scale) => ctx.crowdChar(x, y, { scale }),
+      });
+    } else {
+      const floorG = new Graphics();
+      ground.addChild(floorG);
+      bp.backdrop?.(ctx);
+      if (mode === 'open') drawOpenZones(floorG, bp.floorZones, W, H, r);
+      if (mode === 'walled') {
+        drawFloorZones(floorG, bp.floorZones, bp.floorOrigin ?? 60, W, H, r);
+        if (bp.walls) {
+          drawWalls(floorG, bp.walls);
+          for (const wall of bp.walls) for (const pillar of wall.pillars ?? []) {
+            const { pos, w, d } = pillar, at = wall.at;
+            floor.register(rectangleFootprint(wall.plane === 'A'
+              ? { u0: pos, v0: at, u1: pos + w, v1: at + d }
+              : { u0: at, v0: pos, u1: at + d, v1: pos + w }));
+          }
         }
       }
-    }
-    if (bp.walkwaySpline) drawWalkway(floorG, bp.walkwaySpline, r);
-    bp.decor?.(ctx);
-    if (bp.bakedOccluder) {
-      const occluder = bp.bakedOccluder;
-      const target = level.primary.hitbox;
-      ctx.obstacle(occluder.footprint);
-      if (occluder.paintShadow) ctx.prop(occluder.depth - 1, occluder.paintShadow);
-      ctx.prop(occluder.depth, g => bp.visuals.drawOccluder(g, target.x - 78, target.y + 34));
-    }
-    for (const l of bp.landmarks) ctx.obstacle(l.footprint);
-    for (const l of bp.landmarks) l.paint(ctx);
-    for (const p of bp.props) p(ctx);
-    injectCamouflage(ctx, bp.camouflageCount ?? 40);
-    // Later fixtures can invalidate an earlier, hand-placed background actor.
-    for (let i = items.length - 1; i >= 0; i--) {
-      const actor = items[i].char;
-      if (!actor?.floor) continue;
-      const { u, v } = unproject(actor.x, actor.y);
-      if (!floor.isWalkable(u, v)) items.splice(i, 1);
-    }
-    census.length = 0;
-    for (const item of items) if (item.char) census.push({ x: item.char.x, y: item.char.y });
-    for (const rg of bp.rings) ring(ctx, rg);
-    for (const q of bp.queues) queue(ctx, q);
-    if (bp.walkwaySpline) walkers(ctx, bp.walkwaySpline);
-    stories(ctx, bp.microStories, bp.microStoryCount);
-    clusters(ctx, bp.clusters.count, bp.clusters.per);
-    scatter(ctx, bp.strays);
-    densityPass(ctx, bp.densityWall ?? 180);
-    densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30);
-    bp.foreground?.(ctx);
+      if (bp.walkwaySpline) drawWalkway(floorG, bp.walkwaySpline, r);
+      bp.decor?.(ctx);
+      if (bp.bakedOccluder) {
+        const occluder = bp.bakedOccluder;
+        const target = level.primary.hitbox;
+        ctx.obstacle(occluder.footprint);
+        if (occluder.paintShadow) ctx.prop(occluder.depth - 1, occluder.paintShadow);
+        ctx.prop(occluder.depth, g => bp.visuals.drawOccluder(g, target.x - 78, target.y + 34));
+      }
+      for (const l of bp.landmarks) ctx.obstacle(l.footprint);
+      for (const l of bp.landmarks) l.paint(ctx);
+      for (const p of bp.props) p(ctx);
+      injectCamouflage(ctx, bp.camouflageCount ?? 40);
+      // Later fixtures can invalidate an earlier, hand-placed background actor.
+      for (let i = items.length - 1; i >= 0; i--) {
+        const actor = items[i].char;
+        if (!actor?.floor) continue;
+        const { u, v } = unproject(actor.x, actor.y);
+        if (!floor.isWalkable(u, v)) items.splice(i, 1);
+      }
+      census.length = 0;
+      for (const item of items) if (item.char) census.push({ x: item.char.x, y: item.char.y });
+      for (const rg of bp.rings) ring(ctx, rg);
+      for (const q of bp.queues) queue(ctx, q);
+      if (bp.walkwaySpline) walkers(ctx, bp.walkwaySpline);
+      stories(ctx, bp.microStories, bp.microStoryCount);
+      clusters(ctx, bp.clusters.count, bp.clusters.per);
+      scatter(ctx, bp.strays);
+      densityPass(ctx, bp.densityWall ?? 180);
+      densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30);
+      bp.foreground?.(ctx);
 
-    // y-sort and materialise: props draw into Graphics runs; every character is its OWN uniquely generated sprite
+    }
+
+    // Interleave depth-sorted shared character textures with prop geometry.
     items.sort((a, b) => a.k - b.k);
-    const sorted = new Container();
+    const sorted = staticRoot.addChild(new Container());
     let run = new Graphics();
     sorted.addChild(run);
     for (let i = 0; i < items.length; i++) {
@@ -164,24 +171,24 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
         run = sorted.addChild(new Graphics());
       } else if (it.char) {
         const { spec, x, y } = it.char;
-        const cs = makeCharSprite(spec, x, y);
-        charTextures.push(cs.texture);
-        if (!spec.noShadow) sorted.addChild(makeShadow(x, y, spec.scale)); sorted.addChild(cs);
+        if (!spec.noShadow) sorted.addChild(makeShadow(x, y, spec.scale));
+        sorted.addChild(spriteBake.make(spec, x, y));
         run = new Graphics();
         sorted.addChild(run);
       }
       if (i % 60 === 0) { onProgress?.(i / items.length); await nextTick(); }
     }
-    staticRoot.addChild(backdrop, ground, sorted, overlay);
+    staticRoot.addChild(overlay);
     for (const fn of lates) fn();
-  }
-  if (import.meta.env.DEV) console.info(`[scene] assembled ${items.filter((i) => i.char).length} unique characters + ${items.filter((i) => i.draw).length} props in ${Math.round(performance.now() - tBuild)}ms`);
+    if (import.meta.env.DEV) console.info(`[scene] ${items.filter(i => i.char).length} characters using ${spriteBake.size} temporary variants`, JSON.stringify(spriteBake.counts));
 
-  // bake the whole static world into 12 mipmapped tiles, then free every per-character texture
-  const tiles = bakeTiles(app, staticRoot, W, H);
-  staticRoot.destroy({ children: true }); // keep shared textures (shadow) alive
-  for (const art of sharedGraphics) art.destroy({ context: true });
-  for (const t of charTextures) t.destroy(true); // free every unique character texture; only the baked tiles remain
-  if (import.meta.env.DEV) console.info(`[scene] baked ${tiles.children.length} tiles in ${Math.round(performance.now() - tBuild)}ms total`);
-  return { tiles };
+    const tiles = bakeTiles(app, staticRoot, W, H);
+    if (import.meta.env.DEV) console.info(`[scene] baked ${tiles.children.length} tiles in ${Math.round(performance.now() - tBuild)}ms total`);
+    return { tiles };
+  } finally {
+    staticRoot.destroy({ children: true });
+    if (!overlay.destroyed) overlay.destroy({ children: true });
+    for (const art of sharedGraphics) art.destroy({ context: true });
+    spriteBake.dispose();
+  }
 }

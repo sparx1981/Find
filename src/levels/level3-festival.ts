@@ -332,7 +332,7 @@ const microStories: StoryTemplate[] = [
 ];
 
 export const festivalBlueprint = (): SceneBlueprint => ({
-  id: 'festival', targetTint: 0xf1f3da,
+  id: 'festival', biome: 'festival', targetTint: 0xf1f3da,
   environmentMode: 'open',
   style: {},
   world: WORLD,
@@ -342,16 +342,9 @@ export const festivalBlueprint = (): SceneBlueprint => ({
   decor: litter,
   landmarks: [],
   props: [stage, toilets, campsite, truck, bunting, festivalGags],
-  crowd: {
+  crowdConfig: {
     archetypeWeights: { average: 7, stocky: 2.5, tall_lanky: 2, elderly: 0.6, child: 0.5 },
-    wardrobe: {
-      tops: ['#A95B69', '#718AA7', '#AA844D', '#356D69', '#855877', '#A79760', '#CD987B', '#516586', '#CFB5A4'],
-      trousers: ['#473E50', '#685948', '#4C5A60', '#575746', '#71605E'],
-      overlays: ['bucketHat', 'wellies', 'poncho', 'sunglasses', 'lanyard'],
-      overlayRate: 0.68,
-    },
     heldProps: ['pint', 'campChair', 'backpack'],
-    camouflage: { rate: 0.015, colours: ['white', 'red', 'yellow'] },
   },
   queues: [],
   rings: [{ centre: unproject(1550, 715), count: 108, rmin: 195, rmax: 470, poses: ['gesture', 'phone', 'stand'] }],

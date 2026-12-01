@@ -6,12 +6,12 @@ The [Mascot Design Bible](MASCOT_DESIGN_BIBLE.md) defines the Grumpy Pigeon and 
 Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / Where's Spidey?*.
 
 ## 1. Universal hooks (`src/engine/`, set per level in the `SceneBlueprint`)
-- `environmentMode`: `'walled'` (0/1/2 optional isometric walls, 20px caps, pillars, cutaway interiors), `'open'` (curved Bezier zone boundaries via `FloorZone.shape`), `'floating'` (no floor/ground shadows, `crowd.rotationRange: [minDeg, maxDeg]`, arbitrary backdrops).
-- Crowd modifiers (`crowd` / `CrowdConfig`): `shadowMode` (`'floor_cast' | 'none'`), `submergedRatio` (0-0.65 bottom clip + inked waterline ripple), `archetypeWeights` (average / stocky / tall_lanky / elderly / child), `wardrobe` (`tops`, `trousers`, `skins`, `overlays`, `overlayRate`; overlays: `glassHelmet`, `snorkel`, `poncho`, `hardHat`), `heldProps`, `camouflage`.
+- `environmentMode`: `'walled'` (0/1/2 optional isometric walls, 20px caps, pillars, cutaway interiors), `'open'` (curved Bezier zone boundaries via `FloorZone.shape`), `'floating'` (no floor/ground shadows, `crowdConfig.rotationRange: [minDeg, maxDeg]`, arbitrary backdrops).
+- Crowd modifiers (`crowdConfig`): `shadowMode`, `submergedRatio`, `rotationRange`, `archetypeWeights`, and `heldProps` guide placement. `biome` selects the painted wardrobe and props. The everyday pack fills gaps in themed packs.
 - Blueprint knobs: `camouflageCount` (default 40; 0 if the level paints its own), `densityWall` (margin where the density pass starts; lower for side rooms).
 
 ## 2. Hard invariants (enforced in `src/engine/worldRenderer.ts`)
-1. **Zero-clone baking.** Every character has a unique seed; `CrowdDirector` prevents identical neighbours (shirt + hair + pose within 150px). Whole world baked to 4x3 mipmapped 1024x1024 tiles.
+1. **Seeded sprite baking.** Give each character a unique seed, vary nearby silhouettes when the pack allows, and bake the scene into 4×3 mipmapped 1024×1024 tiles. Dark ink and skin are preserved during clothing recolouring.
 2. **256x256 density guarantee.** `densityPass` then `densityGate`: any walkable sector with fewer than 12 characters gets a biome micro-story cluster (side rooms, counters, corners included).
 3. **No blank surface > 40px.** Large primitives use `inkLineTo` / `inkPath` (#26201E, 2.2px outer, 1.25px inner); `isoBox` adds inset panel + seam lines automatically on faces > 40px.
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).
@@ -25,7 +25,7 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 - Adult toys such as dildos, vibrators and novelty handcuffs can occasionally feature as props in a fully clothed gag. Build the punchline around a surprise reveal, a mix-up or a deadpan reaction. For example, an open suitcase at airport security reveals fuzzy handcuffs and the traveller immediately points at their partner.
 - Keep the action at crowd scale. At map fit, it should sit naturally among the people and clutter. At search zoom, the gag should read without tapping. Save the brightest accents and strongest silhouettes for the level's landmarks and search cues. Leave breathing room around targets and their hitboxes.
 - Keep the human cast expressive and reserve the signature grumpy stare for the birds. Match the face and gaze to the action. Use a neutral or friendly face for idle characters, a focused glance for tasks and a surprised or amused reaction for comedy.
-- Stage each vignette with the shared Bézier cast, depth-sorted props and natural prop scale. Pick locations players are likely to pass while searching, including quieter corners.
+- Stage each vignette with the shared sprite cast, depth-sorted props and natural prop scale. Pick locations players are likely to pass while searching, including quieter corners.
 
 Examples for tone and staging
 
@@ -41,7 +41,7 @@ Examples for tone and staging
 
 ## 4. Character likeness and scene readability
 
-Use the approved B-style drawings as a visual reference for the workbench. For each reference pose, compare the head, gesture, silhouette and hand-to-prop contact at native scale and at phone search zoom. Author the torso, hands and limbs together in front, profile and back views before generating wardrobe and body variants. Preserve the approved line hierarchy and facial construction as the generator swaps those parts.
+Use the D–I reference and the biome sheets to check props, gestures, silhouettes and skin tones at native size and phone zoom. Review palette shifts and cutout edges in the character workbench. Keep 5% of seeded outfit variations available for mascot palette echoes.
 
 Check legibility and layer placement on the actual baked level. Mount signs on opaque, contrasting surfaces and align their baseline to the projected edge of the surface. Keep prop footprints consistent with their art. Spot-check tents, benches, doors and tile seams at search zoom for severed or floating silhouettes. Use the seat-placement helper to anchor hips on the cushion, align knees to the open side and keep shoes at floor height.
 
@@ -51,6 +51,6 @@ Check legibility and layer placement on the actual baked level. Mount signs on o
 - [ ] At least three distinct comedy vignettes are visible in different areas. In a search-zoom playtest, each reads without a tap and leaves nearby targets clear.
 - [ ] Held props scaled naturally against the body.
 - [ ] Every large counter, table and landmark has 1.25px interior ink and micro-props.
-- [ ] Characters come from the Bezier library: tiny dot eyes / arcs, warm legible skin, two-layer hair, skin hands, angled white-soled shoes.
+- [ ] Characters come from a biome sprite pack or everyday fallback. Verify ink and skin survive recolouring, with floor anchors and authored seats aligned.
 - [ ] Console shows no `[density] ... below minimum` warning.
 - [ ] `tsc`, `vite build`, and a playthrough pass.
