@@ -143,6 +143,13 @@ function deskAt(ctx: PaintCtx, u0: number, v0: number, r: Rnd) {
       isoBox(g, from + 6, v0 + 60, to - from - 12, 24, 4, lit(0x9ca3af), 74);
     } else if (index === 0) {
       for (let i = 0; i < 3; i++) isoBox(g, from + 6, v0 + 60 + i * 3, 34, 30, 6, lit(pick(r, [0xfde047, 0x86efac, 0xf9a8d4, 0x93c5fd])), 74 + i * 6);
+    } else if (index === 2 || index === 4) {
+      const slate = [0x769293, 0xb87363, 0xcda66e][Math.floor(u0 / 131 + v0 / 83 + index) % 3];
+      isoBox(g,from+3,v0+44,to-from-6,39,3,lit(slate),74);
+      isoBox(g,from+6,v0+48,to-from-12,31,2,lit(0xe9dec5),77);
+      for (const letter of [0,1,2]) isoBox(g,from+10,v0+53+letter*5,to-from-21-letter*2,1.5,1,lit(0x777675),79);
+      isoCylinder(g,mid+5,v0+97,5,12,lit(slate),74);
+      isoCylinder(g,mid+5,v0+97,1,9,lit(0xb58d54),86);
     } else if (index === 5) {
       isoBox(g, mid - 9, v0 + 60, 18, 18, 20, lit(pick(r, [0xe63946, 0xffffff, 0xffd166, 0x7dd3fc])), 74);
     }

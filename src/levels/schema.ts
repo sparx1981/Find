@@ -1,3 +1,4 @@
+import type { ActivityArea } from './activity-plans';
 import type { Footprint } from '../engine/spatial';
 import type { Container, Graphics } from 'pixi.js';
 import type { CharacterExpression, CharacterGaze, CrowdConfig, CharMode, PoseKind, Archetype, CharSpec, CrowdDirector } from '../engine/characters/director';
@@ -140,6 +141,8 @@ export interface SceneBlueprint {
   landmarks: LandmarkSpec[];
   /** Static furniture and set dressing painters, run before the crowd is placed. */
   props: ((ctx: PaintCtx) => void)[];
+  /** Authored groups of furniture and accessories with a clear side of approach. */
+  activityAreas?: ActivityArea[];
 
   /** Asset pack under sprites/characters. Missing packs use everyday. */
   biome?: string;

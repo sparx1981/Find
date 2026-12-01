@@ -59,6 +59,10 @@ function rooms(ctx: PaintCtx) {
       const p = P(u + 36 + i * 54, v + offset, 86);
       placeSetting(g, p.x, p.y, i % 2 ? scarlet : pine);
     }
+    for (const [du,dv,c] of [[90,85,scarlet],[215,151,pine],[332,91,scarlet],[452,156,pine]]) {
+      isoBox(g,u+du,v+dv,24,11,6,lit(c),86);
+      isoBox(g,u+du+6,v+dv-2,5,15,1,lit(0xe6d5a9),92);
+    }
     for (const offset of [130, 252, 380]) {
       const p = P(u + offset, v + 119, 94);
       g.ellipse(p.x, p.y, 29, 13).fill(0x97634c).stroke(ink);

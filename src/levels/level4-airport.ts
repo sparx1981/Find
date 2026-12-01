@@ -76,6 +76,10 @@ function benches(ctx: PaintCtx) {
     object(ctx, x, y, 222, 145, (g, u, v) => {
       isoBox(g, u, v, 222, 145, 88, lit(NAVY));
       isoBox(g, u, v, 222, 145, 10, lit(0xcfc1a8), 88);
+      isoBox(g,u+25,v+20,54,31,3,lit(0xe7d8b6),98);
+      isoBox(g,u+33,v+26,28,17,2,lit(0x7c9298),101);
+      isoBox(g,u+151,v+19,44,35,6,lit(0x536579),98);
+      isoBox(g,u+158,v+17,32,7,27,lit(0x677985),104);
       for (let i = 0; i < 4; i++) {
         const p = P(u + 40 + i * 44, v + 77, 102);
         g.roundRect(p.x - 12, p.y - 5, 24, 12, 3).fill(i % 2 ? 0x8d6a75 : 0xb5c0ad).stroke(detail);

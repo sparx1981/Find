@@ -155,7 +155,15 @@ function showrooms(ctx: PaintCtx) {
     isoBox(g, from, 330, to - from, 120, 60, lit(BLUE));
     isoBox(g, from, 300, to - from, 40, 120, lit(shade(BLUE, 0.9)));
   });
-  ctx.fixture({ u0: 960, v0: 480, u1: 1060, v1: 550 }, (g) => isoBox(g, 960, 480, 100, 70, 30, lit(0xd2a679)));
+  ctx.fixture({ u0: 960, v0: 480, u1: 1060, v1: 550 }, (g) => {
+    isoBox(g, 960, 480, 100, 70, 30, lit(0xd2a679));
+    isoBox(g, 972, 490, 41, 34, 3, lit(0x6d8b83), 30);
+    isoBox(g, 976, 494, 33, 27, 2, lit(0xeadbbc), 33);
+    isoBox(g, 1023, 494, 19, 17, 9, lit(0x98716d), 30);
+    const f = P(1023,529,31);
+    g.ellipse(f.x,f.y,13,6).fill(0xf0e5cd).stroke({width:INNER,color:INK});
+    g.ellipse(f.x,f.y-2,6,3).fill(0xaa7c58).stroke({width:INNER,color:INK});
+  });
   ctx.structure({ u0: 1290, v0: 90, u1: 1380, v1: 270 }, 'v', (g, { from, to, index }) => {
     isoBox(g, 1290, from, 90, to - from, 300, lit(0xefe6d2));
     for (let t = 0; t < 4; t++) isoBox(g, 1300, from + 6, 32, to - from - 12, 38, lit([BLUE, YELLOW, 0xe63946, 0x2e8b57][(t + index) % 4]), 8 + t * 75);
@@ -203,6 +211,12 @@ function restaurant(ctx: PaintCtx) {
   const tables: [number, number][] = [[2300, 1600], [2600, 1450], [2950, 1700], [3250, 1550], [2350, 2250], [3100, 2150], [3250, 1950], [2800, 2350]];
   tables.forEach(([u, v]) => {
     ctx.fixture({ u0: u - 60, v0: v - 60, u1: u + 60, v1: v + 60 }, (g) => { const f = P(u, v); shadowOval(g, f.x, f.y + 10, 80); isoBox(g, u - 60, v - 60, 120, 120, 60, lit(0xefe6d2)); for (let m = 0; m < 4; m++) { const q = P(u - 30 + (m % 2) * 40, v - 20 + Math.floor(m / 2) * 40, 62); g.ellipse(q.x, q.y, 14, 6).fill(0xffffff).stroke({ width: INNER, color: INK }); g.circle(q.x - 3, q.y - 3, 4).fill(0x92400e); } });
+    ctx.prop(depth(u+60,v+60)+0.01,g=>{
+      for (const [du,dv,c] of [[-20,3,0xbd845a],[18,-20,0xba655d],[22,17,0x939e81]]) {
+        isoBox(g,u+du,v+dv,13,11,13,lit(c),60);
+        isoBox(g,u+du+2,v+dv+2,9,7,3,lit(0xf1e4c5),73);
+      }
+    });
     for (const du of [-107, 107]) {
       const x = u + du;
       const order = depth(x + 27, v + 25);

@@ -1,5 +1,5 @@
 import type { Graphics } from 'pixi.js';
-import { INK, INNER, LW, P, isoBox, isoCylinder, lit, shade, wallQuad } from '../engine/iso';
+import { INK, INNER, LW, P, isoBox, isoCylinder, isoFloor, lit, shade, wallQuad } from '../engine/iso';
 import { wallPlane } from '../engine/planes';
 import type { FixtureKind } from './campaign-data';
 
@@ -86,9 +86,18 @@ const painters: Record<FixtureKind, Paint> = {
   },
   bistro(g,a,b) {
     table(g,170,130,76,a);
-    for(const [u,v] of [[28,30],[135,97],[53,98]]) crockery(g,u,v,77,b);
+    for(const [u,v] of [[28,30],[135,97],[53,98]]) {
+      crockery(g,u,v,77,b);
+      tube(g,u+5,v+3,5,5,v>70?0xc88b56:0x9b6552,79);
+    }
     tube(g,88,60,11,21,cream,76);
-    tube(g,88,60,4,30,b,97);
+    tube(g,88,60,6,3,0x805c51,95);
+    tube(g,111,32,6,25,b,76);
+    tube(g,126,30,6,20,0xd7b575,76);
+    for(const [u,v] of [[17,66],[109,104],[133,57]]) {
+      box(g,u,v,17,11,2,cream,76);
+      box(g,u+4,v+5,14,2,2,dark,78);
+    }
   },
   wardrobe(g,a,b) {
     box(g,0,0,364,148,14,dark);
@@ -170,13 +179,36 @@ const painters: Record<FixtureKind, Paint> = {
     box(g,5,6,490,219,174,shade(a,0.8),31);
     wallQuad(g,'A',225,14,488,41,193,0x4e929d);
     wallQuad(g,'A',225,16,486,162,189,0x83bac0,0.56,false);
-    for(let i=0;i<13;i++) face(g,29+i*36,226,54+(i%4)*29,()=>{
-      g.ellipse(0,0,12+i%3*3,6).fill(i%3?b:cream).stroke(detail);
-      g.poly([-9,0,-21,-7,-21,6]).fill(b).stroke(detail);
-      g.circle(6,-1,1.4).fill(dark);
+    for (const [u,z,scale] of [[90,112,1.05],[247,138,1.3],[388,100,0.95]]) face(g,u,225.6,z,()=>{
+      g.context.save().scale(scale,scale);
+      g.moveTo(-86,23).lineTo(-55,-8).lineTo(-16,-1).lineTo(36,-24).lineTo(68,16)
+        .lineTo(99,21).lineTo(106,37).lineTo(-94,37).closePath().fill(0x547b7a).stroke(detail);
+      g.moveTo(-24,-1).lineTo(-4,29).moveTo(32,-18).lineTo(41,30).stroke({...detail,color:0x739693});
+      g.context.restore();
+    });
+    for(let i=0;i<12;i++) face(g,29+i*39,226,76+(i%4)*29,()=>{
+      const size = 9+i%3*3;
+      g.moveTo(-size,0).quadraticCurveTo(5,-size, size+4,-3).quadraticCurveTo(size+10,5,2,8)
+        .quadraticCurveTo(-6,8,-size,0).closePath().fill(i%3?b:cream).stroke(detail);
+      g.poly([-size+3,0,-size-10,-7,-size-11,7]).fill(i%2?0x79b2b4:b).stroke(detail);
+      g.circle(size-1,-1,1.55).fill(dark);
+      g.moveTo(1,-4).quadraticCurveTo(-4,1,1,5).stroke(detail);
       g.circle(15,-15,2).stroke({...detail,color:cream});
     });
-    for(let i=0;i<11;i++) face(g,25+i*42,226,46,()=>{
+    face(g,181,226.2,83,()=>{
+      g.moveTo(-38,1).bezierCurveTo(-9,-7,-9,-24,10,-18)
+        .bezierCurveTo(31,-13,28,3,52,11).bezierCurveTo(24,23,10,15,-1,13)
+        .bezierCurveTo(-15,20,-30,13,-38,1).fill(0x9cb99f).stroke(ink);
+      g.moveTo(-31,6).bezierCurveTo(-39,15,-63,11,-80,25).stroke(ink);
+      g.circle(11,-6,3).fill(dark);
+    });
+    face(g,342,226.2,62,()=>{
+      g.ellipse(0,-18,14,13).fill(0xbc8b83).stroke(ink);
+      for (const dx of [-12,-7,-2,4,9,13]) g.moveTo(dx,-13)
+        .bezierCurveTo(dx*1.4,1,dx*2.3,12,dx*3.3,5).stroke({...detail,color:0xc49a93,width:3});
+      g.circle(-4,-20,1.5).fill(dark).circle(3,-19,1.5).fill(dark);
+    });
+    for(let i=0;i<11;i++) face(g,25+i*42,226.4,46,()=>{
       g.moveTo(0,0).quadraticCurveTo(18,-19,4,-32).moveTo(0,0).quadraticCurveTo(-15,-13,-8,-24).stroke({...ink,color:0x426f70});
     });
     box(g,0,0,500,235,14,dark,205);
@@ -214,15 +246,28 @@ const painters: Record<FixtureKind, Paint> = {
   },
   groceries(g,a,b) {
     box(g,0,0,434,159,17,dark);
-    box(g,0,0,434,28,158,a,17);
+    box(g,0,0,434,24,146,a,17);
+    for (const u of [0,426]) box(g,u,24,8,135,137,shade(a,0.90),17);
+    for (let tier=0;tier<3;tier++) box(g,0,25,434,134,8,a,20+tier*48);
+    // The front row sits under an open shelf, close enough to see the labels.
     for(let t=0;t<3;t++) {
-      const z=21+t*49;
-      box(g,0,0,434,159,8,a,z);
+      const z=20+t*48;
       for(let i=0;i<14;i++) {
-        const u=8+i*30, color=[b,cream,glass,0x9d615e,0x92985c][(i+t)%5];
-        if(i%3===0) tube(g,u+8,96,9,27,color,z+8);
-        else box(g,u,78,17+i%3*2,35,29+i%2*7,color,z+8);
+        const u=9+i*30;
+        const color=[0xbb6850,0xb49153,0x81935f,0x738d9f,0xa77782][(Math.floor(i/3)+t)%5];
+        if (t === 0 || i > 8) {
+          tube(g,u+8,145,8,23,color,z+8);
+          tube(g,u+8,145,7,3,cream,z+31);
+          tube(g,u+8,145,8,5,shade(color,1.23),z+15);
+        } else {
+          const h=24+i%3*4;
+          box(g,u,128,21,27,h,color,z+8);
+          wallQuad(g,'A',155,u+3,u+18,z+17,z+27,cream,0.8,false);
+          wallQuad(g,'A',155,u+6,u+15,z+19,z+22,shade(color,0.68),0.6,false);
+        }
       }
+      wallQuad(g,'A',159,0,434,z+2,z+6,cream,0.7,false);
+      for(let k=0;k<7;k++) wallQuad(g,'A',159,16+k*59,36+k*59,z+1,z+6,k%2?b:0xe5be63,0.8,false);
     }
   },
   freezer(g,a,b) {
@@ -325,14 +370,36 @@ const painters: Record<FixtureKind, Paint> = {
     });
   },
   shuttle(g,a,b) {
-    box(g,51,8,330,214,22,dark);
-    box(g,72,41,284,146,92,cream,22);
-    box(g,104,25,228,177,51,a,114);
-    box(g,327,56,87,115,62,shade(a,1.18),65);
-    box(g,0,49,75,127,51,dark,47);
-    for(let i=0;i<5;i++) wallQuad(g,'A',187,96+i*49,123+i*49,76,99,glass);
-    for(let i=0;i<4;i++) box(g,128+i*49,198,32,13,9,b,114);
-    box(g,168,18,98,22,40,b,133);
+    const pad=shade(a,0.77);
+    isoFloor(g,0,0,435,230,pad);
+    for(const v of [21,200]) {
+      isoFloor(g,0,v,435,3,cream,0.9,false);
+      for(let i=0;i<10;i++) isoFloor(g,10+i*42,v+7,22,5,b,0.93,false);
+    }
+    box(g,63,37,303,157,18,dark,14);
+    for(const u of [70,299]) box(g,u,61,41,112,13,dark,32);
+    const hull = [
+      P(74,59,61),P(332,59,61),P(409,106,53),P(329,177,61),P(72,174,61),P(32,118,56),
+    ];
+    const deck = [
+      P(74,67,102),P(317,67,102),P(409,106,57),P(318,163,102),P(72,160,102),P(32,118,60),
+    ];
+    const facePoints = (points: {x:number;y:number}[]) => points.flatMap(p=>[p.x,p.y]);
+    g.poly(facePoints(hull)).fill(shade(a,0.72)).stroke(ink);
+    for(const i of [0,1,2,3,4,5]) {
+      const j=(i+1)%6;
+      g.poly(facePoints([hull[i],hull[j],deck[j],deck[i]])).fill(shade(a,i%2?1.12:0.8)).stroke(ink);
+    }
+    g.poly(facePoints(deck)).fill(cream).stroke(ink);
+    g.poly(facePoints([P(120,155,90),P(278,153,88),P(239,222,52),P(103,222,52)]))
+      .fill(a).stroke(ink);
+    g.poly(facePoints([P(125,170,82),P(257,165,83),P(247,178,75),P(121,183,75)]))
+      .fill(b).stroke(detail);
+    box(g,172,78,116,71,27,a,101);
+    box(g,209,81,54,51,15,b,128);
+    for(let i=0;i<4;i++) wallQuad(g,'A',149,185+i*23,203+i*23,108,119,glass);
+    for(const u of [85,111,137]) wallQuad(g,'A',174,u,u+16,65,74,shade(b,1.15));
+    for(const u of [282,313,339]) box(g,u,209,5,6,8,b,52);
   },
   airlock(g,a,b) {
     box(g,0,0,226,196,181,a);

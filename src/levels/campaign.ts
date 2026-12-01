@@ -1,6 +1,6 @@
 import { Graphics } from 'pixi.js';
-import { label, pick } from '../engine/common';
-import { INK, INNER, LW, P, isoBox, isoCylinder, isoFloor, lit, shade, shadowOval, unproject, wallQuad } from '../engine/iso';
+import { label } from '../engine/common';
+import { INK, INNER, LW, P, isoBox, isoFloor, lit, shade, shadowOval, unproject, wallQuad } from '../engine/iso';
 import { floorBoundary, rectangleFootprint } from '../engine/spatial';
 import type { LevelSchema } from '../types/level';
 import { VENUES, type CampaignVenue } from './campaign-data';
@@ -27,7 +27,7 @@ export const campaignLevels = VENUES.map<LevelSchema>(venue => ({
   bonus: venue.birds.map((name, i) => ({
     name,
     id: venue.key + '-bird-' + (i + 1),
-    artwork: 'bird-' + venue.key + '-' + (i + 1) + '.svg',
+    artwork: 'bird-' + venue.key + '-' + (i + 1) + '.webp',
     artWidth: [52,57,46][i],
     hitbox: { x: 0, y: 0, radius: 24 },
   })),
@@ -144,33 +144,7 @@ function furniture(ctx: PaintCtx, venue: CampaignVenue) {
       if (ctx.floorProp(shape,g => paintFixture(g,kind,shape.u0,shape.v0,scale,accent,second))) break;
     }
   }
-  // Each room repeats a few useful objects from its own venue family around the perimeter.
-  const sideKind = venue.fixtures[venue.fixtures.length-1][0];
-  const [w,d] = fixtureDimensions[sideKind];
-  for(const [x,y,angle] of [[570,1430,0],[3490,1520,1],[1000,2350,2],[3300,2350,3],[2060,2550,4]]) {
-    const {u,v} = unproject(x,y);
-    const scale = 0.58+angle*0.035;
-    const shape = {u0:u-w*scale/2,v0:v-d*scale/2,u1:u+w*scale/2,v1:v+d*scale/2};
-    if (!venue.smallCast && ctx.clear(x,y-30,95)) ctx.floorProp(shape,g => paintFixture(g,sideKind,shape.u0,shape.v0,scale,accent,second));
-  }
-  // Portable equipment, low bags, sample boxes and bins follow the scene's palette.
-  for(let placed=0, attempt=0;!venue.smallCast&&placed<84&&attempt<780;attempt++) {
-    const x=110+ctx.r()*(ctx.W-220),y=460+ctx.r()*(ctx.H-545);
-    if(!ctx.clear(x,y-36,87) || ctx.nearWalkway(x,y,100)) continue;
-    const q=unproject(x,y);
-    const h=23+ctx.r()*36, size=25+ctx.r()*34, color=pick(ctx.r,venue.palette);
-    const round = placed%4===0;
-    if(ctx.floorProp({u0:q.u-size/2,v0:q.v-size/2,u1:q.u+size/2,v1:q.v+size/2},g=>{
-      if(round) {
-        isoCylinder(g,q.u,q.v,size*0.45,h,lit(color));
-        isoCylinder(g,q.u,q.v,size*0.36,3,lit(cream),h);
-      } else {
-        isoBox(g,q.u-size/2,q.v-size/2,size,size,h,lit(color));
-        isoBox(g,q.u-4,q.v-size/2,size*0.15,size,2,lit(cream),h);
-        wallQuad(g,'A',q.v+size/2,q.u-7,q.u+10,9,15,cream,1,false);
-      }
-    })) placed++;
-  }
+
 }
 
 function drawJoke(g: Graphics, x: number, y: number, object: CampaignVenue['jokes'][number][2]) {
@@ -269,7 +243,7 @@ export function campaignBlueprint(venue: CampaignVenue): SceneBlueprint {
     }],
     camouflageCount: venue.smallCast ? 12 : undefined,
     crowdIntensity: venue.smallCast ? 0 : venue.crowdIntensity,
-    crowdConfig:{minPerSector: venue.smallCast ? 0 : venue.slot >= 21 ? 1 : undefined,
+    crowdConfig:{minPerSector: venue.smallCast ? 0 : venue.slot >= 21 ? 1 : venue.open ? 3 : 2,
       maxCharacters: venue.smallCast ? 12 : venue.slot >= 21 ? 245 : undefined,
       archetypeWeights:{average:6,stocky:2,tall_lanky:1,elderly:1},
       heldProps:venue.key==='brunch'||venue.key==='rail'?['coffee','phone']:['carry','phone'],
