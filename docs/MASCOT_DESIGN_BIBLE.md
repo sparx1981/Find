@@ -42,3 +42,8 @@ Give each level three supporting birds unique to that level. Choose distinct out
 Use the approved concept art as the production reference. Preserve its pose, plumage, expression and silhouette when preparing transparent cutouts. Compare the crop against the approved design at FIND panel size. Save the SVG or PNG in `public/assets/bonus/` and set `artwork` and `artWidth` on the bonus target in the level JSON. Match the target ID in the blueprint placement when the level uses one. Check the silhouette in the FIND panel and tap the bird in the scene to verify the hitbox.
 
 Use a subtle, level-specific tint on the four in-world search sprites. Keep original reference artwork in the FIND panel. The recurring pigeon and three bonus birds are the only interactive search targets.
+
+
+## Search visibility
+
+Every primary and bonus bird must have at least 70% of its painted silhouette visible inside the playable world. Measure artwork opacity and the actual hiding-prop mask. Transparent margins do not count. Keep props in their authored positions and preserve the bird's authored position when it meets the rule. Use surrounding colours and clutter to tune search difficulty. The threshold lives in `MIN_BIRD_VISIBILITY` in `src/engine/birdVisibility.ts` so playtesting can compare alternatives.

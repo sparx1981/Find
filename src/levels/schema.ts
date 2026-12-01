@@ -137,7 +137,9 @@ export interface SceneBlueprint {
   /** Static furniture and set dressing painters, run before the crowd is placed. */
   props: ((ctx: PaintCtx) => void)[];
 
-  crowd: CrowdConfig;
+  /** Asset pack under sprites/characters. Missing packs use everyday. */
+  biome?: string;
+  crowdConfig: CrowdConfig;
   queues: QueueSpec[];
   rings: RingSpec[];
   microStories: StoryTemplate[];

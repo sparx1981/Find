@@ -5,7 +5,7 @@ export function isUnlocked(index: number, stars: Record<string, number>) {
   return index === 0 || (stars[LEVELS[index - 1].id] ?? 0) > 0;
 }
 
-export default function LevelSelect({ onPick, onBack }: { onPick: (levelId: string) => void; onBack: () => void }) {
+export default function LevelSelect({ playtest, onPick, onBack }: { playtest: boolean; onPick: (levelId: string) => void; onBack: () => void }) {
   const stars = useGameStore((s) => s.stars);
   const best = useGameStore((s) => s.bestTimes);
   const total = Object.values(stars).reduce((a, b) => a + b, 0);
@@ -14,12 +14,12 @@ export default function LevelSelect({ onPick, onBack }: { onPick: (levelId: stri
       <div className="mx-auto max-w-4xl">
         <div className="flex items-center justify-between">
           <button onClick={onBack} className="rounded-full border-2 border-white/40 px-4 py-2 text-sm font-bold active:scale-95">← Menu</button>
-          <div className="text-sm font-bold text-yellow-300">⭐ {total} / {(LEVELS.length + UPCOMING.length) * 3}</div>
+          <div className="text-sm font-bold text-yellow-300">⭐ {total} / {(LEVELS.length + (playtest ? 0 : UPCOMING.length)) * 3}</div>
         </div>
-        <h2 className="mt-4 text-3xl font-black">Campaign</h2>
+        <h2 className="mt-4 text-3xl font-black">{playtest ? 'Playtest' : 'Campaign'}</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LEVELS.map((l, i) => {
-            const open = isUnlocked(i, stars);
+            const open = playtest || isUnlocked(i, stars);
             const n = stars[l.id] ?? 0;
             return (
               <button key={l.id} disabled={!open} onClick={() => onPick(l.id)} className={`rounded-2xl border-4 p-4 text-left transition active:scale-95 ${open ? 'border-yellow-300 bg-neutral-800 hover:bg-neutral-700' : 'border-neutral-700 bg-neutral-800/50 opacity-60'}`}>
@@ -30,7 +30,7 @@ export default function LevelSelect({ onPick, onBack }: { onPick: (levelId: stri
               </button>
             );
           })}
-          {UPCOMING.map((name, i) => (
+          {!playtest && UPCOMING.map((name, i) => (
             <div key={name} className="rounded-2xl border-4 border-neutral-700 bg-neutral-800/40 p-4 opacity-60">
               <div className="text-xs font-bold uppercase text-neutral-400">Level {LEVELS.length + i + 1}</div>
               <div className="mt-1 text-lg font-black leading-tight">🔒 {name}</div>

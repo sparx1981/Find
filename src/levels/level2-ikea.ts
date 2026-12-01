@@ -5,7 +5,6 @@ import { Graphics } from 'pixi.js';
 import { seeded, type LiveVisuals } from '../engine/common';
 import { INK, INNER, LW, P, depth, isoBox, isoCylinder, isoFloor, lit, shade, shadowOval, unproject, wallQuad } from '../engine/iso';
 import { charSpec, POSE_SETS } from '../engine/characters/director';
-import { liveChar } from '../engine/characters/live';
 import { DEFAULT_STYLE } from '../engine/style';
 import { drawPlant } from './props';
 import { wallLabel } from './signs';
@@ -315,8 +314,6 @@ function landmarks(ctx: PaintCtx) {
 
 /* ---------------- blueprint ---------------- */
 
-const TOPS = ['#0058A3', '#FFDA1A', '#FFFFFF', '#1E3A8A', '#F4C430', '#7FB3D5', '#D9534F', '#2E8B57', '#F5E6C8', '#6B4E9E', '#E67E22', '#2F4B6E'];
-const TROUSERS = ['#2F4B6E', '#3B3F4A', '#B9A07A', '#2B2D35', '#5B6B54', '#7A4B3A'];
 
 const ikeaVisuals: LiveVisuals = {
   drawBonus(id, g) {
@@ -334,10 +331,10 @@ const ikeaVisuals: LiveVisuals = {
     }
   },
   drawDecoy() {},
-  extra(id) {
+  extra(id, _r, _hit, actor) {
     if (id !== 'couple') return null;
-    const wrap = liveChar(charSpec(31, POSE_SETS.gesture[0], 'F', { top: '#D9534F', scale: 1.05 }), -46, 30);
-    wrap.addChild(liveChar(charSpec(32, POSE_SETS.gesture[0], 'F', { top: '#0058A3', scale: 1.05, flip: true }), 46, 30));
+    const wrap = actor(charSpec(31, POSE_SETS.gesture[0], 'F', { scale: 1.05 }), -46, 30);
+    wrap.addChild(actor(charSpec(32, POSE_SETS.gesture[0], 'F', { scale: 1.05, flip: true }), 46, 30));
     return wrap;
   },
   drawOccluder(g, x, y) {
@@ -359,7 +356,7 @@ export function ikeaBlueprint(): SceneBlueprint {
       depth: depth(u + 48, v + 39),
       paintShadow: (g) => shadowOval(g, x, y + 6, 76),
     },
-    id: 'ikea', targetTint: 0xeef4ff,
+    id: 'ikea', biome: 'ikea', targetTint: 0xeef4ff,
     environmentMode: 'walled',
     densityWall: 40,
     style: { ...DEFAULT_STYLE },
@@ -387,12 +384,9 @@ export function ikeaBlueprint(): SceneBlueprint {
     decor,
     landmarks: LANDMARKS.map((rect, i) => ({ id: ['meatball-plate', 'floor-lamp', 'flat-pack-allen-key', 'blue-bag'][i], rect, footprint: i === 0 ? ellipseFootprint(2625, 1900, 172, 172) : rectangleFootprint(rect), paint: i === 0 ? landmarks : () => {} })),
     props: [showrooms, warehouse, restaurant, setDressing, clutter],
-    crowd: {
+    crowdConfig: {
       archetypeWeights: { average: 6, stocky: 2, tall_lanky: 1.4, elderly: 1.2, child: 1.5 },
-      wardrobe: { tops: TOPS, trousers: TROUSERS },
       heldProps: ['carry', 'phone'],
-      camouflage: { rate: 0.05, colours: ['white', 'red', 'yellow'] },
-      inkScale: 1.7,
     },
     queues: [
       { u: 2400, v: 1400, du: 70, dv: 0, n: 7, poses: ['stand', 'phone'] },

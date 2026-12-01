@@ -15,6 +15,8 @@ npm install
 npm run dev
 ```
 
+Open `/?test` to jump into any playable level without earning campaign stars first.
+
 ## Android
 ```
 npm run android:sync   # build web + copy into android/

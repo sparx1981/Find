@@ -1,42 +1,25 @@
 import { Graphics } from 'pixi.js';
-import { pick, type Rnd, type LegacyTerrainCtx } from '../../engine/common';
+import { pick, type LegacyTerrainCtx } from '../../engine/common';
 import { unproject } from '../../engine/iso';
 
-export const SHIRTS = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7, 0xec4899, 0x14b8a6, 0x64748b, 0xf97316, 0x0ea5e9, 0x84cc16, 0x1e293b];
-export const SKINS = [0xf5d0b0, 0xe0ac82, 0xc68642, 0x8d5524, 0xffdbac, 0x6b4423];
-export const HAIRS = [0x1c1917, 0x78350f, 0xfacc15, 0xb45309, 0x9ca3af, 0xdc2626, 0x0f172a];
-
-export function drawPerson(g: Graphics, x: number, y: number, r: Rnd, s = 1, sitting = false, shirt?: number) {
-  const skin = pick(r, SKINS), hair = pick(r, HAIRS), col = shirt ?? pick(r, SHIRTS);
-  const bodyH = sitting ? 56 : 90;
-  if (!sitting) g.roundRect(x - 20 * s, y + bodyH * s - 8, 16 * s, 60 * s, 5).fill(0x334155).roundRect(x + 4 * s, y + bodyH * s - 8, 16 * s, 60 * s, 5).fill(0x334155);
-  g.roundRect(x - 28 * s, y, 56 * s, bodyH * s, 14 * s).fill(col).stroke({ width: 3, color: 0x1c1917 });
-  g.roundRect(x - 38 * s, y + 6, 14 * s, 46 * s, 7).fill(col).stroke({ width: 2.5, color: 0x1c1917 });
-  g.roundRect(x + 24 * s, y + 6, 14 * s, 46 * s, 7).fill(col).stroke({ width: 2.5, color: 0x1c1917 });
-  g.circle(x, y - 24 * s, 26 * s).fill(skin).stroke({ width: 3, color: 0x1c1917 });
-  if (r() < 0.75) g.moveTo(x - 27 * s, y - 28 * s).arc(x, y - 28 * s, 27 * s, Math.PI, 0).closePath().fill(hair);
-  g.circle(x - 9 * s, y - 24 * s, 3 * s).fill(0x1c1917).circle(x + 9 * s, y - 24 * s, 3 * s).fill(0x1c1917);
-  g.moveTo(x - 8 * s, y - 12 * s).quadraticCurveTo(x, y - 6 * s + (r() - 0.5) * 12, x + 8 * s, y - 12 * s).stroke({ width: 2.5, color: 0x1c1917 });
-  if (r() < 0.25) g.roundRect(x - 14 * s, y - 29 * s, 28 * s, 9 * s, 3).stroke({ width: 2.5, color: 0x111827 });
-}
-
 /** Scatter standing people over rectangular regions, skipping spots near targets/decoys. */
-export function scatterCrowd(c: LegacyTerrainCtx, g: Graphics, regions: [number, number, number, number][], count: number, shirtPool?: readonly number[]) {
+export function scatterCrowd(c: LegacyTerrainCtx, regions: [number, number, number, number][], count: number) {
   let placed = 0, guard = 0;
   while (placed < count && guard++ < count * 40) {
     const [x0, y0, x1, y1] = pick(c.r, regions);
     const x = x0 + c.r() * (x1 - x0), y = y0 + c.r() * (y1 - y0);
     if (!c.clear(x, y, 70)) continue;
-    const scale = 0.85 + c.r() * 0.25;
-    const feet = unproject(x, y + 150 * scale - 8);
+    const scale = 0.94 + c.r() * 0.12;
+    const feetY = y + 105 * scale;
+    const feet = unproject(x, feetY);
     if (!c.isWalkable(feet.u, feet.v)) continue;
-    drawPerson(g, x, y, c.r, scale, false, shirtPool ? pick(c.r, shirtPool) : undefined);
+    c.crowdChar(x, feetY, scale);
     placed++;
   }
 }
 
 /** Common "tiny" bonus visuals used by several levels. */
-export function drawCommonBonus(id: string, g: Graphics, r: Rnd): boolean {
+export function drawCommonBonus(id: string, g: Graphics): boolean {
   if (id === 'dignity') {
     g.poly([-22, -10, 8, -18, 24, -4, 18, 14, -4, 20, -20, 12]).fill(0xfbcfe8).stroke({ width: 3, color: 0x1c1917 });
     g.circle(-6, -2, 2.5).fill(0x1c1917).circle(8, -2, 2.5).fill(0x1c1917);
@@ -52,7 +35,6 @@ export function drawCommonBonus(id: string, g: Graphics, r: Rnd): boolean {
     return true;
   }
   if (id === 'terms-reader') {
-    drawPerson(g, 0, -30, r, 0.55, false, 0x0ea5e9);
     g.roundRect(-12, -2, 24, 70, 3).fill(0xffffff).stroke({ width: 2.5, color: 0x1c1917 });
     for (let i = 0; i < 6; i++) g.moveTo(-8, 6 + i * 10).lineTo(8, 6 + i * 10).stroke({ width: 1.5, color: 0x6b7280 });
     g.roundRect(-14, -38, 28, 8, 3).stroke({ width: 2, color: 0x111827 });

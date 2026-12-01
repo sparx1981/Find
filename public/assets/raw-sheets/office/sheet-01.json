@@ -1,0 +1,96 @@
+[
+  {
+    "mode": "F",
+    "pose": "phone",
+    "facing": "right",
+    "expression": "neutral"
+  },
+  {
+    "mode": "F",
+    "pose": "carry",
+    "facing": "right",
+    "expression": "amused"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "facing": "right",
+    "gaze": "back",
+    "expression": "smile"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "facing": "right",
+    "gaze": "back",
+    "expression": "amused"
+  },
+  {
+    "mode": "P",
+    "pose": "walk",
+    "facing": "right",
+    "expression": "focused"
+  },
+  {
+    "mode": "P",
+    "pose": "seated",
+    "facing": "right",
+    "hip": [
+      1162,
+      833
+    ],
+    "omitForSeat": [
+      [
+        [
+          1100,
+          825
+        ],
+        [
+          1126,
+          827
+        ],
+        [
+          1138,
+          831
+        ],
+        [
+          1164,
+          835
+        ],
+        [
+          1187,
+          836
+        ],
+        [
+          1212,
+          834
+        ],
+        [
+          1206,
+          858
+        ],
+        [
+          1207,
+          881
+        ],
+        [
+          1201,
+          886
+        ],
+        [
+          1197,
+          915
+        ],
+        [
+          1185,
+          935
+        ],
+        [
+          1100,
+          935
+        ]
+      ]
+    ],
+    "gaze": "down"
+  }
+]

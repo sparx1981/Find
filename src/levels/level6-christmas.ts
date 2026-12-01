@@ -158,7 +158,7 @@ function floorDetail(ctx: PaintCtx) {
 }
 
 export const christmasBlueprint = (): SceneBlueprint => ({
-  id: 'christmas', targetTint: 0xffefdc,
+  id: 'christmas', biome: 'christmas', targetTint: 0xffefdc,
   environmentMode: 'walled',
   world: WORLD,
   style: {},
@@ -177,14 +177,9 @@ export const christmasBlueprint = (): SceneBlueprint => ({
   landmarks: [],
   props: [rooms, vignettes],
   decor: floorDetail,
-  crowd: {
+  crowdConfig: {
     archetypeWeights: { average: 7, stocky: 2, tall_lanky: 1.2, elderly: 1.2, child: 0.45 },
-    wardrobe: {
-      tops: ['#9E535C', '#C08D5F', '#6A826E', '#78607D', '#6E839C', '#BA795D', '#D8BDA4'],
-      trousers: ['#534751', '#696152', '#414E5D', '#574D52'],
-    },
     heldProps: ['coffee', 'phone', 'carry'],
-    camouflage: { rate: 0.025, colours: ['white', 'red', 'yellow'] },
   },
   microStories: [{ id: 'family-catch-up', members: [{ du: -35, dv: 25, pose: 'gesture' }, { du: 38, dv: -12, pose: 'stand' }] }],
   microStoryCount: 30,

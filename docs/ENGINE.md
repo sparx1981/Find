@@ -6,7 +6,7 @@ src/engine/          generic, biome-agnostic (no level strings, colours or props
   ink.ts, iso.ts     hand-drawn ink helpers (inkLineTo...), isometric projection, boxes, walls, shadows
   zones.ts           floor-zone tiler, wall renderer, walkway spline (footprints / arrows)
   crowd.ts           scatter, clusters, queues, rings, micro-stories, walkers, 256x256 density packer
-  characters/        Bezier character library (generated), SVG->canvas renderer, CrowdDirector (uniqueness)
+  characters/        sprite manifests, bake cache, CrowdDirector (seeded placement)
   bake.ts            4x3 grid of 1024x1024 mipmapped tile textures
   scene.ts           buildScene(blueprint): assemble -> y-sort -> unique characters -> bake -> live layers
 src/levels/
@@ -23,9 +23,20 @@ placed y-sorted by `u + v`. The whole static world is then baked into 12 mipmapp
 only decoys, the mascot, ambient FX and the radar stay live.
 
 **Archetypes** (`average`, `stocky`, `tall_lanky`, `elderly` with cane + grey hair, `child` 0.65x) and modular **eyewear / facial hair / headwear**
-come from the Bezier library (`public/character-workbench.html` is the source of truth; run `python3 scripts/gen-bezier-chars.py`).
+come from the `everyday` manifest and, when available, `SceneBlueprint.biome`. Put a 3×2 PNG or JPG in
+`public/assets/raw-sheets/<biome>/` and run `node scripts/slice-characters.mjs`. The script rebuilds the
+WebPs and `manifest.json` in each pack. Each sheet is scaled once so the median of the three tallest
+standing cutouts is 256 px of painted art. Shorter figures keep their resulting pixel dimensions. Optional JSON sidecars use the raw sheet's filename stem
+and a six-entry array in reading order. Tag `pose`, `mode`, and `facing` to guide the director. Use `pose: 'seated'` for artwork that includes a chair or stool. For a
+seated pose on authored furniture, supply a `hip` point and `omitForSeat` polygons in source pixels
+so the slicer can export a chairless version. Untagged sprites are available for ordinary crowd placement.
 
-**New level checklist:** write a `SceneBlueprint` (zones, walls?, walkway, landmarks, props, `crowd` wardrobe/archetypes/held props, queues, rings,
+Static scenes share seeded palette textures for one bake. The renderer keeps the floor anchor,
+depth, floor-tinted shadow, waterline, and rotation separate from the bitmap. It releases variant
+textures after generating the mipmapped tiles. Review base cuts, 24 variants, and the 30-person
+strip at `/character-workbench.html`. Rerun the slicer after editing the shared palette code.
+
+**New level checklist:** write a `SceneBlueprint` (zones, walls?, walkway, landmarks, props, `biome` artwork and `crowdConfig` archetypes/held props, queues, rings,
 micro-stories, `targetPlacement`, live `visuals`), add JSON gameplay data and register it in `src/levels/index.ts`.
 
 ## Permanent art spec (see ART_BIBLE.md)

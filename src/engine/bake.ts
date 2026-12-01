@@ -6,7 +6,7 @@ export const TILE = 1024;
 /**
  * Bake a fully assembled static scene (floor, walls, furniture and every y-sorted character) into a grid of
  * 1024x1024 textures (4x3 for a 4096x2732 world), each with mipmaps. The returned container holds one Sprite per tile,
- * so the whole static world costs ~12 draw calls per frame and nothing in it is a reused/cloned sprite.
+ * so the whole static world renders from twelve baked tiles at runtime.
  */
 export function bakeTiles(app: Application, source: Container, W: number, H: number): Container {
   const out = new Container();

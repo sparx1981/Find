@@ -1,4 +1,5 @@
 import { Container, Graphics, Text } from 'pixi.js';
+import type { CharSpec } from './characters/director';
 import type { Footprint } from './spatial';
 import type { Hitbox, LevelSchema } from '../types/level';
 
@@ -30,7 +31,10 @@ export interface ThemeCtx {
 export interface LegacyTerrainCtx extends ThemeCtx {
   isWalkable(u: number, v: number): boolean;
   obstacle(footprint: Footprint): void;
+  crowdChar(x: number, feetY: number, scale: number): void;
 }
+
+export type LiveActor = (spec: CharSpec, x: number, y: number) => Container;
 
 export interface Theme {
   drawBase(c: LegacyTerrainCtx): void;
@@ -41,7 +45,7 @@ export interface Theme {
   /** When true, drawBonus/drawDecoy (and `extra`) draw in absolute world coordinates (needed for isometric scenes). */
   absolute?: boolean;
   /** Optional sprite layer (e.g. a baked character) for a decoy / bonus id, in the same coordinate space as its draw call. */
-  extra?(id: string, r: Rnd, hit: Hitbox): Container | null;
+  extra?(id: string, r: Rnd, hit: Hitbox, actor: LiveActor): Container | null;
   /** Draw whatever hides the mascot; (x,y) is a good anchor just left of it. */
   drawOccluder(g: Graphics, x: number, y: number): void;
   /** Optional ambient animation; returns a per-frame updater. */

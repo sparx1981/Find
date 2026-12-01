@@ -4,10 +4,11 @@ Hidden-object game (React 19 + TS + Vite + PixiJS v8 + pixi-viewport + Tailwind 
 
 ## Permanent art engine specification (binding for ALL levels)
 The full text lives in `docs/ART_BIBLE.md`. Summary:
-- Use the blueprint hooks: `environmentMode`, `shadowMode`, `submergedRatio`, `rotationRange`, `wardrobe` overlays/skins, `archetypeWeights`.
-- `worldRenderer.ts` enforces: unique-seed zero-clone baking into 4x3 mipmapped 1024 tiles; 256x256 sectors with >= 12 characters; no blank surface > 40px (ink 2.2 / 1.25px, #26201E); 35-45 white/red/yellow wing-silhouette camouflage echoes; 220px HUD pan margin.
-- Before finishing any level run the self-audit checklist in `docs/ART_BIBLE.md` (populate every room, natural prop scale, detail on big counters/landmarks, Bezier-library characters).
-- Character look source of truth: `public/character-workbench.html` -> `python3 scripts/gen-bezier-chars.py` regenerates `src/engine/characters/bezier.ts`.
+- Use the blueprint hooks: `environmentMode`, `shadowMode`, `submergedRatio`, `rotationRange`, `biome`, `crowdConfig.archetypeWeights`.
+- `worldRenderer.ts` enforces: seeded clothing variants baked into 4x3 mipmapped 1024 tiles; 256x256 sectors with a default minimum of 12 characters (Office uses 5 with a 900-character cap); no blank surface > 40px (ink 2.2 / 1.25px, #26201E); 35-45 white/red/yellow wing-silhouette camouflage echoes; 220px HUD pan margin.
+- Before finishing any level run the self-audit checklist in `docs/ART_BIBLE.md` (populate every room, natural prop scale, detail on big counters/landmarks, sprite cutouts and palette variety).
+- Character art comes from the 3×2 sheets in `public/assets/raw-sheets/<biome>/`. Run `node scripts/slice-characters.mjs` to generate transparent WebPs at one scale per sheet, manifests, and shared palette code for the workbench. Review at 124 px in `/character-workbench.html`.
+- Load `everyday` alongside `SceneBlueprint.biome`. Keep the manifest foot anchor at `(0.5, 0.96)` and use `pose: 'seated'`, a hip anchor, and a chairless cutout for authored seat slots. Apply hue shifts during baking, preserve ink and skin, and release the variant textures after the tiles are ready.
 
 ## Spatial and perspective integrity
 
@@ -21,7 +22,7 @@ The full text lives in `docs/ART_BIBLE.md`. Summary:
 Every new level includes at least three distinct, hand-placed adult-comedy vignettes spread across the map. Keep them small and discoverable during the hunt. Stage bawdy gags with fully clothed adults and a clear visual punchline. Follow the staging and playtest checks in `docs/ART_BIBLE.md`.
 
 ## Main search target
-Follow `docs/MASCOT_DESIGN_BIBLE.md` for the Grumpy Pigeon. Each playable level supplies its own artwork for the scene and FIND panel.
+Follow `docs/MASCOT_DESIGN_BIBLE.md` for the Grumpy Pigeon. Each playable level supplies its own artwork for the scene and FIND panel. Every primary and bonus bird must keep at least 70% of its painted silhouette visible during the search.
 
 ## Workflow
 Push to the session branch, PR into `main`. Check with `npx tsc --noEmit -p .` and `npx vite build`.
