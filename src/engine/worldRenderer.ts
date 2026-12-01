@@ -10,7 +10,7 @@ import { makeShadow } from './characters/live';
 import { bakeTiles } from './bake';
 import { clusters, densityGate, queue, ring, scatter, stories, walkers } from './crowd';
 import { createCrowdSpacing } from './crowdSpacing';
-import { dressFloor } from './setDressing';
+import { paintActivityAreas } from '../levels/activity-areas';
 import { injectCamouflage } from './camouflage';
 import { depth, unproject } from './iso';
 import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } from './zones';
@@ -48,7 +48,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const mode = bp.environmentMode ?? 'walled';
   const director = new CrowdDirector(bp.crowdConfig, r);
   const crowdIntensity = bp.crowdIntensity ?? (mode === 'open' ? 0.72 : 0.52);
-  const maxCharacters = bp.crowdConfig.maxCharacters ?? (mode === 'open' ? 660 : 465);
+  const maxCharacters = bp.crowdConfig.maxCharacters ?? (mode === 'open' ? 565 : 410);
   let windowCharacters = 0;
   const hasCrowdSpace = () => census.length + windowCharacters < maxCharacters;
   const ctx: PaintCtx = {
@@ -173,8 +173,11 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       for (const l of bp.landmarks) ctx.obstacle(l.footprint);
       for (const l of bp.landmarks) l.paint(ctx);
       for (const p of bp.props) p(ctx);
+      if (bp.activityAreas?.length) {
+        const dressing = paintActivityAreas(ctx, bp.activityAreas, bp);
+        if (import.meta.env.DEV) console.info('[activities]', JSON.stringify(dressing));
+      }
       injectCamouflage(ctx, bp.camouflageCount ?? 40);
-      dressFloor(ctx, bp);
       pruneObstructedActors();
       for (const rg of bp.rings) ring(ctx, { ...rg, count: Math.round(rg.count * crowdIntensity) });
       for (const q of bp.queues) queue(ctx, { ...q, n: Math.round(q.n * crowdIntensity) });

@@ -2,7 +2,7 @@ import { floorBoundary, rectangleFootprint } from '../engine/spatial';
 import { seatGuest } from './seating';
 import { Graphics } from 'pixi.js';
 import { label, pick } from '../engine/common';
-import { depth, INK, INNER, LW, inkLineTo, isoBox, lit, P, shadowOval, unproject } from '../engine/iso';
+import { depth, INK, INNER, LW, inkLineTo, isoBox, isoCylinder, lit, P, shadowOval, unproject } from '../engine/iso';
 import { wallLabel } from './signs';
 import { bezierAt } from '../engine/zones';
 import type { FloorZone, PaintCtx, Pt, SceneBlueprint, StoryTemplate } from './schema';
@@ -232,6 +232,10 @@ function truck(ctx: PaintCtx) {
     for (let i = 0; i < 9; i++) {
       const p = P(u - 102 + i * 24, v + 90, 63);
       g.ellipse(p.x, p.y, 8, 4).fill(i % 2 ? WHITE : RED).stroke(DETAIL);
+    }
+    for (const [du,col] of [[-105,0xbd685e],[-68,0xd8b66e],[28,0x6b8b78],[71,0xcdac84]]) {
+      isoCylinder(g,u+du,v+76,8,15,lit(col),64);
+      isoCylinder(g,u+du,v+76,6,2,lit(0xeedac0),79);
     }
     for (let i = 0; i < 5; i++) {
       const p = P(u - 92 + i * 40, v + 92, 124);

@@ -12,7 +12,7 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 
 ## 2. Hard invariants (enforced in `src/engine/worldRenderer.ts`)
 1. **Seeded sprite baking.** Give each character a unique seed and bake the scene into 4×3 mipmapped 1024×1024 tiles. Cycle through the combined eligible packs evenly. Keep repeat silhouettes at least 260 px apart, or 160 px apart with opposite mirroring when no silhouette clears 260 px. Dark ink and skin are preserved during clothing recolouring.
-2. **256×256 crowd coverage.** Walkable sectors may target three characters indoors and four outdoors after set dressing. Busy venues may use a higher crowd budget than a room at home. The Office targets two per sector and caps its cast at 360. Use staging, clear aisles and prop clusters to control the rhythm of the scene.
+2. **256×256 crowd coverage.** Walkable sectors have optional crowd targets after set dressing. A typical campaign venue targets two indoors or three outdoors. Busy venues may use a higher crowd budget than a room at home. The Office targets two per sector and caps its cast at 360. Use staging, clear aisles and prop clusters to control the rhythm of the scene.
 3. **No blank surface > 40px.** Large primitives use `inkLineTo` / `inkPath` (#26201E, 2.2px outer, 1.25px inner); `isoBox` adds inset panel + seam lines automatically on faces > 40px.
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).
 5. **HUD pan margin.** `style.panMargin` >= 220px top/left when zoomed in.
@@ -48,6 +48,8 @@ Use the D–I reference and the biome sheets to check props, gestures, silhouett
 
 Check legibility and layer placement on the actual baked level. Mount signs on opaque, contrasting surfaces and align their baseline to the projected edge of the surface. Keep prop footprints consistent with their art. Spot-check tents, benches, doors and tile seams at search zoom for severed or floating silhouettes. Use the seat-placement helper to anchor hips on the cushion, align knees to the open side and keep shoes at floor height.
 
+Plan the scene in three scales: large landmarks and usable rooms or routes, medium groups with a reason to stop there, and small objects belonging to those groups. Put furniture and its surface contents down before raising the crowd budget. Place queues and spectators at the feature they use, and keep visible approaches between them. Review the [campaign layout audit](SCENE_LAYOUT_AUDIT.md) for the reference comparison and level examples.
+
 ## 5. Mandatory self-audit before any level is "done"
 - [ ] Every walkable room / side room / corner is populated (screenshot the corners; no Level-2-style empty showrooms).
 - [ ] `blocked` rects cover occupied footprints and narrow edge clearances. Leave walkable room areas available to the crowd.
@@ -55,5 +57,5 @@ Check legibility and layer placement on the actual baked level. Mount signs on o
 - [ ] Held props scaled naturally against the body.
 - [ ] Every large counter, table and landmark has 1.25px interior ink and micro-props.
 - [ ] Characters come from a biome sprite pack or everyday fallback. Verify ink and skin survive recolouring, with floor anchors and authored seats aligned.
-- [ ] Crowd density fits the setting and clear walkways connect activity areas.
+- [ ] Crowd density fits the setting, props tell the story of each activity, and clear walkways connect them.
 - [ ] `tsc`, `vite build`, and a playthrough pass.
