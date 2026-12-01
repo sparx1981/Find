@@ -8,25 +8,28 @@ import { useGameStore } from './store/useGameStore';
 
 type Screen = { name: 'menu' } | { name: 'levels' } | { name: 'play'; levelId: string };
 
-/** `?mascots` shows the mascot lab; otherwise menu → level select → game. */
 export default function App() {
+  const query = new URLSearchParams(location.search);
+  const playtest = query.has('test');
   const [screen, setScreen] = useState<Screen>(() => {
-    const id = new URLSearchParams(location.search).get('level');
-    const level = import.meta.env.DEV && id ? getLevel(id) : undefined;
-    return level ? { name: 'play', levelId: level.id } : { name: 'menu' };
+    const id = query.get('level');
+    const level = (playtest || import.meta.env.DEV) && id ? getLevel(id) : undefined;
+    if (level) return { name: 'play', levelId: level.id };
+    return { name: playtest ? 'levels' : 'menu' };
   });
   const stars = useGameStore((s) => s.stars);
   const toLevels = useCallback(() => setScreen({ name: 'levels' }), []);
 
-  if (new URLSearchParams(location.search).has('mascots')) return <MascotPreview />;
+  if (query.has('mascots')) return <MascotPreview />;
 
   if (screen.name === 'menu') {
+    if (playtest) return <MainMenu onPlay={toLevels} onLevels={toLevels} />;
     // "Play" continues with the first unfinished unlocked level.
     const next = LEVELS.find((l, i) => isUnlocked(i, stars) && !(stars[l.id] > 0)) ?? LEVELS[0];
     return <MainMenu onPlay={() => setScreen({ name: 'play', levelId: next.id })} onLevels={toLevels} />;
   }
   if (screen.name === 'levels') {
-    return <LevelSelect onPick={(levelId) => setScreen({ name: 'play', levelId })} onBack={() => setScreen({ name: 'menu' })} />;
+    return <LevelSelect playtest={playtest} onPick={(levelId) => setScreen({ name: 'play', levelId })} onBack={() => setScreen({ name: 'menu' })} />;
   }
   const level = getLevel(screen.levelId)!;
   const idx = LEVELS.indexOf(level);
