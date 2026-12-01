@@ -1,3 +1,4 @@
+import { seatGuest } from './seating';
 import { Graphics } from 'pixi.js';
 import { label, pick } from '../engine/common';
 import { depth, INK, INNER, LW, inkLineTo, isoBox, lit, P, shadowOval, unproject } from '../engine/iso';
@@ -94,7 +95,7 @@ function stage(ctx: PaintCtx) {
   });
   label('THE MUDSLINGERS', x, y - 416, 32, WHITE, ctx.overlay);
   for (const [i, dx] of [-205, -73, 61, 207].entries()) {
-    ctx.crowdChar(x + dx, y - 85 + i * 9, { poses: [i === 2 ? 'sit' : 'gesture'], modes: ['F'], scale: 1.07 }, front + i * 2);
+    ctx.crowdChar(x + dx, y - 85 + i * 9, { poses: ['gesture'], modes: ['F'], scale: 1.07 }, front + i * 2);
   }
   ctx.prop(front + 10, (g) => {
     guitar(g, x - 196, y - 132, RED);
@@ -299,7 +300,12 @@ function festivalGags(ctx: PaintCtx) {
   label('£9. Gone too soon.', 1345, 2011, 17, INK, ctx.overlay).style.stroke = { color: 0xeedcb0, width: 4 };
 
   // Someone has turned two camping chairs into a velvet-rope VIP zone.
-  ctx.crowdChar(2920, 2410, { archetype: 'average', poses: ['sit'], modes: ['F'], expression: 'smile' });
+  const seat = unproject(2920, 2410);
+  fixture(ctx, 2920, 2410, 58, 54, (g) => {
+    isoBox(g, seat.u - 18, seat.v - 16, 36, 32, 28, lit(0x49484e));
+    isoBox(g, seat.u - 29, seat.v - 27, 58, 54, 9, lit(0x6a7987), 28);
+  });
+  seatGuest(ctx, seat.u, seat.v, 37, 'left', depth(seat.u, seat.v) + 57);
   ctx.crowdChar(3100, 2420, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', flip: true });
   const vip = unproject(3006, 2430);
   ctx.prop(depth(vip.u, vip.v), (g) => {
@@ -312,7 +318,7 @@ function festivalGags(ctx: PaintCtx) {
 
 const microStories: StoryTemplate[] = [
   { id: 'cheers', members: [{ du: -20, dv: 14, pose: 'phone' }, { du: 20, dv: -15, pose: 'phone' }, { du: 28, dv: 45, pose: 'gesture' }] },
-  { id: 'chair-break', members: [{ du: -22, dv: 13, pose: 'carry' }, { du: 34, dv: -10, pose: 'lean' }, { du: 38, dv: 36, pose: 'sit' }],
+  { id: 'chair-break', members: [{ du: -22, dv: 13, pose: 'carry' }, { du: 34, dv: -10, pose: 'lean' }, { du: 38, dv: 36, pose: 'stand' }],
     prop(g, x, y) {
       g.roundRect(x - 15, y - 25, 30, 23, 4).fill(0x637f80).stroke(DETAIL);
       line(g, x - 14, y - 24, x + 16, y + 11);
@@ -321,7 +327,7 @@ const microStories: StoryTemplate[] = [
 ];
 
 export const festivalBlueprint = (): SceneBlueprint => ({
-  id: 'festival',
+  id: 'festival', targetTint: 0xf1f3da,
   environmentMode: 'open',
   style: {},
   world: WORLD,

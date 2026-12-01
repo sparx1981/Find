@@ -16,7 +16,7 @@ export default function HUD({ level, onRadar, onResults }: Props) {
   const s = useGameStore();
   const [now, setNow] = useState(Date.now());
   const [muted, setMuted] = useState(audio.muted);
-  const [preview, setPreview] = useState<{ name: string; src: string; origin: DOMRect } | null>(null);
+  const [preview, setPreview] = useState<{ name: string; src: string } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const previewImage = useRef<HTMLImageElement>(null);
   useLayoutEffect(() => {
@@ -24,22 +24,18 @@ export default function HUD({ level, onRadar, onResults }: Props) {
     if (!preview || !modal || !image) return;
     if (!modal.open) modal.showModal();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const to = image.getBoundingClientRect();
-    if (!to.width || !to.height) return;
-    const from = preview.origin;
-    const x = from.x + from.width / 2 - to.x - to.width / 2;
-    const y = from.y + from.height / 2 - to.y - to.height / 2;
-    const scale = Math.min(from.width / to.width, from.height / to.height);
-    const animation = image.animate([
-      { transform: `translate(${x}px, ${y}px) scale(${scale})` },
-      { transform: 'translate(0, 0) scale(1)' },
-    ], { duration: 270, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
-    return () => animation.cancel();
+    // Reveal the card and the reference together. Keeping the artwork within the card
+    // avoids a duplicate thumbnail flying across scene content under the backdrop.
+    const card = modal.animate([
+      { opacity: 0, transform: 'translateY(8px) scale(0.975)' },
+      { opacity: 1, transform: 'translateY(0) scale(1)' },
+    ], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    const art = image.animate([
+      { opacity: 0, transform: 'scale(0.93)' },
+      { opacity: 1, transform: 'scale(1)' },
+    ], { duration: 235, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    return () => { card.cancel(); art.cancel(); };
   }, [preview]);
-  const openPreview = (button: HTMLButtonElement, name: string, src: string) => {
-    const origin = button.querySelector('img')?.getBoundingClientRect() ?? button.getBoundingClientRect();
-    setPreview({ name, src, origin });
-  };
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 100); return () => clearInterval(i); }, []);
 
   const elapsed = elapsedSeconds(s, now);
@@ -62,7 +58,7 @@ export default function HUD({ level, onRadar, onResults }: Props) {
             <div className="mt-2 flex items-center gap-1.5">
               <button type="button" className={`pointer-events-auto relative flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black ${clockStopped ? 'bg-green-300' : 'bg-white'}`}
                 aria-label={`Preview ${level.primary.name}${clockStopped ? ' (found)' : ''}`} aria-haspopup="dialog"
-                onClick={(event) => openPreview(event.currentTarget, level.primary.name, mascotUrl(level.primary))}>
+                onClick={() => setPreview({ name: level.primary.name, src: mascotUrl(level.primary) })}>
                 <img src={mascotUrl(level.primary)} alt="" className="h-7 w-8 object-contain" draggable={false} />
                 {clockStopped ? <span aria-hidden="true" className="absolute -right-1 -top-1 text-xs">✅</span> : null}
               </button>
@@ -71,7 +67,7 @@ export default function HUD({ level, onRadar, onResults }: Props) {
                 const src = b.artwork ? bonusArtworkUrl(b.artwork) : undefined;
                 return (
                   <button key={b.id} type="button" disabled={!src} aria-label={`Preview ${b.name}${got ? ' (found)' : ''}`}
-                    aria-haspopup="dialog" onClick={(event) => src && openPreview(event.currentTarget, b.name, src)}
+                    aria-haspopup="dialog" onClick={() => src && setPreview({ name: b.name, src })}
                     className={`pointer-events-auto relative flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black text-lg ${got ? 'bg-green-300' : 'bg-white'}`}>
                     {src
                       ? <img src={src} alt="" className="h-7 w-8 object-contain" draggable={false} />
@@ -101,7 +97,7 @@ export default function HUD({ level, onRadar, onResults }: Props) {
       </div>
 
       <dialog ref={dialog} onClose={() => setPreview(null)} aria-labelledby="target-preview-name"
-        className="m-auto w-[min(20rem,calc(100%-2rem))] overflow-visible rounded-2xl border-2 border-black bg-white p-4 text-center text-neutral-900 backdrop:bg-black/65">
+        className="m-auto w-[min(20rem,calc(100%-2rem))] rounded-2xl border-2 border-black bg-white p-4 text-center text-neutral-900 backdrop:bg-black/65">
         {preview ? (
           <>
             <h2 id="target-preview-name" className="text-lg font-black">{preview.name}</h2>

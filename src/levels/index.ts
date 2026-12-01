@@ -24,7 +24,7 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   festival: festivalBlueprint,
   christmas: christmasBlueprint,
   airport: airportBlueprint,
-  portaloo: () => legacyBlueprint('portaloo', portalooTheme, 0x86a35a),
+  portaloo: () => ({ ...legacyBlueprint('portaloo', portalooTheme, 0x86a35a), targetTint: 0xf0f5df }),
 };
 
 export const getBlueprint = (level: LevelSchema) => blueprints[level.theme]();

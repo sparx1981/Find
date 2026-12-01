@@ -175,12 +175,15 @@ export const POSES = [
   { name: 'Walking away (back 3/4)', S: [4, -159], P: [0, -98], head: [4, -82], tilt: 0, spine: 2, back: true, backpack: true,
     far:  { sh: [-22, -152], el: [-10, -124], wr: [8, -108] }, near: { sh: [26, -152], el: [18, -122], wr: [6, -98] },
     legF: { hip: [-9, -98], knee: [-10, -52], ank: [-30, -18], ft: 58 }, legN: { hip: [10, -98], knee: [26, -54], ank: [36, -8], ft: 0 } },
-  { name: 'Looking over shoulder', S: [0, -158], P: [-1, -97], head: [4, -82], tilt: -4, spine: 0, back: true, overShoulder: true,
-    far:  { sh: [-24, -152], el: [-30, -124], wr: [-26, -98] }, near: { sh: [24, -152], el: [30, -124], wr: [26, -98] },
-    legF: { hip: [-10, -97], knee: [-14, -50], ank: [-20, -7], ft: -4 }, legN: { hip: [10, -97], knee: [16, -50], ank: [22, -7], ft: 4 } },
-  { name: 'Seated / slumped', S: [2, -118], P: [-8, -56], head: [14, -80], tilt: 8, spine: 10, seated: true,
-    far:  { sh: [-22, -112], el: [-6, -84], wr: [10, -70] }, near: { sh: [26, -112], el: [30, -84], wr: [14, -70] },
-    legF: { hip: [-4, -56], knee: [40, -52], ank: [44, -6], ft: 0 }, legN: { hip: [8, -56], knee: [50, -60], ank: [58, -8], ft: 6 } },
+  { name: 'Turning back mid-step', S: [-6, -157], P: [-7, -99], head: [9, -80], tilt: -9, spine: 7, back: true, overShoulder: true,
+    far:  { sh: [-27, -152], el: [-36, -128], wr: [-31, -103] }, near: { sh: [21, -148], el: [39, -124], wr: [33, -99] },
+    legF: { hip: [-15, -99], knee: [-25, -52], ank: [-37, -18], ft: 44 }, legN: { hip: [4, -98], knee: [13, -53], ank: [21, -7], ft: 1 } },
+  { name: 'Seated, chin on hand', S: [7, -115], P: [-8, -56], head: [12, -78], tilt: 8, spine: 13, seated: true,
+    far:  { sh: [-16, -110], el: [22, -61], wr: [24, -116] }, near: { sh: [32, -108], el: [41, -74], wr: [52, -50] },
+    legF: { hip: [-15, -56], knee: [30, -59], ank: [33, -7], ft: -7 }, legN: { hip: [5, -56], knee: [54, -53], ank: [58, -7], ft: 9 } },
+  { name: 'Two-handed shrug', S: [2, -157], P: [-4, -99], head: [5, -82], tilt: -9, spine: 7, shrug: true,
+    far:  { sh: [-21, -151], el: [-46, -132], wr: [-71, -149] }, near: { sh: [28, -154], el: [56, -127], wr: [81, -149] },
+    legF: { hip: [-14, -99], knee: [-20, -54], ank: [-29, -7], ft: -8 }, legN: { hip: [7, -99], knee: [13, -52], ank: [15, -7], ft: 4 } },
 ];
 
 /* ============================== CHARACTER BUILDER ============================== */
@@ -191,6 +194,12 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   let pose = POSES[poseIdx];
   if (arch === 'elderly') pose = { ...pose, S: [pose.S[0] + 7, pose.S[1] + 4], head: [pose.head[0] + 9, pose.head[1] + 6], tilt: pose.tilt + 6, spine: pose.spine + 8 }; // slight hunch
   const acting = rng(seed * 113 + poseIdx * 47 + 91);
+  if (pose.seated && opts.seatRise !== undefined) {
+    // Hip is anchored to the cushion. Adjust the shins for its height, leaving the thighs supported.
+    const floorY = pose.P[1] + opts.seatRise;
+    const planted = (leg) => ({ ...leg, ank: [leg.ank[0], floorY - 7] });
+    pose = { ...pose, legF: planted(pose.legF), legN: planted(pose.legN) };
+  }
   if (!pose.back && !pose.box && !pose.seated && (pose.pockets || pose.crossed || pose.holdCup || poseIdx === 6)) {
     // Small weight shifts keep both soles planted while the pelvis and shoulders counterbalance.
     const shift = (acting() - 0.5) * 32;
@@ -427,7 +436,7 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
     // Match the expression to the action. An authored vignette can override both mood and gaze.
     const mood = opts.expression || (pose.overShoulder ? 'surprised'
       : pose.holdCup || pose.box || poseIdx === 2 ? 'focused'
-      : poseIdx === 6 ? pick(acting, ['smile', 'smile', 'amused', 'neutral'])
+      : (poseIdx === 6 || pose.shrug) ? pick(acting, ['smile', 'smile', 'amused', 'neutral'])
       : pick(acting, ['neutral', 'neutral', 'smile', 'smile', 'amused']));
     const expr = { neutral: 'flat', smile: 'smile', amused: 'laugh', focused: 'flat', surprised: 'panic' }[mood];
     const gaze = opts.gaze || (pose.holdCup || pose.box || poseIdx === 2 ? 'down' : pose.overShoulder ? 'back' : 'ahead');

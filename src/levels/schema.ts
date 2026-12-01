@@ -105,6 +105,8 @@ export interface SceneBlueprint {
   world: { width: number; height: number };
   /** Floor colour under a screen point, used to tint cast shadows. */
   shadowTint(x: number, y: number): number;
+  /** Subtle in-scene colour grade for search sprites. Reference art remains canonical. */
+  targetTint?: number;
 
   backdrop?(ctx: PaintCtx): void;
   /** Floor tile origin and size in floor units (tiles start at the walls). */

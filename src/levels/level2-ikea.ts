@@ -1,3 +1,4 @@
+import { seatGuest } from './seating';
 import { Graphics } from 'pixi.js';
 import { seeded, type LiveVisuals } from '../engine/common';
 import { INK, INNER, LW, P, depth, isoBox, isoFloor, lit, shade, shadowOval, unproject, wallQuad } from '../engine/iso';
@@ -166,10 +167,18 @@ function restaurant(ctx: PaintCtx) {
   ctx.blocked.push({ u0: 2280, v0: 1240, u1: 3420, v1: 1350 });
   // bistro tables with seated diners
   const tables: [number, number][] = [[2300, 1600], [2600, 1450], [2950, 1700], [3250, 1550], [2350, 2250], [3100, 2150], [3250, 1950], [2800, 2350]];
-  tables.forEach(([u, v], i) => {
+  tables.forEach(([u, v]) => {
     ctx.blocked.push({ u0: u - 110, v0: v - 90, u1: u + 110, v1: v + 90 });
     items.push({ k: depth(u + 60, v + 60), draw: (g) => { const f = P(u, v); shadowOval(g, f.x, f.y + 10, 80); isoBox(g, u - 60, v - 60, 120, 120, 60, lit(0xefe6d2)); for (let m = 0; m < 4; m++) { const q = P(u - 30 + (m % 2) * 40, v - 20 + Math.floor(m / 2) * 40, 62); g.ellipse(q.x, q.y, 14, 6).fill(0xffffff).stroke({ width: INNER, color: INK }); g.circle(q.x - 3, q.y - 3, 4).fill(0x92400e); } } });
-    for (const [du, dv] of [[-90, 0], [90, 0]] as const) { const f = P(u + du, v + dv); ctx.crowdChar(f.x, f.y + 10, { poses: ['sit'], modes: ['F', 'P'] }, depth(u + du, v + dv)); void i; }
+    for (const du of [-107, 107]) {
+      const x = u + du;
+      const order = depth(x, v);
+      items.push({ k: order, draw: (g) => {
+        isoBox(g, x - 13, v - 15, 26, 30, 29, lit(0x687e83));
+        isoBox(g, x - 27, v - 25, 54, 50, 7, lit(0x78949e), 29);
+      } });
+      seatGuest(ctx, x, v, 36, du > 0 ? 'left' : 'right', order + 0.1);
+    }
   });
 }
 
@@ -281,7 +290,7 @@ const ikeaVisuals: LiveVisuals = {
 
 export function ikeaBlueprint(): SceneBlueprint {
   return {
-    id: 'ikea',
+    id: 'ikea', targetTint: 0xeef4ff,
     environmentMode: 'walled',
     densityWall: 40,
     style: { ...DEFAULT_STYLE },

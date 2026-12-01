@@ -156,7 +156,7 @@ function floorDetail(ctx: PaintCtx) {
 }
 
 export const christmasBlueprint = (): SceneBlueprint => ({
-  id: 'christmas',
+  id: 'christmas', targetTint: 0xffefdc,
   environmentMode: 'walled',
   world: WORLD,
   style: {},

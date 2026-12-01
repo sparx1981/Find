@@ -2,7 +2,7 @@ import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.
 import type { Viewport } from 'pixi-viewport';
 import type { LevelSchema, Target } from '../types/level';
 import type { SceneBlueprint } from '../levels/schema';
-import { label, seeded, setShadowTint } from './common';
+import { seeded, setShadowTint } from './common';
 import { applyStyle, DEFAULT_STYLE } from './style';
 import { renderWorld } from './worldRenderer';
 
@@ -15,15 +15,12 @@ export interface GameScene {
   destroy: () => void;
   ripple: (x: number, y: number) => void;
   shake: () => void;
-  triggerDecoy: (id: string) => void;
   markBonus: (id: string) => void;
   /** Spotlight zoom + fanfare visuals; resolves when finished. */
   celebrate: () => Promise<void>;
   /** Shows a sonar ring; radius in world px. Returns the ring centre. */
   radar: (radius: number) => { x: number; y: number };
 }
-
-const hex = (s: string | undefined, fallback = 0xffffff) => (s ? parseInt(s.replace('#', ''), 16) : fallback);
 
 /**
  * Assemble a level from its SceneBlueprint, bake the entire static world (floor, walls, furniture and every unique,
@@ -46,7 +43,6 @@ export async function buildScene(app: Application, world: Container, viewport: V
     : null));
   const { tiles } = await renderWorld(app, level, bp, { r, clear, onProgress });
   world.addChild(tiles);
-  void label;
 
   // ---------- mascot, hidden behind the theme's occluder ----------
   const mp = level.primary.hitbox;
@@ -58,6 +54,7 @@ export async function buildScene(app: Application, world: Container, viewport: V
     if (destroyed) return;
     mascot = new Sprite(tex);
     mascot.anchor.set(0.5);
+    mascot.tint = bp.targetTint ?? 0xffffff;
     mascot.width = 84; mascot.scale.y = mascot.scale.x;
     mascot.position.set(mp.x, mp.y);
     mascotLayer.addChild(mascot);
@@ -81,6 +78,10 @@ export async function buildScene(app: Application, world: Container, viewport: V
       // Match the FIND artwork's palette and proportions using the source frame.
       const scale = (b.artWidth ?? b.hitbox.radius * 1.4) / texture.orig.width;
       sprite.scale.set(scale);
+      sprite.tint = bp.targetTint ?? 0xffffff;
+      const shadow = new Graphics().ellipse(1, sprite.height / 2 - 2, sprite.width * 0.33, 3.5)
+        .fill({ color: 0x342a21, alpha: 0.2 });
+      c.addChild(shadow);
       sprite.label = b.id;
       c.addChild(sprite);
       bonusLayer.addChild(c);
@@ -95,10 +96,9 @@ export async function buildScene(app: Application, world: Container, viewport: V
     bonusLayer.addChild(c);
   }
 
-  // ---------- decoys ----------
+  // ---------- non-interactive scene dressing ----------
   const decoyLayer = new Container();
   world.addChild(decoyLayer);
-  const decoyNodes = new Map<string, Container>();
   for (const d of level.decoys) {
     const c = new Container();
     c.position.set(d.hitbox.x, d.hitbox.y);
@@ -109,7 +109,6 @@ export async function buildScene(app: Application, world: Container, viewport: V
     const dx = theme.extra?.(d.id, r, d.hitbox);
     if (dx) { if (theme.absolute) dx.position.set(-d.hitbox.x, -d.hitbox.y); c.addChild(dx); }
     decoyLayer.addChild(c);
-    decoyNodes.set(d.id, c);
   }
 
   // ---------- effect layers ----------
@@ -125,11 +124,6 @@ export async function buildScene(app: Application, world: Container, viewport: V
       addFx(dur, (p) => { const t = p * dur; g.x = x + vx * t; g.y = y + vy * t + gravity * t * t; g.alpha = 1 - p; }, () => g.destroy());
     }
   };
-  const floatText = (text: string, x: number, y: number, color: number, size = 34) => {
-    const t = label(text, x, y, size, color, fxLayer);
-    addFx(1.1, (p) => { t.y = y - p * 50; t.alpha = 1 - p * p; }, () => t.destroy());
-  };
-
   const markers = new Map<string, Graphics>();
   let shakeT = 0;
   let radarRing: Graphics | null = null;
@@ -179,45 +173,6 @@ export async function buildScene(app: Application, world: Container, viewport: V
       g.circle(x, y, radius + 14).stroke({ width: 6, color: 0x22c55e });
       g.moveTo(x - 14, y - radius - 30).lineTo(x - 4, y - radius - 18).lineTo(x + 16, y - radius - 46).stroke({ width: 7, color: 0x22c55e });
       pop(fxLayer, x, y, 0xfde047, 14, 260, 500, 0.8, 6);
-    },
-    triggerDecoy(id) {
-      const d = level.decoys.find((q) => q.id === id), c = decoyNodes.get(id); if (!d || !c) return;
-      const { x, y, radius } = d.hitbox;
-      const color = hex(d.fxColor);
-      switch (d.animation) {
-        case 'burst':
-          pop(fxLayer, x, y - radius * 0.4, color, 40, 520, 700, 1.3, 16);
-          addFx(0.5, (p) => c.scale.set(1 + Math.sin(p * Math.PI * 6) * 0.06));
-          if (d.fxText) floatText(d.fxText, x, y - radius - 30, 0xdc2626);
-          break;
-        case 'shake':
-          addFx(0.6, (p) => { c.x = x + Math.sin(p * 50) * 6 * (1 - p); });
-          pop(fxLayer, x, y + radius * 0.5, color, 12, 240, 420, 0.7, 6);
-          floatText(d.fxText ?? '!!!', x, y - radius - 30, 0xdc2626);
-          break;
-        case 'spray':
-          for (let i = 0; i < 14; i++) {
-            const g = new Graphics().rect(-14, -18, 28, 36).fill(color).stroke({ width: 2, color: 0x6b7280 }); fxLayer.addChild(g);
-            const vx = (r() - 0.2) * 520, vy = -200 - r() * 260, rot = (r() - 0.5) * 10, delay = i * 0.04;
-            addFx(1.4 + delay, (p) => { const t = Math.max(0, p * (1.4 + delay) - delay); g.position.set(x + vx * t, y - 30 + vy * t + 600 * t * t); g.rotation = rot * t; g.alpha = 1 - p * 0.5; }, () => g.destroy());
-          }
-          addFx(0.6, (p) => c.scale.set(1 + Math.sin(p * Math.PI * 10) * 0.05));
-          if (d.fxText) floatText(d.fxText, x, y - radius - 30, 0xdc2626);
-          break;
-        case 'fly-away':
-          addFx(1.6, (p) => { c.x = x + p * 900; c.y = y - p * 520 - Math.sin(p * 20) * 14; c.alpha = 1 - p * p; });
-          addFx(4, (p) => { if (p >= 1) { c.position.set(x, y); c.alpha = 1; } });
-          break;
-        case 'flash': {
-          const w = radius * 2.1, h = radius * 1.35;
-          const g = new Graphics().roundRect(x - w / 2, y - h / 2, w, h, 10).fill(color).stroke({ width: 5, color: 0x111827 });
-          fxLayer.addChild(g);
-          const t = label(d.fxText ?? '!', x, y, Math.max(16, radius * 0.17), 0xffffff, fxLayer);
-          t.style.wordWrap = true; t.style.wordWrapWidth = w * 0.85; t.style.align = 'center';
-          addFx(2.4, (p) => { const a = p > 0.85 ? (1 - p) / 0.15 : 1; g.alpha = a; t.alpha = a; }, () => { g.destroy(); t.destroy(); });
-          break;
-        }
-      }
     },
     celebrate() {
       return new Promise<void>((resolve) => {

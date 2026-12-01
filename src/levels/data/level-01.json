@@ -20,10 +20,6 @@
       "kind": "ambient"
     },
     {
-      "id": "ambient-pigeons",
-      "kind": "ambient"
-    },
-    {
       "id": "plant-occluder",
       "kind": "foreground"
     }
@@ -111,17 +107,6 @@
       "sfx": "boing",
       "message": "PC LOAD LETTER. Nobody knows what that means.",
       "fxColor": "#ffffff"
-    },
-    {
-      "id": "paper-plane",
-      "hitbox": {
-        "x": 688,
-        "y": 581,
-        "radius": 56
-      },
-      "animation": "fly-away",
-      "sfx": "squawk",
-      "message": "A paper plane just left the building. Its expense claim is pending."
     },
     {
       "id": "tv",

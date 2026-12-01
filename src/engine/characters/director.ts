@@ -1,4 +1,4 @@
-import { buildCharacter, HAIR_KEYS } from './bezier';
+import { buildCharacter, HAIR_KEYS, POSES } from './bezier';
 import { renderSvgCanvas, type ViewBox } from './svgCanvas';
 import type { Rnd } from '../common';
 
@@ -49,12 +49,13 @@ export interface CharSpec {
   skin?: string; overlay?: OverlayKind; submerge?: number; rot?: number; noShadow?: boolean;
   expression?: CharacterExpression; gaze?: CharacterGaze;
   held?: 'pint' | 'campChair' | 'backpack';
+  seatRise?: number;
   scale: number; flip: boolean; ink: number;
 }
 
 /** Library pose indices (see POSES in bezier.ts). */
 export const POSE_SETS: Record<PoseKind, readonly number[]> = {
-  stand: [1, 3, 6], walk: [0], walkAway: [7], gesture: [6, 4], phone: [4], carry: [5], lean: [2], sit: [9],
+  stand: [1, 3, 6], walk: [0], walkAway: [7], gesture: [6, 4, 10], phone: [4], carry: [5], lean: [2], sit: [9],
 };
 
 const CHAR_SCALE = 124 / 240; // world px per SVG unit (a 124px-tall adult)
@@ -141,10 +142,12 @@ export function renderCharacter(spec: CharSpec): { canvas: HTMLCanvasElement; ax
   const ch = buildCharacter(spec.seed, spec.pose, spec.mode, {
     archetype: spec.archetype, top: spec.top, trousers: spec.trousers, hairKey: spec.hairKey, camo: spec.camo,
     noShadow: true, noChair: true, ink: spec.ink, skin: spec.skin, overlay: spec.overlay, held: spec.held,
-    expression: spec.expression, gaze: spec.gaze,
+    expression: spec.expression, gaze: spec.gaze, seatRise: spec.seatRise,
   });
   const scale = CHAR_SCALE * spec.scale;
-  const canvas = renderSvgCanvas(ch.svg, CHAR_VIEWBOX, scale, spec.flip);
+  // Taller seats can place the soles below the standing rig's floor anchor.
+  const view = spec.seatRise === undefined ? CHAR_VIEWBOX : { ...CHAR_VIEWBOX, h: CHAR_VIEWBOX.h + 78 };
+  const canvas = renderSvgCanvas(ch.svg, view, scale, spec.flip);
   if (spec.submerge && spec.submerge > 0) {
     const ctx = canvas.getContext('2d')!, ay = -CHAR_VIEWBOX.y * scale, cut = ay - 300 * scale * Math.min(0.65, spec.submerge) * 0.98;
     ctx.clearRect(0, cut, canvas.width, canvas.height - cut);
@@ -154,6 +157,15 @@ export function renderCharacter(spec: CharSpec): { canvas: HTMLCanvasElement; ax
     ctx.lineWidth = 1.25; ctx.beginPath(); ctx.ellipse(cx, cut + 2, w + 10, 8, 0, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
   }
   return { canvas, ax: (spec.flip ? (CHAR_VIEWBOX.x + CHAR_VIEWBOX.w) : -CHAR_VIEWBOX.x) * scale, ay: -CHAR_VIEWBOX.y * scale };
+}
+
+/** World-space hip offset for the seated rig, including its body proportions and mirror. */
+export function seatedContact(spec: CharSpec, height: number) {
+  const [hipX, hipY] = POSES[spec.pose].P;
+  const scale = CHAR_SCALE * spec.scale;
+  const bodyX = spec.archetype === 'tall_lanky' ? 0.97 : spec.archetype === 'child' ? 0.64 : 1;
+  const bodyY = spec.archetype === 'tall_lanky' ? 1.15 : spec.archetype === 'child' ? 0.64 : 1;
+  return { x: hipX * scale * bodyX * (spec.flip ? -1 : 1), y: hipY * scale * bodyY, seatRise: height / (scale * bodyY) };
 }
 
 /** Standalone spec for hand-placed live characters (decoys, bonus items). */

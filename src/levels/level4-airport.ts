@@ -1,3 +1,4 @@
+import { seatGuest } from './seating';
 import { Graphics } from 'pixi.js';
 import { label, pick } from '../engine/common';
 import { INK, INNER, LW, P, depth, isoBox, lit, unproject, wallQuad } from '../engine/iso';
@@ -60,15 +61,14 @@ function benches(ctx: PaintCtx) {
     object(ctx, x, y, 280, 94, (g, u, v) => {
       for (let i = 0; i < 4; i++) {
         const a = u + i * 67;
-        isoBox(g, a + 14, v + 19, 40, 53, 31, lit(NAVY));
-        isoBox(g, a, v, 63, 87, 17, lit(upholstery), 30);
-        isoBox(g, a, v, 63, 22, 46, lit(upholstery), 47);
+        isoBox(g, a + 14, v + 19, 40, 53, 23, lit(NAVY));
+        isoBox(g, a, v, 63, 87, 11, lit(upholstery), 23);
+        isoBox(g, a, v, 63, 22, 50, lit(upholstery), 34);
       }
     });
     for (let i = 0; i < 3; i++) {
       const { u, v } = unproject(x, y);
-      const feet = P(u - 86 + i * 82, v + 22, 8);
-      ctx.crowdChar(feet.x, feet.y, { poses: ['sit'], modes: ['F', 'P'], scale: 0.94 }, depth(u, v) + 188);
+      seatGuest(ctx, u - 109 + i * 67, v + 10, 34, 'left', depth(u, v) + 188);
     }
   }
 
@@ -139,7 +139,7 @@ function airportGags(ctx: PaintCtx) {
 const spot = (x: number, y: number) => unproject(x, y);
 
 export const airportBlueprint = (): SceneBlueprint => ({
-  id: 'airport', environmentMode: 'walled', style: {}, world,
+  id: 'airport', targetTint: 0xebf5fb, environmentMode: 'walled', style: {}, world,
   shadowTint: (x, y) => x > 2800 && y > 1550 ? 0xc8b18a : 0xb7c5c4,
   backdrop: apron, decor: terminal,
   floorZones: [

@@ -40,3 +40,5 @@ Give each level three supporting birds unique to that level. Choose distinct out
 | Chaotic Family Christmas Dinner | Paper-Crown Jackdaw, Judgemental Woodpigeon, Pudding-Watching Starling |
 
 Use the approved concept art as the production reference. Preserve its pose, plumage, expression and silhouette when preparing transparent cutouts. Compare the crop against the approved design at FIND panel size. Save the SVG or PNG in `public/assets/bonus/` and set `artwork` and `artWidth` on the bonus target in the level JSON. Match the target ID in the blueprint placement when the level uses one. Check the silhouette in the FIND panel and tap the bird in the scene to verify the hitbox.
+
+Use a subtle, level-specific tint on the four in-world search sprites. Keep original reference artwork in the FIND panel. The recurring pigeon and three bonus birds are the only interactive search targets.

@@ -43,7 +43,7 @@ Examples for tone and staging
 
 Use the approved B-style drawings as a visual reference for the workbench. For each reference pose, compare the head, gesture, silhouette and hand-to-prop contact at native scale and at phone search zoom. Author the torso, hands and limbs together in front, profile and back views before generating wardrobe and body variants. Preserve the approved line hierarchy and facial construction as the generator swaps those parts.
 
-Check legibility and layer placement on the actual baked level. Mount signs on opaque, contrasting surfaces and align their baseline to the projected edge of the surface. Keep prop footprints consistent with their art. Spot-check tents, benches, doors and tile seams at search zoom for severed or floating silhouettes.
+Check legibility and layer placement on the actual baked level. Mount signs on opaque, contrasting surfaces and align their baseline to the projected edge of the surface. Keep prop footprints consistent with their art. Spot-check tents, benches, doors and tile seams at search zoom for severed or floating silhouettes. Use the seat-placement helper to anchor hips on the cushion, align knees to the open side and keep shoes at floor height.
 
 ## 5. Mandatory self-audit before any level is "done"
 - [ ] Every walkable room / side room / corner is populated (screenshot the corners; no Level-2-style empty showrooms).

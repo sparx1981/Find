@@ -78,13 +78,6 @@ export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
       st.showToast(`Bonus found: ${bonus.name}`);
       return;
     }
-    const decoy = level.decoys.find((d) => hit(d.hitbox));
-    if (decoy) {
-      scene.triggerDecoy(decoy.id);
-      audio.play(decoy.sfx ?? 'boing');
-      if (decoy.message) st.showToast(decoy.message);
-      return;
-    }
     if (st.status === 'won') return;
     st.addMiss(sx, sy);
     scene.ripple(x, y); scene.shake();
