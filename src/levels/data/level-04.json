@@ -30,37 +30,37 @@
   },
   "bonus": [
     {
-      "id": "queue-ticket",
-      "name": "Pigeon’s Queue Ticket",
+      "id": "bird-crow",
+      "name": "Brooding Crow",
       "hitbox": {
         "x": 400,
         "y": 1300,
         "radius": 38
       },
-      "artwork": "queue-ticket.svg",
-      "artWidth": 45
+      "artwork": "bird-crow.svg",
+      "artWidth": 53
     },
     {
-      "id": "emergency-roll",
-      "name": "Pigeon’s Emergency Roll",
+      "id": "bird-goose",
+      "name": "Glaring Goose",
       "hitbox": {
         "x": 3600,
         "y": 2550,
         "radius": 38
       },
-      "artwork": "emergency-roll.svg",
-      "artWidth": 46
+      "artwork": "bird-goose.svg",
+      "artWidth": 53
     },
     {
-      "id": "moulting-feather",
-      "name": "Grumpy Pigeon Feather",
+      "id": "bird-protester",
+      "name": "Cut-Paper Protester",
       "hitbox": {
         "x": 1500,
         "y": 2500,
         "radius": 38
       },
-      "artwork": "moulting-feather.svg",
-      "artWidth": 47
+      "artwork": "bird-protester.svg",
+      "artWidth": 53
     }
   ],
   "decoys": [

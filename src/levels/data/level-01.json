@@ -41,37 +41,37 @@
   },
   "bonus": [
     {
-      "id": "cold-coffee",
-      "name": "Pigeon’s Cold Coffee",
+      "id": "bird-commuter",
+      "name": "Commuter Pigeon",
       "hitbox": {
         "x": 359,
         "y": 1741,
         "radius": 38
       },
-      "artwork": "cold-coffee.svg",
-      "artWidth": 48
+      "artwork": "bird-commuter.svg",
+      "artWidth": 53
     },
     {
-      "id": "stolen-biscuit",
-      "name": "Stolen Office Biscuit",
+      "id": "bird-robin",
+      "name": "Furious Robin",
       "hitbox": {
         "x": 3390,
         "y": 2091,
         "radius": 42
       },
-      "artwork": "stolen-biscuit.svg",
-      "artWidth": 45
+      "artwork": "bird-robin.svg",
+      "artWidth": 53
     },
     {
-      "id": "resignation-note",
-      "name": "Pigeon’s Resignation Note",
+      "id": "bird-comic",
+      "name": "Comic Grump",
       "hitbox": {
         "x": 1875,
         "y": 1416,
         "radius": 52
       },
-      "artwork": "resignation-note.svg",
-      "artWidth": 47
+      "artwork": "bird-comic.svg",
+      "artWidth": 53
     }
   ],
   "decoys": [

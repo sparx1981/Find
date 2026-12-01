@@ -16,15 +16,39 @@
     "occludedBy": "cup-crate"
   },
   "bonus": [
-    { "id": "muddy-boot",
-      "name": "Pigeon’s Muddy Welly", "hitbox": { "x": 698, "y": 1896, "radius": 24 }, "artwork": "muddy-boot.svg",
-      "artWidth": 42 },
-    { "id": "backstage-pass",
-      "name": "Pigeon’s Backstage Pass", "hitbox": { "x": 1875, "y": 1054, "radius": 22 }, "artwork": "backstage-pass.svg",
-      "artWidth": 42 },
-    { "id": "beak-plugs",
-      "name": "Spare Earplugs", "hitbox": { "x": 3653, "y": 2114, "radius": 23 }, "artwork": "beak-plugs.svg",
-      "artWidth": 38 }
+    {
+      "id": "bird-wing-wave",
+      "name": "Dismissive Wing-Waver",
+      "hitbox": {
+        "x": 698,
+        "y": 1896,
+        "radius": 24
+      },
+      "artwork": "bird-wing-wave.svg",
+      "artWidth": 46
+    },
+    {
+      "id": "bird-parakeet",
+      "name": "Snooty Parakeet",
+      "hitbox": {
+        "x": 1875,
+        "y": 1054,
+        "radius": 22
+      },
+      "artwork": "bird-parakeet.svg",
+      "artWidth": 46
+    },
+    {
+      "id": "bird-showoff",
+      "name": "Violet Show-Off",
+      "hitbox": {
+        "x": 3653,
+        "y": 2114,
+        "radius": 23
+      },
+      "artwork": "bird-showoff.svg",
+      "artWidth": 46
+    }
   ],
   "decoys": [],
   "roastZones": [],

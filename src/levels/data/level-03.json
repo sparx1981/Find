@@ -30,37 +30,37 @@
   },
   "bonus": [
     {
-      "id": "luggage-tag",
-      "name": "Grumpy Luggage Tag",
+      "id": "bird-gull",
+      "name": "Shouting Gull",
       "hitbox": {
         "x": 3850,
         "y": 2620,
         "radius": 38
       },
-      "artwork": "luggage-tag.svg",
-      "artWidth": 49
+      "artwork": "bird-gull.svg",
+      "artWidth": 53
     },
     {
-      "id": "gate-snack",
-      "name": "Emergency Crumbs",
+      "id": "bird-magpie",
+      "name": "Suspicious Magpie",
       "hitbox": {
         "x": 2380,
         "y": 2600,
         "radius": 38
       },
-      "artwork": "gate-snack.svg",
-      "artWidth": 45
+      "artwork": "bird-magpie.svg",
+      "artWidth": 53
     },
     {
-      "id": "boarding-pass",
-      "name": "Rejected Boarding Pass",
+      "id": "bird-eye-roller",
+      "name": "Scruffy Eye-Roller",
       "hitbox": {
         "x": 2100,
         "y": 1210,
         "radius": 38
       },
-      "artwork": "boarding-pass.svg",
-      "artWidth": 52
+      "artwork": "bird-eye-roller.svg",
+      "artWidth": 53
     }
   ],
   "decoys": [

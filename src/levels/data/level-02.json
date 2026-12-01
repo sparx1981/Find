@@ -30,37 +30,37 @@
   },
   "bonus": [
     {
-      "id": "nest-kit",
-      "name": "Flat-Pack Nest Kit",
+      "id": "bird-sulker",
+      "name": "One-Footed Sulker",
       "hitbox": {
         "x": 3500,
         "y": 2560,
         "radius": 38
       },
-      "artwork": "nest-kit.svg",
+      "artwork": "bird-sulker.svg",
       "artWidth": 53
     },
     {
-      "id": "perch-tool",
-      "name": "Perch Assembly Tool",
+      "id": "bird-fancier",
+      "name": "Puffed-Up Fancier",
       "hitbox": {
         "x": 640,
         "y": 1290,
         "radius": 38
       },
-      "artwork": "perch-tool.svg",
-      "artWidth": 46
+      "artwork": "bird-fancier.svg",
+      "artWidth": 53
     },
     {
-      "id": "pocket-meatball",
-      "name": "Pigeon’s Pocket Meatball",
+      "id": "bird-geometric",
+      "name": "Geometric Heckler",
       "hitbox": {
         "x": 2000,
         "y": 2480,
         "radius": 34
       },
-      "artwork": "pocket-meatball.svg",
-      "artWidth": 44
+      "artwork": "bird-geometric.svg",
+      "artWidth": 53
     }
   ],
   "decoys": [

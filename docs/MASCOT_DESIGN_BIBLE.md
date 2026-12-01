@@ -25,16 +25,16 @@ The Flying F*ck is a city pigeon with a red neckerchief and very little patience
 3. Set `primary.artwork` in the level’s JSON. The scene and FIND panel resolve the same filename. Add the variant to the table and the `?mascots` lab.
 4. Check the art in the FIND panel and in its actual scene at fit and at search zoom. Use the scene’s existing palette echoes and an occluder that leaves a recognisable portion of the pigeon. Keep a visible part within the primary hitbox and verify that a tap registers a win.
 
-## Bonus finds
+## Bonus birds
 
-Give each level three objects the pigeon might carry, steal or leave behind. Use props specific to the scene and give each one a distinct silhouette. The FIND panel uses the same illustration as the scene.
+Give each level three supporting birds unique to that level. Choose distinct outlines and attitudes within each trio so players can distinguish them in the FIND panel and at search zoom. Reserve the red neckerchief for the main Grumpy Pigeon.
 
-| Level | Bonus finds |
+| Level | Bonus birds |
 | --- | --- |
-| Office | Cold coffee, stolen biscuit, resignation note |
-| IKEA | Flat-pack nest kit, perch assembly tool, pocket meatball |
-| Portaloo Festival | Muddy welly, backstage pass, spare earplugs |
-| Airport | Luggage tag, emergency crumbs, rejected boarding pass |
-| Original Portaloo Queue | Queue ticket, emergency roll, moulted feather |
+| Office | Commuter Pigeon, Furious Robin, Comic Grump |
+| IKEA | One-Footed Sulker, Puffed-Up Fancier, Geometric Heckler |
+| Portaloo Festival | Dismissive Wing-Waver, Snooty Parakeet, Violet Show-Off |
+| Airport | Shouting Gull, Suspicious Magpie, Scruffy Eye-Roller |
+| Original Portaloo Queue | Brooding Crow, Glaring Goose, Cut-Paper Protester |
 
-Save the SVG in `public/assets/bonus/` and set `artwork` and `artWidth` on the bonus target in the level JSON. Match its target ID in the blueprint placement when the level uses one. Check the silhouette in the FIND panel and tap it in the scene to verify the hitbox.
+Save the SVG in `public/assets/bonus/` and set `artwork` and `artWidth` on the bonus target in the level JSON. Match the target ID in the blueprint placement when the level uses one. Check the silhouette in the FIND panel and tap the bird in the scene to verify the hitbox.
