@@ -14,7 +14,7 @@ export interface GameCanvasProps {
   onTap?: (worldX: number, worldY: number, screenX: number, screenY: number, scale: number) => void;
   /** Called once the world container is ready so a level can add its layers. */
   /** Returns an optional cleanup function. */
-  onReady?: (world: Container, viewport: Viewport, app: Application) => void | (() => void);
+  onReady?: (world: Container, viewport: Viewport, app: Application) => void | (() => void) | Promise<void | (() => void)>;
 }
 
 /** Placeholder world so pan/zoom can be tested before Level 1 exists. */
@@ -100,8 +100,11 @@ export default function GameCanvas({ worldWidth = 4096, worldHeight = 2732, onTa
       const world = new Container();
       viewport.addChild(world);
       let readyCleanup: void | (() => void);
-      if (readyRef.current) readyCleanup = readyRef.current(world, viewport, app);
-      else drawTestWorld(world, worldWidth, worldHeight);
+      if (readyRef.current) {
+        const res = readyRef.current(world, viewport, app);
+        if (res instanceof Promise) void res.then((c) => { if (disposed) { if (typeof c === 'function') c(); } else readyCleanup = c; });
+        else readyCleanup = res;
+      } else drawTestWorld(world, worldWidth, worldHeight);
 
       // --- Tap vs. drag filtering (< 8px travel AND < 250ms) ---
       const down = new Map<number, { x: number; y: number; t: number }>();

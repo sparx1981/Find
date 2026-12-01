@@ -96,6 +96,8 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
     if (theme.absolute) g.position.set(-b.hitbox.x, -b.hitbox.y);
     theme.drawBonus(b.id, g, r, b.hitbox);
     c.addChild(g);
+    const bx = theme.extra?.(b.id, r, b.hitbox);
+    if (bx) { if (theme.absolute) bx.position.set(-b.hitbox.x, -b.hitbox.y); c.addChild(bx); }
     bonusLayer.addChild(c);
   }
 
@@ -110,6 +112,8 @@ export function buildScene(app: Application, world: Container, viewport: Viewpor
     if (theme.absolute) g.position.set(-d.hitbox.x, -d.hitbox.y);
     theme.drawDecoy(d.id, g, r, d.hitbox);
     c.addChild(g);
+    const dx = theme.extra?.(d.id, r, d.hitbox);
+    if (dx) { if (theme.absolute) dx.position.set(-d.hitbox.x, -d.hitbox.y); c.addChild(dx); }
     decoyLayer.addChild(c);
     decoyNodes.set(d.id, c);
   }

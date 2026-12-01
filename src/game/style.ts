@@ -31,7 +31,7 @@ export interface LevelStyleConfig {
 export const OFFICE_STYLE: LevelStyleConfig = {
   ink: { color: 0x26201e, outer: 2.2, inner: 1.25 },
   shade: { top: 1, left: 0.82, right: 0.68 },
-  character: { headRadius: 22, neck: 7, scaleMin: 0.82, scaleMax: 1.18, tiltDeg: 12, noveltyHatRate: 0.025, patternRate: 0.25, stripedRate: 0.025, camoOutfitRate: 0.07 },
+  character: { headRadius: 22, neck: 7, scaleMin: 0.85, scaleMax: 1.15, tiltDeg: 12, noveltyHatRate: 0.025, patternRate: 0.25, stripedRate: 0.025, camoOutfitRate: 0.07 },
   facing: { threeQuarter: 0.5, profile: 0.15, back: 0.35 },
   expressionWeights: [14, 10, 12, 14, 16, 24, 5, 5],
   density: { sector: 256, minPerSector: 12, characters: 880 },

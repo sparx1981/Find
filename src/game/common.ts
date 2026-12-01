@@ -35,8 +35,10 @@ export interface Theme {
   drawBonus(id: string, g: Graphics, r: Rnd, hit: Hitbox): void;
   /** Draw a decoy around local (0,0) (or at `hit` in absolute coords when `absolute`). */
   drawDecoy(id: string, g: Graphics, r: Rnd, hit: Hitbox): void;
-  /** When true, drawBonus/drawDecoy draw in absolute world coordinates (needed for isometric scenes). */
+  /** When true, drawBonus/drawDecoy (and `extra`) draw in absolute world coordinates (needed for isometric scenes). */
   absolute?: boolean;
+  /** Optional sprite layer (e.g. a baked character) for a decoy / bonus id, in the same coordinate space as its draw call. */
+  extra?(id: string, r: Rnd, hit: Hitbox): Container | null;
   /** Draw whatever hides the mascot; (x,y) is a good anchor just left of it. */
   drawOccluder(g: Graphics, x: number, y: number): void;
   /** Optional ambient animation; returns a per-frame updater. */

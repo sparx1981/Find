@@ -5,6 +5,7 @@ import HUD from './HUD';
 import RoastToast from './RoastToast';
 import VictoryModal, { starRating } from './VictoryModal';
 import { buildScene, type GameScene } from '../game/engine';
+import { preloadCharPool } from '../game/charSprites';
 import { useGameStore } from '../store/useGameStore';
 import { audio } from '../services/audio';
 import { haptics } from '../services/haptics';
@@ -22,7 +23,8 @@ export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
   // Quitting from pause / victory returns to the level select.
   useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') onExit(); }), [onExit]);
 
-  const onReady = useCallback((world: Container, viewport: Parameters<typeof buildScene>[2], app: Parameters<typeof buildScene>[0]) => {
+  const onReady = useCallback(async (world: Container, viewport: Parameters<typeof buildScene>[2], app: Parameters<typeof buildScene>[0]) => {
+    await preloadCharPool(); // bake the 72-variant character atlas before the scene needs it
     const scene = buildScene(app, world, viewport, level);
     sceneRef.current = scene;
     useGameStore.getState().startLevel(level.id);

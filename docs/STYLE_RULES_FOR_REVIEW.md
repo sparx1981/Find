@@ -165,3 +165,14 @@ Profile heads now use a dedicated Bezier contour (protruding button/hook nose, m
 dot eyes 5.8% of head width; arc-eyed faces have no brows and +15% feature spacing; bolder/wider mouths incl. open D-smile with tongue and toothy grin;
 darkest skin `#8D5836`; leaning pose head max 8 deg with visible neck; crossed-arm elbows pushed ~15% past the torso edge; back views get a backpack (35%),
 draped hood (25%), collar flaps + seam (25%) or low ponytail / hair clip (15%); wavy hair front has an asymmetric side-part dip and loose strands past the cheek.
+
+---
+## Round 7b: Bezier character library ported into the game (Level 1)
+- Old `src/game/characters.ts` retired. `src/game/bezierChars.ts` is GENERATED from `public/character-workbench.html` by `scripts/gen-bezier-chars.py`
+  (the workbench stays the source of truth for the look).
+- `src/game/charSprites.ts`: at level load, 72 deterministic variants (all 10 poses; 3/4 ~50%, profile ~15%, back ~35%; 8 camouflage-echo outfits in
+  `#FFFFFF` / `#E63946` / `#FFD166`) are rasterised once into ONE 3500x1632 atlas (250x272 cells, `autoGenerateMipmaps`). The crowd is plain Sprites
+  (`scale.x = -1` mirroring, 0.85-1.15 scale jitter, y-sorted by `u + v`) plus a tinted directional shadow sprite (darkened floor-zone colour, ~35 deg down-right).
+  Game sprites are baked with 1.9x thicker ink than the workbench so lines survive on small screens.
+- Backpack on back views is drawn after torso AND arms. Meeting Room 3 has 12 swivel chairs with the seated/slumped rig; the sofa napper is now a normal 124 px
+  slumped character with 3 seated characters on the cushions.

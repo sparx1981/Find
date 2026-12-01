@@ -203,14 +203,17 @@ const POSES = [
 ];
 
 /* ============================== CHARACTER BUILDER ============================== */
-function buildCharacter(seed, poseIdx, mode) {
+function buildCharacter(seed, poseIdx, mode, opts = {}) {
   const r = rng(seed * 9973 + poseIdx * 131 + 7);
   const pose = POSES[poseIdx];
   const skin = pick(r, SKIN), hairCol = pick(r, HAIR);
   const build = pick(r, [0.9, 1, 1, 1.1]);
   const headKey = pick(r, HEAD_KEYS), hairKey = pick(r, HAIR_KEYS), hs = HAIRSTYLES[hairKey];
   const garment = pose.seated ? pick(r, ['sweater', 'shirt', 'jacket']) : pick(r, ['sweater', 'sweater', 'shirt', 'jacket', 'dress', 'scarf']);
-  const top = pick(r, TOPS), under = pick(r, TOPS), trousers = pick(r, TROUSERS), shoeCol = pick(r, SHOES), shoeKind = pick(r, ['sneaker', 'sneaker', 'loafer', 'boot']);
+  let top = pick(r, TOPS), under = pick(r, TOPS);
+  // mascot camouflage echo outfits: white / red / yellow (#FFFFFF / #E63946 / #FFD166)
+  if (opts.camo) { top = { white: '#FFFFFF', red: '#E63946', yellow: '#FFD166' }[opts.camo]; under = opts.camo === 'white' ? '#E63946' : '#FFFFFF'; }
+  const trousers = pick(r, TROUSERS), shoeCol = pick(r, SHOES), shoeKind = pick(r, ['sneaker', 'sneaker', 'loafer', 'boot']);
   const pattern = r() < 0.3 ? (r() < 0.5 ? 'stripes' : 'checks') : null;
   const isDress = garment === 'dress';
 
@@ -220,7 +223,7 @@ function buildCharacter(seed, poseIdx, mode) {
   // back-view detail: backpack 35%, hood over collar 25%, jacket seam + collar flaps 25%, low ponytail / hair clip 15%
   const backDetail = isBack ? (pose.backpack ? 'backpack' : (() => { const x = r(); return x < 0.35 ? 'backpack' : x < 0.6 ? 'hood' : x < 0.85 ? 'flaps' : (r() < 0.5 ? 'ponytail' : 'clip'); })()) : null;
   const Hh = 74, Wh = 62;
-  SW = Wh / 30; SWI = SW * 0.67;
+  SW = (Wh / 30) * (opts.ink || 1); SWI = SW * 0.67; // opts.ink thickens lines for in-game sprites (small on screen)
 
   const S = pose.S, P = pose.P;
   const out = [];
@@ -236,10 +239,10 @@ function buildCharacter(seed, poseIdx, mode) {
   const lean = pose.spine;
 
   /* ---- ground shadow (flat, warm) ---- */
-  out.push(`<path d="M-44 2 C-40 -4 40 -4 50 2 C40 9 -38 9 -44 2 Z" fill="#E7DFCA"/>`);
+  if (!opts.noShadow) out.push(`<path d="M-44 2 C-40 -4 40 -4 50 2 C40 9 -38 9 -44 2 Z" fill="#E7DFCA"/>`);
 
   /* ---- chair for the seated pose ---- */
-  if (pose.seated) {
+  if (pose.seated && !opts.noChair) {
     out.push(path('M-34 -54 C-34 -58 22 -58 22 -54 L22 -46 C22 -43 -34 -43 -34 -46 Z', '#B58A55'));
     out.push(path('M-30 -46 L-28 0 L-22 0 L-22 -44 Z', '#9C7444', SWI));
     out.push(path('M14 -46 L16 0 L22 0 L22 -44 Z', '#9C7444', SWI));
@@ -343,12 +346,13 @@ function buildCharacter(seed, poseIdx, mode) {
   // trouser waist / belt hint under hem for non-dress
   if (!isDress) out.push(line(`M${f(P[0] - hw - 1)} ${f(P[1] + 5)} C${f(P[0] - 6)} ${f(P[1] + 9)} ${f(P[0] + 6)} ${f(P[1] + 9)} ${f(P[0] + hw + 1)} ${f(P[1] + 5)}`));
   // backpack (back view) or tote bag
-  if (backDetail === 'backpack') out.push(path(smooth([[S[0] - 24, S[1] + 8], [S[0] - 8, S[1] + 4], [S[0] + 20, S[1] + 8], [S[0] + 22, S[1] + 46], [S[0] + 4, S[1] + 52], [S[0] - 22, S[1] + 44]], true), pick(r, ['#B5483A', '#3E5C8A', '#6F7A3E']), SW));
+  let backpackSvg = ''; if (backDetail === 'backpack') backpackSvg = (path(smooth([[S[0] - 24, S[1] + 8], [S[0] - 8, S[1] + 4], [S[0] + 20, S[1] + 8], [S[0] + 22, S[1] + 46], [S[0] + 4, S[1] + 52], [S[0] - 22, S[1] + 44]], true), pick(r, ['#B5483A', '#3E5C8A', '#6F7A3E']), SW));
   else if (!isBack && r() < 0.28 && !pose.crossed && !pose.box) { out.push(line(`M${f(S[0] - 14)} ${f(S[1] - 1)} C${f(S[0] + 4)} ${f(mid1[1])} ${f(S[0] + 16)} ${f(mid2[1])} ${f(P[0] + 22)} ${f(P[1] + 8)}`)); out.push(path(smooth([[P[0] + 12, P[1] + 6], [P[0] + 40, P[1] + 4], [P[0] + 42, P[1] + 40], [P[0] + 14, P[1] + 42]], true), '#F2E8D5', SW)); }
   // near arm over the torso
   out.push(arm({ sh: J.nearSh, el: J.nearEl, wr: J.nearWr }));
   if (pose.crossed) out.push(arm({ sh: J.farSh, el: J.farEl, wr: J.farWr }));
   if (pose.holdCup) { const w = J.nearWr; out.push(path(`M${f(w[0] - 7)} ${f(w[1] - 4)} L${f(w[0] - 5)} ${f(w[1] + 14)} C${f(w[0] - 3)} ${f(w[1] + 18)} ${f(w[0] + 5)} ${f(w[1] + 18)} ${f(w[0] + 7)} ${f(w[1] + 14)} L${f(w[0] + 9)} ${f(w[1] - 4)} Z`, '#FBF8EF')); out.push(line(`M${f(w[0] - 4)} ${f(w[1] - 22)} C${f(w[0] - 9)} ${f(w[1] - 28)} ${f(w[0])} ${f(w[1] - 30)} ${f(w[0] - 3)} ${f(w[1] - 38)}`)); out.push(drawHand(w, J.nearEl, skin)); }
+  if (backpackSvg) out.push(backpackSvg); // back view: backpack drawn AFTER torso and arms so sleeves never cover its top
   if (pose.box) out.push(path(smooth([[22, -138], [76, -142], [80, -88], [24, -84]], true, 0.5), '#C99B5E', SW) + line('M28 -124 C45 -122 62 -124 76 -126') + line('M50 -141 C50 -120 51 -104 50 -87'));
 
   /* ---- head (skin + ears + face), then front hair ---- */

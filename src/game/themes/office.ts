@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { drawLeaf, drawPlant, label, leafCluster, pick, seeded, setShadowTint, type Rnd, type Theme, type ThemeCtx } from '../common';
-import { OFFICE_PALETTE, actionMark, drawChar, type CharOpts, type Pose } from '../characters';
+import { OFFICE_PALETTE, actionMark, drawChar, makeChar, pickVariant, setCharSink, takeCharTouched, POSE_SETS, type CharOpts, type Pose } from '../charSprites';
 import { OFFICE_STYLE, applyStyle, style } from '../style';
 import { INK, INNER, LW, P, depth, hash, inkLine, inkLineTo, inkPath, isoBox, isoFloor, lit, shade, shadowOval, unproject, wallQuad, type Shades } from '../iso';
 
@@ -467,10 +467,14 @@ export const officeTheme: Theme = {
       if (inside(u, v, MEETING)) return 0xc7a97e;
       return style.zones.primary.colors[0];
     });
+    const skyG = new Graphics();
+    world.addChild(skyG);
+    drawSkyline(skyG, W, r);
+    const skyChars = new Container(); world.addChild(skyChars); setCharSink(skyChars);
+    skylineWavers(skyG, r); // tiny waving neighbours (sprites)
     const ground = new Graphics();
     world.addChild(ground);
-    drawSkyline(ground, W, r);
-    skylineWavers(ground, r);
+    const wallChars = new Container(); world.addChild(wallChars); setCharSink(wallChars); // window vignette sprites
     drawFloor(ground, W, H, r);
     drawWalls(ground, r);
     drawLitter(ground, W, H, r, clear);
@@ -498,14 +502,15 @@ export const officeTheme: Theme = {
     isoFloor(ground, MEETING.u0, MEETING.v0, 900, 1000, 0xc7a97e);
     for (let v = MEETING.v0 + 100; v < MEETING.v1; v += 100) { const a = P(MEETING.u0, v), b = P(MEETING.u1, v); inkLine(ground, a.x, a.y, b.x, b.y); ground.stroke({ width: INNER, color: INK, alpha: 0.35, join: 'round' }); }
     const tCu = 520, tCv = 900;
-    const seatA = (i: number) => (i / 14) * Math.PI * 2 + 0.15;
+    const SEATS = 12;
+    const seatA = (i: number) => (i / SEATS) * Math.PI * 2 + 0.15;
     items.push({ k: depth(tCu, tCv), draw: (g) => {
       const base = P(tCu, tCv); shadowOval(g, base.x, base.y + 16, 250);
       const ring = (z: number) => Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2, q = P(tCu + Math.cos(a) * 190, tCv + Math.sin(a) * 330, z); return [q.x + (hash(i, z) - 0.5) * 2.4, q.y + (hash(z, i) - 0.5) * 2.4]; }).flat();
       for (let z = 0; z <= 62; z += 6) g.poly(ring(z)).fill(shade(0xe39a54, 0.7)); // extruded rim (flat shade)
       g.poly(ring(66)).fill(0xf2b36a).stroke(stroke); // open table top
       for (let k = 1; k < 5; k++) { const a = P(tCu - 150, tCv - 250 + k * 100, 66), b = P(tCu + 150, tCv - 250 + k * 100 + 12, 66); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, alpha: 0.2, join: 'round', cap: 'round' }); } // woodgrain
-      for (let i = 0; i < 14; i++) { // laptops, mugs, charts and papers in front of every seat
+      for (let i = 0; i < SEATS; i++) { // laptops, mugs, charts and papers in front of every seat
         const a = seatA(i), u = tCu + Math.cos(a) * 120, v = tCv + Math.sin(a) * 215, kind = i % 4;
         if (kind === 0 || kind === 2) { isoBox(g, u - 24, v - 16, 48, 32, 4, lit(0x9ca3af), 66); isoBox(g, u - 24, v - 16 - (Math.sin(a) > 0 ? 0 : 0), 48, 5, 34, lit(i % 3 ? 0x38bdf8 : 0xfacc15), 70); }
         else if (kind === 1) { const q = P(u, v, 66); g.poly([q.x - 22, q.y - 8, q.x + 22, q.y - 12, q.x + 22, q.y + 8, q.x - 22, q.y + 12]).fill(0xffffff).stroke({ width: INNER + 0.25, color: INK, join: 'round' }); for (let b = 0; b < 4; b++) g.rect(q.x - 16 + b * 9, q.y + 6 - (b * 5 + 4), 6, b * 5 + 4).fill([0xe63946, 0x38bdf8, 0xffd166, 0x34d399][b]).stroke({ width: 1, color: INK }); } // bar chart
@@ -514,7 +519,7 @@ export const officeTheme: Theme = {
       }
       const m = P(tCu, tCv, 66); g.circle(m.x, m.y, 10).fill(0x1f2937).stroke({ width: INNER, color: INK }); // speakerphone
     } });
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < SEATS; i++) {
       const a = seatA(i), u = tCu + Math.cos(a) * 275, v = tCv + Math.sin(a) * 430, f = P(u, v);
       census.push(f);
       items.push({ k: depth(u, v), draw: (g) => {
@@ -552,17 +557,12 @@ export const officeTheme: Theme = {
       for (let i = 1; i < 4; i++) { const a = P(2000 + i * 130, 1620, 4), b = P(2000 + i * 130, 1620, 66); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); const bt = P(2000 + i * 130, 1620, 36); g.circle(bt.x, bt.y, 3).fill(0x5b21b6).stroke({ width: INNER, color: INK }); } // cushion seams + buttons
       for (let i = 0; i < 4; i++) { const a = P(2000 + i * 130 + 10, 1440, 40), b = P(2000 + i * 130 + 120, 1440, 40); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, alpha: 0.5, join: 'round', cap: 'round' }); }
     } });
-    for (let i = 0; i < 3; i++) { const u = 2340 + i * 90, v = 1530, f = P(u, v); census.push({ x: f.x, y: f.y }); items.push({ k: depth(2520, 1590), draw: (g) => drawChar(g, f.x, f.y + 4, seeded(800 + i), 1, { pose: 'sit', palette: OFFICE_PALETTE, outfit: i % 2 ? 'hoodie' : 'jumper' }) }); } // people lounging on the sofa
-    items.push({ k: depth(2520, 1700) + 1, draw: (g) => { // someone napping across the sofa, plus throw pillows and fabric wrinkles
-      for (const [u, col] of [[2340, 0xffd166], [2500, 0x2dd4bf]] as const) { const q = P(u, 1500, 70); g.poly([q.x - 26, q.y - 4, q.x + 22, q.y - 10, q.x + 26, q.y - 40, q.x - 22, q.y - 34]).fill(col).stroke({ width: LW, color: INK, join: 'round', cap: 'round' }); inkLine(g, q.x - 16, q.y - 20, q.x + 16, q.y - 24); g.stroke({ width: INNER, color: INK, alpha: 0.6, cap: 'round' }); }
+    for (let i = 0; i < 3; i++) { const u = 2350 + i * 80, f = P(u, 1560, 41); census.push({ x: f.x, y: f.y }); items.push({ k: depth(2520, 1700) + 0.5, draw: (g) => drawChar(g, f.x, f.y, seeded(800 + i), 1, { pose: 'sit', flip: i % 2 === 0, facing: 'FL' }) }); } // seated on the cushions
+    items.push({ k: depth(2520, 1700) + 1, draw: (g) => { // slumped napper (normal 124px character), throw pillows, fabric wrinkles, snoring Zs
+      for (const [u, col] of [[2330, 0xffd166], [2500, 0x2dd4bf]] as const) { const q = P(u, 1500, 70); g.poly([q.x - 26, q.y - 4, q.x + 22, q.y - 10, q.x + 26, q.y - 40, q.x - 22, q.y - 34]).fill(col).stroke({ width: LW, color: INK, join: 'round', cap: 'round' }); inkLine(g, q.x - 16, q.y - 20, q.x + 16, q.y - 24); g.stroke({ width: INNER, color: INK, alpha: 0.6, cap: 'round' }); }
       for (let k = 0; k < 7; k++) { const a = P(2030 + k * 70, 1500 + (k % 2) * 40, 70); g.moveTo(a.x, a.y).quadraticCurveTo(a.x + 12, a.y - 6, a.x + 26, a.y + 2).stroke({ width: INNER, color: INK, alpha: 0.45, join: 'round', cap: 'round' }); }
-      const h0 = P(2050, 1545, 92), f0 = P(2280, 1545, 84);
-      g.poly([h0.x, h0.y - 16, f0.x, f0.y - 22, f0.x + 6, f0.y + 14, h0.x + 4, h0.y + 24]).fill(0x6366f1).stroke({ width: LW, color: INK, join: 'round', cap: 'round' });
-      for (let k = 1; k < 4; k++) { inkLine(g, h0.x + k * 55, h0.y - 12 + k * 4, h0.x + k * 55 + 4, h0.y + 22 + k * 3); g.stroke({ width: INNER, color: INK, alpha: 0.4, cap: 'round' }); }
-      g.ellipse(f0.x + 18, f0.y + 8, 15, 8).fill(0xf3f4f6).stroke({ width: LW, color: INK }); g.ellipse(f0.x + 16, f0.y - 10, 14, 8).fill(0x2b2b2b).stroke({ width: LW, color: INK }); // sneakers over the arm
-      g.circle(h0.x - 10, h0.y, 22).fill(0xe0ac82).stroke({ width: LW, color: INK }); g.moveTo(h0.x - 28, h0.y - 6).quadraticCurveTo(h0.x - 10, h0.y - 30, h0.x + 8, h0.y - 8).fill(0x3b2a20).stroke({ width: LW, color: INK, join: 'round' });
-      for (const dx of [-17, -3]) g.moveTo(h0.x + dx - 4, h0.y + 2).quadraticCurveTo(h0.x + dx, h0.y + 6, h0.x + dx + 4, h0.y + 2).stroke({ width: INNER, color: INK, cap: 'round' }); // closed eyes
-      for (let z = 0; z < 3; z++) { const zx = h0.x - 40 - z * 14, zy = h0.y - 40 - z * 18, zs = 6 + z * 2; g.moveTo(zx - zs, zy - zs); inkLineTo(g, zx - zs, zy - zs, zx + zs, zy - zs); inkLineTo(g, zx + zs, zy - zs, zx - zs, zy + zs); inkLineTo(g, zx - zs, zy + zs, zx + zs, zy + zs); g.stroke({ width: INNER + 0.25, color: INK, join: 'round', cap: 'round' }); }
+      const n = P(2190, 1560, 41); drawChar(g, n.x, n.y, seeded(77), 1.0, { pose: 'sleep', flip: false, facing: 'FR' });
+      for (let z = 0; z < 3; z++) { const zx = n.x + 34 + z * 12, zy = n.y - 104 - z * 16, zs = 6 + z * 2; g.moveTo(zx - zs, zy - zs); inkLineTo(g, zx - zs, zy - zs, zx + zs, zy - zs); inkLineTo(g, zx + zs, zy - zs, zx - zs, zy + zs); inkLineTo(g, zx - zs, zy + zs, zx + zs, zy + zs); g.stroke({ width: INNER + 0.25, color: INK, join: 'round', cap: 'round' }); }
     } });
     items.push({ k: depth(2620, 460), draw: (g) => { isoBox(g, 2500, 340, 120, 120, 250, lit(0x94a3b8)); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const q = P(2500 + 20 + j * 30, 460, 60 + i * 55); g.rect(q.x - 10, q.y - 14, 20, 28).fill(pick(r, [0xe63946, 0xffd166, 0xffffff, 0x38bdf8])).stroke({ width: INNER, color: INK, join: 'round' }); } } });
     items.push({ k: depth(2800, 640), draw: (g) => { shadowOval(g, P(2560, 590).x, P(2560, 590).y + 12, 260); isoBox(g, 2330, 520, 460, 120, 70, lit(0x16a34a)); isoBox(g, 2554, 520, 12, 120, 22, lit(0xffffff), 70); const n = P(2560, 640, 70); inkLine(g, n.x - 120, n.y, n.x + 120, n.y - 4); g.stroke({ width: INNER, color: 0xffffff, join: 'round', cap: 'round' }); } });
@@ -671,9 +671,16 @@ export const officeTheme: Theme = {
     }
 
     items.sort((a, b) => a.k - b.k);
-    const scene = new Graphics();
-    world.addChild(scene);
-    for (const it of items) it.draw(scene);
+    const sceneC = new Container();
+    world.addChild(sceneC);
+    setCharSink(sceneC);
+    let run = new Graphics();
+    sceneC.addChild(run);
+    takeCharTouched();
+    for (const it of items) { // props draw into the current Graphics run; characters append sprites, then a fresh run starts above them
+      it.draw(run);
+      if (takeCharTouched()) { run = new Graphics(); sceneC.addChild(run); }
+    }
     late.forEach((f) => f());
 
     // ---- Layer 4: foreground framing at 1.4x (cut-off cubicle wall, cable trays, monstera leaves, banners) ----
@@ -685,10 +692,16 @@ export const officeTheme: Theme = {
 
   drawBonus(id, g, _r, hit) {
     if (id === 'terms-reader') {
-      drawChar(g, hit.x, hit.y + 40, seeded(99), 0.62, { pose: 'carry', holding: 'paper', outfit: 'jumper' });
       g.roundRect(hit.x - 14, hit.y + 4, 28, 80, 3).fill(0xffffff).stroke(stroke);
       for (let i = 0; i < 7; i++) inkLine(g, hit.x - 9, hit.y + 14 + i * 10, hit.x + 9, hit.y + 14 + i * 10); g.stroke({ width: INNER, color: 0x6b7280, join: 'round', cap: 'round' });
     } else drawOffset(id, g, hit.x, hit.y);
+  },
+
+  extra(id, r, hit) {
+    if (id === 'terms-reader') return makeChar(pickVariant(seeded(99), POSE_SETS.carry, ['F']), hit.x, hit.y + 40, 0.62, false);
+    if (id === 'laptop-guy') return makeChar(pickVariant(seeded(7), POSE_SETS.stand, ['F']), hit.x, hit.y + 70, 1.15, false);
+    void r;
+    return null;
   },
 
   drawDecoy(id, g, r, hit) {
@@ -702,8 +715,6 @@ export const officeTheme: Theme = {
         break;
       }
       case 'laptop-guy': {
-        shadowOval(g, hit.x + 10, hit.y + 80, 50);
-        drawChar(g, hit.x, hit.y + 70, seeded(7), 1.15, { pose: 'stand', outfit: 'suit' });
         isoBox(g, f.u + 20, f.v - 10, 46, 30, 6, lit(0x9ca3af), 60);
         isoBox(g, f.u + 20, f.v - 10, 46, 6, 40, lit(0x38bdf8), 66);
         break;
