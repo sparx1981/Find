@@ -7,9 +7,3 @@ export const FALLBACK_ROASTS = [
   "Your confidence is inspiring. Your aim is not.",
   "Zero fucks detected at those coordinates.",
 ];
-
-export const WARM_ROASTS = [
-  "Warm. Disturbingly warm.",
-  "Ooh, you're nearly on top of the little bastard.",
-  "Hot. Which is not the same as right.",
-];

@@ -50,6 +50,8 @@ Check legibility and layer placement on the actual baked level. Mount signs on o
 
 Plan the scene in three scales: large landmarks and usable rooms or routes, medium groups with a reason to stop there, and small objects belonging to those groups. Put furniture and its surface contents down before raising the crowd budget. Place queues and spectators at the feature they use, and keep visible approaches between them. Review the [campaign layout audit](SCENE_LAYOUT_AUDIT.md) for the reference comparison and level examples.
 
+The [search-and-find study](SEARCH_DESIGN_RESEARCH.md) sets campaign benchmarks for camouflage, touch accuracy and blind timing. A fresh layout must keep at least 70% of each bird visible and give the same identifying artwork in the clue panel. Wrong-tap jokes must never signal proximity.
+
 ## 5. Mandatory self-audit before any level is "done"
 - [ ] Every walkable room / side room / corner is populated (screenshot the corners; no Level-2-style empty showrooms).
 - [ ] `blocked` rects cover occupied footprints and narrow edge clearances. Leave walkable room areas available to the crowd.

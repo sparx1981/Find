@@ -13,6 +13,7 @@ import { festivalBlueprint } from './level3-festival';
 import { ikeaBlueprint } from './level2-ikea';
 import { campaignBlueprint, campaignLevels } from './campaign';
 import { activitiesFor } from './activity-plans';
+import { searchLayout } from './search-layouts';
 import { VENUES } from './campaign-data';
 
 /** Gameplay data (names, roasts, par times) lives in JSON; hit positions come from each blueprint's targetPlacement. */
@@ -27,10 +28,19 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   ...Object.fromEntries(VENUES.map(venue => [venue.key, () => campaignBlueprint(venue)])),
 };
 
-export const getBlueprint = (level: LevelSchema): SceneBlueprint => ({
-  ...blueprints[level.theme](),
-  activityAreas: activitiesFor(level.theme),
-});
+export const getBlueprint = (level: LevelSchema): SceneBlueprint => {
+  const blueprint = blueprints[level.theme]();
+  const hunt = searchLayout(level.theme);
+  return {
+    ...blueprint,
+    activityAreas: activitiesFor(level.theme),
+    pigeonWidth: hunt.width ?? (level.theme === 'bedtime' ? 67 : undefined),
+    targetPlacement: {
+      ...blueprint.targetPlacement,
+      alternateSpots: blueprint.targetPlacement.alternateSpots ?? hunt.alternateSpots,
+    },
+  };
+};
 
 /** Convert floor placements to screen hitboxes (keeps radii from the JSON). Idempotent. */
 export function resolveLevel(level: LevelSchema, bp: SceneBlueprint): LevelSchema {

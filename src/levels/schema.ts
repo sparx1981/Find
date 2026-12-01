@@ -128,6 +128,8 @@ export interface SceneBlueprint {
   shadowTint(x: number, y: number): number;
   /** Subtle in-scene colour grade for search sprites. Reference art remains canonical. */
   targetTint?: number;
+  /** The original mascot art width in world pixels. Early stages can use a larger clue. */
+  pigeonWidth?: number;
 
   backdrop?(ctx: PaintCtx): void;
   /** Floor tile origin and size in floor units (tiles start at the walls). */

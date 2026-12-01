@@ -48,64 +48,77 @@ function* nearby(origin: Pt, preserveHeight: boolean) {
   }
 }
 
-interface BirdPlacement { point: Pt; visible: number; useOccluder: boolean }
+interface BirdPlacement {
+  point: Pt;
+  visible: number;
+  useOccluder: boolean;
+  hit(x: number, y: number, padding: number): boolean;
+}
 
-/** Layout birds before scenery and hitboxes are placed, using the same geometry that renders in Pixi. */
+/** Query the same silhouette used to validate concealment. Transparent canvas and the mask cannot score. */
 export function createBirdLayout(renderer: Application['renderer'], world: { width: number; height: number }) {
   const occupied: Rectangle[] = [];
-
-  function measure(bird: Container, frame: Rectangle, occluder: Graphics, origin: Pt) {
-    const art = renderer.extract.pixels({ target: bird, frame, resolution: RESOLUTION, antialias: false });
-    const maskFrame = new Rectangle(origin.x + frame.x - SEARCH_RADIUS, origin.y + frame.y - SEARCH_RADIUS,
-      frame.width + SEARCH_RADIUS * 2, frame.height + SEARCH_RADIUS * 2);
-    const mask = renderer.extract.pixels({ target: occluder, frame: maskFrame, resolution: RESOLUTION, antialias: false });
-    const silhouette: { x: number; y: number; alpha: number }[] = [];
-    let totalAlpha = 0;
-    for (let i = 3; i < art.pixels.length; i += 4) {
-      const alpha = art.pixels[i];
-      if (!alpha) continue;
-      const pixel = (i - 3) / 4;
-      silhouette.push({ x: pixel % art.width, y: Math.floor(pixel / art.width), alpha });
-      totalAlpha += alpha;
-    }
-    return (point: Pt) => {
-      const dx = (point.x + frame.x - maskFrame.x) * RESOLUTION;
-      const dy = (point.y + frame.y - maskFrame.y) * RESOLUTION;
-      let covered = 0;
-      for (const { x, y, alpha } of silhouette) {
-        if (mask.pixels[((y + dy) * mask.width + x + dx) * 4 + 3]) covered += alpha;
-      }
-      return totalAlpha ? 1 - covered / totalAlpha : 0;
-    };
-  }
 
   return (bird: Container, hitbox: Hitbox, occluder?: Graphics): BirdPlacement => {
     const frame = pixelFrame(bird), origin = clampToWorld(frame, hitbox, world);
     const at = (point: Pt) => new Rectangle(point.x + frame.x, point.y + frame.y, frame.width, frame.height);
     const available = (p: Pt) => fits(frame, p, world) && !occupied.some(other => overlaps(at(p), other));
-    const visibleAt = occluder ? measure(bird, frame, occluder, origin) : () => 1;
+    const art = renderer.extract.pixels({ target: bird, frame, resolution: RESOLUTION, antialias: false });
+    const maskFrame = new Rectangle(origin.x + frame.x - SEARCH_RADIUS, origin.y + frame.y - SEARCH_RADIUS,
+      frame.width + SEARCH_RADIUS * 2, frame.height + SEARCH_RADIUS * 2);
+    const mask = occluder && renderer.extract.pixels({ target: occluder, frame: maskFrame, resolution: RESOLUTION, antialias: false });
+    const alphaAt = (x: number, y: number) => art.pixels[(y * art.width + x) * 4 + 3];
+    const coveredAt = (point: Pt) => {
+      const dx = (point.x + frame.x - maskFrame.x) * RESOLUTION;
+      const dy = (point.y + frame.y - maskFrame.y) * RESOLUTION;
+      return (x: number, y: number) => !!mask && mask.pixels[((y + dy) * mask.width + x + dx) * 4 + 3] > 0;
+    };
+
+    const visibleAt = (point: Pt) => {
+      if (!mask) return 1;
+      const covered = coveredAt(point);
+      let totalAlpha = 0, hiddenAlpha = 0;
+      for (let y = 0; y < art.height; y++) for (let x = 0; x < art.width; x++) {
+        const alpha = alphaAt(x,y);
+        totalAlpha += alpha;
+        if (alpha && covered(x,y)) hiddenAlpha += alpha;
+      }
+      return totalAlpha ? 1 - hiddenAlpha / totalAlpha : 0;
+    };
+
+    const accept = (point: Pt, visible: number): BirdPlacement => {
+      const useOccluder = !!mask && visible < 1;
+      const covered = coveredAt(point);
+      occupied.push(at(point));
+      return { point, visible, useOccluder, hit(worldX, worldY, padding) {
+        const x = (worldX - point.x - frame.x) * RESOLUTION;
+        const y = (worldY - point.y - frame.y) * RESOLUTION;
+        const r = Math.max(1, padding * RESOLUTION);
+        const r2 = r * r;
+        for (let iy = Math.max(0, Math.floor(y-r)); iy < Math.min(art.height, Math.ceil(y+r)); iy++) {
+          for (let ix = Math.max(0, Math.floor(x-r)); ix < Math.min(art.width, Math.ceil(x+r)); ix++) {
+            if ((ix-x)**2 + (iy-y)**2 <= r2 && alphaAt(ix,iy) >= 64 && (!useOccluder || !covered(ix,iy))) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }};
+    };
+
     let fallback: Pt | undefined;
-    let bestPartialFallback: BirdPlacement | undefined;
-    for (const point of nearby(origin, !!occluder)) {
+    let bestPartial: { point: Pt; visible: number } | undefined;
+    for (const point of nearby(origin, !!mask)) {
       if (!available(point)) continue;
       fallback ??= point;
       const visible = visibleAt(point);
       if (visible < MIN_BIRD_VISIBILITY) continue;
-      const placement = { point, visible, useOccluder: !!occluder && visible < 1 };
-      if (!occluder || visible <= 0.94) {
-        occupied.push(at(point));
-        return placement;
-      }
-      if (!bestPartialFallback || visible < bestPartialFallback.visible) bestPartialFallback = placement;
+      if (!mask || visible <= 0.94) return accept(point, visible);
+      if (!bestPartial || visible < bestPartial.visible) bestPartial = { point, visible };
     }
 
-    if (bestPartialFallback) {
-      occupied.push(at(bestPartialFallback.point));
-      return bestPartialFallback;
-    }
-    // Keep the fallback at the authored spot even if the cover cannot be used.
+    if (bestPartial) return accept(bestPartial.point, bestPartial.visible);
     if (!fallback) throw new Error('The authored bird spot overlaps another target or the world edge.');
-    occupied.push(at(fallback));
-    return { point: fallback, visible: 1, useOccluder: false };
+    return accept(fallback, 1);
   };
 }

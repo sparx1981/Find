@@ -14,8 +14,10 @@ export function nextBirdLayout(level: LevelSchema, hasAlternate: boolean) {
     // The in-memory record still works in browsers with restricted storage.
   }
   const valid = Number.isInteger(previous) && previous >= 0 && previous < count * (hasAlternate ? 2 : 1);
-  const rotation = valid && count > 1 ? (previous % count + 1 + Math.floor(Math.random() * (count - 1))) % count : 0;
-  const alternate = hasAlternate && valid && previous < count;
+  const rotation = valid && count > 1
+    ? (previous % count + 1 + Math.floor(Math.random() * (count - 1))) % count
+    : Math.floor(Math.random() * count);
+  const alternate = hasAlternate && (valid ? previous < count : Math.random() < 0.5);
   const next = rotation + (alternate ? count : 0);
   lastLayouts.set(level.id, next);
   try { sessionStorage.setItem(key, String(next)); } catch { /* Optional storage. */ }
@@ -26,6 +28,6 @@ export function nextBirdLayout(level: LevelSchema, hasAlternate: boolean) {
 export function birdTint(base: number, floor: number) {
   return [16, 8, 0].reduce((color, shift) => {
     const channel = (base >> shift) & 255, surface = (floor >> shift) & 255;
-    return color | (Math.max(0, Math.min(255, Math.round(channel * 0.96 + (surface - 185) * 0.11))) << shift);
+    return color | (Math.max(0, Math.min(255, Math.round(channel * 0.91 + (surface - 155) * 0.19))) << shift);
   }, 0);
 }
