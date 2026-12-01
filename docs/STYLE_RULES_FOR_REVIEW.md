@@ -159,3 +159,9 @@ jacket, dress, scarf), angled sneakers/loafers/boots with white soles, and 10 po
 carrying a box, chatting, walking away, over the shoulder, seated/slumped). Ink `#231F20`, stroke = head width / 30 (interior = 2/3 of that),
 eyes 80% tiny dots (4.5% of head width) / 20% arcs, eye+nose line 57.5% down the head, face cluster offset 15% toward the facing side.
 Not yet integrated into the PixiJS engine.
+
+### Workbench pass 2
+Profile heads now use a dedicated Bezier contour (protruding button/hook nose, mouth notch, one dot eye near the bridge, ear slightly behind centre);
+dot eyes 5.8% of head width; arc-eyed faces have no brows and +15% feature spacing; bolder/wider mouths incl. open D-smile with tongue and toothy grin;
+darkest skin `#8D5836`; leaning pose head max 8 deg with visible neck; crossed-arm elbows pushed ~15% past the torso edge; back views get a backpack (35%),
+draped hood (25%), collar flaps + seam (25%) or low ponytail / hair clip (15%); wavy hair front has an asymmetric side-part dip and loose strands past the cheek.

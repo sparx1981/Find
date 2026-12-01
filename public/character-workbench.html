@@ -35,7 +35,7 @@
    Coordinates: x centred on 0, feet on y = 0, head top at y = -240.
    ============================================================================================ */
 const INK = '#231F20';
-const SKIN = ['#7C4B2B', '#9A6037', '#B87D52', '#D9A077', '#F0C2A2', '#FCE0CE'];
+const SKIN = ['#8D5836', '#9A6037', '#B87D52', '#D9A077', '#F0C2A2', '#FCE0CE'];
 const HAIR = ['#2b1d14', '#4a3021', '#6b4426', '#8a5a2b', '#b9772f', '#d6b25e', '#9a9a9a', '#1c1c1e', '#8f3a2a'];
 const TOPS = ['#E0A93B', '#3E8E8B', '#C45D3E', '#2F4B6E', '#8DA37B', '#F2E8D5', '#E6A5A0', '#9A7B9C', '#4F6D8F', '#D64545', '#6F7A3E', '#F4F0E6'];
 const TROUSERS = ['#4F6D8F', '#3B3F4A', '#B9A07A', '#2B2D35', '#7A4B3A', '#5B6B54'];
@@ -74,6 +74,7 @@ function tube(pts, ws) {
   return smooth([...L, cap1, ...R.reverse(), cap0], true);
 }
 
+const dark = (hex, k = 0.78) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 
@@ -132,8 +133,10 @@ const HAIRSTYLES = {
   },
   wavy: {
     back: [[0,-.06],[.45,0],[.58,.3],[.52,.6],[.62,.9],[.5,1.22],[.32,1.0],[.22,1.28],[-.22,1.28],[-.32,1.0],[-.5,1.22],[-.62,.9],[-.52,.6],[-.58,.3],[-.45,0]],
-    front: [[0,-.06],[.4,0],[.52,.3],[.5,.62],[.38,.4],[.2,.2],[0,.1],[-.2,.2],[-.38,.4],[-.5,.62],[-.52,.3],[-.4,0]],
-    strands: [[[0,-.04],[0,.05],[.02,.1]], [[.3,.3],[.38,.5],[.34,.7]]], long: 1.0,
+    // asymmetric side-part: the hairline dips low on the left, lifts on the right (no helmet edge)
+    front: [[.04,-.06],[.40,0],[.52,.24],[.50,.50],[.40,.34],[.26,.22],[.10,.16],[0,.22],[-.10,.38],[-.28,.30],[-.42,.44],[-.50,.62],[-.53,.30],[-.40,0]],
+    strands: [[[-.02,-.03],[-.1,.1],[-.16,.3]], [[.3,.3],[.4,.5],[.36,.66]]], long: 1.0,
+    loose: [[.5,.42,.6,.95,.12], [-.5,.46,-.6,.9,-.12]],
   },
   crop: {
     back: [[0,-.03],[.44,0],[.52,.3],[.46,.46],[.2,.38],[-.2,.38],[-.46,.46],[-.52,.3],[-.44,0]],
@@ -173,11 +176,11 @@ const POSES = [
   { name: 'Hands in pockets', S: [-3, -158], P: [-3, -97], head: [8, -82], tilt: 4, spine: -4, pockets: true,
     far:  { sh: [-24, -152], el: [-32, -122], wr: [-16, -99] }, near: { sh: [24, -152], el: [34, -122], wr: [16, -99] },
     legF: { hip: [-11, -97], knee: [-18, -50], ank: [-26, -7], ft: -8 }, legN: { hip: [9, -97], knee: [14, -50], ank: [18, -7], ft: 4 } },
-  { name: 'Leaning / looking closely', S: [18, -151], P: [-8, -98], head: [26, -74], tilt: 16, spine: 14,
+  { name: 'Leaning / looking closely', S: [18, -151], P: [-8, -98], head: [12, -82], tilt: 8, spine: 14,
     far:  { sh: [-4, -146], el: [-2, -124], wr: [10, -104] }, near: { sh: [40, -146], el: [58, -126], wr: [74, -108] },
     legF: { hip: [-18, -98], knee: [-26, -52], ank: [-36, -7], ft: -4 }, legN: { hip: [0, -98], knee: [8, -52], ank: [10, -7], ft: 0 } },
   { name: 'Arms crossed, unimpressed', S: [2, -158], P: [-7, -97], head: [4, -82], tilt: -3, spine: -8, crossed: true,
-    far:  { sh: [-22, -152], el: [-8, -124], wr: [20, -138] }, near: { sh: [26, -152], el: [10, -126], wr: [-14, -136] },
+    far:  { sh: [-22, -152], el: [-31, -124], wr: [20, -138] }, near: { sh: [26, -152], el: [32, -126], wr: [-14, -136] },
     legF: { hip: [-15, -96], knee: [-27, -54], ank: [-34, -7], ft: -14 }, legN: { hip: [7, -97], knee: [11, -50], ank: [13, -7], ft: 0 } },
   { name: 'Holding coffee / phone', S: [2, -158], P: [-2, -97], head: [4, -82], tilt: 0, spine: 0, holdCup: true,
     far:  { sh: [-24, -152], el: [-30, -124], wr: [-28, -98] }, near: { sh: [26, -152], el: [22, -122], wr: [6, -138] },
@@ -214,6 +217,8 @@ function buildCharacter(seed, poseIdx, mode) {
   // facing mode: 'F' three-quarter, 'P' profile head, 'B' back
   const isBack = pose.back || mode === 'B';
   const headMode = pose.overShoulder ? 'P' : isBack ? 'B' : mode;
+  // back-view detail: backpack 35%, hood over collar 25%, jacket seam + collar flaps 25%, low ponytail / hair clip 15%
+  const backDetail = isBack ? (pose.backpack ? 'backpack' : (() => { const x = r(); return x < 0.35 ? 'backpack' : x < 0.6 ? 'hood' : x < 0.85 ? 'flaps' : (r() < 0.5 ? 'ponytail' : 'clip'); })()) : null;
   const Hh = 74, Wh = 62;
   SW = Wh / 30; SWI = SW * 0.67;
 
@@ -325,12 +330,21 @@ function buildCharacter(seed, poseIdx, mode) {
   } else { // back view: collar line + coat seam
     out.push(line(`M${f(S[0] - 9)} ${f(S[1] - 1)} C${f(S[0] - 3)} ${f(S[1] + 4)} ${f(S[0] + 3)} ${f(S[1] + 4)} ${f(S[0] + 9)} ${f(S[1] - 1)}`));
     if (garment === 'jacket') out.push(line(`M${f(S[0])} ${f(S[1] + 4)} L${f(S[0] + 1)} ${f(P[1] + 10)}`));
+    if (backDetail === 'hood') { // hood draped over the collar
+      out.push(path(smooth([[S[0] - 23, S[1] + 4], [S[0] - 16, S[1] - 11], [S[0], S[1] - 15], [S[0] + 16, S[1] - 11], [S[0] + 23, S[1] + 4], [S[0] + 17, S[1] + 21], [S[0], S[1] + 27], [S[0] - 17, S[1] + 21]], true), dark(top), SW));
+      out.push(line(`M${f(S[0] - 13)} ${f(S[1] + 8)} C${f(S[0] - 5)} ${f(S[1] + 18)} ${f(S[0] + 5)} ${f(S[1] + 18)} ${f(S[0] + 13)} ${f(S[1] + 8)}`));
+    }
+    if (backDetail === 'flaps') { // collar flaps + centre seam
+      out.push(path(`M${f(S[0] - 13)} ${f(S[1] - 3)} C${f(S[0] - 18)} ${f(S[1] + 4)} ${f(S[0] - 14)} ${f(S[1] + 12)} ${f(S[0] - 4)} ${f(S[1] + 12)} L${f(S[0] - 2)} ${f(S[1] - 1)} Z`, dark(top, 0.88), SWI));
+      out.push(path(`M${f(S[0] + 13)} ${f(S[1] - 3)} C${f(S[0] + 18)} ${f(S[1] + 4)} ${f(S[0] + 14)} ${f(S[1] + 12)} ${f(S[0] + 4)} ${f(S[1] + 12)} L${f(S[0] + 2)} ${f(S[1] - 1)} Z`, dark(top, 0.88), SWI));
+      out.push(line(`M${f(S[0])} ${f(S[1] + 12)} C${f(S[0] + 2)} ${f(mid1[1])} ${f(S[0] - 1)} ${f(mid2[1])} ${f(S[0])} ${f(P[1] + 12)}`));
+    }
   }
   // trouser waist / belt hint under hem for non-dress
   if (!isDress) out.push(line(`M${f(P[0] - hw - 1)} ${f(P[1] + 5)} C${f(P[0] - 6)} ${f(P[1] + 9)} ${f(P[0] + 6)} ${f(P[1] + 9)} ${f(P[0] + hw + 1)} ${f(P[1] + 5)}`));
   // backpack (back view) or tote bag
-  if (pose.backpack) out.push(path(smooth([[S[0] - 24, S[1] + 8], [S[0] - 8, S[1] + 4], [S[0] + 20, S[1] + 8], [S[0] + 22, S[1] + 46], [S[0] + 4, S[1] + 52], [S[0] - 22, S[1] + 44]], true), pick(r, ['#B5483A', '#3E5C8A', '#6F7A3E']), SW));
-  else if (!pose.back && r() < 0.28 && !pose.crossed && !pose.box) { out.push(line(`M${f(S[0] - 14)} ${f(S[1] - 1)} C${f(S[0] + 4)} ${f(mid1[1])} ${f(S[0] + 16)} ${f(mid2[1])} ${f(P[0] + 22)} ${f(P[1] + 8)}`)); out.push(path(smooth([[P[0] + 12, P[1] + 6], [P[0] + 40, P[1] + 4], [P[0] + 42, P[1] + 40], [P[0] + 14, P[1] + 42]], true), '#F2E8D5', SW)); }
+  if (backDetail === 'backpack') out.push(path(smooth([[S[0] - 24, S[1] + 8], [S[0] - 8, S[1] + 4], [S[0] + 20, S[1] + 8], [S[0] + 22, S[1] + 46], [S[0] + 4, S[1] + 52], [S[0] - 22, S[1] + 44]], true), pick(r, ['#B5483A', '#3E5C8A', '#6F7A3E']), SW));
+  else if (!isBack && r() < 0.28 && !pose.crossed && !pose.box) { out.push(line(`M${f(S[0] - 14)} ${f(S[1] - 1)} C${f(S[0] + 4)} ${f(mid1[1])} ${f(S[0] + 16)} ${f(mid2[1])} ${f(P[0] + 22)} ${f(P[1] + 8)}`)); out.push(path(smooth([[P[0] + 12, P[1] + 6], [P[0] + 40, P[1] + 4], [P[0] + 42, P[1] + 40], [P[0] + 14, P[1] + 42]], true), '#F2E8D5', SW)); }
   // near arm over the torso
   out.push(arm({ sh: J.nearSh, el: J.nearEl, wr: J.nearWr }));
   if (pose.crossed) out.push(arm({ sh: J.farSh, el: J.farEl, wr: J.farWr }));
@@ -341,53 +355,66 @@ function buildCharacter(seed, poseIdx, mode) {
   out.push(headGroupOpen);
   const outline = HEADS[headKey].map(([x, y]) => [HX(x), HY(y)]);
   const dFace = headMode === 'F' ? 0.15 : 0;
-  // head skin
-  let headD = smooth(outline, true);
-  out.push(path(headD, skin));
-  // ears (C shapes) at eye level
+  // head skin: 3/4 uses a soft jaw template; PROFILE uses a contour whose nose protrudes past the face with a mouth notch below it
   const eyeY = HY(0.575);
-  const earX = headMode === 'P' ? HX(-0.02) : HX(-0.5);
+  const noseTip = pick(r, [0.63, 0.68]); // button vs slight hook
+  const profileD = () => { const X = (n) => f(HX(n)), Y = (n) => f(HY(n)); return `M${X(-.10)} ${Y(0)} C${X(.18)} ${Y(-.01)} ${X(.40)} ${Y(.08)} ${X(.46)} ${Y(.28)} C${X(.49)} ${Y(.38)} ${X(.49)} ${Y(.47)} ${X(.50)} ${Y(.52)} C${X(.54)} ${Y(.56)} ${X(noseTip)} ${Y(.59)} ${X(noseTip)} ${Y(.65)} C${X(noseTip)} ${Y(.70)} ${X(.58)} ${Y(.71)} ${X(.51)} ${Y(.70)} C${X(.49)} ${Y(.72)} ${X(.51)} ${Y(.74)} ${X(.49)} ${Y(.755)} C${X(.45)} ${Y(.775)} ${X(.45)} ${Y(.79)} ${X(.49)} ${Y(.80)} C${X(.52)} ${Y(.82)} ${X(.50)} ${Y(.85)} ${X(.46)} ${Y(.88)} C${X(.42)} ${Y(.96)} ${X(.32)} ${Y(1)} ${X(.18)} ${Y(1)} C${X(-.04)} ${Y(1)} ${X(-.30)} ${Y(.96)} ${X(-.44)} ${Y(.78)} C${X(-.52)} ${Y(.64)} ${X(-.54)} ${Y(.30)} ${X(-.42)} ${Y(.14)} C${X(-.34)} ${Y(.04)} ${X(-.22)} ${Y(0)} ${X(-.10)} ${Y(0)} Z`; };
+  const headD = headMode === 'P' ? profileD() : smooth(outline, true);
+  out.push(path(headD, skin));
+  // ear: slightly behind centre in profile, on the near side in 3/4
+  const earX = headMode === 'P' ? HX(-0.08) : HX(-0.5);
   if (headMode !== 'B') out.push(path(`M${f(earX + 1)} ${f(eyeY - 8)} C${f(earX - 9)} ${f(eyeY - 9)} ${f(earX - 9)} ${f(eyeY + 9)} ${f(earX + 1)} ${f(eyeY + 8)}`, skin) + line(`M${f(earX - 3)} ${f(eyeY - 3)} C${f(earX - 5)} ${f(eyeY)} ${f(earX - 4)} ${f(eyeY + 3)} ${f(earX - 1)} ${f(eyeY + 4)}`));
   // face
   if (headMode !== 'B') {
-    const fcx = HX(dFace), er = Wh * 0.045;
+    const fcx = HX(dFace), er = Wh * 0.058; // punchy dot eyes (5.8% of head width)
     const eyeType = r() < 0.8 ? 'dot' : 'arc';
-    const expr = pick(r, ['smile', 'smile', 'grin', 'smirk', 'o', 'flat', 'laugh', 'tired', 'unimpressed', 'panic']);
-    const eyeKind = expr === 'laugh' ? 'arc^' : expr === 'tired' ? 'arcu' : expr === 'unimpressed' ? 'arc-' : eyeType === 'arc' ? pick(r, ['arc^', 'arcu', 'arc-']) : 'dot';
-    const eyesX = headMode === 'F' ? [fcx - Wh * 0.145, fcx + Wh * 0.145] : [HX(0.27)];
-    const arcEye = (x, y, t) => t === 'arc^' ? line(`M${f(x - 3.6)} ${f(y + 1.2)} C${f(x - 1.8)} ${f(y - 3)} ${f(x + 1.8)} ${f(y - 3)} ${f(x + 3.6)} ${f(y + 1.2)}`) : t === 'arcu' ? line(`M${f(x - 3.4)} ${f(y - 1.2)} C${f(x - 1.8)} ${f(y + 2.6)} ${f(x + 1.8)} ${f(y + 2.6)} ${f(x + 3.4)} ${f(y - 1.2)}`) : line(`M${f(x - 3.4)} ${f(y)} L${f(x + 3.4)} ${f(y)}`);
-    for (const x of eyesX) out.push(eyeKind === 'dot' || expr === 'panic' ? `<path d="M${f(x - er)} ${f(eyeY)} a${f(er)} ${f(er)} 0 1 0 ${f(er * 2)} 0 a${f(er)} ${f(er)} 0 1 0 ${f(-er * 2)} 0 Z" fill="${INK}"/>` : arcEye(x, eyeY, eyeKind));
-    // delicate brows (arched when panicked, angled when unimpressed)
-    if (expr === 'panic' || expr === 'unimpressed') for (const x of eyesX) { const hi = expr === 'panic' ? -9.5 : -6.5; out.push(line(expr === 'unimpressed' ? `M${f(x - 5)} ${f(eyeY + hi - 1)} L${f(x + 5)} ${f(eyeY + hi + 1.5)}` : `M${f(x - 5)} ${f(eyeY + hi + 1.5)} C${f(x - 2)} ${f(eyeY + hi - 2.6)} ${f(x + 2)} ${f(eyeY + hi - 2.6)} ${f(x + 5)} ${f(eyeY + hi + 1.5)}`)); }
-    // nose: tiny single stroke between the eyes, tucked toward the facing side
-    const nx = headMode === 'F' ? fcx + Wh * 0.05 : HX(0.43), ny = eyeY + 3.5;
-    const noseK = pick(r, ['C', 'L', 'button']);
-    if (headMode === 'P') { out.push(path(`M${f(HX(0.46))} ${f(eyeY - 5)} C${f(HX(0.56))} ${f(eyeY + 1)} ${f(HX(0.56))} ${f(eyeY + 6)} ${f(HX(0.46))} ${f(eyeY + 7.5)}`, skin)); }
-    else out.push(line(noseK === 'C' ? `M${f(nx - 0.2)} ${f(ny - 2.6)} C${f(nx + 2.6)} ${f(ny - 0.6)} ${f(nx + 2.6)} ${f(ny + 2)} ${f(nx - 1.2)} ${f(ny + 2.8)}` : noseK === 'L' ? `M${f(nx - 0.4)} ${f(ny - 3.4)} L${f(nx - 0.8)} ${f(ny + 2)} L${f(nx + 2.6)} ${f(ny + 2.2)}` : `M${f(nx - 2)} ${f(ny + 1.6)} C${f(nx - 0.8)} ${f(ny + 3.2)} ${f(nx + 0.8)} ${f(ny + 3.2)} ${f(nx + 2)} ${f(ny + 1.6)}`));
-    // mouth right below
-    const mx = headMode === 'F' ? fcx + Wh * 0.03 : HX(0.38), my = eyeY + Hh * 0.18;
-    const mouths = {
-      smile: `M${f(mx - 5)} ${f(my)} C${f(mx - 2)} ${f(my + 3.6)} ${f(mx + 2)} ${f(my + 3.6)} ${f(mx + 5)} ${f(my - 0.6)}`,
-      smirk: `M${f(mx - 4)} ${f(my + 1)} C${f(mx)} ${f(my + 3)} ${f(mx + 3)} ${f(my + 1.5)} ${f(mx + 5)} ${f(my - 2)}`,
-      flat: `M${f(mx - 4)} ${f(my + 0.5)} L${f(mx + 4)} ${f(my + 0.5)}`,
-      tired: `M${f(mx - 4)} ${f(my + 1.6)} C${f(mx - 1)} ${f(my - 0.4)} ${f(mx + 1)} ${f(my - 0.4)} ${f(mx + 4)} ${f(my + 1.6)}`,
-      unimpressed: `M${f(mx - 4.4)} ${f(my + 1)} C${f(mx - 1)} ${f(my + 0.2)} ${f(mx + 1)} ${f(my + 0.2)} ${f(mx + 4.4)} ${f(my + 1.6)}`,
-    };
-    if (mouths[expr]) out.push(line(mouths[expr]));
-    else if (expr === 'o' || expr === 'panic') out.push(`<path d="M${f(mx)} ${f(my - 2.4)} C${f(mx + 3.8)} ${f(my - 2.4)} ${f(mx + 3.8)} ${f(my + 4.6)} ${f(mx)} ${f(my + 4.6)} C${f(mx - 3.8)} ${f(my + 4.6)} ${f(mx - 3.8)} ${f(my - 2.4)} ${f(mx)} ${f(my - 2.4)} Z" fill="#7B2D26" stroke="${INK}" stroke-width="${f(SWI)}" stroke-linejoin="round"/>`);
-    else out.push(path(`M${f(mx - 6)} ${f(my - 1)} C${f(mx - 2)} ${f(my - 2)} ${f(mx + 2)} ${f(my - 2)} ${f(mx + 6)} ${f(my - 1)} C${f(mx + 5)} ${f(my + 5.6)} ${f(mx - 5)} ${f(my + 5.6)} ${f(mx - 6)} ${f(my - 1)} Z`, '#FFFFFF', SWI) + line(`M${f(mx - 5.4)} ${f(my + 0.6)} L${f(mx + 5.4)} ${f(my + 0.6)}`));
+    const expr = eyeType === 'dot' ? pick(r, ['smile', 'smile', 'grin', 'grin', 'laugh', 'smirk', 'o', 'flat', 'panic']) : pick(r, ['laugh', 'tired', 'unimpressed', 'smile']);
+    const eyeKind = eyeType === 'dot' ? 'dot' : expr === 'laugh' ? 'arc^' : expr === 'tired' ? 'arcu' : expr === 'unimpressed' ? 'arc-' : pick(r, ['arc^', 'arcu', 'arc-']);
+    const sp = eyeKind === 'dot' ? 1 : 1.15; // arc eyes: +15% spacing between eyes, nose and mouth, and no brows
+    const eyesX = headMode === 'F' ? [fcx - Wh * 0.145 * sp, fcx + Wh * 0.145 * sp] : [HX(0.36)];
+    const arcEye = (x, y, t) => t === 'arc^' ? line(`M${f(x - 3.8)} ${f(y + 1.2)} C${f(x - 1.9)} ${f(y - 3.2)} ${f(x + 1.9)} ${f(y - 3.2)} ${f(x + 3.8)} ${f(y + 1.2)}`) : t === 'arcu' ? line(`M${f(x - 3.6)} ${f(y - 1.2)} C${f(x - 1.9)} ${f(y + 2.8)} ${f(x + 1.9)} ${f(y + 2.8)} ${f(x + 3.6)} ${f(y - 1.2)}`) : line(`M${f(x - 3.6)} ${f(y)} L${f(x + 3.6)} ${f(y)}`);
+    for (const x of eyesX) out.push(eyeKind === 'dot' ? `<path d="M${f(x - er)} ${f(eyeY)} a${f(er)} ${f(er)} 0 1 0 ${f(er * 2)} 0 a${f(er)} ${f(er)} 0 1 0 ${f(-er * 2)} 0 Z" fill="${INK}"/>` : arcEye(x, eyeY, eyeKind));
+    // brows only for panicked dot-eyed faces (never with arc eyes)
+    if (expr === 'panic' && eyeKind === 'dot') for (const x of eyesX) out.push(line(`M${f(x - 5.4)} ${f(eyeY - 7.4)} C${f(x - 2)} ${f(eyeY - 12.6)} ${f(x + 2)} ${f(eyeY - 12.6)} ${f(x + 5.4)} ${f(eyeY - 7.4)}`));
+    // nose: tiny single stroke between the eyes (3/4 only; profile has the protruding silhouette)
+    if (headMode === 'F') {
+      const nx = fcx + Wh * 0.05, ny = eyeY + 3.5 * sp;
+      const noseK = pick(r, ['C', 'L', 'button']);
+      out.push(line(noseK === 'C' ? `M${f(nx - 0.2)} ${f(ny - 2.6)} C${f(nx + 2.6)} ${f(ny - 0.6)} ${f(nx + 2.6)} ${f(ny + 2)} ${f(nx - 1.2)} ${f(ny + 2.8)}` : noseK === 'L' ? `M${f(nx - 0.4)} ${f(ny - 3.4)} L${f(nx - 0.8)} ${f(ny + 2)} L${f(nx + 2.6)} ${f(ny + 2.2)}` : `M${f(nx - 2)} ${f(ny + 1.6)} C${f(nx - 0.8)} ${f(ny + 3.2)} ${f(nx + 0.8)} ${f(ny + 3.2)} ${f(nx + 2)} ${f(ny + 1.6)}`));
+    }
+    // mouth: bolder and wider, with open D-smiles (pink tongue) and white-toothed grins
+    const ms = headMode === 'P' ? 0.55 : 1;
+    const mx = headMode === 'F' ? fcx + Wh * 0.03 : HX(0.41), my = eyeY + Hh * 0.18 * sp;
+    const mline = (d) => path(d, 'none', SWI * 1.35);
+    const dShape = (fill) => `M${f(mx - 7 * ms)} ${f(my - 1.5)} C${f(mx - 3 * ms)} ${f(my - 2.4)} ${f(mx + 3 * ms)} ${f(my - 2.4)} ${f(mx + 7 * ms)} ${f(my - 1.5)} C${f(mx + 6 * ms)} ${f(my + 7)} ${f(mx - 6 * ms)} ${f(my + 7)} ${f(mx - 7 * ms)} ${f(my - 1.5)} Z`;
+    if (expr === 'smile') out.push(mline(`M${f(mx - 6.5 * ms)} ${f(my)} C${f(mx - 2.5 * ms)} ${f(my + 4.4)} ${f(mx + 2.5 * ms)} ${f(my + 4.4)} ${f(mx + 6.5 * ms)} ${f(my - 0.8)}`));
+    else if (expr === 'smirk') out.push(mline(`M${f(mx - 5 * ms)} ${f(my + 1)} C${f(mx)} ${f(my + 3.4)} ${f(mx + 3.4 * ms)} ${f(my + 1.6)} ${f(mx + 6 * ms)} ${f(my - 2.4)}`));
+    else if (expr === 'flat' || expr === 'unimpressed') out.push(mline(`M${f(mx - 5 * ms)} ${f(my + 0.6)} L${f(mx + 5 * ms)} ${f(my + 0.6)}`));
+    else if (expr === 'tired') out.push(mline(`M${f(mx - 5 * ms)} ${f(my + 1.8)} C${f(mx - 1)} ${f(my - 0.6)} ${f(mx + 1)} ${f(my - 0.6)} ${f(mx + 5 * ms)} ${f(my + 1.8)}`));
+    else if (expr === 'o' || expr === 'panic') out.push(`<path d="M${f(mx)} ${f(my - 3)} C${f(mx + 4.6)} ${f(my - 3)} ${f(mx + 4.6)} ${f(my + 5.6)} ${f(mx)} ${f(my + 5.6)} C${f(mx - 4.6)} ${f(my + 5.6)} ${f(mx - 4.6)} ${f(my - 3)} ${f(mx)} ${f(my - 3)} Z" fill="#7B2D26" stroke="${INK}" stroke-width="${f(SWI)}" stroke-linejoin="round"/>`);
+    else if (expr === 'laugh') out.push(path(dShape(), '#7B2D26', SWI) + `<path d="M${f(mx - 3.8 * ms)} ${f(my + 5.2)} C${f(mx - 2 * ms)} ${f(my + 2.6)} ${f(mx + 2 * ms)} ${f(my + 2.6)} ${f(mx + 3.8 * ms)} ${f(my + 5.2)} C${f(mx + 2 * ms)} ${f(my + 6.8)} ${f(mx - 2 * ms)} ${f(my + 6.8)} ${f(mx - 3.8 * ms)} ${f(my + 5.2)} Z" fill="#E98A9A"/>`);
+    else out.push(path(dShape(), '#FFFFFF', SWI) + line(`M${f(mx - 6.4 * ms)} ${f(my + 0.4)} L${f(mx + 6.4 * ms)} ${f(my + 0.4)}`)); // grin with teeth
     // optional soft blush (30%): flat peach oval, no outline
-    if (r() < 0.3) out.push(`<path d="M${f(eyesX[eyesX.length - 1] + 2)} ${f(eyeY + 7)} c4 -4 10 -2 9 3 c-1 4 -8 5 -9 -3 Z" fill="#F4A58A" opacity=".3"/>`);
+    if (r() < 0.3 && headMode === 'F') out.push(`<path d="M${f(eyesX[eyesX.length - 1] + 2)} ${f(eyeY + 7)} c4 -4 10 -2 9 3 c-1 4 -8 5 -9 -3 Z" fill="#F4A58A" opacity=".3"/>`);
   }
   // front hair (bangs / fringe / curls) wrapping the forehead + temples
   if (headMode === 'B') {
     out.push(path(hairBackD(), hairCol));
     out.push(path(smooth(outline.map(([x, y]) => [hc[0] + (x - hc[0]) * 1.05, hc[1] + (y - hc[1]) * 1.04 - 1]), true), hairCol));
+    if (backDetail === 'ponytail') { // low ponytail with a hair tie
+      out.push(path(smooth([[HX(-0.13), HY(0.62)], [HX(0.13), HY(0.62)], [HX(0.2), HY(1.0)], [HX(0.12), HY(1.5)], [HX(0.0), HY(1.72)], [HX(-0.13), HY(1.45)], [HX(-0.17), HY(1.0)]], true), hairCol));
+      out.push(path(smooth([[HX(-0.15), HY(0.7)], [HX(0.15), HY(0.7)], [HX(0.15), HY(0.8)], [HX(-0.15), HY(0.8)]], true), '#C45D3E', SWI));
+    }
+    if (backDetail === 'clip') out.push(path(smooth([[HX(0.2), HY(0.36)], [HX(0.36), HY(0.4)], [HX(0.34), HY(0.5)], [HX(0.18), HY(0.46)]], true), '#E0A93B', SWI));
     out.push(line(`M${f(HX(0))} ${f(HY(-0.02))} C${f(HX(0.05))} ${f(HY(0.22))} ${f(HX(-0.04))} ${f(HY(0.42))} ${f(HX(0.02))} ${f(HY(0.6))}`));
     if (hs.bun) out.push(path(smooth(cloud(HX(hs.bun[0]), HY(hs.bun[1]), hs.bun[2] * Wh, 5, 0.08), true), hairCol));
   } else {
     out.push(path(hs.scallopFront ? scallop(HX(hs.scallopFront[0]), HY(hs.scallopFront[1]), hs.scallopFront[2] * Wh, hs.scallopFront[3] * Hh, hs.scallopFront[4], hs.scallopFront[5]) : smooth(hairPts(hs.front, 0), true), hairCol));
     for (const s of hs.strands.slice(0, 2)) out.push(line(smooth(s.map(([x, y]) => [HX(x), HY(y)]), false)));
+    for (const [x0, y0, x1, y1, bend] of hs.loose || []) { // loose strands curving past the cheek
+      const ax = HX(x0), ay = HY(y0), bx = HX(x1), by = HY(y1), cx = (ax + bx) / 2 + bend * Wh, cy = (ay + by) / 2, w = 2.4;
+      out.push(path(`M${f(ax - w)} ${f(ay)} Q${f(cx - w)} ${f(cy)} ${f(bx)} ${f(by)} Q${f(cx + w + 2)} ${f(cy)} ${f(ax + w)} ${f(ay)} Z`, hairCol, SWI));
+    }
   }
   // glasses on ~18%
   if (headMode === 'F' && r() < 0.18) { const fcx = HX(dFace); for (const x of [fcx - Wh * 0.145, fcx + Wh * 0.145]) out.push(`<path d="M${f(x - 7)} ${f(eyeY)} C${f(x - 7)} ${f(eyeY - 6)} ${f(x + 7)} ${f(eyeY - 6)} ${f(x + 7)} ${f(eyeY)} C${f(x + 7)} ${f(eyeY + 6)} ${f(x - 7)} ${f(eyeY + 6)} ${f(x - 7)} ${f(eyeY)} Z" fill="none" stroke="${INK}" stroke-width="${f(SWI)}"/>`); out.push(line(`M${f(fcx - Wh * 0.145 + 7)} ${f(eyeY)} L${f(fcx + Wh * 0.145 - 7)} ${f(eyeY)}`)); }
