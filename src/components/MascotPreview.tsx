@@ -4,6 +4,7 @@ import { LEVELS } from '../levels';
 import { mascotUrl } from '../levels/mascot';
 
 const descriptions: Record<string, { name: string; pitch: string }> = {
+  'pigeon-family-photo.png': { name: 'Family Photo', pitch: 'Stiff wings and a stare that says he has been here since lunch.' },
   'pigeon-fed-up.svg': { name: 'Fed Up', pitch: 'Flat beak, half-lidded stare and one grudgingly raised wing.' },
   'pigeon-sulking.svg': { name: 'Sulking', pitch: 'Hunched shoulders, tucked wings and a downturned beak.' },
   'pigeon-zero-fucks.svg': { name: 'Zero Fucks', pitch: 'A dismissive mid-air shrug and a sideways glance.' },

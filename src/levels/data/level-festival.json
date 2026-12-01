@@ -24,8 +24,8 @@
         "y": 1896,
         "radius": 24
       },
-      "artwork": "bird-wing-wave.svg",
-      "artWidth": 46
+      "artwork": "bird-wing-wave.png",
+      "artWidth": 59
     },
     {
       "id": "bird-parakeet",
@@ -35,8 +35,8 @@
         "y": 1054,
         "radius": 22
       },
-      "artwork": "bird-parakeet.svg",
-      "artWidth": 46
+      "artwork": "bird-parakeet.png",
+      "artWidth": 56
     },
     {
       "id": "bird-showoff",
@@ -46,8 +46,8 @@
         "y": 2114,
         "radius": 23
       },
-      "artwork": "bird-showoff.svg",
-      "artWidth": 46
+      "artwork": "bird-showoff.png",
+      "artWidth": 59
     }
   ],
   "decoys": [],

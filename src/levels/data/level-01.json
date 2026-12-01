@@ -48,8 +48,8 @@
         "y": 1741,
         "radius": 38
       },
-      "artwork": "bird-commuter.svg",
-      "artWidth": 53
+      "artwork": "bird-commuter.png",
+      "artWidth": 41
     },
     {
       "id": "bird-robin",
@@ -59,8 +59,8 @@
         "y": 2091,
         "radius": 42
       },
-      "artwork": "bird-robin.svg",
-      "artWidth": 53
+      "artwork": "bird-robin.png",
+      "artWidth": 59
     },
     {
       "id": "bird-comic",
@@ -70,8 +70,8 @@
         "y": 1416,
         "radius": 52
       },
-      "artwork": "bird-comic.svg",
-      "artWidth": 53
+      "artwork": "bird-comic.png",
+      "artWidth": 40
     }
   ],
   "decoys": [

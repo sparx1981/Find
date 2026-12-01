@@ -37,8 +37,8 @@
         "y": 2620,
         "radius": 38
       },
-      "artwork": "bird-gull.svg",
-      "artWidth": 53
+      "artwork": "bird-gull.png",
+      "artWidth": 59
     },
     {
       "id": "bird-magpie",
@@ -48,8 +48,8 @@
         "y": 2600,
         "radius": 38
       },
-      "artwork": "bird-magpie.svg",
-      "artWidth": 53
+      "artwork": "bird-magpie.png",
+      "artWidth": 59
     },
     {
       "id": "bird-eye-roller",
@@ -59,8 +59,8 @@
         "y": 1210,
         "radius": 38
       },
-      "artwork": "bird-eye-roller.svg",
-      "artWidth": 53
+      "artwork": "bird-eye-roller.png",
+      "artWidth": 42
     }
   ],
   "decoys": [

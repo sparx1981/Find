@@ -17,11 +17,12 @@ The Flying F*ck is a city pigeon with a red neckerchief and very little patience
 | 3 | Portaloo Festival | Zero Fucks | Mid-air shrug, one wing extended and eyes already looking elsewhere. | `pigeon-zero-fucks.svg` |
 | 4 | Airport | Over It | Weary side-eye, slack wing and a crooked beak after the delay. | `pigeon-over-it.svg` |
 | 5 | Original Portaloo Queue | Last Straw | Forward flight, heavy brows and scarf streaming in the wake. | `pigeon-last-straw.svg` |
+| 6 | Chaotic Family Christmas Dinner | Family Photo | Squared shoulders and a flat stare straight into the camera. | `pigeon-family-photo.png` |
 
 ## Adding a level
 
 1. Choose one reaction to the level’s situation. Sketch a pose that reads alongside the existing variants and keep the three signature colours.
-2. Export standalone SVG artwork on the transparent `0 0 128 112` viewBox to `public/assets/mascots/`. Keep the usable art close to the bounds so the world’s 84 px sprite width stays comparable across variants.
+2. Export a transparent 8:7 canvas as an SVG or PNG to `public/assets/mascots/`. Keep the usable art close to the bounds so the world’s 84 px sprite width stays comparable across variants.
 3. Set `primary.artwork` in the level’s JSON. The scene and FIND panel resolve the same filename. Add the variant to the table and the `?mascots` lab.
 4. Check the art in the FIND panel and in its actual scene at fit and at search zoom. Use the scene’s existing palette echoes and an occluder that leaves a recognisable portion of the pigeon. Keep a visible part within the primary hitbox and verify that a tap registers a win.
 
@@ -36,5 +37,6 @@ Give each level three supporting birds unique to that level. Choose distinct out
 | Portaloo Festival | Dismissive Wing-Waver, Snooty Parakeet, Violet Show-Off |
 | Airport | Shouting Gull, Suspicious Magpie, Scruffy Eye-Roller |
 | Original Portaloo Queue | Brooding Crow, Glaring Goose, Cut-Paper Protester |
+| Chaotic Family Christmas Dinner | Paper-Crown Jackdaw, Judgemental Woodpigeon, Pudding-Watching Starling |
 
-Save the SVG in `public/assets/bonus/` and set `artwork` and `artWidth` on the bonus target in the level JSON. Match the target ID in the blueprint placement when the level uses one. Check the silhouette in the FIND panel and tap the bird in the scene to verify the hitbox.
+Use the approved concept art as the production reference. Preserve its pose, plumage, expression and silhouette when preparing transparent cutouts. Compare the crop against the approved design at FIND panel size. Save the SVG or PNG in `public/assets/bonus/` and set `artwork` and `artWidth` on the bonus target in the level JSON. Match the target ID in the blueprint placement when the level uses one. Check the silhouette in the FIND panel and tap the bird in the scene to verify the hitbox.

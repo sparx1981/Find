@@ -42,12 +42,12 @@ export interface LevelSchema {
   /** One-line blurb for the find panel. */
   blurb?: string;
   /** Selects the scene painter in src/game/themes. */
-  theme: 'office' | 'ikea' | 'airport' | 'portaloo' | 'festival';
+  theme: 'office' | 'ikea' | 'airport' | 'portaloo' | 'festival' | 'christmas';
   world: { width: number; height: number };
   parSeconds: number;
   layers: Layer[];
   primary: Target & {
-    /** SVG filename in public/assets/mascots, shared by the scene and FIND panel. */
+    /** Artwork filename in public/assets/mascots, shared by the scene and FIND panel. */
     artwork: string;
   };
   bonus: Target[];
