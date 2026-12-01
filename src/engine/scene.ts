@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import type { Viewport } from 'pixi-viewport';
 import type { LevelSchema, Target } from '../types/level';
 import type { SceneBlueprint } from '../levels/schema';
@@ -21,6 +21,7 @@ export interface GameScene {
   destroy: () => void;
   ripple: (x: number, y: number) => void;
   shake: () => void;
+  hits: (id: string, x: number, y: number, zoom: number) => boolean;
   markBonus: (id: string) => void;
   /** Spotlight zoom + fanfare visuals; resolves when finished. */
   celebrate: () => Promise<void>;
@@ -72,13 +73,13 @@ export async function buildScene(app: Application, world: Container, viewport: V
     const layer = targetsLayer.addChild(new Container());
     const art = layer.addChild(new Container());
     const texture = textures[index];
-    const width = index === 0 ? 78 : bird.artWidth ?? bird.hitbox.radius * 1.4;
-    if (texture) {
-      const sprite = art.addChild(new Sprite(texture));
+    const width = index === 0 ? bp.pigeonWidth ?? 64 : bird.artWidth ?? bird.hitbox.radius * 1.4;
+    const sprite = texture ? art.addChild(new Sprite(texture)) : undefined;
+    if (sprite && texture) {
       sprite.anchor.set(0.5);
       sprite.scale.set(width / texture.orig.width);
       sprite.label = bird.id;
-      sprite.tint = birdTint(bp.targetTint ?? 0xf9f4eb, bp.shadowTint(anchor.x, anchor.y));
+
       if (index !== 0) {
         const shadow = new Graphics().ellipse(1, sprite.height / 2 - 2, sprite.width * 0.31, 3)
           .fill({ color: 0x342a21, alpha: 0.18 });
@@ -96,16 +97,36 @@ export async function buildScene(app: Application, world: Container, viewport: V
     }
     const place = layout(art, anchor, slot === 0 && occluder.context.instructions.length ? occluder : undefined);
     layer.position.copyFrom(place.point);
-    return { bird, layer, ...place };
+    return { bird, layer, sprite, ...place };
   });
 
   const avoid = [
-    ...[...canonicalSpots, ...alternates].map(spot => ({ x: spot.x, y: spot.y, radius: 48 })),
+    ...[...canonicalSpots, ...alternates].map(spot => ({ x: spot.x, y: spot.y, radius: 34 })),
     ...level.decoys.map(d => d.hitbox),
   ];
   const clear = (x: number, y: number, pad = 90) => avoid.every(h => Math.hypot(h.x - x, h.y - y) > h.radius + pad);
-  const { tiles } = await renderWorld(app, level, bp, { r, clear, onProgress, canonicalCover });
+  const { tiles } = await renderWorld(app, level, bp, {
+    r, clear, onProgress, canonicalCover, searchSites: [...canonicalSpots.slice(1), ...alternates],
+  });
   world.addChild(tiles);
+  // Sample the finished, target-free scene once. The same sprite inherits the
+  // surrounding surface on a desk, lawn or pavement without changing its clue.
+  const backdrop = app.renderer.extract.pixels({ target: tiles, frame: new Rectangle(0,0,W,H), resolution: 0.0625 });
+  for (const { point, sprite } of placed) {
+    if (!sprite) continue;
+    const x = Math.round(point.x * backdrop.width / W), y = Math.round(point.y * backdrop.height / H);
+    const samples = [0,0,0];
+    let count = 0;
+    for (let dy=-3;dy<=3;dy++) for (let dx=-3;dx<=3;dx++) {
+      if (dx*dx+dy*dy>10 || x+dx<0 || y+dy<0 || x+dx>=backdrop.width || y+dy>=backdrop.height) continue;
+      const i = ((y+dy)*backdrop.width+x+dx)*4;
+      if (backdrop.pixels[i+3]<128) continue;
+      for(let c=0;c<3;c++) samples[c]+=backdrop.pixels[i+c];
+      count++;
+    }
+    const surface = count ? samples.reduce((color, cur) => (color<<8)|Math.round(cur/count),0) : bp.shadowTint(point.x,point.y);
+    sprite.tint = birdTint(bp.targetTint ?? 0xf9f4eb, surface);
+  }
   for (const { bird, point } of placed) Object.assign(bird.hitbox, point);
   if (import.meta.env.DEV) {
     console.info(`[birds] ${level.id}`, JSON.stringify(placed.map(({ bird, visible }) => ({ id: bird.id, visible }))));
@@ -193,6 +214,10 @@ export async function buildScene(app: Application, world: Container, viewport: V
       addFx(0.6, (p) => { g.clear().circle(x, y, (10 + p * 70) * s).stroke({ width: 5 * s, color: 0xef4444, alpha: 1 - p }).circle(x, y, (6 + p * 24) * s).fill({ color: 0xef4444, alpha: 0.35 * (1 - p) }); }, () => g.destroy());
     },
     shake() { shakeT = 0.22; },
+    hits(id, x, y, zoom) {
+      // Fine control when zoomed in, with a bounded allowance for a fingertip.
+      return placed.find(item => item.bird.id === id)?.hit(x,y,Math.min(9, 3/zoom)) ?? false;
+    },
     markBonus(id) {
       const b = level.bonus.find((t) => t.id === id) as Target | undefined; if (!b || markers.has(id)) return;
       const g = new Graphics(); fxLayer.addChild(g); markers.set(id, g);

@@ -9,9 +9,8 @@ import { getBlueprint, resolveLevel } from '../levels';
 import { radarUnlocked, useGameStore } from '../store/useGameStore';
 import { audio } from '../services/audio';
 import { haptics } from '../services/haptics';
-import { FALLBACK_ROASTS, WARM_ROASTS } from '../data/roasts';
+import { FALLBACK_ROASTS } from '../data/roasts';
 import type { LevelSchema } from '../types/level';
-const HIT_PAD_PX = 14; // forgiving finger-sized padding, in screen pixels
 
 interface Props { level: LevelSchema; hasNext: boolean; onNext: () => void; onExit: () => void }
 
@@ -45,13 +44,9 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
   }, [level, bp]);
 
   const roast = (x: number, y: number) => {
-    const { primary, roastZones = [], roasts } = level;
-    let pool = [...roasts, ...FALLBACK_ROASTS];
-    if (Math.hypot(primary.hitbox.x - x, primary.hitbox.y - y) < 320) pool = WARM_ROASTS;
-    else {
-      const zone = roastZones.find((z) => Math.hypot(z.x - x, z.y - y) < z.radius);
-      if (zone && Math.random() < 0.6) pool = zone.messages;
-    }
+    const { roastZones = [], roasts } = level;
+    const zone = roastZones.find((z) => Math.hypot(z.x - x, z.y - y) < z.radius);
+    const pool = zone && Math.random() < 0.6 ? zone.messages : [...roasts, ...FALLBACK_ROASTS];
     let text = pool[Math.floor(Math.random() * pool.length)];
     if (text === lastRoast.current && pool.length > 1) text = pool[(pool.indexOf(text) + 1) % pool.length];
     lastRoast.current = text;
@@ -62,9 +57,9 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
     const st = useGameStore.getState();
     const scene = sceneRef.current;
     if ((st.status !== 'playing' && st.status !== 'won') || !scene) return;
-    const hit = (h: { x: number; y: number; radius: number }) => Math.hypot(h.x - x, h.y - y) <= h.radius + HIT_PAD_PX / scale;
+    const hit = (id: string) => scene.hits(id, x, y, scale);
 
-    if (st.status === 'playing' && hit(level.primary.hitbox)) {
+    if (st.status === 'playing' && hit(level.primary.id)) {
       setShowResults(true);
       st.beginCelebration();
       audio.play('found'); haptics.heavy();
@@ -77,7 +72,7 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
       });
       return;
     }
-    const bonus = level.bonus.find((b) => !st.bonusFound.includes(b.id) && hit(b.hitbox));
+    const bonus = level.bonus.find((b) => !st.bonusFound.includes(b.id) && hit(b.id));
     if (bonus) {
       st.foundBonus(bonus.id); scene.markBonus(bonus.id);
       if (st.status === 'won') {

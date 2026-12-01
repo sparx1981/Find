@@ -10,7 +10,7 @@ import { makeShadow } from './characters/live';
 import { bakeTiles } from './bake';
 import { clusters, densityGate, queue, ring, scatter, stories, walkers } from './crowd';
 import { createCrowdSpacing } from './crowdSpacing';
-import { paintActivityAreas } from '../levels/activity-areas';
+import { paintActivityAreas, paintSearchDetails } from '../levels/activity-areas';
 import { injectCamouflage } from './camouflage';
 import { depth, unproject } from './iso';
 import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } from './zones';
@@ -29,8 +29,8 @@ const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
  *  4. Add camouflage echoes and floor props before allocating space to passers-by.
  *  5. HUD pan margin is enforced by GameCanvas from style.panMargin (>= 220 top/left).
  */
-export async function renderWorld(app: Application, level: LevelSchema, bp: SceneBlueprint, o: { r: Rnd; clear: PaintCtx['clear']; onProgress?: (p: number) => void; canonicalCover: Pt }): Promise<{ tiles: Container }> {
-  const { r, clear, onProgress, canonicalCover } = o;
+export async function renderWorld(app: Application, level: LevelSchema, bp: SceneBlueprint, o: { r: Rnd; clear: PaintCtx['clear']; onProgress?: (p: number) => void; canonicalCover: Pt; searchSites: readonly Pt[] }): Promise<{ tiles: Container }> {
+  const { r, clear, onProgress, canonicalCover, searchSites } = o;
   const library = await loadCharacterLibrary(bp.biome);
   const W = level.world.width, H = level.world.height;
   applyStyle({ ...DEFAULT_STYLE, ...bp.style });
@@ -175,6 +175,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       for (const p of bp.props) p(ctx);
       if (bp.activityAreas?.length) {
         const dressing = paintActivityAreas(ctx, bp.activityAreas, bp);
+        paintSearchDetails(ctx, bp.activityAreas, searchSites);
         if (import.meta.env.DEV) console.info('[activities]', JSON.stringify(dressing));
       }
       injectCamouflage(ctx, bp.camouflageCount ?? 40);

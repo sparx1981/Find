@@ -44,6 +44,8 @@ const cream = 0xead8b7;
 const iron = 0x544843;
 const glass = 0x8dabb0;
 const ink = { color: INK, width: INNER, cap: 'round', join: 'round' } as const;
+// Echo one clue feature at a time through believable signs, fabrics and stock.
+const accents = [0xd6c7ae, 0xad5756, 0xc59754] as const;
 
 const dims: Record<Article, readonly [number, number]> = {
   papers: [68, 52], cart: [88, 59], chair: [40, 37], crate: [66, 55], tote: [69, 57], cloth: [75, 46],
@@ -61,12 +63,19 @@ function floorLine(g: Solid, u: number, v: number, endU: number, endV: number, c
   g.moveTo(a.x,a.y).lineTo(b.x,b.y).stroke({ ...ink, color });
 }
 
-function article(g: Graphics, kind: Article, u: number, v: number, [a,b]: Palette) {
+function article(g: Graphics, kind: Article, u: number, v: number, [a,b]: Palette, variation: number) {
+  const accent = accents[variation % accents.length];
+  const mark = (du: number, dv: number, z: number) => {
+    const p = P(u + du, v + dv, z);
+    g.moveTo(p.x-8,p.y+1).quadraticCurveTo(p.x+3,p.y-10,p.x+12,p.y-5)
+      .quadraticCurveTo(p.x+7,p.y+5,p.x-8,p.y+1).fill(accent).stroke(ink);
+  };
   switch (kind) {
     case 'papers':
       for (const [du,dv,color] of [[0, 0, a], [32, 25,b], [12, 16,cream]]) box(g,u+du,v+dv,33,24,4,color,du%3);
       floorLine(g,u+17,v+20,u+31,v+20,iron);
       floorLine(g,u+19,v+26,u+39,v+26,iron);
+      mark(20,33,6);
       return;
     case 'cart':
       box(g,u,v,88,57,7,iron,10);
@@ -77,14 +86,14 @@ function article(g: Graphics, kind: Article, u: number, v: number, [a,b]: Palett
       return;
     case 'chair':
       for (const du of [1,30]) for (const dv of [2,27]) box(g,u+du,v+dv,6,6,33,iron);
-      box(g,u,v,38,35,7,b,30);
+      box(g,u,v,38,35,7,variation%3===0?accent:b,30);
       box(g,u,v+1,6,34,37,a,36);
       return;
     case 'crate':
       box(g,u,v,64,52,20,a);
       box(g,u+4,v+3,56,45,3,shade(a,0.72),19);
       for (const du of [11,23,35,47]) tube(g,u+du,v+23,6,23,du%2?cream:b,21);
-      wallQuad(g,'A',v+52,u+21,u+45,8,15,cream,1,false);
+      wallQuad(g,'A',v+52,u+21,u+45,8,15,accent,1,false);
       return;
     case 'tote':
       tube(g,u+32,v+26,23,24,a);
@@ -107,6 +116,7 @@ function article(g: Graphics, kind: Article, u: number, v: number, [a,b]: Palett
         tube(g,u+du,v+dv,8,12,color,4);
         tube(g,u+du,v+dv,6,1,shade(color,0.71),16);
       }
+      mark(26,12,5);
       const p=P(u+57,v+33,5);
       g.ellipse(p.x,p.y,10,6).fill(cream).stroke(ink).ellipse(p.x,p.y,4,2).fill(b).stroke(ink);
       return;
@@ -141,7 +151,7 @@ function article(g: Graphics, kind: Article, u: number, v: number, [a,b]: Palett
       box(g,u+17,v+14,12,8,4,iron,45);
       box(g,u+39,v+7,33,39,29,b);
       box(g,u+49,v+14,12,8,4,iron,29);
-      wallQuad(g,'A',v+41,u+8,u+24,24,34,cream,1,false);
+      wallQuad(g,'A',v+41,u+8,u+24,24,34,accent,1,false);
       return;
     case 'plants':
       for(const [du,dv,r] of [[17,19,12],[44,26,16]]) {
@@ -233,7 +243,7 @@ export function paintActivityAreas(ctx: PaintCtx, areas: ActivityArea[], bluepri
       const pv=v+dv*(d/2+dd/2+36)+(dv===0 ? (i===0 ? 24 : -26) : 0);
       const p=P(pu,pv), x=pu-ww/2, y=pv-dd/2;
       if (!ctx.clear(p.x,p.y-20,62) || ctx.nearWalkway(p.x,p.y,54)) continue;
-      if (!ctx.floorProp({u0:x,v0:y,u1:x+ww,v1:y+dd},g => article(g,item,x,y,palette))) continue;
+      if (!ctx.floorProp({u0:x,v0:y,u1:x+ww,v1:y+dd},g => article(g,item,x,y,palette,index+i))) continue;
       stats.satellites++;
       if (!compact && item === 'chair' && area.kind === 'meal' && du < 0) {
         seatGuest(ctx,pu,pv,37,'right');
@@ -251,4 +261,27 @@ export function paintActivityAreas(ctx: PaintCtx, areas: ActivityArea[], bluepri
     }
   }
   return stats;
+}
+
+/**
+ * Give open walk-up vignettes a believable object at the edge. Treat vacant
+ * scene areas and both search routes alike, so a prop does not announce a bird.
+ */
+export function paintSearchDetails(ctx: PaintCtx, areas: ActivityArea[], sites: readonly {x:number;y:number}[]) {
+  if (!areas.length) return;
+  const spare = areas.map(({x,y}, index)=>({x:x+(index%2 ? 245 : -245),y:y+120}));
+  for (const { x, y } of [...sites, ...spare]) {
+    const nearby = areas.reduce((best, area) => Math.hypot(area.x-x,area.y-y)<Math.hypot(best.x-x,best.y-y) ? area : best);
+    const station = stations[nearby.kind];
+    const styles = station.articles.filter(kind=>kind!=='chair' && kind!=='barrier');
+    const variation = Math.abs(Math.floor(x+y*2));
+    const kind = styles[variation%styles.length];
+    const [w,d] = dims[kind];
+    for(const [dx,dy] of [[57,22],[-62,20],[58,-26],[-62,-25],[23,53],[-25,53]]) {
+      const q=unproject(x+dx,y+dy), u=q.u-w/2, v=q.v-d/2;
+      if (ctx.nearWalkway(x+dx,y+dy,36)) continue;
+      if (ctx.floorProp({u0:u,v0:v,u1:u+w,v1:v+d},
+        g=>article(g,kind,u,v,station.colors,variation))) break;
+    }
+  }
 }

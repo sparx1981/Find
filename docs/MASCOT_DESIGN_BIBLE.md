@@ -69,7 +69,7 @@ Give each level three supporting birds unique to that level. Choose distinct out
 
 Use the approved concept art as the production reference. Preserve its pose, plumage, expression and silhouette when preparing transparent cutouts. Compare the crop against the approved design at FIND panel size. Use closed, warm ink contours, expressive species-specific anatomy, detailed plumage and selective cel shading. Keep small accessories tied to the bird’s pose. Save the transparent work in `public/assets/bonus/` and set `artwork` and `artWidth` on the bonus target in the level JSON. Match the target ID in the blueprint placement when the level uses one. Check the silhouette in the FIND panel and tap the bird in the scene to verify the hitbox.
 
-Use a subtle level tint with a small adjustment for the local surface colour on each in-world search sprite. Rotate the birds among checked, separated anchors on each new attempt. Keep physical occluders anchored to the scenery and measure the coverage against the exact sprite, including after a swap. Keep original reference artwork in the FIND panel. The recurring pigeon and three bonus birds are the only interactive search targets.
+Use a subtle level tint with a small adjustment for the local surface colour on each in-world search sprite. Choose a vetted route for a fresh hunt, then change route and assignment on a replay. Use the visible ink for tap detection with a small, bounded touch allowance. Keep physical occluders anchored to the scenery and measure the coverage against the exact sprite, including after a swap. Keep original reference artwork in the FIND panel. The recurring pigeon and three bonus birds are the only interactive search targets.
 
 
 ## Search visibility
