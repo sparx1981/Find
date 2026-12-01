@@ -173,6 +173,25 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
 
     }
 
+    // Reserve one standalone joke per populated area. Preserve authored expressions and staging.
+    const gagSlots = new Map<number, { item: SceneItem; distance: number }>();
+    const availableGags = spriteBake.remainingGags;
+    if (availableGags) {
+      for (const item of items) {
+        if (!item.char?.floor) continue;
+        const { spec, x, y } = item.char;
+        if (spec.supported || spec.archetype === 'child' || spec.scale < 0.8 || spec.submerge || spec.rot
+          || spec.flip !== undefined || spec.expression || spec.gaze || !clear(x, y - 55, 130)) continue;
+        const col = Math.floor(x / (W / 3)), row = Math.floor(y / (H / 2));
+        if (col < 0 || col > 2 || row < 0 || row > 1) continue;
+        const key = row * 3 + col;
+        const distance = Math.hypot(x - (col + 0.5) * W / 3, y - (row + 0.5) * H / 2);
+        const current = gagSlots.get(key);
+        if (!current || distance < current.distance) gagSlots.set(key, { item, distance });
+      }
+    }
+    const backgroundGags = new Set([...gagSlots.values()].slice(0, availableGags).map(slot => slot.item));
+
     // Interleave depth-sorted shared character textures with prop geometry.
     items.sort((a, b) => a.k - b.k);
     const sorted = staticRoot.addChild(new Container());
@@ -187,7 +206,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       } else if (it.char) {
         const { spec, x, y } = it.char;
         if (!spec.noShadow) sorted.addChild(makeShadow(x, y, spec.scale));
-        sorted.addChild(spriteBake.make(spec, x, y));
+        sorted.addChild(spriteBake.make(spec, x, y, backgroundGags.has(it)));
         run = new Graphics();
         sorted.addChild(run);
       }
@@ -195,7 +214,10 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     }
     staticRoot.addChild(overlay);
     for (const fn of lates) fn();
-    if (import.meta.env.DEV) console.info(`[scene] ${census.length + windowCharacters} characters using ${spriteBake.size} temporary variants`, JSON.stringify(spriteBake.counts));
+    if (import.meta.env.DEV) {
+      console.info(`[scene] ${census.length + windowCharacters} characters using ${spriteBake.size} temporary variants`, JSON.stringify(spriteBake.counts));
+      if (availableGags) console.info(`[scene] ${availableGags - spriteBake.remainingGags} distinct background gags`);
+    }
 
     const tiles = bakeTiles(app, staticRoot, W, H);
     if (import.meta.env.DEV) console.info(`[scene] baked ${tiles.children.length} tiles in ${Math.round(performance.now() - tBuild)}ms total`);

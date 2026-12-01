@@ -17,6 +17,7 @@ interface Entry {
   held?: CharSpec['held'];
   supportedFilename?: string;
   seat?: { x: number; y: number };
+  backgroundGag?: true;
 }
 
 interface CharacterArt extends Entry {
@@ -71,9 +72,9 @@ type Library = Awaited<ReturnType<typeof loadCharacterLibrary>>;
 type Variant = ReturnType<typeof variantForSeed>;
 
 function chooseArt(library: Library, spec: CharSpec, preferredPack?: string, neighbours?: Map<CharacterArt, number>) {
-  const matching = library.filter(art => spec.supported
+  const matching = library.filter(art => !art.backgroundGag && (spec.supported
     ? art.pose === 'seated' && art.supportedImage && art.seat
-    : art.pose !== 'seated');
+    : art.pose !== 'seated'));
   let best: CharacterArt | undefined;
   let high = -Infinity;
   for (const [i, art] of matching.entries()) {
@@ -104,6 +105,7 @@ function place(sprite: Sprite, art: CharacterArt, spec: CharSpec, x: number, y: 
 
 /** Owns the transient palettes and waterline textures for exactly one tile bake. */
 export function createSpriteBake(library: Library, biome?: string) {
+  const gags = library.filter(art => art.pack === biome && art.backgroundGag && art.pose !== 'seated');
   const textures = new Map<string, Texture>();
   const counts = new Map<string, number>();
   const cellSize = 85;
@@ -123,16 +125,21 @@ export function createSpriteBake(library: Library, biome?: string) {
   return {
     get size() { return textures.size; },
     get counts() { return Object.fromEntries(counts); },
-    make(spec: CharSpec, x: number, y: number) {
+    get remainingGags() { return gags.length; },
+    make(spec: CharSpec, x: number, y: number, backgroundGag = false) {
       const col = Math.floor(x / cellSize), row = Math.floor(y / cellSize);
-      const art = chooseArt(library, spec, biome, nearbyArt(x, y, col, row));
+      const gagIndex = backgroundGag ? gags.findIndex(candidate => candidate.mode === spec.mode) : -1;
+      const gag = backgroundGag ? gags.splice(Math.max(0, gagIndex), 1)[0] : undefined;
+      const art = gag ?? chooseArt(library, spec, biome, nearbyArt(x, y, col, row));
       if (!art) return new Sprite(Texture.EMPTY);
       const supported = spec.supported && art.supportedImage;
       const variant = variantForSeed(spec.seed);
-      const key = `${art.pack}/${art.filename}:${!!supported}:${variant.camouflage ?? variant.palette}:${spec.submerge ?? 0}`;
+      // Keep hand-painted punchline details, such as a red lipstick print, in their original colours.
+      const palette = gag ? undefined : variant;
+      const key = `${art.pack}/${art.filename}:${!!supported}:${palette ? palette.camouflage ?? palette.palette : 'original'}:${spec.submerge ?? 0}`;
       let texture = textures.get(key);
       if (!texture) {
-        texture = Texture.from(makeVariant(supported || art.image, variant, spec.submerge), true);
+        texture = Texture.from(makeVariant(supported || art.image, palette, spec.submerge), true);
         textures.set(key, texture);
       }
       counts.set(art.pack, (counts.get(art.pack) ?? 0) + 1);

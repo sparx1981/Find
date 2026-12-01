@@ -1,0 +1,33 @@
+[
+  {
+    "mode": "F",
+    "pose": "carry",
+    "backgroundGag": true
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "backgroundGag": true
+  },
+  {
+    "mode": "F",
+    "pose": "carry",
+    "backgroundGag": true
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "backgroundGag": true
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "backgroundGag": true
+  },
+  {
+    "mode": "P",
+    "pose": "walk",
+    "facing": "right",
+    "backgroundGag": true
+  }
+]

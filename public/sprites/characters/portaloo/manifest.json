@@ -402,6 +402,79 @@
         "x": 0.5,
         "y": 0.96
       }
+    },
+    {
+      "mode": "F",
+      "pose": "carry",
+      "backgroundGag": true,
+      "filename": "sheet-07-1.webp",
+      "width": 132,
+      "height": 260,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "gesture",
+      "backgroundGag": true,
+      "filename": "sheet-07-2.webp",
+      "width": 130,
+      "height": 265,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "carry",
+      "backgroundGag": true,
+      "filename": "sheet-07-3.webp",
+      "width": 160,
+      "height": 268,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "B",
+      "pose": "walkAway",
+      "backgroundGag": true,
+      "filename": "sheet-07-4.webp",
+      "width": 193,
+      "height": 266,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "B",
+      "pose": "walkAway",
+      "backgroundGag": true,
+      "filename": "sheet-07-5.webp",
+      "width": 125,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "right",
+      "backgroundGag": true,
+      "filename": "sheet-07-6.webp",
+      "width": 143,
+      "height": 264,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
     }
   ]
 }
