@@ -29,8 +29,10 @@ export interface ThemeCtx {
 }
 
 export interface LegacyTerrainCtx extends ThemeCtx {
+  overlay: Container;
   isWalkable(u: number, v: number): boolean;
-  obstacle(footprint: Footprint): void;
+  fixture(footprint: Footprint, draw: (g: Graphics) => void): void;
+  floorProp(footprint: Footprint, draw: (g: Graphics) => void): boolean;
   crowdChar(x: number, feetY: number, scale: number): void;
 }
 

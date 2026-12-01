@@ -11,7 +11,7 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 - Blueprint knobs: `camouflageCount` (default 40; 0 if the level paints its own), `densityWall` (margin where the density pass starts; lower for side rooms).
 
 ## 2. Hard invariants (enforced in `src/engine/worldRenderer.ts`)
-1. **Seeded sprite baking.** Give each character a unique seed, vary nearby silhouettes when the pack allows, and bake the scene into 4×3 mipmapped 1024×1024 tiles. Dark ink and skin are preserved during clothing recolouring.
+1. **Seeded sprite baking.** Give each character a unique seed and bake the scene into 4×3 mipmapped 1024×1024 tiles. Cycle through the combined eligible packs evenly. Keep repeat silhouettes at least 260 px apart, or 160 px apart with opposite mirroring when no silhouette clears 260 px. Dark ink and skin are preserved during clothing recolouring.
 2. **256x256 density guarantee.** `densityPass` then `densityGate`: walkable sectors get a default minimum of 12 characters, including side rooms, counters and corners. The Office uses a five-character minimum and caps its baked cast at 900.
 3. **No blank surface > 40px.** Large primitives use `inkLineTo` / `inkPath` (#26201E, 2.2px outer, 1.25px inner); `isoBox` adds inset panel + seam lines automatically on faces > 40px.
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).

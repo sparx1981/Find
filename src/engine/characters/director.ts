@@ -1,4 +1,5 @@
 import type { Rnd } from '../common';
+import { crowdScale } from '../spriteVariants';
 
 export type PoseKind = 'stand' | 'walk' | 'walkAway' | 'gesture' | 'phone' | 'carry' | 'lean' | 'sit';
 export type Archetype = 'average' | 'stocky' | 'tall_lanky' | 'elderly' | 'child';
@@ -81,7 +82,7 @@ export class CrowdDirector {
       held, expression: want.expression, gaze: want.gaze, submerge: cfg.submergedRatio,
       rot: rr ? rr[0] + r() * (rr[1] - rr[0]) : undefined,
       noShadow: cfg.shadowMode === 'none',
-      seed: this.seed++, pose, mode, archetype, scale: want.scale ?? 0.94 + r() * 0.12,
+      seed: this.seed++, pose, mode, archetype, scale: want.scale ?? crowdScale(r()),
       flip: want.flip,
     };
   }

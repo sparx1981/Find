@@ -3,8 +3,12 @@ import type { Rect } from '../levels/schema';
 
 export interface FloorVertex { u: number; v: number }
 export type Footprint = readonly FloorVertex[];
-export const OBSTACLE_PADDING = 24;
+export const OBSTACLE_PADDING = 28;
 const MAX_SEGMENT = 48; // Half the long-axis segment fits inside the obstacle clearance.
+
+export function asFootprint(shape: Rect | Footprint): Footprint {
+  return 'u0' in shape ? rectangleFootprint(shape) : shape;
+}
 
 export function rectangleFootprint({ u0, v0, u1, v1 }: Rect): Footprint {
   return [{ u: u0, v: v0 }, { u: u1, v: v0 }, { u: u1, v: v1 }, { u: u0, v: v1 }];
@@ -120,17 +124,17 @@ export function ellipseFootprint(u: number, v: number, radiusU: number, radiusV:
 export function* silhouetteSections(footprint: Footprint) {
   const outline = footprint.map(({ u, v }) => P(u, v));
   const left = Math.min(...outline.map(p => p.x)), right = Math.max(...outline.map(p => p.x));
-  const count = Math.ceil((right - left) / 32);
+  const count = Math.max(1, Math.ceil((right - left) / 64));
   for (let i = 0; i < count; i++) {
     const from = left + (right - left) * i / count, to = left + (right - left) * (i + 1) / count;
     const x = (from + to) / 2;
     let y = -Infinity;
     for (let j = 0; j < outline.length; j++) {
       const a = outline[j], b = outline[(j + 1) % outline.length];
-      if (x < Math.min(a.x, b.x) || x >= Math.max(a.x, b.x)) continue;
-      y = Math.max(y, a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
+      if (x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x)) continue;
+      y = Math.max(y, a.x === b.x ? Math.max(a.y, b.y) : a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
     }
     const floor = unproject(x, y);
-    yield { from: i === 0 ? from - 3 : from, to: i === count - 1 ? to + 3 : to, depth: floor.u + floor.v };
+    yield { from, to, depth: floor.u + floor.v };
   }
 }

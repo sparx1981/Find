@@ -127,11 +127,10 @@ function decor(ctx: PaintCtx) {
 
 /* ---------------- entities ---------------- */
 
-function seatedAt(ctx: PaintCtx, items: Sink, u: number, v: number) {
-  ctx.obstacle(ellipseFootprint(u, v, 31, 31));
+function seatedAt(ctx: PaintCtx, u: number, v: number) {
   const f = P(u, v);
-  items.push({ k: depth(u, v) - 1, draw: (g) => swivelChair(g, f.x, f.y) });
-  seatGuest(ctx, u, v, 38, 'left');
+  ctx.fixture(ellipseFootprint(u, v, 31, 31), g => swivelChair(g, f.x, f.y));
+  seatGuest(ctx, u, v, 38, 'left', depth(u, v) + 44);
 }
 
 function deskAt(ctx: PaintCtx, u0: number, v0: number, r: Rnd) {
@@ -165,34 +164,34 @@ const LANDMARKS: Rect[] = [
 const ARENA = { u: 1150, v: 1400 };
 
 function landmarkItems(ctx: PaintCtx) {
-  const items = sinkOf(ctx), { r } = ctx;
+  const { r } = ctx;
   // giant stapler (arena): body, arm, anvil plate, staple strip
-  items.push({ k: depth(1320, 1760), draw: (g) => { const b = P(1100, 1680); shadowOval(g, b.x, b.y + 24, 330); isoBox(g, 880, 1600, 440, 160, 64, lit(0xdc2626)); isoBox(g, 910, 1620, 360, 120, 56, lit(0xb91c1c), 64); isoBox(g, 1230, 1606, 80, 148, 12, lit(0xcbd5e1), 64); for (let i = 0; i < 5; i++) isoBox(g, 960 + i * 60, 1740, 36, 8, 14, lit(0x9ca3af), 4); for (let i = 0; i < 4; i++) { const a = P(950 + i * 80, 1720, 64); inkLine(g, a.x, a.y, a.x + 22, a.y - 8); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // arm seams
+  ctx.fixture(LANDMARKS[0], (g) => { const b = P(1100, 1680); shadowOval(g, b.x, b.y + 24, 330); isoBox(g, 880, 1600, 440, 160, 64, lit(0xdc2626)); isoBox(g, 910, 1620, 360, 120, 56, lit(0xb91c1c), 64); isoBox(g, 1230, 1606, 80, 148, 12, lit(0xcbd5e1), 64); for (let i = 0; i < 5; i++) isoBox(g, 960 + i * 60, 1740, 36, 8, 14, lit(0x9ca3af), 4); for (let i = 0; i < 4; i++) { const a = P(950 + i * 80, 1720, 64); inkLine(g, a.x, a.y, a.x + 22, a.y - 8); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // arm seams
     for (let i = 0; i < 9; i++) { const q = P(930 + i * 42, 1760, 22); for (const [w, col] of [[3, 0xcbd5e1], [INNER, INK]] as const) { g.moveTo(q.x - 9, q.y); inkLineTo(g, q.x - 9, q.y, q.x - 9, q.y - 13); inkLineTo(g, q.x - 9, q.y - 13, q.x + 9, q.y - 13); inkLineTo(g, q.x + 9, q.y - 13, q.x + 9, q.y); g.stroke({ width: w, color: col, join: 'round', cap: 'round' }); } } // metallic staples sticking out
     const st = P(1040, 1640, 124); g.poly([st.x - 44, st.y - 10, st.x + 44, st.y - 14, st.x + 44, st.y + 12, st.x - 44, st.y + 16]).fill(0xfacc15).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); for (let k = 0; k < 3; k++) { inkLine(g, st.x - 30, st.y - 5 + k * 7, st.x + 30 - k * 8, st.y - 7 + k * 7); g.stroke({ width: 1.2, color: INK, join: 'round', cap: 'round' }); } g.circle(st.x - 34, st.y + 1, 5).fill(0xe63946).stroke({ width: 1.2, color: INK }); // brand stamp
-    const pj = P(1290, 1700, 58); g.poly([pj.x - 4, pj.y + 6, pj.x + 6, pj.y - 26, pj.x + 22, pj.y - 12, pj.x + 30, pj.y - 34, pj.x + 44, pj.y - 6, pj.x + 52, pj.y - 20, pj.x + 54, pj.y + 12]).fill(0xffffff).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); inkLine(g, pj.x + 8, pj.y - 12, pj.x + 40, pj.y); g.stroke({ width: 1.2, color: INK, alpha: 0.6, cap: 'round' }); } }); // paper jam
+    const pj = P(1290, 1700, 58); g.poly([pj.x - 4, pj.y + 6, pj.x + 6, pj.y - 26, pj.x + 22, pj.y - 12, pj.x + 30, pj.y - 34, pj.x + 44, pj.y - 6, pj.x + 52, pj.y - 20, pj.x + 54, pj.y + 12]).fill(0xffffff).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); inkLine(g, pj.x + 8, pj.y - 12, pj.x + 40, pj.y); g.stroke({ width: 1.2, color: INK, alpha: 0.6, cap: 'round' }); }); // paper jam
   // birthday cake (arena)
-  items.push({ k: depth(1360, 1260), draw: (g) => { const b = P(1250, 1180); shadowOval(g, b.x, b.y + 14, 150); isoBox(g, 1140, 1100, 220, 160, 60, lit(0xf9a8d4)); isoBox(g, 1190, 1130, 120, 100, 55, lit(0xfef3c7), 60); for (let i = 0; i < 6; i++) { const p = P(1200 + i * 20, 1140 + (i % 2) * 40, 118); g.rect(p.x - 3, p.y - 22, 6, 24).fill(0x38bdf8).stroke({ width: INNER, color: INK }); g.poly([p.x, p.y - 40, p.x + 6, p.y - 24, p.x - 6, p.y - 24]).fill(0xf97316).stroke({ width: INNER, color: INK, join: 'round' }); } for (let i = 0; i < 6; i++) { const a = P(1146 + i * 36, 1260, 30); g.circle(a.x, a.y, 7).fill(0xffffff).stroke({ width: INNER, color: INK }); } } });
+  ctx.fixture(LANDMARKS[1], (g) => { const b = P(1250, 1180); shadowOval(g, b.x, b.y + 14, 150); isoBox(g, 1140, 1100, 220, 160, 60, lit(0xf9a8d4)); isoBox(g, 1190, 1130, 120, 100, 55, lit(0xfef3c7), 60); for (let i = 0; i < 6; i++) { const p = P(1200 + i * 20, 1140 + (i % 2) * 40, 118); g.rect(p.x - 3, p.y - 22, 6, 24).fill(0x38bdf8).stroke({ width: INNER, color: INK }); g.poly([p.x, p.y - 40, p.x + 6, p.y - 24, p.x - 6, p.y - 24]).fill(0xf97316).stroke({ width: INNER, color: INK, join: 'round' }); } for (let i = 0; i < 6; i++) { const a = P(1146 + i * 36, 1260, 30); g.circle(a.x, a.y, 7).fill(0xffffff).stroke({ width: INNER, color: INK }); } });
   // giant potted tree
-  items.push({ k: depth(2450, 3020), draw: (g) => {
+  ctx.fixture(LANDMARKS[2], (g) => {
     const b = P(2300, 2900); shadowOval(g, b.x, b.y + 30, 260);
     isoBox(g, 2170, 2790, 260, 220, 110, lit(0xc2410c)); isoBox(g, 2270, 2870, 60, 60, 330, lit(0x92400e), 110);
     for (let i = 0; i < 4; i++) { const a = P(2280 + i * 14, 2930, 150 + i * 60); g.moveTo(a.x - 10, a.y).quadraticCurveTo(a.x - 4, a.y - 12, a.x - 12, a.y - 26).stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // bark grain
     const c0 = P(2300, 2900, 460);
     leafCluster(g, c0.x, c0.y, 250, 34, 11); leafCluster(g, c0.x - 130, c0.y + 50, 170, 20, 12); leafCluster(g, c0.x + 140, c0.y + 40, 170, 20, 13);
     for (let i = 0; i < 9; i++) { const a = r() * Math.PI * 2, d = 60 + r() * 150; g.circle(c0.x + Math.cos(a) * d, c0.y + Math.sin(a) * d * 0.6, 14).fill(pick(r, [0xe63946, 0xffd166, 0xf472b6])).stroke(stroke); }
-  } });
+  });
   // giant water cooler: vented base + warning sticker
-  items.push({ k: depth(3250, 2520), draw: (g) => {
+  ctx.fixture(LANDMARKS[3], (g) => {
     const b = P(3120, 2410); shadowOval(g, b.x, b.y + 20, 170);
     isoBox(g, 3040, 2330, 180, 160, 200, lit(0xe0f2fe)); isoBox(g, 3100, 2380, 60, 60, 70, lit(0x38bdf8), 200);
     for (let i = 0; i < 6; i++) { const a = P(3060, 2490, 20 + i * 12), c2 = P(3200, 2490, 20 + i * 12); inkLine(g, a.x, a.y, c2.x, c2.y); g.stroke({ width: INNER, color: INK, alpha: 0.7, join: 'round', cap: 'round' }); } // vents
     const w = P(3220, 2410, 150); g.poly([w.x, w.y - 22, w.x + 18, w.y + 10, w.x - 18, w.y + 10]).fill(0xfacc15).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); inkLine(g, w.x, w.y - 10, w.x, w.y + 1); g.stroke({ width: INNER + 0.5, color: INK, cap: 'round' }); // warning sticker
     const j = P(3130, 2410, 360); g.ellipse(j.x, j.y, 74, 100).fill(0x7dd3fc).stroke(stroke); g.ellipse(j.x - 18, j.y - 24, 18, 30).fill(0xffffff); g.moveTo(j.x - 60, j.y + 10).quadraticCurveTo(j.x, j.y + 24, j.x + 60, j.y + 10).stroke({ width: INNER, color: INK, alpha: 0.6, join: 'round', cap: 'round' });
     const t = P(3220, 2410, 130); g.circle(t.x, t.y, 12).fill(0xe63946).stroke(stroke);
-  } });
+  });
   // filing-cabinet tower: pulls, labels, papers sticking out
-  items.push({ k: depth(2820, 2320), draw: (g) => {
+  ctx.fixture(LANDMARKS[4], (g) => {
     const b = P(2710, 2220); shadowOval(g, b.x, b.y + 20, 150);
     for (let i = 0; i < 3; i++) {
       isoBox(g, 2620, 2140, 180, 160, 150, lit([0x64748b, 0x94a3b8, 0x475569][i]), i * 150);
@@ -200,7 +199,7 @@ function landmarkItems(ctx: PaintCtx) {
       const l = P(2800, 2230, i * 150 + 110); g.rect(l.x - 22, l.y - 8, 44, 16).fill(0xffffff).stroke({ width: INNER, color: INK, join: 'round' }); inkLine(g, l.x - 15, l.y, l.x + 15, l.y); g.stroke({ width: INNER, color: INK, alpha: 0.6, cap: 'round' });
       const p = P(2740 + i * 20, 2300, i * 150 + 150); g.poly([p.x, p.y, p.x + 30, p.y - 8, p.x + 36, p.y - 30, p.x + 4, p.y - 22]).fill(0xffffff).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); // papers sticking out
     }
-  } });
+  });
   // video wall: 3x2 video-call grid with tiny outlined workers and pets
   ctx.structure({ u0: 1500, v0: 3270, u1: 2020, v1: 3310 }, 'u', (g, { from, to }) => {
     isoBox(g, from, 3270, to - from, 40, 330, lit(0x1f2937));
@@ -335,20 +334,18 @@ function paintProps(ctx: PaintCtx) {
         isoBox(g, q.u - 8, 120, 16, 16, 24, lit(pick(r, [0xffffff, 0xe63946, 0xffd166, 0x38bdf8])), 110);
       }
     });
-    items.push({ k: depth(1570, 230), draw: (g) => { isoBox(g, 1430, 70, 140, 160, 330, lit(0xf1f5f9)); const h = P(1570, 190, 200); g.roundRect(h.x - 3, h.y - 30, 6, 60, 3).fill(0x9ca3af).stroke({ width: INNER, color: INK }); const m = P(1570, 130, 260); g.rect(m.x - 8, m.y - 8, 16, 16).fill(0xffd166).stroke({ width: INNER, color: INK, join: 'round' }); } });
+    ctx.fixture({ u0: 1430, v0: 70, u1: 1570, v1: 230 }, (g) => { isoBox(g, 1430, 70, 140, 160, 330, lit(0xf1f5f9)); const h = P(1570, 190, 200); g.roundRect(h.x - 3, h.y - 30, 6, 60, 3).fill(0x9ca3af).stroke({ width: INNER, color: INK }); const m = P(1570, 130, 260); g.rect(m.x - 8, m.y - 8, 16, 16).fill(0xffd166).stroke({ width: INNER, color: INK, join: 'round' }); });
     wallLabel(ctx.overlay, 'KITCHEN', 'A', WALL, 800, 1200, 370, 38, 0x302921);
-    ctx.obstacle(rectangleFootprint({ u0: 1430, v0: 70, u1: 1570, v1: 230 }));
 
     // ---- All-Hands Town Hall: open-cutaway glass meeting room (no opaque roof) ----
     isoFloor(ground, MEETING.u0, MEETING.v0, 900, 1000, 0xc7a97e);
     for (let v = MEETING.v0 + 100; v < MEETING.v1; v += 100) { const a = P(MEETING.u0, v), b = P(MEETING.u1, v); inkLine(ground, a.x, a.y, b.x, b.y); ground.stroke({ width: INNER, color: INK, alpha: 0.35, join: 'round' }); }
     const tCu = 520, tCv = 900;
-    ctx.obstacle(rectangleFootprint({ u0: 126, v0: 640, u1: 146, v1: 930 }));
     const SEATS = 12;
     const seatA = (i: number) => (i / SEATS) * Math.PI * 2 + 0.15;
     const base = P(tCu, tCv);
     ctx.prop(depth(tCu, tCv) - 380, (g) => shadowOval(g, base.x, base.y + 16, 250));
-    ctx.curvedStructure(ellipseFootprint(tCu, tCv, 192, 332), (g) => {
+    ctx.fixture(ellipseFootprint(tCu, tCv, 192, 332), (g) => {
       const ring = (z: number) => Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2, q = P(tCu + Math.cos(a) * 190, tCv + Math.sin(a) * 330, z); return [q.x + (hash(i, z) - 0.5) * 2.4, q.y + (hash(z, i) - 0.5) * 2.4]; }).flat();
       for (let z = 0; z <= 62; z += 6) g.poly(ring(z)).fill(shade(0xe39a54, 0.7)); // extruded rim (flat shade)
       g.poly(ring(66)).fill(0xf2b36a).stroke(stroke); // open table top
@@ -364,9 +361,8 @@ function paintProps(ctx: PaintCtx) {
     });
     for (let i = 0; i < SEATS; i++) {
       const a = seatA(i), u = tCu + Math.cos(a) * 275, v = tCv + Math.sin(a) * 430, f = P(u, v);
-      items.push({ k: depth(u, v) - 0.5, draw: (g) => swivelChair(g, f.x, f.y, [0x1f2937, 0x2563eb, 0x6d28d9, 0xe63946][i % 4]) });
-      ctx.obstacle(rectangleFootprint({ u0: u - 25, v0: v - 25, u1: u + 25, v1: v + 25 }));
-      seatGuest(ctx, u, v, 38, P(tCu, tCv).x < f.x ? 'left' : 'right');
+      ctx.fixture(ellipseFootprint(u, v, 31, 31), g => swivelChair(g, f.x, f.y, [0x1f2937, 0x2563eb, 0x6d28d9, 0xe63946][i % 4]));
+      seatGuest(ctx, u, v, 38, P(tCu, tCv).x < f.x ? 'left' : 'right', depth(u, v) + 44);
       if (i === 8 || i === 9 || i === 3) items.push({ k: depth(u, v) + 0.4, draw: (g) => {
         if (i === 8) actionMark(g, f.x + 44, f.y - 118, '!', 1.1);
         if (i === 9) actionMark(g, f.x - 44, f.y - 118, '?', 1.1);
@@ -374,13 +370,13 @@ function paintProps(ctx: PaintCtx) {
       } });
     }
     // presenter at a free-standing whiteboard with a scribbled chart
-    items.push({ k: depth(260, 770), draw: (g) => {
+    ctx.fixture({ u0: 126, v0: 640, u1: 146, v1: 930 }, (g) => {
       const b = P(150, 790); shadowOval(g, b.x, b.y + 12, 120);
       for (const v of [655, 905]) isoBox(g, 130, v, 12, 12, 70, lit(0x6b7280)); // legs
       isoBox(g, 126, 640, 20, 290, 200, lit(0xf8fafc), 70); // board
       for (let k = 0; k < 5; k++) { const bar = 30 + ((k * 47) % 90); wallQuad(g, 'B', 146, 700 + k * 40, 718 + k * 40, 100, 100 + bar, [0xe63946, 0x38bdf8, 0xffd166, 0x34d399, 0xa855f7][k], 1, true); }
       const a1 = P(146, 690, 230), a2 = P(146, 910, 250); inkLine(g, a1.x, a1.y, a2.x, a2.y); g.stroke({ width: INNER + 0.5, color: 0xe63946, join: 'round', cap: 'round' }); // trend line
-    } });
+    });
     { const pf = P(260, 770); ctx.crowdChar(pf.x, pf.y, { poses: ['gesture'], modes: ['F', 'P'], scale: 1.15 }); } // presenter
     // translucent glass walls and an open top rim with mullions
     for (const plane of ['A', 'B'] as const) {
@@ -417,34 +413,33 @@ function paintProps(ctx: PaintCtx) {
       const n = P(2190, 1560, 41);
       for (let z = 0; z < 3; z++) { const zx = n.x + 34 + z * 12, zy = n.y - 104 - z * 16, zs = 6 + z * 2; g.moveTo(zx - zs, zy - zs); inkLineTo(g, zx - zs, zy - zs, zx + zs, zy - zs); inkLineTo(g, zx + zs, zy - zs, zx - zs, zy + zs); inkLineTo(g, zx - zs, zy + zs, zx + zs, zy + zs); g.stroke({ width: INNER + 0.25, color: INK, join: 'round', cap: 'round' }); }
     } });
-    items.push({ k: depth(2620, 460), draw: (g) => { isoBox(g, 2500, 340, 120, 120, 250, lit(0x94a3b8)); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const q = P(2500 + 20 + j * 30, 460, 60 + i * 55); g.rect(q.x - 10, q.y - 14, 20, 28).fill(pick(r, [0xe63946, 0xffd166, 0xffffff, 0x38bdf8])).stroke({ width: INNER, color: INK, join: 'round' }); } } });
+    ctx.fixture({ u0: 2500, v0: 340, u1: 2620, v1: 460 }, (g) => { isoBox(g, 2500, 340, 120, 120, 250, lit(0x94a3b8)); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const q = P(2500 + 20 + j * 30, 460, 60 + i * 55); g.rect(q.x - 10, q.y - 14, 20, 28).fill(pick(r, [0xe63946, 0xffd166, 0xffffff, 0x38bdf8])).stroke({ width: INNER, color: INK, join: 'round' }); } });
     ctx.structure({ u0: 2330, v0: 520, u1: 2790, v1: 640 }, 'u', (g, { from, to }) => {
       isoBox(g, from, 520, to - from, 120, 70, lit(0x16a34a));
       if (from <= 2560 && to > 2560) isoBox(g, 2554, 520, 12, 120, 22, lit(0xffffff), 70);
     });
-    for (const [u, v, col] of [[2750, 1250, 0xe63946], [2860, 1350, 0xffd166], [2640, 1390, 0x38bdf8]] as const) items.push({ k: depth(u + 80, v + 80), draw: (g) => { // stitched beanbags
+    for (const [u, v, col] of [[2750, 1250, 0xe63946], [2860, 1350, 0xffd166], [2640, 1390, 0x38bdf8]] as const) ctx.fixture(ellipseFootprint(u, v, 79, 79), (g) => { // stitched beanbags
       const c0 = P(u, v, 30); shadowOval(g, c0.x, c0.y + 40, 90);
       g.ellipse(c0.x, c0.y + 10, 80, 56).fill(col).stroke(stroke); g.ellipse(c0.x - 10, c0.y - 6, 60, 34).fill(shade(col, 0.9)).stroke({ width: INNER, color: INK });
       for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; inkLine(g, c0.x + Math.cos(a) * 50, c0.y - 6 + Math.sin(a) * 28, c0.x + Math.cos(a) * 58 + 3, c0.y - 6 + Math.sin(a) * 33); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // stitches
-    } });
-    items.push({ k: depth(2420, 1330), draw: (g) => { // cluttered coffee table
+    });
+    ctx.fixture({ u0: 2280, v0: 1230, u1: 2420, v1: 1320 }, (g) => { // cluttered coffee table
       const c0 = P(2330, 1280); shadowOval(g, c0.x, c0.y + 14, 100);
       isoBox(g, 2280, 1230, 140, 90, 34, lit(0xb45309));
       for (let i = 0; i < 3; i++) isoBox(g, 2290 + i * 38, 1245 + (i % 2) * 20, 22, 22, 18, lit(pick(r, [0xe63946, 0xffffff, 0xffd166])), 34); // mugs
       isoBox(g, 2330, 1280, 60, 34, 4, lit(0x93c5fd), 34); isoBox(g, 2336, 1284, 48, 26, 3, lit(0xfbcfe8), 38); // magazines
-    } });
-    for (const rect of [
-      { u0: 2500, v0: 340, u1: 2620, v1: 460 },
-      { u0: 2280, v0: 1230, u1: 2420, v1: 1320 },
-    ]) ctx.obstacle(rectangleFootprint(rect));
-    for (const [u, v] of [[2750, 1250], [2860, 1350], [2640, 1390]]) {
-      ctx.obstacle(ellipseFootprint(u, v, 79, 79));
-    }
+    });
 
     // ---- landmarks incl. the cake + giant stapler arena ----
     ctx.reserveCrowdSpace(rectangleFootprint({ u0: 2040, v0: 1090, u1: 2250, v1: 1225 }));
     { const cs = P(1250, 1180, 220), ct = P(1250, 1180, 118); signBoard(items, ctx.late, ctx.overlay, 'HAPPY BIRTHDAY KAREN', '(nobody knows who Karen is)', cs.x, cs.y, 330, 'card', { x: ct.x, y: ct.y }); }
-    { const ws = P(1190, 1500, 170), wf = P(1190, 1500); signBoard(items, ctx.late, ctx.overlay, 'ALL-HANDS TOWN HALL', null, ws.x, ws.y, 340, 'wood', { x: wf.x, y: wf.y }); }
+    {
+      const ws = P(1190, 1500, 170), wf = P(1190, 1500);
+      const legs = [-136.85, 136.85].map(dx => unproject(wf.x + dx, wf.y));
+      for (const { u, v } of legs) ctx.obstacle(ellipseFootprint(u, v, 6, 6));
+      const sign = { push: ({ draw }: Item) => ctx.prop(Math.max(...legs.map(({ u, v }) => depth(u, v))), draw) };
+      signBoard(sign, ctx.late, ctx.overlay, 'ALL-HANDS TOWN HALL', null, ws.x, ws.y, 340, 'wood', wf);
+    }
 
     // ---- desk lattice (jittered, leaves the walkway clear) ----
     for (let bu = 340; bu < 4200; bu += 600) for (let bv = 700; bv < 4200; bv += 560) {
@@ -456,8 +451,8 @@ function paintProps(ctx: PaintCtx) {
       const corners = rectangleFootprint({ u0, v0: v0 - 85, u1: u0 + 260, v1: v0 + 110 });
       if (!corners.every(({ u, v }) => ctx.isWalkable(u, v))) continue;
       deskAt(ctx, u0, v0, r);
-      seatedAt(ctx, items, u0 + 70, v0 - 57);
-      seatedAt(ctx, items, u0 + 190, v0 - 57);
+      seatedAt(ctx, u0 + 70, v0 - 57);
+      seatedAt(ctx, u0 + 190, v0 - 57);
     }
 
     // ---- gags ----

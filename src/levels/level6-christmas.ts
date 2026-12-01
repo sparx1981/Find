@@ -1,4 +1,4 @@
-import { floorBoundary, rectangleFootprint } from '../engine/spatial';
+import { floorBoundary } from '../engine/spatial';
 import type { Graphics } from 'pixi.js';
 import { pick } from '../engine/common';
 import { depth, INK, INNER, LW, isoBox, lit, P, shadowOval, unproject } from '../engine/iso';
@@ -14,8 +14,7 @@ const scarlet = 0xb74852, pine = 0x537775, cream = 0xf5e2b8;
 function furniture(ctx: PaintCtx, x: number, y: number, width: number, length: number, paint: (g: Graphics, u: number, v: number) => void) {
   const { u, v } = unproject(x, y);
   const u0 = u - width / 2, v0 = v - length / 2;
-  ctx.obstacle(rectangleFootprint({ u0, v0, u1: u + width / 2, v1: v + length / 2 }));
-  ctx.prop(depth(u, v) + (width + length) / 2, (g) => paint(g, u0, v0));
+  ctx.fixture({ u0, v0, u1: u + width / 2, v1: v + length / 2 }, (g) => paint(g, u0, v0));
 }
 
 function placeSetting(g: Graphics, x: number, y: number, color: number) {
@@ -136,10 +135,12 @@ function vignettes(ctx: PaintCtx) {
 
   // An aunt pours a private top-up beside a stack of presents.
   group(2350, 2220, [[-59, -4, 'gesture', 'focused', 'down', false], [91, 31, 'stand', 'smile', 'ahead', true]]);
-  stageProp(2350, 2216, (g) => {
-    const { u, v } = unproject(2369, 2239);
+  const { u, v } = unproject(2369, 2239);
+  ctx.fixture({ u0: u, v0: v, u1: u + 88, v1: v + 74.8 }, (g) => {
     present(g, u, v, 88, scarlet);
     present(g, u + 9, v + 7, 52, pine);
+  });
+  stageProp(2350, 2216, (g) => {
     g.poly([2330,2134, 2364,2149, 2362,2161, 2325,2148]).fill(0x8e6057).stroke(ink);
     g.moveTo(2363, 2156).quadraticCurveTo(2370, 2159, 2365, 2174).stroke({ width: 2.5, color: 0x9a5b40 });
     g.poly([2358,2174, 2374,2174, 2371,2191, 2361,2191]).fill(cream).stroke(ink);

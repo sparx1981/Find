@@ -1,12 +1,42 @@
 {
   "referenceHeight": 256,
+  "sheets": [
+    {
+      "file": "sheet-01.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-02.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-03.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-04.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-05.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-06.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-07.png",
+      "sprites": 6
+    }
+  ],
   "sprites": [
     {
       "mode": "F",
       "pose": "gesture",
       "filename": "sheet-01-1.webp",
-      "width": 117,
-      "height": 261,
+      "width": 119,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -16,8 +46,8 @@
       "mode": "F",
       "pose": "stand",
       "filename": "sheet-01-2.webp",
-      "width": 112,
-      "height": 260,
+      "width": 115,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -27,8 +57,8 @@
       "mode": "F",
       "pose": "stand",
       "filename": "sheet-01-3.webp",
-      "width": 116,
-      "height": 264,
+      "width": 117,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -50,7 +80,7 @@
       "pose": "walkAway",
       "filename": "sheet-01-5.webp",
       "width": 122,
-      "height": 266,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -72,8 +102,8 @@
       "mode": "F",
       "pose": "gesture",
       "filename": "sheet-02-1.webp",
-      "width": 103,
-      "height": 246,
+      "width": 112,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -83,8 +113,8 @@
       "mode": "F",
       "pose": "gesture",
       "filename": "sheet-02-2.webp",
-      "width": 159,
-      "height": 255,
+      "width": 166,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -94,8 +124,8 @@
       "mode": "F",
       "pose": "gesture",
       "filename": "sheet-02-3.webp",
-      "width": 128,
-      "height": 266,
+      "width": 129,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -106,7 +136,7 @@
       "pose": "walkAway",
       "filename": "sheet-02-4.webp",
       "width": 134,
-      "height": 266,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -128,8 +158,8 @@
       "pose": "walk",
       "facing": "right",
       "filename": "sheet-02-6.webp",
-      "width": 144,
-      "height": 268,
+      "width": 143,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -139,8 +169,8 @@
       "mode": "F",
       "pose": "phone",
       "filename": "sheet-03-1.webp",
-      "width": 98,
-      "height": 243,
+      "width": 107,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -150,8 +180,8 @@
       "mode": "F",
       "pose": "carry",
       "filename": "sheet-03-2.webp",
-      "width": 102,
-      "height": 248,
+      "width": 109,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -161,8 +191,8 @@
       "mode": "F",
       "pose": "carry",
       "filename": "sheet-03-3.webp",
-      "width": 127,
-      "height": 251,
+      "width": 135,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -184,7 +214,7 @@
       "pose": "walkAway",
       "filename": "sheet-03-5.webp",
       "width": 120,
-      "height": 268,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -195,8 +225,8 @@
       "pose": "walk",
       "facing": "right",
       "filename": "sheet-03-6.webp",
-      "width": 134,
-      "height": 255,
+      "width": 140,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -206,8 +236,8 @@
       "mode": "F",
       "pose": "gesture",
       "filename": "sheet-04-1.webp",
-      "width": 102,
-      "height": 263,
+      "width": 104,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -217,8 +247,8 @@
       "mode": "F",
       "pose": "walk",
       "filename": "sheet-04-2.webp",
-      "width": 151,
-      "height": 251,
+      "width": 161,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -228,8 +258,8 @@
       "mode": "F",
       "pose": "gesture",
       "filename": "sheet-04-3.webp",
-      "width": 148,
-      "height": 251,
+      "width": 157,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -240,7 +270,7 @@
       "pose": "walkAway",
       "filename": "sheet-04-4.webp",
       "width": 135,
-      "height": 266,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -273,8 +303,8 @@
       "mode": "F",
       "pose": "carry",
       "filename": "sheet-05-1.webp",
-      "width": 131,
-      "height": 250,
+      "width": 140,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -284,8 +314,8 @@
       "mode": "F",
       "pose": "carry",
       "filename": "sheet-05-2.webp",
-      "width": 107,
-      "height": 258,
+      "width": 111,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -295,8 +325,8 @@
       "mode": "F",
       "pose": "stand",
       "filename": "sheet-05-3.webp",
-      "width": 128,
-      "height": 269,
+      "width": 127,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -318,7 +348,7 @@
       "pose": "walkAway",
       "filename": "sheet-05-5.webp",
       "width": 121,
-      "height": 266,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -329,8 +359,8 @@
       "pose": "walk",
       "facing": "right",
       "filename": "sheet-05-6.webp",
-      "width": 145,
-      "height": 263,
+      "width": 148,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -340,8 +370,8 @@
       "mode": "F",
       "pose": "carry",
       "filename": "sheet-06-1.webp",
-      "width": 102,
-      "height": 259,
+      "width": 105,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -351,8 +381,8 @@
       "mode": "F",
       "pose": "gesture",
       "filename": "sheet-06-2.webp",
-      "width": 97,
-      "height": 256,
+      "width": 101,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -373,8 +403,8 @@
       "mode": "B",
       "pose": "walkAway",
       "filename": "sheet-06-4.webp",
-      "width": 132,
-      "height": 263,
+      "width": 134,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -384,8 +414,8 @@
       "mode": "B",
       "pose": "walkAway",
       "filename": "sheet-06-5.webp",
-      "width": 114,
-      "height": 272,
+      "width": 112,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -408,8 +438,8 @@
       "pose": "carry",
       "backgroundGag": true,
       "filename": "sheet-07-1.webp",
-      "width": 132,
-      "height": 260,
+      "width": 135,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -420,8 +450,8 @@
       "pose": "gesture",
       "backgroundGag": true,
       "filename": "sheet-07-2.webp",
-      "width": 130,
-      "height": 265,
+      "width": 131,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -432,8 +462,8 @@
       "pose": "carry",
       "backgroundGag": true,
       "filename": "sheet-07-3.webp",
-      "width": 160,
-      "height": 268,
+      "width": 159,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -444,8 +474,8 @@
       "pose": "walkAway",
       "backgroundGag": true,
       "filename": "sheet-07-4.webp",
-      "width": 193,
-      "height": 266,
+      "width": 194,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96
@@ -469,8 +499,8 @@
       "facing": "right",
       "backgroundGag": true,
       "filename": "sheet-07-6.webp",
-      "width": 143,
-      "height": 264,
+      "width": 145,
+      "height": 267,
       "anchor": {
         "x": 0.5,
         "y": 0.96

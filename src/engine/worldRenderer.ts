@@ -12,7 +12,7 @@ import { clusters, densityGate, densityPass, queue, ring, scatter, stories, walk
 import { injectCamouflage } from './camouflage';
 import { depth, unproject } from './iso';
 import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } from './zones';
-import { createWalkability, rectangleFootprint, silhouetteSections, structureSections } from './spatial';
+import { asFootprint, createWalkability, rectangleFootprint, silhouetteSections, structureSections } from './spatial';
 import { maskedPanel } from './planes';
 import type { CharSpec } from './characters/director';
 
@@ -55,11 +55,10 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     nearWalkway: (x, y, d) => !!spline && spline.some((q) => Math.hypot(q.x - x, q.y - y) < d),
     clear,
     prop: (k, draw) => { items.push({ k, draw }); },
-    floorProp: (rect, draw) => {
-      const polygon = rectangleFootprint(rect);
+    floorProp: (shape, draw) => {
+      const polygon = asFootprint(shape);
       if (!floor.canPlace(polygon) || !reservations.canPlace(polygon)) return false;
-      ctx.obstacle(polygon);
-      ctx.prop(depth(rect.u1, rect.v1), draw);
+      ctx.fixture(polygon, draw);
       return true;
     },
     structure: (rect, axis, draw) => {
@@ -68,17 +67,26 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
         ctx.prop(section.depth, (g) => draw(g, section));
       }
     },
-    curvedStructure: (footprint, draw) => {
+    fixture: (shape, draw) => {
+      const footprint = asFootprint(shape);
       floor.register(footprint);
+      const sections = [...silhouetteSections(footprint)];
+      if (sections.every(section => Math.abs(section.depth - sections[0].depth) < 1e-6)) {
+        ctx.prop(sections[0].depth, draw);
+        return;
+      }
       const artwork = new Graphics();
       draw(artwork);
       sharedGraphics.push(artwork);
-      for (const { from, to, depth: k } of silhouetteSections(footprint)) {
+      const bounds = artwork.getLocalBounds();
+      sections.forEach(({ from, to, depth: k }, index) => {
+        const left = index === 0 ? Math.min(from, bounds.minX) - 1 : from;
+        const right = index === sections.length - 1 ? Math.max(to, bounds.maxX) + 1 : to;
         items.push({ k, mount: (parent) => {
-          const slice = [{ x: from, y: 0 }, { x: to, y: 0 }, { x: to, y: H }, { x: from, y: H }];
+          const slice = [{ x: left, y: 0 }, { x: right, y: 0 }, { x: right, y: H }, { x: left, y: H }];
           maskedPanel(parent, slice).addChild(new Graphics(artwork.context));
         } });
-      }
+      });
     },
     supportedChar: (x, y, spec, k) => {
       if (!hasCrowdSpace()) return;
@@ -109,11 +117,22 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     late: (fn) => { lates.push(fn); },
   };
 
+  function pruneObstructedActors() {
+    for (let i = items.length - 1; i >= 0; i--) {
+      const actor = items[i].char;
+      if (!actor?.floor) continue;
+      const { u, v } = unproject(actor.x, actor.y);
+      if (!floor.isWalkable(u, v)) items.splice(i, 1);
+    }
+    census.length = 0;
+    for (const item of items) if (item.char) census.push({ x: item.char.x, y: item.char.y });
+  }
+
   staticRoot.addChild(backdrop, ground);
   try {
     if (bp.legacy) {
       bp.legacy.drawBase({
-        world: ground, W, H, r, level, clear, isWalkable: ctx.isWalkable, obstacle: ctx.obstacle,
+        world: ground, overlay, W, H, r, level, clear, isWalkable: ctx.isWalkable, fixture: ctx.fixture, floorProp: ctx.floorProp,
         crowdChar: (x, y, scale) => ctx.crowdChar(x, y, { scale }),
       });
     } else {
@@ -138,23 +157,14 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       if (bp.bakedOccluder) {
         const occluder = bp.bakedOccluder;
         const target = level.primary.hitbox;
-        ctx.obstacle(occluder.footprint);
         if (occluder.paintShadow) ctx.prop(occluder.depth - 1, occluder.paintShadow);
-        ctx.prop(occluder.depth, g => bp.visuals.drawOccluder(g, target.x - 78, target.y + 34));
+        ctx.fixture(occluder.footprint, g => bp.visuals.drawOccluder(g, target.x - 78, target.y + 34));
       }
       for (const l of bp.landmarks) ctx.obstacle(l.footprint);
       for (const l of bp.landmarks) l.paint(ctx);
       for (const p of bp.props) p(ctx);
       injectCamouflage(ctx, bp.camouflageCount ?? 40);
-      // Later fixtures can invalidate an earlier, hand-placed background actor.
-      for (let i = items.length - 1; i >= 0; i--) {
-        const actor = items[i].char;
-        if (!actor?.floor) continue;
-        const { u, v } = unproject(actor.x, actor.y);
-        if (!floor.isWalkable(u, v)) items.splice(i, 1);
-      }
-      census.length = 0;
-      for (const item of items) if (item.char) census.push({ x: item.char.x, y: item.char.y });
+      pruneObstructedActors();
       for (const rg of bp.rings) ring(ctx, rg);
       for (const q of bp.queues) queue(ctx, q);
       if (bp.walkwaySpline) walkers(ctx, bp.walkwaySpline);
@@ -172,6 +182,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       bp.foreground?.(ctx);
 
     }
+    pruneObstructedActors();
 
     // Reserve one standalone joke per populated area. Preserve authored expressions and staging.
     const gagSlots = new Map<number, { item: SceneItem; distance: number }>();
@@ -216,6 +227,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     for (const fn of lates) fn();
     if (import.meta.env.DEV) {
       console.info(`[scene] ${census.length + windowCharacters} characters using ${spriteBake.size} temporary variants`, JSON.stringify(spriteBake.counts));
+      console.info('[scene] sprite sampling', JSON.stringify(spriteBake.sampling));
       if (availableGags) console.info(`[scene] ${availableGags - spriteBake.remainingGags} distinct background gags`);
     }
 

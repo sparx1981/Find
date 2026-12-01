@@ -49,8 +49,7 @@ function terminal(ctx: PaintCtx) {
 function object(ctx: PaintCtx, x: number, y: number, w: number, d: number, paint: (g: Graphics, u: number, v: number) => void) {
   const { u, v } = unproject(x, y);
   const u0 = u - w / 2, v0 = v - d / 2;
-  ctx.obstacle(rectangleFootprint({ u0, v0, u1: u + w / 2, v1: v + d / 2 }));
-  ctx.prop(depth(u, v) + (w + d) / 2, (g) => paint(g, u0, v0));
+  ctx.fixture({ u0, v0, u1: u + w / 2, v1: v + d / 2 }, (g) => paint(g, u0, v0));
 }
 
 function benches(ctx: PaintCtx) {

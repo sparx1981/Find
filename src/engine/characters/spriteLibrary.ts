@@ -18,6 +18,7 @@ interface Entry {
   supportedFilename?: string;
   seat?: { x: number; y: number };
   backgroundGag?: true;
+  archetype?: 'child';
 }
 
 interface CharacterArt extends Entry {
@@ -71,31 +72,36 @@ export async function loadCharacterLibrary(biome?: string) {
 type Library = Awaited<ReturnType<typeof loadCharacterLibrary>>;
 type Variant = ReturnType<typeof variantForSeed>;
 
-function chooseArt(library: Library, spec: CharSpec, preferredPack?: string, neighbours?: Map<CharacterArt, number>) {
+function poseFitness(art: CharacterArt, spec: CharSpec) {
+  const pose = art.pose === 'seated' ? 'sit' : art.pose;
+  return (pose && POSE_SETS[pose]?.includes(spec.pose) ? 1.5 : 0)
+    + (art.mode === spec.mode ? 0.8 : 0) + (spec.expression && art.expression === spec.expression ? 0.9 : 0)
+    + (spec.gaze && art.gaze === spec.gaze ? 0.45 : 0) + (spec.held && art.held === spec.held ? 1 : 0);
+}
+
+function chooseArt(library: Library, spec: CharSpec, preferredPack?: string) {
   const matching = library.filter(art => !art.backgroundGag && (spec.supported
     ? art.pose === 'seated' && art.supportedImage && art.seat
-    : art.pose !== 'seated'));
+    : art.pose !== 'seated' && (art.archetype !== 'child' || spec.archetype === 'child')));
   let best: CharacterArt | undefined;
   let high = -Infinity;
   for (const [i, art] of matching.entries()) {
-    const pose = art.pose === 'seated' ? 'sit' : art.pose;
-    const poseMatch = pose && POSE_SETS[pose]?.includes(spec.pose);
-    const score = (art.pack === preferredPack ? 1.1 : 0) + (poseMatch ? 1.5 : 0)
-      + (art.mode === spec.mode ? 0.8 : 0) + (spec.expression && art.expression === spec.expression ? 0.9 : 0)
-      + (spec.gaze && art.gaze === spec.gaze ? 0.45 : 0) + (spec.held && art.held === spec.held ? 1 : 0)
-      + seedRoll(spec.seed, 0xc6bc2796 + i) * 2.6 - 3 * (neighbours?.get(art) ?? 0);
+    const score = (art.pack === preferredPack ? 1.1 : 0) + poseFitness(art, spec) + seedRoll(spec.seed, 0xc6bc2796 + i) * 2.6;
     if (score > high) { best = art; high = score; }
   }
   return best;
 }
 
-function place(sprite: Sprite, art: CharacterArt, spec: CharSpec, x: number, y: number, variant?: Variant) {
+function isFlipped(art: CharacterArt, spec: CharSpec, variant: Variant) {
+  return spec.flip === undefined ? variant.flip : spec.flip !== (art.facing === 'left');
+}
+
+function place(sprite: Sprite, art: CharacterArt, spec: CharSpec, x: number, y: number, flipped: boolean) {
   const seat = spec.supported && art.supportedImage ? art.seat : undefined;
   const anchor = seat ?? art.anchor ?? FOOT_ANCHOR;
   sprite.anchor.set(anchor.x, anchor.y);
-  const stature = spec.archetype === 'child' ? 0.68 : spec.archetype === 'tall_lanky' ? 1.08 : 1;
+  const stature = spec.archetype === 'child' && art.archetype !== 'child' ? 0.68 : 1;
   const scale = characterScale(art.height, art.referenceHeight) * spec.scale * stature;
-  const flipped = spec.flip === undefined ? variant?.flip : spec.flip !== (art.facing === 'left');
   sprite.scale.set(flipped ? -scale : scale, scale);
   sprite.position.set(x, y);
   sprite.angle = spec.rot ?? 0;
@@ -108,32 +114,84 @@ export function createSpriteBake(library: Library, biome?: string) {
   const gags = library.filter(art => art.pack === biome && art.backgroundGag && art.pose !== 'seated');
   const textures = new Map<string, Texture>();
   const counts = new Map<string, number>();
-  const cellSize = 85;
-  const cells = new Map<string, { x: number; y: number; art: CharacterArt }[]>();
+  const usage = new Map<CharacterArt, number>();
+  const bag = library.filter(art => !art.backgroundGag)
+    .map((art, i) => ({ art, order: seedRoll(i, 0x439ea329) }))
+    .sort((a, b) => a.order - b.order).map(({ art }) => art);
+  const adults = bag.filter(art => art.pose !== 'seated' && art.archetype !== 'child');
+  const children = bag.filter(art => art.pose !== 'seated' && art.archetype === 'child');
+  const seated = bag.filter(art => art.pose === 'seated' && art.supportedImage && art.seat);
+  const cellSize = 260;
+  const mirroredDistance = 160;
+  let mirroredRepeats = 0, repeatFallbacks = 0;
+  const cells = new Map<string, { x: number; y: number; art: CharacterArt; flipped: boolean }[]>();
   const cellKey = (col: number, row: number) => `${col}:${row}`;
 
   function nearbyArt(x: number, y: number, col: number, row: number) {
-    const found = new Map<CharacterArt, number>();
+    const found = new Map<CharacterArt, [number, number]>();
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       for (const neighbour of cells.get(cellKey(col + dx, row + dy)) ?? []) {
-        if ((neighbour.x - x) ** 2 + (neighbour.y - y) ** 2 >= cellSize ** 2) continue;
-        found.set(neighbour.art, (found.get(neighbour.art) ?? 0) + 1);
+        const distance = (neighbour.x - x) ** 2 + (neighbour.y - y) ** 2;
+        if (distance >= cellSize ** 2) continue;
+        const closest = found.get(neighbour.art) ?? [Infinity, Infinity];
+        const side = neighbour.flipped ? 1 : 0;
+        closest[side] = Math.min(closest[side], distance);
+        found.set(neighbour.art, closest);
       }
     }
     return found;
   }
+
+  function take(spec: CharSpec, variant: Variant, nearby: ReturnType<typeof nearbyArt>) {
+    const pool = spec.supported ? seated : spec.archetype === 'child' && children.length ? children : adults;
+    let selected: { art: CharacterArt; flipped: boolean; tier: number; distance: number } | undefined;
+    let lowestUse = Infinity, bestPose = -Infinity;
+    for (const art of pool) {
+      const closest = nearby.get(art);
+      let flipped = isFlipped(art, spec, variant);
+      if (closest && spec.flip === undefined && closest[flipped ? 1 : 0] < closest[flipped ? 0 : 1]) flipped = !flipped;
+      const same = closest?.[flipped ? 1 : 0] ?? Infinity;
+      const opposite = closest?.[flipped ? 0 : 1] ?? Infinity;
+      const distance = Math.min(same, opposite);
+      const tier = !closest ? 0 : same >= cellSize ** 2 && opposite >= mirroredDistance ** 2 ? 1 : 2;
+      const count = usage.get(art) ?? 0;
+      const fitness = poseFitness(art, spec);
+      if (selected) {
+        if (tier > selected.tier) continue;
+        if (tier === selected.tier) {
+          // If no legal orientation remains, maximize the distance before considering reuse.
+          if (tier === 2 && distance < selected.distance) continue;
+          if ((tier !== 2 || distance === selected.distance) && (count > lowestUse || (count === lowestUse && fitness <= bestPose))) continue;
+        }
+      }
+      selected = { art, flipped, tier, distance };
+      lowestUse = count;
+      bestPose = fitness;
+    }
+    if (selected?.tier === 1) mirroredRepeats++;
+    if (selected?.tier === 2) repeatFallbacks++;
+    return selected;
+  }
+
   return {
     get size() { return textures.size; },
     get counts() { return Object.fromEntries(counts); },
+    get sampling() {
+      return {
+        silhouettes: Object.fromEntries(library.map(art => [art.pack + '/' + art.filename, usage.get(art) ?? 0])),
+        mirroredRepeats, repeatFallbacks,
+      };
+    },
     get remainingGags() { return gags.length; },
     make(spec: CharSpec, x: number, y: number, backgroundGag = false) {
       const col = Math.floor(x / cellSize), row = Math.floor(y / cellSize);
       const gagIndex = backgroundGag ? gags.findIndex(candidate => candidate.mode === spec.mode) : -1;
       const gag = backgroundGag ? gags.splice(Math.max(0, gagIndex), 1)[0] : undefined;
-      const art = gag ?? chooseArt(library, spec, biome, nearbyArt(x, y, col, row));
+      const variant = variantForSeed(spec.seed);
+      const selected = gag ? { art: gag, flipped: isFlipped(gag, spec, variant) } : take(spec, variant, nearbyArt(x, y, col, row));
+      const art = selected?.art;
       if (!art) return new Sprite(Texture.EMPTY);
       const supported = spec.supported && art.supportedImage;
-      const variant = variantForSeed(spec.seed);
       // Keep hand-painted punchline details, such as a red lipstick print, in their original colours.
       const palette = gag ? undefined : variant;
       const key = `${art.pack}/${art.filename}:${!!supported}:${palette ? palette.camouflage ?? palette.palette : 'original'}:${spec.submerge ?? 0}`;
@@ -143,11 +201,12 @@ export function createSpriteBake(library: Library, biome?: string) {
         textures.set(key, texture);
       }
       counts.set(art.pack, (counts.get(art.pack) ?? 0) + 1);
+      usage.set(art, (usage.get(art) ?? 0) + 1);
       const cell = cellKey(col, row);
       const positioned = cells.get(cell) ?? [];
-      positioned.push({ x, y, art });
+      positioned.push({ x, y, art, flipped: selected.flipped });
       cells.set(cell, positioned);
-      return place(new Sprite(texture), art, spec, x, y, variant);
+      return place(new Sprite(texture), art, spec, x, y, selected.flipped);
     },
     dispose() {
       for (const texture of textures.values()) texture.destroy(true);
@@ -161,5 +220,5 @@ export function createSpriteBake(library: Library, biome?: string) {
 export function baseCharacter(library: Library, spec: CharSpec, x: number, y: number, biome?: string) {
   const art = chooseArt(library, spec, biome);
   if (!art) return new Sprite(Texture.EMPTY);
-  return place(new Sprite(Texture.from(spec.supported && art.supportedImage ? art.supportedImage : art.image)), art, spec, x, y, variantForSeed(spec.seed));
+  return place(new Sprite(Texture.from(spec.supported && art.supportedImage ? art.supportedImage : art.image)), art, spec, x, y, isFlipped(art, spec, variantForSeed(spec.seed)));
 }
