@@ -1,4 +1,4 @@
-import { LEVELS, UPCOMING } from '../data/levels';
+import { LEVELS, UPCOMING } from '../levels';
 import { useGameStore } from '../store/useGameStore';
 
 export function isUnlocked(index: number, stars: Record<string, number>) {

@@ -1,0 +1,324 @@
+import { Graphics } from 'pixi.js';
+import { label, seeded, type LiveVisuals } from '../engine/common';
+import { INK, INNER, LW, P, depth, isoBox, isoFloor, lit, shade, shadowOval, unproject, wallQuad } from '../engine/iso';
+import { charSpec, POSE_SETS } from '../engine/characters/director';
+import { liveChar } from '../engine/characters/live';
+import { DEFAULT_STYLE } from '../engine/style';
+import { drawPlant } from './props';
+import type { PaintCtx, Rect, SceneBlueprint } from './schema';
+
+/**
+ * Level 2: Saturday Afternoon at IKEA, a SceneBlueprint built on the same engine as Level 1.
+ * Blue/yellow floor arrows, showroom room-boxes, warehouse racking, shoppers with flat-pack trolleys, blue bags and meatballs.
+ */
+const WALL = 60;
+const WALL_H = 420;
+const BLUE = 0x0058a3, YELLOW = 0xffda1a, CARTON = 0xd9a35f;
+const stroke = { width: LW, color: INK, join: 'round', cap: 'round' } as const;
+type Sink = { push: (it: { k: number; draw: (g: Graphics) => void }) => void };
+const sinkOf = (ctx: PaintCtx): Sink => ({ push: (it) => ctx.prop(it.k, it.draw) });
+
+const inside = (u: number, v: number, r: Rect, pad = 0) => u > r.u0 - pad && u < r.u1 + pad && v > r.v0 - pad && v < r.v1 + pad;
+
+const SHOWROOM: Rect = { u0: 100, v0: 60, u1: 1950, v1: 620 };
+const RESTAURANT: Rect = { u0: 2100, v0: 1200, u1: 3500, v1: 2500 };
+const ROOMS: { rect: Rect; floor: number; wall: number; name: string }[] = [
+  { rect: { u0: 150, v0: 70, u1: 750, v1: 590 }, floor: 0xf2c6d3, wall: 0xf7dde5, name: 'BEDROOM' },
+  { rect: { u0: 800, v0: 70, u1: 1400, v1: 590 }, floor: 0xcfe3f5, wall: 0xe3eefa, name: 'LIVING ROOM' },
+  { rect: { u0: 1450, v0: 70, u1: 1950, v1: 590 }, floor: 0xf4e3b1, wall: 0xfbf0cf, name: 'KITCHEN' },
+];
+const RACK_ROWS = [900, 1300, 1700, 2100];
+const RACK_U0 = 150, RACK_LEN = 850;
+
+const LANDMARKS: Rect[] = [
+  { u0: 2450, v0: 1750, u1: 2800, v1: 2050 }, // giant plate of meatballs
+  { u0: 1520, v0: 640, u1: 1720, v1: 840 },   // giant floor lamp
+  { u0: 560, v0: 2200, u1: 900, v1: 2420 },   // giant flat-pack with Allen key
+  { u0: 2400, v0: 500, u1: 2650, v1: 760 },   // giant blue bag
+];
+
+/* ---------------- small iso prop helpers ---------------- */
+
+function carton(g: Graphics, u: number, v: number, w: number, d: number, h: number, z0 = 0, col = CARTON) {
+  isoBox(g, u, v, w, d, h, lit(col), z0);
+  const a = P(u, v + d / 2, z0 + h), b = P(u + w, v + d / 2, z0 + h);
+  g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 5, color: 0xf4e3b1, join: 'round', cap: 'round' }); // packing tape
+  g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, alpha: 0.6, join: 'round', cap: 'round' });
+  const l = P(u + w * 0.5, v + d, z0 + h * 0.45); g.rect(l.x - 12, l.y - 8, 24, 14).fill(BLUE).stroke({ width: INNER, color: INK, join: 'round' }); // blue label
+}
+
+function trolley(g: Graphics, u: number, v: number, boxes: number) {
+  const f = P(u, v);
+  shadowOval(g, f.x + 6, f.y + 6, 70);
+  isoBox(g, u - 50, v - 30, 100, 60, 8, lit(0x9aa4b2), 22); // deck
+  for (const [du, dv] of [[-44, -24], [44, -24], [-44, 24], [44, 24]] as const) { const w = P(u + du, v + dv, 6); g.ellipse(w.x, w.y, 8, 8).fill(0x2b2d35).stroke({ width: INNER, color: INK }); }
+  for (let i = 0; i < boxes; i++) carton(g, u - 40 + (i % 2) * 14, v - 22 + (i % 2) * 8, 80 - i * 6, 44, 34, 30 + i * 34, i % 2 ? 0xc8975a : CARTON);
+  const h = P(u - 54, v, 70); const h2 = P(u - 54, v, 22); g.moveTo(h.x, h.y).lineTo(h2.x, h2.y).stroke({ width: 5, color: 0x6b7280, join: 'round', cap: 'round' }); // handle
+}
+
+function blueBag(g: Graphics, x: number, y: number, s = 1) {
+  shadowOval(g, x + 6 * s, y + 4 * s, 34 * s);
+  g.poly([x - 26 * s, y, x + 26 * s, y, x + 32 * s, y - 52 * s, x - 32 * s, y - 52 * s]).fill(BLUE).stroke(stroke);
+  g.rect(x - 24 * s, y - 38 * s, 48 * s, 14 * s).fill(YELLOW).stroke({ width: INNER, color: INK, join: 'round' });
+  g.moveTo(x - 16 * s, y - 52 * s).bezierCurveTo(x - 16 * s, y - 84 * s, x + 16 * s, y - 84 * s, x + 16 * s, y - 52 * s).stroke({ width: 5 * s, color: INK, join: 'round', cap: 'round' });
+  g.moveTo(x - 16 * s, y - 52 * s).bezierCurveTo(x - 16 * s, y - 84 * s, x + 16 * s, y - 84 * s, x + 16 * s, y - 52 * s).stroke({ width: 2.6 * s, color: BLUE, join: 'round', cap: 'round' });
+}
+
+function rack(ctx: PaintCtx, u0: number, v0: number, len: number, seed: number) {
+  const rr = seeded(seed);
+  ctx.blocked.push({ u0: u0 - 20, v0: v0 - 20, u1: u0 + len + 20, v1: v0 + 160 });
+  ctx.prop(depth(u0 + len, v0 + 140), (g) => {
+    const mid = P(u0 + len / 2, v0 + 70);
+    shadowOval(g, mid.x, mid.y + 14, len * 0.55);
+    for (let tier = 0; tier < 4; tier++) {
+      isoBox(g, u0, v0, len, 140, 8, lit(0xffb703), tier * 100 + 18);
+      for (let u = u0 + 10; u < u0 + len - 70; u += 50 + rr() * 50) carton(g, u, v0 + 8 + rr() * 24, 40 + rr() * 30, 90 + rr() * 30, 40 + rr() * 40, tier * 100 + 26, rr() < 0.5 ? CARTON : 0xc8975a);
+    }
+    for (let u = u0; u <= u0 + len; u += len / 4) isoBox(g, u - 6, v0 + 130, 12, 12, 410, lit(BLUE)); // front uprights
+  });
+}
+
+function roomBox(ctx: PaintCtx, room: typeof ROOMS[number]) {
+  const { rect, floor, wall } = room;
+  const g = new Graphics();
+  ctx.ground.addChild(g);
+  isoFloor(g, rect.u0, rect.v0, rect.u1 - rect.u0, rect.v1 - rect.v0, floor);
+  wallQuad(g, 'A', WALL, rect.u0, rect.u1, 40, 330, wall);   // wallpaper on the main wall
+  wallQuad(g, 'B', rect.u0, rect.v0, rect.v1, 0, 330, shade(wall, 0.85)); // the room's side wall
+  for (let u = rect.u0 + 40; u < rect.u1 - 60; u += 150) wallQuad(g, 'A', WALL, u, u + 80, 170, 280, 0xffffff); // framed pictures
+  ctx.blocked.push(rect);
+  const p = P((rect.u0 + rect.u1) / 2, rect.v1, 340);
+  ctx.late(() => label(room.name, p.x, p.y, 26, 0x26201e, ctx.overlay));
+}
+
+/* ---------------- painters ---------------- */
+
+function backdrop(ctx: PaintCtx) {
+  const g = new Graphics();
+  ctx.backdrop.addChild(g);
+  g.rect(0, 0, ctx.W, 1400).fill(0x6b7a8f);
+  for (let x = 100; x < ctx.W; x += 380) for (let y = 120; y < 900; y += 260) { g.roundRect(x, y, 240, 40, 8).fill(0xf4efe0).stroke({ width: INNER, color: INK, join: 'round' }); }
+}
+
+function decor(ctx: PaintCtx) {
+  const g = new Graphics();
+  ctx.ground.addChild(g);
+  for (const room of ROOMS) roomBox(ctx, room);
+  // big wall signs
+  const signs: [string, 'A' | 'B', number, number, number][] = [['SHOWROOM', 'A', 300, 700, 330], ['MARKETPLACE', 'A', 2000, 2400, 330], ['SELF-SERVE FURNITURE WAREHOUSE (GOOD LUCK)', 'B', 700, 1900, 330]];
+  for (const [text, plane, a, b, z] of signs) {
+    wallQuad(g, plane, WALL, a, b, 340, 410, YELLOW);
+    const c = plane === 'A' ? P((a + b) / 2, WALL, z + 40) : P(WALL, (a + b) / 2, z + 40);
+    ctx.late(() => label(text, c.x, c.y, plane === 'B' ? 20 : 26, BLUE, ctx.overlay));
+  }
+  for (let i = 0; i < 6; i++) { const u = 2100 + i * 90; wallQuad(g, 'A', WALL, u, u + 60, 120, 240, i % 2 ? YELLOW : BLUE); } // hanging flags
+}
+
+function showrooms(ctx: PaintCtx) {
+  const items = sinkOf(ctx);
+  // bedroom: wardrobe + nightstand (the bed itself is the live "bed" decoy)
+  items.push({ k: depth(720, 200), draw: (g) => { isoBox(g, 640, 90, 90, 200, 300, lit(0xe9e3d6)); for (let i = 0; i < 2; i++) { const a = P(640 + i * 45, 290, 20), b = P(640 + i * 45, 290, 280); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK }); } const h = P(670, 290, 150); g.circle(h.x, h.y, 4).fill(0x6b7280); } });
+  items.push({ k: depth(330, 140), draw: (g) => { isoBox(g, 200, 100, 80, 60, 70, lit(0xd2a679)); isoBox(g, 220, 110, 30, 30, 50, lit(YELLOW), 70); } });
+  // living room: blue sofa, coffee table, bookcase, TV unit
+  items.push({ k: depth(1230, 440), draw: (g) => { shadowOval(g, P(1010, 400).x, P(1010, 400).y + 12, 150); isoBox(g, 880, 330, 260, 120, 60, lit(BLUE)); isoBox(g, 880, 300, 260, 40, 120, lit(shade(BLUE, 0.9))); isoBox(g, 960, 480, 100, 70, 30, lit(0xd2a679)); } });
+  items.push({ k: depth(1380, 160), draw: (g) => { isoBox(g, 1290, 90, 90, 180, 300, lit(0xefe6d2)); for (let t = 1; t < 4; t++) { const a = P(1290, 90, t * 75), b = P(1290, 270, t * 75); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK }); } for (let t = 0; t < 4; t++) isoBox(g, 1300, 100 + (t * 41) % 120, 24, 30 + (t % 3) * 12, 40, lit([BLUE, YELLOW, 0xe63946, 0x2e8b57][t]), 8 + t * 75); } });
+  // kitchen: counters + island with stools
+  items.push({ k: depth(1950, 170), draw: (g) => { isoBox(g, 1470, 90, 460, 90, 90, lit(0xe9e3d6)); isoBox(g, 1470, 90, 460, 90, 8, lit(0x6b7280), 90); for (let i = 0; i < 4; i++) { const h = P(1520 + i * 110, 180, 50); g.roundRect(h.x - 8, h.y - 2, 16, 4, 2).fill(0xe5e7eb).stroke({ width: INNER, color: INK }); } } });
+  items.push({ k: depth(1790, 520), draw: (g) => { shadowOval(g, P(1680, 440).x, P(1680, 440).y + 12, 120); isoBox(g, 1560, 380, 240, 110, 80, lit(0xf4e3b1)); for (let i = 0; i < 3; i++) { const q = P(1600 + i * 80, 520, 0); isoBox(g, 1600 + i * 80 - 14, 512, 28, 28, 56, lit(YELLOW)); void q; } } });
+  // shoppers inside the room-boxes
+  for (const [u, v] of [[420, 400], [1000, 520], [1650, 300]] as const) { const f = P(u, v); ctx.crowdChar(f.x, f.y, { poses: ['stand', 'gesture'], modes: ['F', 'P'] }); }
+}
+
+function warehouse(ctx: PaintCtx) {
+  RACK_ROWS.forEach((v, i) => rack(ctx, RACK_U0, v, RACK_LEN, 11 + i));
+  // checkout tills
+  const items = sinkOf(ctx);
+  for (let i = 0; i < 4; i++) {
+    const u = 620 + i * 250, v = 2600;
+    items.push({ k: depth(u + 130, v + 70), draw: (g) => { const f = P(u + 60, v + 30); shadowOval(g, f.x, f.y + 12, 90); isoBox(g, u, v, 130, 60, 60, lit(BLUE)); isoBox(g, u + 20, v + 10, 90, 40, 6, lit(0x2b2d35), 60); isoBox(g, u + 100, v + 8, 24, 20, 40, lit(0x9ca3af), 66); } });
+  }
+  ctx.blocked.push({ u0: 580, v0: 2570, u1: 1650, v1: 2690 });
+}
+
+function restaurant(ctx: PaintCtx) {
+  const items = sinkOf(ctx);
+  // serving counter with trays of meatballs
+  items.push({ k: depth(3400, 1330), draw: (g) => { isoBox(g, 2300, 1260, 1100, 70, 80, lit(0xd2a679)); isoBox(g, 2300, 1260, 1100, 70, 8, lit(0xefe6d2), 80); for (let i = 0; i < 8; i++) { const q = P(2340 + i * 130, 1295, 90); g.ellipse(q.x, q.y, 26, 10).fill(0xffffff).stroke({ width: INNER, color: INK }); for (let m = 0; m < 3; m++) g.circle(q.x - 8 + m * 8, q.y - 4, 6).fill(0x92400e).stroke({ width: 1.2, color: INK }); } } });
+  ctx.blocked.push({ u0: 2280, v0: 1240, u1: 3420, v1: 1350 });
+  // bistro tables with seated diners
+  const tables: [number, number][] = [[2300, 1600], [2600, 1450], [2950, 1700], [3250, 1550], [2350, 2250], [3100, 2150], [3250, 1950], [2800, 2350]];
+  tables.forEach(([u, v], i) => {
+    ctx.blocked.push({ u0: u - 110, v0: v - 90, u1: u + 110, v1: v + 90 });
+    items.push({ k: depth(u + 60, v + 60), draw: (g) => { const f = P(u, v); shadowOval(g, f.x, f.y + 10, 80); isoBox(g, u - 60, v - 60, 120, 120, 60, lit(0xefe6d2)); for (let m = 0; m < 4; m++) { const q = P(u - 30 + (m % 2) * 40, v - 20 + Math.floor(m / 2) * 40, 62); g.ellipse(q.x, q.y, 14, 6).fill(0xffffff).stroke({ width: INNER, color: INK }); g.circle(q.x - 3, q.y - 3, 4).fill(0x92400e); } } });
+    for (const [du, dv] of [[-90, 0], [90, 0]] as const) { const f = P(u + du, v + dv); ctx.crowdChar(f.x, f.y + 10, { poses: ['sit'], modes: ['F', 'P'] }, depth(u + du, v + dv)); void i; }
+  });
+}
+
+function clutter(ctx: PaintCtx) {
+  const items = sinkOf(ctx);
+  const { r, W, H } = ctx;
+  let trolleys = 0, bags = 0;
+  for (let guard = 0; (trolleys < 34 || bags < 46) && guard < 3000; guard++) {
+    const x = 80 + r() * (W - 160), y = 420 + r() * (H - 470), q = unproject(x, y);
+    if (q.u < 150 || q.v < 150 || !ctx.free(q.u, q.v) || ctx.nearWalkway(x, y, 40) || !ctx.clear(x, y, 80)) continue;
+    if (trolleys < 34 && (bags >= 46 || r() < 0.45)) { const n = 1 + Math.floor(r() * 3), u = q.u, v = q.v; items.push({ k: depth(u, v), draw: (g) => trolley(g, u, v, n) }); trolleys++; }
+    else { const s = 0.8 + r() * 0.5; items.push({ k: depth(q.u, q.v), draw: (g) => blueBag(g, x, y, s) }); bags++; }
+  }
+  for (const [u, v] of [[1050, 1180], [1100, 1930], [250, 1500], [900, 2480]] as const) { const f = P(u, v); items.push({ k: depth(u, v), draw: (g) => drawPlant(g, f.x, f.y - 40, 0.9) }); }
+}
+
+/* ---------------- landmarks ---------------- */
+
+function landmarks(ctx: PaintCtx) {
+  const items = sinkOf(ctx);
+  // giant plate of meatballs
+  items.push({ k: depth(2800, 2050), draw: (g) => {
+    const c = P(2625, 1900), ring = (z: number, rx: number, rv: number) => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2, q = P(2625 + Math.cos(a) * rx, 1900 + Math.sin(a) * rv, z); return [q.x, q.y]; }).flat();
+    shadowOval(g, c.x, c.y + 20, 230);
+    for (let z = 0; z <= 14; z += 4) g.poly(ring(z, 170, 170)).fill(shade(0xe5e7eb, 0.8));
+    g.poly(ring(16, 170, 170)).fill(0xffffff).stroke(stroke); g.poly(ring(18, 120, 120)).fill(0xf3f4f6).stroke({ width: INNER, color: INK });
+    for (const [du, dv, z] of [[-60, -40, 22], [50, -50, 22], [-20, 40, 22], [70, 30, 22], [0, -5, 66], [-50, 10, 60]] as const) { const q = P(2625 + du, 1900 + dv, z + 40); g.circle(q.x, q.y, 40).fill(0x92400e).stroke(stroke); g.circle(q.x - 14, q.y - 12, 8).fill(0xb45309); g.circle(q.x + 12, q.y + 8, 6).fill(0x78350f); }
+    const t = P(2625, 1900, 170); g.rect(t.x - 3, t.y - 40, 6, 60).fill(0xfef3c7).stroke({ width: INNER, color: INK }); // giant toothpick
+    for (let i = 0; i < 4; i++) { const q = P(2625 + 90 + i * 14, 1900 - 80 + i * 40, 24); g.circle(q.x, q.y, 11).fill(0xc2255c).stroke({ width: INNER, color: INK }); } // lingonberry jam
+  } });
+  // giant floor lamp
+  items.push({ k: depth(1720, 840), draw: (g) => {
+    const b = P(1620, 740); shadowOval(g, b.x, b.y + 16, 110);
+    isoBox(g, 1560, 680, 120, 120, 14, lit(0x6b7280)); isoBox(g, 1612, 732, 16, 16, 380, lit(0x9ca3af), 14);
+    const top = P(1620, 740, 394), pts = [[-90, 0], [90, 0], [56, -100], [-56, -100]].map(([dx, dy]) => [top.x + dx, top.y + dy]).flat();
+    g.poly(pts).fill(0xfef08a).stroke(stroke); g.moveTo(top.x - 56, top.y - 50).lineTo(top.x + 56, top.y - 50).stroke({ width: INNER, color: INK, alpha: 0.5 });
+  } });
+  // giant flat-pack carton with a huge Allen key
+  items.push({ k: depth(900, 2420), draw: (g) => {
+    const b = P(730, 2310); shadowOval(g, b.x, b.y + 16, 200);
+    carton(g, 580, 2230, 300, 160, 130);
+    const a = P(850, 2330, 150), c = P(850, 2330, 380), d = P(930, 2330, 380);
+    for (const [w, col] of [[16, INK], [10, 0xcbd5e1]] as const) { g.moveTo(a.x, a.y).lineTo(c.x, c.y).lineTo(d.x, d.y).stroke({ width: w, color: col, join: 'round', cap: 'round' }); }
+  } });
+  // giant blue bag
+  items.push({ k: depth(2650, 760), draw: (g) => { const f = P(2525, 640); blueBag(g, f.x, f.y + 40, 4.2); } });
+}
+
+/* ---------------- blueprint ---------------- */
+
+const TOPS = ['#0058A3', '#FFDA1A', '#FFFFFF', '#1E3A8A', '#F4C430', '#7FB3D5', '#D9534F', '#2E8B57', '#F5E6C8', '#6B4E9E', '#E67E22', '#2F4B6E'];
+const TROUSERS = ['#2F4B6E', '#3B3F4A', '#B9A07A', '#2B2D35', '#5B6B54', '#7A4B3A'];
+
+const ikeaVisuals: LiveVisuals = {
+  drawBonus(id, g) {
+    if (id === 'dignity') {
+      g.poly([-22, -10, 8, -18, 24, -4, 18, 14, -4, 20, -20, 12]).fill(0xfbcfe8).stroke(stroke);
+      g.circle(-6, -2, 2.8).fill(INK).circle(8, -2, 2.8).fill(INK);
+      g.moveTo(-6, 9).quadraticCurveTo(1, 3, 8, 9).stroke({ width: 2.4, color: INK, join: 'round', cap: 'round' });
+      g.circle(14, 6, 2.5).fill(0x38bdf8);
+    } else if (id === 'allen-key') {
+      for (const [w, col] of [[7, INK], [3.4, 0xd1d5db]] as const) g.moveTo(-22, -22).lineTo(-22, 20).lineTo(24, 20).stroke({ width: w, color: col, join: 'round', cap: 'round' });
+    } else { // meatball with a toothpick
+      g.circle(0, 0, 22).fill(0x92400e).stroke(stroke);
+      g.circle(-6, -6, 4).fill(0xb45309).circle(8, 6, 3).fill(0x78350f);
+      g.rect(-2, -34, 4, 16).fill(0xfef3c7).stroke({ width: INNER, color: INK });
+    }
+  },
+  drawDecoy(id, g) {
+    switch (id) {
+      case 'hotdog':
+        g.rect(-70, -10, 140, 90).fill(0xdc2626).stroke(stroke);
+        g.roundRect(-60, -50, 120, 36, 18).fill(0xf59e0b).stroke(stroke);
+        g.roundRect(-52, -40, 104, 16, 8).fill(0xdc2626);
+        break;
+      case 'bed':
+        g.roundRect(-110, -30, 220, 90, 14).fill(0xbfdbfe).stroke(stroke);
+        g.roundRect(-100, -50, 70, 30, 12).fill(0xffffff).stroke(stroke);
+        g.circle(40, -36, 18).fill(0xfcd9b6).stroke(stroke);
+        break;
+      case 'shelf':
+        g.rect(-70, -90, 140, 180).fill(0xfacc15).stroke(stroke);
+        for (let k = 0; k < 3; k++) { g.rect(-70, -90 + 60 * k, 140, 6).fill(INK); g.rect(-60, -76 + 60 * k, 50, 44).fill(CARTON).stroke({ width: INNER, color: INK }); g.rect(0, -76 + 60 * k, 56, 44).fill(0xb45309).stroke({ width: INNER, color: INK }); }
+        break;
+      case 'lamp':
+        g.rect(-6, -10, 12, 120).fill(0x57534e).stroke(stroke);
+        g.poly([-50, -10, 50, -10, 30, -70, -30, -70]).fill(0xfef08a).stroke(stroke);
+        break;
+      default: break; // 'couple' is two live characters (see extra)
+    }
+  },
+  extra(id) {
+    if (id !== 'couple') return null;
+    const wrap = liveChar(charSpec(31, POSE_SETS.gesture[0], 'F', { top: '#D9534F', scale: 1.05 }), -46, 30);
+    wrap.addChild(liveChar(charSpec(32, POSE_SETS.gesture[0], 'F', { top: '#0058A3', scale: 1.05, flip: true }), 46, 30));
+    return wrap;
+  },
+  drawOccluder(g, x, y) { // a stack of unassembled wardrobe cartons
+    const b = (dx: number, dy: number, w: number, h: number, col: number) => { g.rect(x + dx, y + dy, w, h).fill(col).stroke(stroke); g.moveTo(x + dx + w / 2, y + dy).lineTo(x + dx + w / 2, y + dy + h).stroke({ width: INNER, color: INK }); };
+    b(-70, -10, 150, 90, CARTON); b(-40, -100, 120, 90, 0xb45309); b(-90, -190, 140, 90, CARTON);
+    g.rect(x - 60, y + 20, 70, 14).fill(BLUE);
+  },
+};
+
+export function ikeaBlueprint(): SceneBlueprint {
+  return {
+    id: 'ikea',
+    style: { ...DEFAULT_STYLE },
+    world: { width: 4096, height: 2732 },
+    shadowTint(x, y) {
+      const { u, v } = unproject(x, y);
+      if (inside(u, v, SHOWROOM)) return 0xe8d6b3;
+      if (inside(u, v, RESTAURANT)) return 0xffe27a;
+      return 0xb6bcc6;
+    },
+    floorOrigin: WALL,
+    backdrop,
+    floorZones: [
+      { rect: SHOWROOM, tile: 'plain', colors: [0xe8d6b3, 0xdfcba4] },
+      { rect: RESTAURANT, tile: 'checker', colors: [0xfff4c2, 0xffe27a] },
+      { tile: 'plain', colors: [0xb6bcc6, 0xaab1bc] },
+    ],
+    walls: [
+      { plane: 'A', at: WALL, from: WALL, to: 3800, height: WALL_H, face: BLUE, base: 0x00417a, wainscot: { color: YELLOW, height: 90 }, trim: YELLOW, cap: true, pillars: [{ pos: 760, w: 50, d: 40 }, { pos: 1420, w: 50, d: 40 }] },
+      { plane: 'B', at: WALL, from: WALL, to: 3800, height: WALL_H, face: BLUE, base: 0x00417a, wainscot: { color: YELLOW, height: 90 }, trim: YELLOW, cap: true, pillars: [{ pos: 700, w: 50, d: 40 }, { pos: 2000, w: 50, d: 40 }] },
+    ],
+    // the Long Winding Path: blue and yellow arrows all the way round
+    walkwaySpline: { points: [{ x: 150, y: 2600 }, { x: 1500, y: 2700 }, { x: 1800, y: 900 }, { x: 3900, y: 500 }], walkers: 44, decoration: 'arrows', arrowColors: [BLUE, YELLOW] },
+    decor,
+    landmarks: LANDMARKS.map((rect, i) => ({ id: ['meatball-plate', 'floor-lamp', 'flat-pack-allen-key', 'blue-bag'][i], rect, paint: i === 0 ? landmarks : () => {} })),
+    props: [showrooms, warehouse, restaurant, clutter],
+    crowd: {
+      archetypes: { average: 6, stocky: 2, tall_lanky: 1.4, elderly: 1.2, child: 1.5 },
+      wardrobe: { tops: TOPS, trousers: TROUSERS },
+      heldProps: ['carry', 'phone'],
+      camouflage: { rate: 0.05, colours: ['white', 'red', 'yellow'] },
+      inkScale: 1.7,
+    },
+    queues: [
+      { u: 2400, v: 1400, du: 70, dv: 0, n: 7, poses: ['stand', 'phone'] },
+      { u: 660, v: 2700, du: 0, dv: 70, n: 5, poses: ['carry', 'stand'] },
+      { u: 910, v: 2700, du: 0, dv: 70, n: 5, poses: ['carry', 'stand'] },
+      { u: 1160, v: 2700, du: 0, dv: 70, n: 4, poses: ['carry', 'stand'] },
+    ],
+    rings: [
+      { centre: { u: 2625, v: 1900 }, count: 36, rmin: 220, rmax: 420 },
+      { centre: { u: 1620, v: 740 }, count: 22, rmin: 180, rmax: 360 },
+    ],
+    microStories: [
+      { id: 'couple-argument', members: [{ du: 0, dv: 0, pose: 'gesture' }, { du: 90, dv: -10, pose: 'gesture', flip: true }] },
+      { id: 'flat-pack-carry', members: [{ du: 0, dv: 0, pose: 'carry' }, { du: 80, dv: -20, pose: 'stand' }] },
+      { id: 'lost-kids', members: [{ du: 0, dv: 0, pose: 'walk', archetype: 'child' }, { du: 50, dv: 20, pose: 'walk', archetype: 'child' }, { du: 120, dv: 0, pose: 'phone' }] },
+      { id: 'meatball-sample', members: [{ du: 0, dv: 0, pose: 'gesture', archetype: 'elderly' }, { du: 70, dv: 10, pose: 'stand' }] },
+      { id: 'lost-husband', members: [{ du: 0, dv: 0, pose: 'lean' }, { du: 80, dv: 0, pose: 'phone' }] },
+      { id: 'trolley-push', members: [{ du: 0, dv: 0, pose: 'carry' }, { du: 70, dv: 0, pose: 'walk', archetype: 'child' }] },
+    ],
+    microStoryCount: 28,
+    clusters: { count: 62, per: 8 },
+    strays: 80,
+    foreground(ctx) {
+      ctx.prop(1e9, (g) => { for (const [x, y, s] of [[160, ctx.H - 30, 2.4], [ctx.W - 220, ctx.H - 20, 2.6]] as const) blueBag(g, x, y, s); });
+    },
+    targetPlacement: {
+      primary: { u: 600, v: 1650, z: 40 },
+      bonus: { dignity: { u: 3100, v: 2300 }, 'allen-key': { u: 1750, v: 520 }, meatball: { u: 2840, v: 1800 } },
+      decoys: { hotdog: { u: 3000, v: 1500, z: 40 }, couple: { u: 1400, v: 1800, z: 40 }, bed: { u: 450, v: 250, z: 40 }, shelf: { u: 1100, v: 1560, z: 60 }, lamp: { u: 1300, v: 300, z: 160 } },
+    },
+    visuals: ikeaVisuals,
+  };
+}
+

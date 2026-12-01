@@ -1,5 +1,6 @@
 import { Graphics } from 'pixi.js';
-import { drawCommonBonus, drawPerson, label, pick, scatterCrowd, type Theme } from '../common';
+import { label, pick, type Theme } from '../../engine/common';
+import { drawCommonBonus, drawPerson, scatterCrowd } from './oldCommon';
 
 const FEST_SHIRTS = [0xf472b6, 0xfacc15, 0x34d399, 0xa78bfa, 0xfb923c, 0x38bdf8];
 

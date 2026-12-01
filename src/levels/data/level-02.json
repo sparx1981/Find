@@ -124,24 +124,7 @@
       "message": "A light bulb moment. Not yours, sadly."
     }
   ],
-  "roastZones": [
-    {
-      "x": 600,
-      "y": 600,
-      "radius": 500,
-      "messages": [
-        "Sofa tap detected. It's called 'Klippan'. It's not hiding anything."
-      ]
-    },
-    {
-      "x": 1500,
-      "y": 2020,
-      "radius": 500,
-      "messages": [
-        "Checkout queue. Abandon all hope, and all taps."
-      ]
-    }
-  ],
+  "roastZones": [],
   "roasts": [
     "That's a flat-pack. It's all flat-packs.",
     "Wrong. Like your Billy bookcase, it's already leaning.",

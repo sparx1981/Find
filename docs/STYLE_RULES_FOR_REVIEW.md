@@ -176,3 +176,11 @@ draped hood (25%), collar flaps + seam (25%) or low ponytail / hair clip (15%); 
   Game sprites are baked with 1.9x thicker ink than the workbench so lines survive on small screens.
 - Backpack on back views is drawn after torso AND arms. Meeting Room 3 has 12 swivel chairs with the seated/slumped rig; the sofa napper is now a normal 124 px
   slumped character with 3 seated characters on the cushions.
+
+---
+## Round 8: zero-repetition crowd + engine/level split
+- The 72-sprite pool is gone. Every static character is generated from its own seed (1,300-1,500 per level), rendered via SVG->canvas, y-sorted
+  and baked with the rest of the static world into a 4x3 grid of 1024x1024 mipmapped tiles (tiles are 1 texel per world px, so 4.5x zoom is a little soft).
+- Archetypes: average / stocky / tall_lanky (1.15x) / elderly (hunch, grey/white hair, cane) / child (0.65x, bigger head); accessories: round / thick / sun
+  eyewear, beard / moustache / goatee, beanie / cap / headscarf / bald-with-tufts. Neighbours never share shirt colour, hairstyle or pose.
+- `src/engine/` is generic; `src/levels/` holds `SceneBlueprint`s. Level 1 (office) is a blueprint; Level 2 (IKEA) was rebuilt on the same engine.

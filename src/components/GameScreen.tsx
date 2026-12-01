@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Container } from 'pixi.js';
 import GameCanvas from './GameCanvas';
 import HUD from './HUD';
 import RoastToast from './RoastToast';
 import VictoryModal, { starRating } from './VictoryModal';
-import { buildScene, type GameScene } from '../game/engine';
-import { preloadCharPool } from '../game/charSprites';
+import { buildScene, type GameScene } from '../engine/scene';
+import { getBlueprint, resolveLevel } from '../levels';
 import { useGameStore } from '../store/useGameStore';
 import { audio } from '../services/audio';
 import { haptics } from '../services/haptics';
@@ -17,6 +17,8 @@ interface Props { level: LevelSchema; hasNext: boolean; onNext: () => void; onEx
 
 export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
   const sceneRef = useRef<GameScene | null>(null);
+  // convert the blueprint's floor placements to hitboxes before anything reads them
+  const bp = useMemo(() => { const b = getBlueprint(level); resolveLevel(level, b); (window as unknown as { __level?: LevelSchema }).__level = level; return b; }, [level]);
   const lastRoast = useRef('');
   const [round, setRound] = useState(0);
 
@@ -24,12 +26,11 @@ export default function GameScreen({ level, hasNext, onNext, onExit }: Props) {
   useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') onExit(); }), [onExit]);
 
   const onReady = useCallback(async (world: Container, viewport: Parameters<typeof buildScene>[2], app: Parameters<typeof buildScene>[0]) => {
-    await preloadCharPool(); // bake the 72-variant character atlas before the scene needs it
-    const scene = buildScene(app, world, viewport, level);
+    const scene = await buildScene(app, world, viewport, level, bp);
     sceneRef.current = scene;
     useGameStore.getState().startLevel(level.id);
     return () => { scene.destroy(); sceneRef.current = null; };
-  }, [level]);
+  }, [level, bp]);
 
   const roast = (x: number, y: number) => {
     const { primary, roastZones = [], roasts } = level;

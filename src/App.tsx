@@ -3,7 +3,7 @@ import GameScreen from './components/GameScreen';
 import LevelSelect, { isUnlocked } from './components/LevelSelect';
 import MainMenu from './components/MainMenu';
 import MascotPreview from './components/MascotPreview';
-import { LEVELS, getLevel } from './data/levels';
+import { LEVELS, getLevel } from './levels';
 import { useGameStore } from './store/useGameStore';
 
 type Screen = { name: 'menu' } | { name: 'levels' } | { name: 'play'; levelId: string };

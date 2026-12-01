@@ -1,0 +1,129 @@
+import type { Container, Graphics } from 'pixi.js';
+import type { CrowdConfig, CharMode, PoseKind, Archetype, CharSpec, CrowdDirector } from '../engine/characters/director';
+import type { Rnd, LiveVisuals, Theme } from '../engine/common';
+import type { LevelStyleConfig } from '../engine/style';
+import type { LevelSchema } from '../types/level';
+
+/** Floor-plan rectangle in isometric floor coordinates (u runs down-right, v runs down-left). */
+export interface Rect { u0: number; v0: number; u1: number; v1: number }
+export interface Pt { x: number; y: number }
+export interface FloorPt { u: number; v: number; z?: number }
+
+/** A colour-blocked patch of floor. The LAST zone in `floorZones` is the fallback (its rect is ignored). */
+export interface FloorZone {
+  rect?: Rect;
+  /** plain | tufts (carpet) | checker (80px sub-tiles) | rug (diamond motif). */
+  tile: 'plain' | 'tufts' | 'checker' | 'rug';
+  colors: [number, number];
+  accent?: number;
+  tileSize?: number;
+}
+
+/** A back wall. Plane 'A' runs along u at v = `at`; plane 'B' runs along v at u = `at`. Optional for outdoor scenes. */
+export interface WallSpec {
+  plane: 'A' | 'B';
+  at: number; from: number; to: number; height: number;
+  face: number; trim?: number; base?: number; cap?: boolean;
+  /** Evenly spaced wainscot slats and a top rail. */
+  wainscot?: { color: number; height: number };
+  /** Pillars protruding into the room at these positions along the wall (position, width, depth). */
+  pillars?: { pos: number; w: number; d: number }[];
+}
+
+export interface WalkwaySpec {
+  /** Cubic Bezier control points in WORLD (screen) coordinates, e.g. bottom-left to top-right. */
+  points: [Pt, Pt, Pt, Pt];
+  walkers: number;
+  decoration: 'footprints' | 'arrows';
+  /** Arrow colours when decoration === 'arrows' (e.g. blue / yellow). */
+  arrowColors?: [number, number];
+  clearance?: number;
+}
+
+export interface StoryMember { du: number; dv: number; pose: PoseKind; modes?: CharMode[]; archetype?: Archetype; flip?: boolean }
+/** A tiny two-to-four person scene with overlapping hands/props. */
+export interface StoryTemplate { id: string; members: StoryMember[]; /** optional prop painted around the group origin */ prop?: (g: Graphics, x: number, y: number) => void }
+
+export interface QueueSpec { u: number; v: number; du: number; dv: number; n: number; poses?: PoseKind[] }
+export interface RingSpec { centre: { u: number; v: number }; count: number; rmin: number; rmax: number; poses?: PoseKind[] }
+
+export interface LandmarkSpec {
+  id: string;
+  /** Footprint kept clear of desks/crowd. */
+  rect: Rect;
+  /** Pushes y-sorted props via ctx.prop(...). */
+  paint(ctx: PaintCtx): void;
+}
+
+export interface TargetPlacement {
+  primary: FloorPt;
+  bonus: Record<string, FloorPt>;
+  decoys: Record<string, FloorPt>;
+}
+
+/** Everything a painter may use while a scene is being assembled. */
+export interface PaintCtx {
+  W: number; H: number; r: Rnd;
+  /** Static, baked layers (z-ordered): backdrop -> floor/walls -> decor. */
+  backdrop: Container; ground: Container;
+  /** Overlay for text labels / signs (added above the sorted scene, baked into the tiles). */
+  overlay: Container;
+  director: CrowdDirector;
+  census: Pt[];
+  blocked: Rect[];
+  free(u: number, v: number): boolean;
+  /** True when a screen point is within `d` px of the walkway spline (false when the level has none). */
+  nearWalkway(x: number, y: number, d: number): boolean;
+  /** True when a screen point is far enough from every target and decoy. */
+  clear(x: number, y: number, pad?: number): boolean;
+  /** Add a y-sorted static prop (draw into a shared Graphics run). */
+  prop(k: number, draw: (g: Graphics) => void): void;
+  /** Add a y-sorted character at screen (x, y); `spec` may be a CharSpec or a request. */
+  char(x: number, y: number, spec: CharSpec, k?: number): void;
+  /** Convenience: director-assigned character with wants. */
+  crowdChar(x: number, y: number, want?: Parameters<CrowdDirector['next']>[2], k?: number): void;
+  /** Add a small, shadowless scenery character (e.g. a figure in a distant window) to a static container. */
+  miniChar(parent: Container, x: number, y: number, scale: number, want?: Parameters<CrowdDirector['next']>[2]): void;
+  /** Run after the sorted scene is added (text labels etc.). */
+  late(fn: () => void): void;
+}
+
+/** The complete, engine-readable description of a level's look and population. */
+export interface SceneBlueprint {
+  id: string;
+  style: Partial<LevelStyleConfig>;
+  world: { width: number; height: number };
+  /** Floor colour under a screen point, used to tint cast shadows. */
+  shadowTint(x: number, y: number): number;
+
+  backdrop?(ctx: PaintCtx): void;
+  /** Floor tile origin and size in floor units (tiles start at the walls). */
+  floorOrigin?: number;
+  floorZones: FloorZone[];
+  walls?: WallSpec[];
+  walkwaySpline?: WalkwaySpec;
+  /** Extra static decoration after floor and walls (litter, windows, vignettes, ...). */
+  decor?(ctx: PaintCtx): void;
+
+  landmarks: LandmarkSpec[];
+  /** Static furniture and set dressing painters, run before the crowd is placed. */
+  props: ((ctx: PaintCtx) => void)[];
+
+  crowd: CrowdConfig;
+  queues: QueueSpec[];
+  rings: RingSpec[];
+  microStories: StoryTemplate[];
+  microStoryCount: number;
+  clusters: { count: number; per: number };
+  strays: number;
+  /** Optional foreground framing painted last. */
+  foreground?(ctx: PaintCtx): void;
+
+  targetPlacement: TargetPlacement;
+  /** Live (non-baked) visuals: decoys, bonus items, occluder and ambient FX. */
+  visuals: LiveVisuals;
+  /** Old-style painter used by levels not yet converted (draws into the static layer itself). */
+  legacy?: Theme;
+}
+
+export type { LevelSchema };

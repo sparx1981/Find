@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Application, Container, Graphics } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { style } from '../game/style';
+import { style } from '../engine/style';
 
 export const TAP_MAX_DISTANCE = 8; // px
 export const TAP_MAX_DURATION = 250; // ms

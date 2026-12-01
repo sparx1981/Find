@@ -1,5 +1,6 @@
 import { Graphics } from 'pixi.js';
-import { drawCommonBonus, drawPerson, label, pick, scatterCrowd, type Theme } from '../common';
+import { label, pick, type Theme } from '../../engine/common';
+import { drawCommonBonus, drawPerson, scatterCrowd } from './oldCommon';
 
 function suitcase(g: Graphics, x: number, y: number, w: number, h: number, col: number) {
   g.roundRect(x, y, w, h, 10).fill(col).stroke({ width: 4, color: 0x1c1917 });

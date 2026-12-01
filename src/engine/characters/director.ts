@@ -1,0 +1,106 @@
+import { buildCharacter, HAIR_KEYS } from './bezier';
+import { renderSvgCanvas, type ViewBox } from './svgCanvas';
+import type { Rnd } from '../common';
+
+export type PoseKind = 'stand' | 'walk' | 'walkAway' | 'gesture' | 'phone' | 'carry' | 'lean' | 'sit';
+export type Archetype = 'average' | 'stocky' | 'tall_lanky' | 'elderly' | 'child';
+export type CharMode = 'F' | 'P' | 'B';
+
+/** Biome-agnostic crowd description; each level supplies its own wardrobe, archetype mix and held props. */
+export interface CrowdConfig {
+  /** Relative weights, e.g. { average: 6, stocky: 2, tall_lanky: 1, elderly: 1, child: 0.4 }. */
+  archetypes: Partial<Record<Archetype, number>>;
+  /** Hex strings used for shirts / jumpers and trousers in this biome. */
+  wardrobe: { tops: string[]; trousers: string[] };
+  /** Carried items that bias pose choice: coffee/phone -> pose 4, carry -> pose 5 (box / flat-pack). */
+  heldProps: ('coffee' | 'phone' | 'carry')[];
+  /** Mascot colour echoes (#FFFFFF / #E63946 / #FFD166). */
+  camouflage: { rate: number; colours: ('white' | 'red' | 'yellow')[] };
+  /** Line thickening for on-screen readability. */
+  inkScale?: number;
+  facing?: { F: number; P: number; B: number };
+}
+
+export interface CharSpec {
+  seed: number; pose: number; mode: CharMode; archetype: Archetype;
+  top: string; trousers: string; hairKey: string; camo?: 'white' | 'red' | 'yellow';
+  scale: number; flip: boolean; ink: number;
+}
+
+/** Library pose indices (see POSES in bezier.ts). */
+export const POSE_SETS: Record<PoseKind, readonly number[]> = {
+  stand: [1, 3, 6], walk: [0], walkAway: [7], gesture: [6, 4], phone: [4], carry: [5], lean: [2], sit: [9],
+};
+
+const CHAR_SCALE = 124 / 240; // world px per SVG unit (a 124px-tall adult)
+export const CHAR_VIEWBOX: ViewBox = { x: -125, y: -300, w: 250, h: 314 };
+
+const wpick = <T extends string>(r: Rnd, w: Partial<Record<T, number>>, fallback: T): T => {
+  const e = Object.entries(w) as [T, number][];
+  let t = r() * e.reduce((a, [, v]) => a + v, 0);
+  for (const [k, v] of e) { t -= v; if (t < 0) return k; }
+  return fallback;
+};
+
+/**
+ * Assigns every character a unique seed and picks traits that differ from its neighbours:
+ * no two characters within ~150px share a shirt colour, hairstyle or pose.
+ */
+export class CrowdDirector {
+  private placed: { x: number; y: number; top: string; hair: string; pose: number }[] = [];
+  private seed = 100000;
+  constructor(private cfg: CrowdConfig, private r: Rnd) {}
+
+  next(x: number, y: number, want: { poses?: PoseKind[]; modes?: readonly CharMode[]; archetype?: Archetype; scale?: number } = {}): CharSpec {
+    const r = this.r, cfg = this.cfg;
+    const nb = this.placed.filter((p) => Math.abs(p.x - x) < 150 && Math.abs(p.y - y) < 150);
+    const archetype = want.archetype ?? wpick(r, cfg.archetypes, 'average');
+    // pose pool
+    let kinds: PoseKind[] = want.poses ?? ['stand', 'stand', 'walk', 'gesture', 'lean'];
+    const pool: number[] = [];
+    for (const k of kinds) pool.push(...POSE_SETS[k]);
+    if (!want.poses) { if (cfg.heldProps.includes('coffee') || cfg.heldProps.includes('phone')) pool.push(4); if (cfg.heldProps.includes('carry')) pool.push(5); }
+    let pose = pool[Math.floor(r() * pool.length)];
+    for (let i = 0; i < 8 && nb.some((p) => p.pose === pose); i++) pose = pool[Math.floor(r() * pool.length)];
+    // facing mode
+    const fw = cfg.facing ?? { F: 0.5, P: 0.15, B: 0.35 };
+    let mode: CharMode = wpick(r, fw, 'F');
+    if (want.modes && !want.modes.includes(mode)) mode = want.modes[Math.floor(r() * want.modes.length)];
+    if (pose === 7) mode = 'B';
+    if (pose === 9 && mode === 'B') mode = 'F';
+    // colours / hair, different from neighbours
+    const tops = cfg.wardrobe.tops;
+    let top = tops[Math.floor(r() * tops.length)];
+    for (let i = 0; i < 10 && nb.some((p) => p.top === top); i++) top = tops[Math.floor(r() * tops.length)];
+    const hairs = HAIR_KEYS.filter((k: string) => k !== 'tufts');
+    let hairKey = hairs[Math.floor(r() * hairs.length)];
+    for (let i = 0; i < 10 && nb.some((p) => p.hair === hairKey); i++) hairKey = hairs[Math.floor(r() * hairs.length)];
+    if (archetype !== 'child' && r() < (archetype === 'elderly' ? 0.2 : 0.035)) hairKey = 'tufts';
+    const trousers = cfg.wardrobe.trousers[Math.floor(r() * cfg.wardrobe.trousers.length)];
+    const camo = r() < cfg.camouflage.rate ? cfg.camouflage.colours[Math.floor(r() * cfg.camouflage.colours.length)] : undefined;
+    this.placed.push({ x, y, top, hair: hairKey, pose });
+    return { seed: this.seed++, pose, mode, archetype, top, trousers, hairKey, camo, scale: want.scale ?? 0.85 + r() * 0.3, flip: r() < 0.5, ink: cfg.inkScale ?? 1.7 };
+  }
+
+  /** Spec for a hand-placed character (landmarks, gags) with explicit traits; still gets a unique seed. */
+  fixed(pose: number, mode: CharMode, over: Partial<CharSpec> = {}): CharSpec {
+    const r = this.r;
+    return { seed: this.seed++, pose, mode, archetype: 'average', top: this.cfg.wardrobe.tops[Math.floor(r() * this.cfg.wardrobe.tops.length)], trousers: this.cfg.wardrobe.trousers[0], hairKey: 'sidePart', scale: 1, flip: false, ink: this.cfg.inkScale ?? 1.7, ...over };
+  }
+}
+
+/** Rasterise a spec at world scale; returns the canvas plus the feet anchor inside it. */
+export function renderCharacter(spec: CharSpec): { canvas: HTMLCanvasElement; ax: number; ay: number } {
+  const ch = buildCharacter(spec.seed, spec.pose, spec.mode, {
+    archetype: spec.archetype, top: spec.top, trousers: spec.trousers, hairKey: spec.hairKey, camo: spec.camo,
+    noShadow: true, noChair: true, ink: spec.ink,
+  });
+  const scale = CHAR_SCALE * spec.scale;
+  const canvas = renderSvgCanvas(ch.svg, CHAR_VIEWBOX, scale, spec.flip);
+  return { canvas, ax: (spec.flip ? (CHAR_VIEWBOX.x + CHAR_VIEWBOX.w) : -CHAR_VIEWBOX.x) * scale, ay: -CHAR_VIEWBOX.y * scale };
+}
+
+/** Standalone spec for hand-placed live characters (decoys, bonus items). */
+export function charSpec(seed: number, pose: number, mode: CharMode, over: Partial<CharSpec> = {}): CharSpec {
+  return { seed, pose, mode, archetype: 'average', top: '#4F6D8F', trousers: '#3B3F4A', hairKey: 'sidePart', scale: 1, flip: false, ink: 1.7, ...over };
+}
