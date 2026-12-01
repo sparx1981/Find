@@ -1,5 +1,6 @@
 import { Graphics } from 'pixi.js';
 import { label, pick, type Theme } from '../../engine/common';
+import { unproject } from '../../engine/iso';
 import { drawCommonBonus, drawPerson, scatterCrowd } from './oldCommon';
 
 const FEST_SHIRTS = [0xf472b6, 0xfacc15, 0x34d399, 0xa78bfa, 0xfb923c, 0x38bdf8];
@@ -19,6 +20,20 @@ function bale(g: Graphics, x: number, y: number) {
 export const portalooTheme: Theme = {
   drawBase(c) {
     const { world, W, H, r } = c;
+    // This older overhead level draws in screen coordinates. Register its ground
+    // fixtures in the same inverse-projected floor units used by the modern levels.
+    const exclude = (left: number, top: number, right: number, bottom: number) => {
+      c.obstacle([unproject(left, top), unproject(right, top), unproject(right, bottom), unproject(left, bottom)]);
+    };
+    exclude(1400, 100, 2700, 700);
+    for (const [x, y] of [[300, 300], [820, 360], [3200, 300], [3700, 360]]) exclude(x - 200, y + 150, x + 200, y + 260);
+    for (const x of [3500, 3350]) exclude(x - 130, 1700, x + 130, 1900);
+    for (let i = 0; i < 12; i++) {
+      const x = 1300 + i * 140, fence = 1180 + i * 210;
+      exclude(x - 60, 1050, x + 60, 1200);
+      exclude(fence, 1320, fence + 160, 1330);
+      exclude(fence, 1384, fence + 160, 1394);
+    }
     const g = new Graphics();
     world.addChild(g);
     g.rect(0, 0, W, H).fill(0x86a35a);
@@ -47,7 +62,7 @@ export const portalooTheme: Theme = {
     // food row
     for (const [fx, col, name] of [[3500, 0xef4444, 'BURGERS £14'], [3350, 0xfacc15, 'ARTISAN CHIPS']] as const) { g.roundRect(fx - 130, 1700, 260, 200, 12).fill(col).stroke({ width: 5, color: 0x1c1917 }); label(name, fx, 1680, 24, 0x1c1917, world); }
     // wellies and sleeping bags
-    for (let i = 0; i < 18; i++) { const x = 150 + r() * 3700, y = 900 + r() * 1700; if (c.clear(x, y, 60)) g.roundRect(x, y, 50, 22, 10).fill(pick(r, [0x16a34a, 0xdc2626, 0x2563eb])).stroke({ width: 3, color: 0x1c1917 }); }
+    for (let i = 0; i < 18; i++) { const x = 150 + r() * 3700, y = 900 + r() * 1700; const { u, v } = unproject(x + 25, y + 11); if (c.isWalkable(u, v) && c.clear(x, y, 60)) g.roundRect(x, y, 50, 22, 10).fill(pick(r, [0x16a34a, 0xdc2626, 0x2563eb])).stroke({ width: 3, color: 0x1c1917 }); }
   },
 
   drawBonus(id, g, r) {

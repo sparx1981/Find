@@ -279,6 +279,13 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   /* ---- hair back layer (behind head/neck/ears) ---- */
   const hc = [S[0] + pose.head[0], S[1] + pose.head[1] - (Hh - 74)]; // head top-centre
   const HX = (nx) => hc[0] + nx * Wh, HY = (ny) => hc[1] + ny * Hh;
+  // Use a conservative head-to-sole measurement. The uniform child and tall rigs
+  // scale the accessory with the body, so this limit also holds in world space.
+  const characterHeight = -hc[1] - 8;
+  const boundHeldProp = (svg, width, height, x, y) => {
+    const scale = Math.min(1, 0.45 * characterHeight / Math.max(width + SW * 2, height + SW * 2));
+    return scale === 1 ? svg : `<g transform="translate(${f(x)} ${f(y)}) scale(${scale}) translate(${f(-x)} ${f(-y)})">${svg}</g>`;
+  };
   const tilt = pose.tilt;
   const hairPts = (arr, dx = 0) => arr.map(([x, y]) => [HX(x) + dx, HY(y)]);
   const backOff = headMode === 'P' ? -0.1 * Wh : 0;
@@ -381,25 +388,25 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   // trouser waist / belt hint under hem for non-dress
   if (!isDress) out.push(line(`M${f(P[0] - hw - 1)} ${f(P[1] + 5)} C${f(P[0] - 6)} ${f(P[1] + 9)} ${f(P[0] + 6)} ${f(P[1] + 9)} ${f(P[0] + hw + 1)} ${f(P[1] + 5)}`));
   // backpack (back view) or tote bag
-  let backpackSvg = ''; if (backDetail === 'backpack') backpackSvg = (path(smooth([[S[0] - 24, S[1] + 8], [S[0] - 8, S[1] + 4], [S[0] + 20, S[1] + 8], [S[0] + 22, S[1] + 46], [S[0] + 4, S[1] + 52], [S[0] - 22, S[1] + 44]], true), pick(r, ['#B5483A', '#3E5C8A', '#6F7A3E']), SW));
-  else if (!isBack && r() < 0.28 && !pose.crossed && !pose.box) { out.push(line(`M${f(S[0] - 14)} ${f(S[1] - 1)} C${f(S[0] + 4)} ${f(mid1[1])} ${f(S[0] + 16)} ${f(mid2[1])} ${f(P[0] + 22)} ${f(P[1] + 8)}`)); out.push(path(smooth([[P[0] + 12, P[1] + 6], [P[0] + 40, P[1] + 4], [P[0] + 42, P[1] + 40], [P[0] + 14, P[1] + 42]], true), '#F2E8D5', SW)); }
+  let backpackSvg = ''; if (backDetail === 'backpack') backpackSvg = boundHeldProp(path(smooth([[S[0] - 24, S[1] + 8], [S[0] - 8, S[1] + 4], [S[0] + 20, S[1] + 8], [S[0] + 22, S[1] + 46], [S[0] + 4, S[1] + 52], [S[0] - 22, S[1] + 44]], true), pick(r, ['#B5483A', '#3E5C8A', '#6F7A3E']), SW), 52, 53, S[0], S[1] + 24);
+  else if (!isBack && r() < 0.28 && !pose.crossed && !pose.box) { out.push(line(`M${f(S[0] - 14)} ${f(S[1] - 1)} C${f(S[0] + 4)} ${f(mid1[1])} ${f(S[0] + 16)} ${f(mid2[1])} ${f(P[0] + 22)} ${f(P[1] + 8)}`)); out.push(boundHeldProp(path(smooth([[P[0] + 12, P[1] + 6], [P[0] + 40, P[1] + 4], [P[0] + 42, P[1] + 40], [P[0] + 14, P[1] + 42]], true), '#F2E8D5', SW), 36, 45, P[0] + 22, P[1] + 8)); }
   // near arm over the torso
   out.push(arm({ sh: J.nearSh, el: J.nearEl, wr: J.nearWr }));
   if (pose.crossed) out.push(arm({ sh: J.farSh, el: J.farEl, wr: J.farWr }));
   if (pose.holdCup && opts.held === 'pint') {
     const w = J.nearWr;
-    out.push(`<g transform="translate(${f(w[0])} ${f(w[1])})">` +
+    out.push(boundHeldProp(`<g transform="translate(${f(w[0])} ${f(w[1])})">` +
       path('M-9 -18 Q0 -22 9 -18 L6 9 Q0 12 -6 9 Z', '#FFF6D8', SWI) +
       path('M-7 -12 Q0 -9 7 -12 L5 7 Q0 9 -5 7 Z', '#D68A36', SWI) +
-      line('M-9 -18 Q0 -14 9 -18 M-4 -8 L-3 4') + '</g>');
+      line('M-9 -18 Q0 -14 9 -18 M-4 -8 L-3 4') + '</g>', 40, 36, w[0], w[1]));
     out.push(drawHand(w, J.nearEl, skin));
   } else if (pose.holdCup) {
     const w = J.nearWr;
-    out.push(`<g transform="translate(${f(w[0] + 11)} ${f(w[1] - 3)})">`
+    out.push(boundHeldProp(`<g transform="translate(${f(w[0] + 11)} ${f(w[1] - 3)})">`
       + path('M8 -13 C23 -17 26 3 9 4 L9 -1 C18 -3 19 -12 9 -9 Z', '#F4EADD', SWI)
       + path('M-11 -16 C-5 -22 7 -21 12 -16 L10 7 C6 12 -6 12 -9 7 Z', '#FFF9EF', SWI)
       + path('M-10 -16 Q1 -10 11 -16 Q0 -21 -10 -16 Z', '#80543F', SWI)
-      + line('M-6 -7 L-5 3') + '</g>');
+      + line('M-6 -7 L-5 3') + '</g>', 40, 36, w[0], w[1]));
     out.push(drawHand(w, J.nearEl, skin));
   }
   if (arch === 'elderly' && [0, 6, 7, 8, 9].includes(poseIdx) && !pose.seated) { const w = J.nearWr; out.push(`<path d="M${f(w[0])} ${f(w[1] + 6)} L${f(w[0] + 5)} -2" stroke="${INK}" stroke-width="${f(SW * 1.8 + 3)}" stroke-linecap="round" fill="none"/><path d="M${f(w[0])} ${f(w[1] + 6)} L${f(w[0] + 5)} -2" stroke="#8A6A44" stroke-width="3" stroke-linecap="round" fill="none"/>`); }
@@ -412,10 +419,10 @@ export function buildCharacter(seed, poseIdx, mode, opts = {}) {
   if (overlay === 'poncho') { const px=S[0], py=S[1]; out.push(path(smooth([[px-30,py-6],[px,py-14],[px+30,py-6],[px+40,py+78],[px+10,py+92],[px-24,py+90],[px-42,py+76]], true, 0.4), '#FFD166', SW) + line(`M${f(px-8)} ${f(py-12)} L${f(px-2)} ${f(py+84)}`)); }
   if (backpackSvg) out.push(backpackSvg); // back view: backpack drawn AFTER torso and arms so sleeves never cover its top
   if (pose.box && opts.held === 'campChair') {
-    out.push(path('M23 -133 Q48 -145 78 -131 L73 -104 Q46 -113 27 -102 Z', '#569494', SW) +
-      line('M28 -131 L72 -73 M74 -129 L31 -73 M36 -130 Q54 -136 71 -129 M33 -110 L71 -111'));
+    out.push(boundHeldProp(path('M23 -133 Q48 -145 78 -131 L73 -104 Q46 -113 27 -102 Z', '#569494', SW) +
+      line('M28 -131 L72 -73 M74 -129 L31 -73 M36 -130 Q54 -136 71 -129 M33 -110 L71 -111'), 65, 75, J.nearWr[0], J.nearWr[1]));
     out.push(drawHand(J.nearWr, J.nearEl, skin));
-  } else if (pose.box) out.push(path(smooth([[22, -138], [76, -142], [80, -88], [24, -84]], true, 0.5), '#C99B5E', SW) + line('M28 -124 C45 -122 62 -124 76 -126') + line('M50 -141 C50 -120 51 -104 50 -87'));
+  } else if (pose.box) out.push(boundHeldProp(path(smooth([[22, -138], [76, -142], [80, -88], [24, -84]], true, 0.5), '#C99B5E', SW) + line('M28 -124 C45 -122 62 -124 76 -126') + line('M50 -141 C50 -120 51 -104 50 -87'), 65, 67, J.nearWr[0], J.nearWr[1]));
 
   /* ---- head (skin + ears + face), then front hair ---- */
   out.push(headGroupOpen);

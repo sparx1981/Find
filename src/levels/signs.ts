@@ -1,18 +1,12 @@
-import type { Container } from 'pixi.js';
+import { Container } from 'pixi.js';
 import { label } from '../engine/common';
-import { P } from '../engine/iso';
+import { wallPlane } from '../engine/planes';
 
-/** Align type to the projected baseline of a vertical sign face, keeping the letters upright. */
+/** Paint lettering in the same local coordinates as its supporting wall. */
 export function wallLabel(parent: Container, text: string, plane: 'A' | 'B', at: number, start: number, end: number, z: number, size: number, color: number) {
-  const project = (a: number) => plane === 'A' ? P(a, at, z) : P(at, a, z);
-  const left = project(plane === 'A' ? start : end);
-  const right = project(plane === 'A' ? end : start);
-  const mid = project((start + end) / 2);
-  const sign = label(text, mid.x, mid.y, size, color, parent);
-  const width = right.x - left.x;
-  const scale = Math.min(1, width * 0.9 / sign.width);
-  sign.scale.set(scale);
-  sign.skew.y = Math.atan2(right.y - left.y, width);
-  sign.scale.x /= Math.cos(sign.skew.y);
+  const panel = parent.addChild(new Container());
+  panel.setFromMatrix(wallPlane(plane, at, (start + end) / 2, z));
+  const sign = label(text, 0, 0, size, color, panel);
+  sign.scale.set(Math.min(1, (end - start) * 0.9 / sign.width));
   return sign;
 }

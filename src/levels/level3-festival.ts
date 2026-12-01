@@ -1,3 +1,4 @@
+import { floorBoundary, rectangleFootprint } from '../engine/spatial';
 import { seatGuest } from './seating';
 import { Graphics } from 'pixi.js';
 import { label, pick } from '../engine/common';
@@ -35,7 +36,7 @@ function line(g: Graphics, x: number, y: number, a: number, b: number) {
 function fixture(ctx: PaintCtx, x: number, y: number, width: number, length: number, draw: (g: Graphics) => void, crowdClearance = 0) {
   const { u, v } = unproject(x, y);
   const halfW = width / 2 + crowdClearance, halfL = length / 2 + crowdClearance;
-  ctx.blocked.push({ u0: u - halfW, u1: u + halfW, v0: v - halfL, v1: v + halfL });
+  ctx.obstacle(rectangleFootprint({ u0: u - halfW, u1: u + halfW, v0: v - halfL, v1: v + halfL }));
   ctx.prop(depth(u, v) + (width + length) / 2, draw);
 }
 
@@ -95,7 +96,10 @@ function stage(ctx: PaintCtx) {
   });
   label('THE MUDSLINGERS', x, y - 416, 32, WHITE, ctx.overlay);
   for (const [i, dx] of [-205, -73, 61, 207].entries()) {
-    ctx.crowdChar(x + dx, y - 85 + i * 9, { poses: ['gesture'], modes: ['F'], scale: 1.07 }, front + i * 2);
+    const feetY = y - 85 + i * 9;
+    ctx.supportedChar(x + dx, feetY, ctx.director.next(x + dx, feetY, {
+      poses: ['gesture'], modes: ['F'], scale: 1.07,
+    }), front + i * 2);
   }
   ctx.prop(front + 10, (g) => {
     guitar(g, x - 196, y - 132, RED);
@@ -155,7 +159,7 @@ function toilets(ctx: PaintCtx) {
     ];
     for (let j = 0; j < 12; j++) {
       const p = bezierAt(curve, j / 11), { u, v } = unproject(p.x, p.y);
-      if (ctx.free(u, v) && ctx.clear(p.x, p.y - 50, 45)) {
+      if (ctx.isWalkable(u, v) && ctx.clear(p.x, p.y - 50, 45)) {
         ctx.crowdChar(p.x + (j % 2) * 14, p.y, { poses: ['stand', 'phone', 'gesture'] });
       }
     }
@@ -262,7 +266,8 @@ function litter(ctx: PaintCtx) {
   const g = ctx.ground.addChild(new Graphics());
   for (let i = 0; i < 540; i++) {
     const x = ctx.r() * ctx.W, y = ctx.r() * ctx.H;
-    if (!ctx.clear(x, y, 6)) continue;
+    const { u, v } = unproject(x, y);
+    if (!ctx.isWalkable(u, v) || !ctx.clear(x, y, 6)) continue;
     if (i % 4 === 0) {
       g.poly([x,y, x + 12,y - 2, x + 17,y + 8, x + 3,y + 10])
         .fill(pick(ctx.r, [0xe5d3a9, 0x9e6862, 0xe4e2d5, 0x7f9c9a])).stroke(DETAIL);
@@ -277,7 +282,7 @@ function litter(ctx: PaintCtx) {
 function festivalGags(ctx: PaintCtx) {
   for (const [x, y] of [[1285, 1048], [1340, 1985], [3006, 2420]]) {
     const { u, v } = unproject(x, y);
-    ctx.blocked.push({ u0: u - 88, u1: u + 88, v0: v - 88, v1: v + 88 });
+    ctx.reserveCrowdSpace(rectangleFootprint({ u0: u - 88, u1: u + 88, v0: v - 88, v1: v + 88 }));
   }
   // Camping neighbours pretend to meet for the first time; the witness holds their left-behind boots.
   for (const [x, y, flip] of [[1177, 1048, false], [1285, 1032, true]] as const) {
@@ -332,6 +337,7 @@ export const festivalBlueprint = (): SceneBlueprint => ({
   style: {},
   world: WORLD,
   shadowTint: (x, y) => y > 1640 && x < 1200 ? MUD : x > 2120 && y > 1240 ? TRACK : GRASS,
+  walkablePolygon: floorBoundary(4096, 2732),
   floorZones: zones,
   decor: litter,
   landmarks: [],

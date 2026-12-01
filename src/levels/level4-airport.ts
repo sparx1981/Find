@@ -1,3 +1,4 @@
+import { floorBoundary, rectangleFootprint } from '../engine/spatial';
 import { seatGuest } from './seating';
 import { Graphics } from 'pixi.js';
 import { label, pick } from '../engine/common';
@@ -48,7 +49,7 @@ function terminal(ctx: PaintCtx) {
 function object(ctx: PaintCtx, x: number, y: number, w: number, d: number, paint: (g: Graphics, u: number, v: number) => void) {
   const { u, v } = unproject(x, y);
   const u0 = u - w / 2, v0 = v - d / 2;
-  ctx.blocked.push({ u0, v0, u1: u + w / 2, v1: v + d / 2 });
+  ctx.obstacle(rectangleFootprint({ u0, v0, u1: u + w / 2, v1: v + d / 2 }));
   ctx.prop(depth(u, v) + (w + d) / 2, (g) => paint(g, u0, v0));
 }
 
@@ -85,9 +86,10 @@ function benches(ctx: PaintCtx) {
 
   for (let i = 0; i < 55; i++) {
     const x = 80 + ctx.r() * (ctx.W - 160), y = 780 + ctx.r() * 1750, { u, v } = unproject(x, y);
-    if (!ctx.free(u, v) || !ctx.clear(x, y - 25, 75)) continue;
+    if (!ctx.isWalkable(u, v) || !ctx.clear(x, y - 25, 75)) continue;
     const color = pick(ctx.r, [0x797893, 0x567c84, 0xa5745c, 0x845764]);
-    object(ctx, x, y, 54, 56, (g, a, b) => {
+    const a = u - 27, b = v - 28;
+    ctx.floorProp({ u0: a, v0: b, u1: u + 27, v1: v + 28 }, (g) => {
       isoBox(g, a, b, 54, 56, 65, lit(color));
       const h = P(a + 27, b + 28, 69);
       g.roundRect(h.x - 11, h.y - 6, 22, 8, 2).stroke(detail);
@@ -99,12 +101,12 @@ function airportGags(ctx: PaintCtx) {
   // Keep the physical footprint of each little group clear of generated passengers.
   for (const [x, y] of vignetteFootprints) {
     const { u, v } = unproject(x, y);
-    ctx.blocked.push({ u0: u - 94, u1: u + 94, v0: v - 94, v1: v + 94 });
+    ctx.reserveCrowdSpace(rectangleFootprint({ u0: u - 94, u1: u + 94, v0: v - 94, v1: v + 94 }));
   }
   // A bag check with fuzzy cuffs and two customers blaming each other.
   ctx.crowdChar(1180, 1266, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', gaze: 'ahead', flip: false });
   ctx.crowdChar(1348, 1264, { archetype: 'average', poses: ['gesture'], modes: ['F'], expression: 'surprised', gaze: 'ahead', flip: true });
-  ctx.crowdChar(1261, 1219, { archetype: 'average', poses: ['stand'], modes: ['F'], expression: 'neutral', gaze: 'down' });
+  ctx.crowdChar(1261, 1202, { archetype: 'average', poses: ['stand'], modes: ['F'], expression: 'neutral', gaze: 'down' });
   object(ctx, 1265, 1270, 84, 73, (g, u, v) => {
     isoBox(g, u, v, 84, 73, 47, lit(0x6f677d));
     g.roundRect(1211, 1178, 101, 41, 7).fill(0xc1a591).stroke(outline);
@@ -142,6 +144,7 @@ export const airportBlueprint = (): SceneBlueprint => ({
   id: 'airport', targetTint: 0xebf5fb, environmentMode: 'walled', style: {}, world,
   shadowTint: (x, y) => x > 2800 && y > 1550 ? 0xc8b18a : 0xb7c5c4,
   backdrop: apron, decor: terminal,
+  walkablePolygon: floorBoundary(4096, 2732, 60),
   floorZones: [
     { rect: { u0: 1750, v0: 95, u1: 4900, v1: 1250 }, tile: 'checker', colors: [0xc8b18a, 0xdec9a1] },
     { rect: { u0: 800, v0: 1400, u1: 2450, v1: 4500 }, tile: 'rug', colors: [0x91a5a1, 0x9aaea9], accent: 0xaabdb4 },

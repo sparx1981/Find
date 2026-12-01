@@ -9,5 +9,5 @@ export function seatGuest(ctx: PaintCtx, u: number, v: number, height: number, f
     poses: ['sit'], modes: ['P'], archetype: 'average', scale: 0.95, flip: facing === 'left',
   });
   const hip = seatedContact(spec, height);
-  ctx.char(cushion.x - hip.x, cushion.y - hip.y, { ...spec, noShadow: true, seatRise: hip.seatRise }, order);
+  ctx.supportedChar(cushion.x - hip.x, cushion.y - hip.y, { ...spec, noShadow: true, seatRise: hip.seatRise }, order);
 }

@@ -1,3 +1,4 @@
+import type { Footprint } from '../engine/spatial';
 import type { Container, Graphics } from 'pixi.js';
 import type { CharacterExpression, CharacterGaze, CrowdConfig, CharMode, PoseKind, Archetype, CharSpec, CrowdDirector } from '../engine/characters/director';
 import type { Rnd, LiveVisuals, Theme } from '../engine/common';
@@ -53,6 +54,7 @@ export interface LandmarkSpec {
   id: string;
   /** Footprint kept clear of desks/crowd. */
   rect: Rect;
+  footprint: Footprint;
   /** Pushes y-sorted props via ctx.prop(...). */
   paint(ctx: PaintCtx): void;
 }
@@ -64,6 +66,8 @@ export interface TargetPlacement {
 }
 
 /** Everything a painter may use while a scene is being assembled. */
+type WindowCharacter = (x: number, y: number, scale: number, want?: Parameters<CrowdDirector['next']>[2]) => void;
+
 export interface PaintCtx {
   W: number; H: number; r: Rnd;
   /** Static, baked layers (z-ordered): backdrop -> floor/walls -> decor. */
@@ -72,20 +76,31 @@ export interface PaintCtx {
   overlay: Container;
   director: CrowdDirector;
   census: Pt[];
-  blocked: Rect[];
-  free(u: number, v: number, padding?: number): boolean;
+  /** Polygon and obstacle test. Extra clearance can never lower the 24px minimum. */
+  isWalkable(u: number, v: number, padding?: number): boolean;
+  obstacle(footprint: Footprint): void;
+  /** Protect authored scenes from procedural clutter and passers-by. */
+  reserveCrowdSpace(footprint: Footprint): void;
   /** True when a screen point is within `d` px of the walkway spline (false when the level has none). */
   nearWalkway(x: number, y: number, d: number): boolean;
   /** True when a screen point is far enough from every target and decoy. */
   clear(x: number, y: number, pad?: number): boolean;
   /** Add a y-sorted static prop (draw into a shared Graphics run). */
   prop(k: number, draw: (g: Graphics) => void): void;
+  /** Register a solid floor prop only when its entire rectangular footprint is clear. */
+  floorProp(rect: Rect, draw: (g: Graphics) => void): boolean;
+  /** Register and draw a long structure in local depth order. */
+  structure(rect: Rect, axis: 'u' | 'v', draw: (g: Graphics, section: { from: number; to: number; index: number; count: number }) => void): void;
+  /** Register a broad rounded structure and interleave its silhouette with local foot traffic. */
+  curvedStructure(footprint: Footprint, draw: (g: Graphics) => void): void;
+  /** Add a character anchored to authored furniture or a raised platform. */
+  supportedChar(x: number, y: number, spec: CharSpec, depth: number): void;
   /** Add a y-sorted character at screen (x, y); `spec` may be a CharSpec or a request. */
   char(x: number, y: number, spec: CharSpec, k?: number): void;
   /** Convenience: director-assigned character with wants. */
   crowdChar(x: number, y: number, want?: Parameters<CrowdDirector['next']>[2], k?: number): void;
-  /** Add a small, shadowless scenery character (e.g. a figure in a distant window) to a static container. */
-  miniChar(parent: Container, x: number, y: number, scale: number, want?: Parameters<CrowdDirector['next']>[2]): void;
+  /** Paint distant, shadowless characters inside the exact window mask. */
+  windowVignette(parent: Container, window: readonly Pt[], paint: (contents: Container, miniChar: WindowCharacter) => void): void;
   /** Run after the sorted scene is added (text labels etc.). */
   late(fn: () => void): void;
 }
@@ -103,6 +118,7 @@ export interface SceneBlueprint {
   densityWall?: number;
   style: Partial<LevelStyleConfig>;
   world: { width: number; height: number };
+  walkablePolygon: Footprint;
   /** Floor colour under a screen point, used to tint cast shadows. */
   shadowTint(x: number, y: number): number;
   /** Subtle in-scene colour grade for search sprites. Reference art remains canonical. */
@@ -132,6 +148,8 @@ export interface SceneBlueprint {
   foreground?(ctx: PaintCtx): void;
 
   targetPlacement: TargetPlacement;
+  /** A solid mascot hiding prop can be baked at its physical depth and used as a live inverse mask. */
+  bakedOccluder?: { footprint: Footprint; depth: number; paintShadow?: (g: Graphics) => void };
   /** Live (non-baked) visuals: decoys, bonus items, occluder and ambient FX. */
   visuals: LiveVisuals;
   /** Old-style painter used by levels not yet converted (draws into the static layer itself). */

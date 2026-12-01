@@ -1,6 +1,6 @@
 import { Graphics } from 'pixi.js';
 import type { PaintCtx } from '../levels/schema';
-import { depth, unproject } from './iso';
+import { unproject } from './iso';
 import { INK, INNER, LW } from './ink';
 import { style } from './style';
 
@@ -22,9 +22,11 @@ export function injectCamouflage(ctx: PaintCtx, count: number) {
   const { r, W, H } = ctx, cols = [style.mascot.white, style.mascot.red, style.mascot.yellow], n = count + Math.floor(r() * 6);
   for (let placed = 0, guard = 0; placed < n && guard++ < n * 40;) {
     const x = 150 + r() * (W - 300), y = 420 + r() * (H - 520), q = unproject(x, y);
-    if (!ctx.free(q.u, q.v) || ctx.nearWalkway(x, y, 40) || !ctx.clear(x, y - 40, 90)) continue;
+    if (!ctx.isWalkable(q.u, q.v) || ctx.nearWalkway(x, y, 40) || !ctx.clear(x, y - 40, 90)) continue;
     const col = cols[placed % 3], s = 0.8 + r() * 0.5, flip = r() < 0.5;
-    ctx.prop(depth(q.u, q.v) - 0.5, (g) => wing(g, x, y, s, col, flip));
+    const { u, v } = q, half = 12 * s;
+    if (!ctx.floorProp({ u0: u - half, v0: v - half, u1: u + half, v1: v + half },
+      (g) => wing(g, x, y, s, col, flip))) continue;
     placed++;
   }
 }

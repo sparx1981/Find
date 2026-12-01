@@ -9,17 +9,15 @@ import { darken, style } from './style';
  * Floor axes: u runs down-right, v runs down-left, both at 30 degrees from horizontal.
  * Unit lengths along u / v project to ~1 screen px, z is height straight up.
  */
-export const AX = 0.866;
+export const AX = Math.sqrt(3) / 2;
 export const AY = 0.5;
 export const OX = 2048;
 export const OY = -134;
 
-/** Vertical edges splay outward from the screen centre by `style.perspective.splayDeg` for a hand-drawn, expressive perspective. */
-export const P = (u: number, v: number, z = 0) => {
-  const x = OX + (u - v) * AX;
-  const splay = z * Math.tan((style.perspective.splayDeg * Math.PI) / 180) * Math.max(-1, Math.min(1, (x - OX) / 1400));
-  return { x: x + splay, y: OY + (u + v) * AY - z };
-};
+export const P = (u: number, v: number, z = 0) => ({
+  x: OX + (u - v) * AX,
+  y: OY + (u + v) * AY - z,
+});
 /** Screen -> floor coordinates (z = 0). */
 export const unproject = (x: number, y: number) => {
   const s = (y - OY) / AY, d = (x - OX) / AX;
@@ -88,4 +86,19 @@ export function shadowOval(g: Graphics, x: number, y: number, rx: number) {
   const pts: number[] = [];
   for (let i = 0; i < 20; i++) { const t = (i / 20) * Math.PI * 2, px = Math.cos(t) * rx, py = Math.sin(t) * ry; pts.push(cx + px * Math.cos(rot) - py * Math.sin(rot), cy + px * Math.sin(rot) + py * Math.cos(rot)); }
   g.poly(pts).fill(darken(shadowTint(x, y), 0.75));
+}
+
+/** Upright round prop with projected top and near side. Taper by supplying a different base radius. */
+export function isoCylinder(g: Graphics, u: number, v: number, radius: number, height: number, colors: Shades, z = 0, baseRadius = radius) {
+  const samples = 32;
+  const rim = (i: number, r: number, elevation: number) => {
+    const angle = -Math.PI / 4 + i * 2 * Math.PI / samples;
+    return P(u + Math.cos(angle) * r, v + Math.sin(angle) * r, elevation);
+  };
+  const top = Array.from({ length: samples }, (_, i) => rim(i, radius, z + height));
+  const frontTop = [...top.slice(0, samples / 2), top[samples / 2]];
+  const frontBase = frontTop.map((_, i) => rim(i, baseRadius, z)).reverse();
+  const path = (points: Pt[]) => g.poly(points.flatMap(({ x, y }) => [x, y]));
+  path([...frontTop, ...frontBase]).fill(colors.left).stroke({ width: LW, color: INK, join: 'round' });
+  path(top).fill(colors.top).stroke({ width: LW, color: INK, join: 'round' });
 }

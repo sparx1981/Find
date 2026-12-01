@@ -1,5 +1,6 @@
 import { Graphics } from 'pixi.js';
-import { pick, type Rnd, type ThemeCtx } from '../../engine/common';
+import { pick, type Rnd, type LegacyTerrainCtx } from '../../engine/common';
+import { unproject } from '../../engine/iso';
 
 export const SHIRTS = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7, 0xec4899, 0x14b8a6, 0x64748b, 0xf97316, 0x0ea5e9, 0x84cc16, 0x1e293b];
 export const SKINS = [0xf5d0b0, 0xe0ac82, 0xc68642, 0x8d5524, 0xffdbac, 0x6b4423];
@@ -20,13 +21,16 @@ export function drawPerson(g: Graphics, x: number, y: number, r: Rnd, s = 1, sit
 }
 
 /** Scatter standing people over rectangular regions, skipping spots near targets/decoys. */
-export function scatterCrowd(c: ThemeCtx, g: Graphics, regions: [number, number, number, number][], count: number, shirtPool?: readonly number[]) {
+export function scatterCrowd(c: LegacyTerrainCtx, g: Graphics, regions: [number, number, number, number][], count: number, shirtPool?: readonly number[]) {
   let placed = 0, guard = 0;
   while (placed < count && guard++ < count * 40) {
     const [x0, y0, x1, y1] = pick(c.r, regions);
     const x = x0 + c.r() * (x1 - x0), y = y0 + c.r() * (y1 - y0);
     if (!c.clear(x, y, 70)) continue;
-    drawPerson(g, x, y, c.r, 0.85 + c.r() * 0.25, false, shirtPool ? pick(c.r, shirtPool) : undefined);
+    const scale = 0.85 + c.r() * 0.25;
+    const feet = unproject(x, y + 150 * scale - 8);
+    if (!c.isWalkable(feet.u, feet.v)) continue;
+    drawPerson(g, x, y, c.r, scale, false, shirtPool ? pick(c.r, shirtPool) : undefined);
     placed++;
   }
 }

@@ -1,4 +1,5 @@
 import { Container, Graphics, Text } from 'pixi.js';
+import type { Footprint } from './spatial';
 import type { Hitbox, LevelSchema } from '../types/level';
 
 export type Rnd = () => number;
@@ -26,8 +27,13 @@ export interface ThemeCtx {
   clear: (x: number, y: number, pad?: number) => boolean;
 }
 
+export interface LegacyTerrainCtx extends ThemeCtx {
+  isWalkable(u: number, v: number): boolean;
+  obstacle(footprint: Footprint): void;
+}
+
 export interface Theme {
-  drawBase(c: ThemeCtx): void;
+  drawBase(c: LegacyTerrainCtx): void;
   /** Draw a bonus target around local (0,0) (or at `hit` in absolute coords when `absolute`). */
   drawBonus(id: string, g: Graphics, r: Rnd, hit: Hitbox): void;
   /** Draw a decoy around local (0,0) (or at `hit` in absolute coords when `absolute`). */

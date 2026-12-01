@@ -64,6 +64,7 @@ export async function buildScene(app: Application, world: Container, viewport: V
   const occ = new Graphics();
   theme.drawOccluder(occ, mp.x - 78, mp.y + 34);
   world.addChild(occ);
+  if (bp.bakedOccluder) mascotLayer.setMask({ mask: occ, inverse: true });
 
   // ---------- bonus targets ----------
   const bonusLayer = new Container();

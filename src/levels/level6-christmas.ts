@@ -1,3 +1,4 @@
+import { floorBoundary, rectangleFootprint } from '../engine/spatial';
 import type { Graphics } from 'pixi.js';
 import { pick } from '../engine/common';
 import { depth, INK, INNER, LW, isoBox, lit, P, shadowOval, unproject } from '../engine/iso';
@@ -13,7 +14,7 @@ const scarlet = 0xb74852, pine = 0x537775, cream = 0xf5e2b8;
 function furniture(ctx: PaintCtx, x: number, y: number, width: number, length: number, paint: (g: Graphics, u: number, v: number) => void) {
   const { u, v } = unproject(x, y);
   const u0 = u - width / 2, v0 = v - length / 2;
-  ctx.blocked.push({ u0, v0, u1: u + width / 2, v1: v + length / 2 });
+  ctx.obstacle(rectangleFootprint({ u0, v0, u1: u + width / 2, v1: v + length / 2 }));
   ctx.prop(depth(u, v) + (width + length) / 2, (g) => paint(g, u0, v0));
 }
 
@@ -96,9 +97,10 @@ function rooms(ctx: PaintCtx) {
     for (let i = 0; i < 12; i++) {
       const x = cx + (ctx.r() - 0.5) * 260, y = cy + (ctx.r() - 0.5) * 170;
       const { u, v } = unproject(x, y);
-      if (!ctx.free(u, v) || !ctx.clear(x, y - 30, 45)) continue;
+      if (!ctx.isWalkable(u, v) || !ctx.clear(x, y - 30, 45)) continue;
       const size = 27 + ctx.r() * 48, color = pick(ctx.r, colors);
-      furniture(ctx, x, y, size, size * 0.85, (g, a, b) => present(g, a, b, size, color));
+      const a = u - size / 2, b = v - size * 0.425;
+      ctx.floorProp({ u0: a, v0: b, u1: u + size / 2, v1: v + size * 0.425 }, (g) => present(g, a, b, size, color));
     }
   }
 }
@@ -161,6 +163,7 @@ export const christmasBlueprint = (): SceneBlueprint => ({
   world: WORLD,
   style: {},
   shadowTint: (x) => x < 1250 ? 0xbd847b : x > 2860 ? 0xc5c0a5 : 0xbb956d,
+  walkablePolygon: floorBoundary(4096, 2732, 60),
   floorZones: [
     { rect: { u0: 160, u1: 2180, v0: 1280, v1: 5200 }, tile: 'rug', colors: [0xbd847b, 0xc48d81], accent: 0xcf9f90 },
     { rect: { u0: 2070, u1: 4770, v0: 60, v1: 1200 }, tile: 'checker', colors: [0xd0c7aa, 0xa6afa2] },
