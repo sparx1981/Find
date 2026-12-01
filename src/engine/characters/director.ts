@@ -39,10 +39,15 @@ export interface CrowdConfig {
 
 const CAMO_TOP = { white: '#FFFFFF', red: '#E63946', yellow: '#FFD166' } as const;
 
+export type CharacterExpression = 'neutral' | 'smile' | 'amused' | 'focused' | 'surprised';
+/** Relative to the character’s facing, before sprite mirroring. */
+export type CharacterGaze = 'ahead' | 'back' | 'down';
+
 export interface CharSpec {
   seed: number; pose: number; mode: CharMode; archetype: Archetype;
   top: string; trousers: string; hairKey: string; camo?: 'white' | 'red' | 'yellow';
   skin?: string; overlay?: OverlayKind; submerge?: number; rot?: number; noShadow?: boolean;
+  expression?: CharacterExpression; gaze?: CharacterGaze;
   held?: 'pint' | 'campChair' | 'backpack';
   scale: number; flip: boolean; ink: number;
 }
@@ -71,7 +76,7 @@ export class CrowdDirector {
   private seed = 100000;
   constructor(private cfg: CrowdConfig, private r: Rnd) {}
 
-  next(x: number, y: number, want: { poses?: PoseKind[]; modes?: readonly CharMode[]; archetype?: Archetype; scale?: number } = {}): CharSpec {
+  next(x: number, y: number, want: { poses?: PoseKind[]; modes?: readonly CharMode[]; archetype?: Archetype; scale?: number; expression?: CharacterExpression; gaze?: CharacterGaze; flip?: boolean } = {}): CharSpec {
     const r = this.r, cfg = this.cfg;
     const nb = this.placed.filter((p) => Math.abs(p.x - x) < 150 && Math.abs(p.y - y) < 150);
     const archetype = want.archetype ?? wpick(r, cfg.archetypeWeights, 'average');
@@ -118,7 +123,10 @@ export class CrowdDirector {
       : undefined;
     const rr = cfg.rotationRange;
     this.placed.push({ x, y, top: effectiveTop(), hair: hairKey, pose });
-    return { skin, overlay, held, submerge: cfg.submergedRatio, rot: rr ? rr[0] + r() * (rr[1] - rr[0]) : undefined, noShadow: cfg.shadowMode === 'none', seed: this.seed++, pose, mode, archetype, top, trousers, hairKey, camo, scale: want.scale ?? 0.85 + r() * 0.3, flip: r() < 0.5, ink: cfg.inkScale ?? 1.7 };
+    const rotation = rr ? rr[0] + r() * (rr[1] - rr[0]) : undefined;
+    const scale = want.scale ?? 0.85 + r() * 0.3;
+    const randomFlip = r() < 0.5;
+    return { skin, overlay, held, expression: want.expression, gaze: want.gaze, submerge: cfg.submergedRatio, rot: rotation, noShadow: cfg.shadowMode === 'none', seed: this.seed++, pose, mode, archetype, top, trousers, hairKey, camo, scale, flip: want.flip ?? randomFlip, ink: cfg.inkScale ?? 1.7 };
   }
 
   /** Spec for a hand-placed character (landmarks, gags) with explicit traits; still gets a unique seed. */
@@ -133,6 +141,7 @@ export function renderCharacter(spec: CharSpec): { canvas: HTMLCanvasElement; ax
   const ch = buildCharacter(spec.seed, spec.pose, spec.mode, {
     archetype: spec.archetype, top: spec.top, trousers: spec.trousers, hairKey: spec.hairKey, camo: spec.camo,
     noShadow: true, noChair: true, ink: spec.ink, skin: spec.skin, overlay: spec.overlay, held: spec.held,
+    expression: spec.expression, gaze: spec.gaze,
   });
   const scale = CHAR_SCALE * spec.scale;
   const canvas = renderSvgCanvas(ch.svg, CHAR_VIEWBOX, scale, spec.flip);

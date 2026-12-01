@@ -54,7 +54,7 @@ export function ring(ctx: PaintCtx, rg: RingSpec) {
 
 /** A tiny 2-4 person scene whose members overlap (offsets in floor units). */
 export function story(ctx: PaintCtx, t: StoryTemplate, u: number, v: number) {
-  for (const m of t.members) { const f = P(u + m.du, v + m.dv); ctx.crowdChar(f.x, f.y, { poses: [m.pose], modes: m.modes, archetype: m.archetype }); }
+  for (const m of t.members) { const f = P(u + m.du, v + m.dv); ctx.crowdChar(f.x, f.y, { poses: [m.pose], modes: m.modes, archetype: m.archetype, expression: m.expression, gaze: m.gaze, flip: m.flip }); }
   if (t.prop) { const f = P(u, v); ctx.prop(depth(u, v) - 0.5, (g) => t.prop!(g, f.x, f.y)); }
 }
 

@@ -1,5 +1,5 @@
 import type { Container, Graphics } from 'pixi.js';
-import type { CrowdConfig, CharMode, PoseKind, Archetype, CharSpec, CrowdDirector } from '../engine/characters/director';
+import type { CharacterExpression, CharacterGaze, CrowdConfig, CharMode, PoseKind, Archetype, CharSpec, CrowdDirector } from '../engine/characters/director';
 import type { Rnd, LiveVisuals, Theme } from '../engine/common';
 import type { LevelStyleConfig } from '../engine/style';
 import type { LevelSchema } from '../types/level';
@@ -42,7 +42,7 @@ export interface WalkwaySpec {
   clearance?: number;
 }
 
-export interface StoryMember { du: number; dv: number; pose: PoseKind; modes?: CharMode[]; archetype?: Archetype; flip?: boolean }
+export interface StoryMember { du: number; dv: number; pose: PoseKind; modes?: CharMode[]; archetype?: Archetype; flip?: boolean; expression?: CharacterExpression; gaze?: CharacterGaze }
 /** A tiny two-to-four person scene with overlapping hands/props. */
 export interface StoryTemplate { id: string; members: StoryMember[]; /** optional prop painted around the group origin */ prop?: (g: Graphics, x: number, y: number) => void }
 

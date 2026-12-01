@@ -3,7 +3,7 @@ import { pick } from '../engine/common';
 import { depth, INK, INNER, LW, isoBox, lit, P, shadowOval, unproject } from '../engine/iso';
 import { drawPlant } from './props';
 import type { PaintCtx, SceneBlueprint } from './schema';
-import type { PoseKind } from '../engine/characters/director';
+import type { CharacterExpression, CharacterGaze, PoseKind } from '../engine/characters/director';
 
 const WORLD = { width: 4096, height: 2732 };
 const ink = { color: INK, width: LW, join: 'round' } as const;
@@ -104,9 +104,9 @@ function rooms(ctx: PaintCtx) {
 }
 
 function vignettes(ctx: PaintCtx) {
-  const group = (x: number, y: number, people: [number, number, PoseKind][]) => {
-    for (const [dx, dy, pose] of people) {
-      ctx.crowdChar(x + dx, y + dy, { poses: [pose], modes: ['F'], archetype: 'average' });
+  const group = (x: number, y: number, people: [number, number, PoseKind, CharacterExpression, CharacterGaze, boolean][]) => {
+    for (const [dx, dy, pose, expression, gaze, flip] of people) {
+      ctx.crowdChar(x + dx, y + dy, { poses: [pose], modes: ['F'], archetype: 'average', expression, gaze, flip });
     }
   };
   const stageProp = (x: number, y: number, paint: (g: Graphics) => void) => {
@@ -115,7 +115,7 @@ function vignettes(ctx: PaintCtx) {
   };
 
   // One guest angles the scorched turkey away. Another frantically adds garnish.
-  group(3180, 1180, [[-82, 0, 'carry'], [54, -17, 'gesture'], [110, 25, 'phone']]);
+  group(3180, 1180, [[-82, 0, 'carry', 'focused', 'down', false], [54, -17, 'gesture', 'surprised', 'down', true], [110, 25, 'phone', 'amused', 'ahead', true]]);
   stageProp(3180, 1180, (g) => {
     g.ellipse(3180, 1150, 49, 19).fill(cream).stroke(ink);
     g.ellipse(3180, 1145, 31, 14).fill(0x433738).stroke(ink);
@@ -125,7 +125,7 @@ function vignettes(ctx: PaintCtx) {
   });
 
   // The couple under the mistletoe look up as a relative walks in.
-  group(1400, 1750, [[-27, 0, 'lean'], [25, -5, 'lean'], [128, 23, 'gesture']]);
+  group(1400, 1750, [[-27, 0, 'lean', 'surprised', 'ahead', false], [25, -5, 'lean', 'surprised', 'back', true], [128, 23, 'gesture', 'amused', 'ahead', true]]);
   stageProp(1400, 1730, (g) => {
     g.moveTo(1403, 1542).lineTo(1400, 1587).stroke(detail);
     for (const dx of [-12, 0, 12]) g.ellipse(1400 + dx, 1591, 9, 5).fill(pine).stroke(detail);
@@ -133,7 +133,7 @@ function vignettes(ctx: PaintCtx) {
   });
 
   // An aunt pours a private top-up beside a stack of presents.
-  group(2350, 2220, [[-59, -4, 'gesture'], [91, 31, 'stand']]);
+  group(2350, 2220, [[-59, -4, 'gesture', 'focused', 'down', false], [91, 31, 'stand', 'smile', 'ahead', true]]);
   stageProp(2350, 2216, (g) => {
     const { u, v } = unproject(2369, 2239);
     present(g, u, v, 88, scarlet);
