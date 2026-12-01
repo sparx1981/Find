@@ -8,9 +8,8 @@ const project = fileURLToPath(new URL('../', import.meta.url));
 const rawRoot = resolve(process.argv[2] ?? join(project, 'public/assets/raw-sheets'));
 const outputRoot = resolve(process.argv[3] ?? join(project, 'public/sprites/characters'));
 const tolerance = 24;
-const height = 256;
+const referenceHeight = 256;
 const anchor = { x: 0.5, y: 0.96 };
-const inkHeight = Math.round(height * anchor.y);
 
 function visitNeighbours(index, width, height, visit, diagonals = false) {
   const x = index % width, y = (index / width) | 0;
@@ -88,7 +87,7 @@ function insidePolygon(x, y, polygon) {
   return inside;
 }
 
-async function writeSprite(data, sourceWidth, box, file, omit = []) {
+async function writeSprite(data, sourceWidth, box, scale, file, omit = []) {
   const w = box.right - box.left + 1, h = box.bottom - box.top + 1;
   const raw = Buffer.alloc(w * h * 4);
   for (const index of box.points) {
@@ -96,7 +95,9 @@ async function writeSprite(data, sourceWidth, box, file, omit = []) {
     if (omit.some(polygon => insidePolygon(x + 0.5, y + 0.5, polygon))) continue;
     data.copy(raw, ((y - box.top) * w + x - box.left) * 4, index * 4, index * 4 + 4);
   }
-  const scaledWidth = Math.max(1, Math.round(w * inkHeight / h));
+  const scaledWidth = Math.max(1, Math.round(w * scale));
+  const inkHeight = Math.max(1, Math.round(h * scale));
+  const height = Math.round(inkHeight / anchor.y);
   const scaled = await sharp(raw, { raw: { width: w, height: h, channels: 4 } })
     .resize(scaledWidth, inkHeight, { fit: 'fill' }).raw().toBuffer();
   await sharp(scaled, { raw: { width: scaledWidth, height: inkHeight, channels: 4 } })
@@ -120,8 +121,7 @@ async function sliceSheet(path, destination, name) {
     grid[row * 3 + col].push(piece);
   }
   const notes = await readSidecar(join(path, '..', name + '.json'));
-  const result = [];
-  for (const [i, candidates] of grid.entries()) {
+  const boxes = grid.map((candidates, i) => {
     const [main, ...rest] = candidates.sort((a, b) => b.points.length - a.points.length);
     if (!main || main.bottom - main.top < info.height * 0.12) throw new Error(`${path}: no character in cell ${i + 1}`);
     // Include large separated accessories, while ignoring letters and incidental small marks.
@@ -129,22 +129,33 @@ async function sliceSheet(path, destination, name) {
       && piece.right >= main.left - 12 && piece.left <= main.right + 12
       && piece.top >= main.top - 12 && piece.bottom <= main.bottom + 12);
     const parts = [main, ...near];
-    const box = {
+    return {
       points: parts.flatMap(component => component.points),
       left: Math.min(...parts.map(component => component.left)), right: Math.max(...parts.map(component => component.right)),
       top: Math.min(...parts.map(component => component.top)), bottom: Math.max(...parts.map(component => component.bottom)),
     };
+  });
+  const seated = note => note?.pose === 'seated' || note?.pose === 'sit' || Boolean(note?.hip && note?.omitForSeat);
+  // For untagged sheets, the three tallest cutouts act as the standing reference.
+  const standing = boxes.filter((_, index) => !seated(notes[index]))
+    .map(box => box.bottom - box.top + 1).sort((a, b) => b - a).slice(0, 3);
+  if (standing.length < 3) throw new Error(`${path}: at least three standing sprites are needed to normalize the sheet`);
+  const scale = referenceHeight / standing[1];
+
+  const result = [];
+  for (const [i, box] of boxes.entries()) {
     const stem = `${name}-${i + 1}`, filename = stem + '.webp';
-    const dimensions = await writeSprite(data, info.width, box, join(destination, filename));
+    const dimensions = await writeSprite(data, info.width, box, scale, join(destination, filename));
     const { omitForSeat, hip, ...tags } = notes[i] ?? {};
-    const entry = { filename, ...dimensions, anchor, ...tags };
+    const entry = { ...tags, filename, ...dimensions, anchor };
+    if (seated(notes[i])) entry.pose = 'seated';
     if (hip && omitForSeat) {
       entry.supportedFilename = stem + '-supported.webp';
       entry.seat = {
         x: (hip[0] - box.left) / (box.right - box.left + 1),
-        y: (hip[1] - box.top) / (box.bottom - box.top + 1) * inkHeight / height,
+        y: (hip[1] - box.top) / (box.bottom - box.top + 1) * Math.round((box.bottom - box.top + 1) * scale) / dimensions.height,
       };
-      await writeSprite(data, info.width, box, join(destination, entry.supportedFilename), omitForSeat);
+      await writeSprite(data, info.width, box, scale, join(destination, entry.supportedFilename), omitForSeat);
     }
     result.push(entry);
   }
@@ -160,7 +171,7 @@ for (const biome of (await readdir(rawRoot, { withFileTypes: true })).filter(ent
     sprites.push(...await sliceSheet(join(folder, file), destination, basename(file, extname(file))));
   }
   const manifest = join(destination, 'manifest.json');
-  await writeFile(manifest + '.tmp', JSON.stringify({ sprites }, null, 2) + '\n');
+  await writeFile(manifest + '.tmp', JSON.stringify({ referenceHeight, sprites }, null, 2) + '\n');
   await rename(manifest + '.tmp', manifest);
   console.log(`${biome.name}: ${sprites.length} sprites`);
 }

@@ -577,6 +577,8 @@ export function officeBlueprint(): SceneBlueprint {
     landmarks: LANDMARKS.map((rect, i) => ({ id: ['stapler', 'cake', 'tree', 'cooler', 'filing-tower', 'video-wall'][i], rect, footprint: rectangleFootprint(rect), paint: i === 0 ? (ctx: PaintCtx) => landmarkItems(ctx) : () => {} })),
     props: [paintProps, drawLitter],
     crowdConfig: {
+      maxCharacters: 900,
+      minPerSector: 5,
       archetypeWeights: { average: 6, stocky: 2, tall_lanky: 1.5, elderly: 1, child: 0.35 },
       heldProps: ['coffee', 'phone', 'carry'],
     },
@@ -586,7 +588,7 @@ export function officeBlueprint(): SceneBlueprint {
       { u: 3150, v: 2560, du: -60, dv: -12, n: 5 },
     ],
     rings: [
-      { centre: ARENA, count: 130, rmin: 380, rmax: 820 },
+      { centre: ARENA, count: 70, rmin: 380, rmax: 820 },
       { centre: { u: 2560, v: 580 }, count: 25, rmin: 210, rmax: 330 },
     ],
     microStories: [
@@ -600,8 +602,8 @@ export function officeBlueprint(): SceneBlueprint {
       { id: 'coffee-run', members: [{ du: 0, dv: 0, pose: 'stand' }, { du: 70, dv: 14, pose: 'phone' }] },
     ],
     microStoryCount: 30,
-    clusters: { count: 62, per: 8 },
-    strays: 70,
+    clusters: { count: 20, per: 4 },
+    strays: 900,
     foreground(ctx) {
       const dummy = new Graphics();
       ctx.overlay.addChild(dummy);

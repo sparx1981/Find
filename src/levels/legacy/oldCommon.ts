@@ -9,7 +9,7 @@ export function scatterCrowd(c: LegacyTerrainCtx, regions: [number, number, numb
     const [x0, y0, x1, y1] = pick(c.r, regions);
     const x = x0 + c.r() * (x1 - x0), y = y0 + c.r() * (y1 - y0);
     if (!c.clear(x, y, 70)) continue;
-    const scale = 0.85 + c.r() * 0.25;
+    const scale = 0.94 + c.r() * 0.12;
     const feetY = y + 105 * scale;
     const feet = unproject(x, feetY);
     if (!c.isWalkable(feet.u, feet.v)) continue;

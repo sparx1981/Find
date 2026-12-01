@@ -1,88 +1,89 @@
 {
+  "referenceHeight": 256,
   "sprites": [
     {
-      "filename": "office-workers-1.webp",
-      "width": 140,
-      "height": 256,
-      "anchor": {
-        "x": 0.5,
-        "y": 0.96
-      },
       "mode": "F",
       "pose": "phone",
       "facing": "right",
-      "expression": "neutral"
-    },
-    {
-      "filename": "office-workers-2.webp",
-      "width": 138,
-      "height": 256,
+      "expression": "neutral",
+      "filename": "office-workers-1.webp",
+      "width": 144,
+      "height": 264,
       "anchor": {
         "x": 0.5,
         "y": 0.96
-      },
+      }
+    },
+    {
       "mode": "F",
       "pose": "carry",
       "facing": "right",
-      "expression": "amused"
-    },
-    {
-      "filename": "office-workers-3.webp",
-      "width": 117,
-      "height": 256,
+      "expression": "amused",
+      "filename": "office-workers-2.webp",
+      "width": 144,
+      "height": 268,
       "anchor": {
         "x": 0.5,
         "y": 0.96
-      },
+      }
+    },
+    {
       "mode": "B",
       "pose": "walkAway",
       "facing": "right",
       "gaze": "back",
-      "expression": "smile"
+      "expression": "smile",
+      "filename": "office-workers-3.webp",
+      "width": 122,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
     },
     {
+      "mode": "B",
+      "pose": "walkAway",
+      "facing": "right",
+      "gaze": "back",
+      "expression": "amused",
       "filename": "office-workers-4.webp",
       "width": 116,
-      "height": 256,
+      "height": 257,
       "anchor": {
         "x": 0.5,
         "y": 0.96
-      },
-      "mode": "B",
-      "pose": "walkAway",
-      "facing": "right",
-      "gaze": "back",
-      "expression": "amused"
+      }
     },
     {
-      "filename": "office-workers-5.webp",
-      "width": 130,
-      "height": 256,
-      "anchor": {
-        "x": 0.5,
-        "y": 0.96
-      },
       "mode": "P",
       "pose": "walk",
       "facing": "right",
-      "expression": "focused"
+      "expression": "focused",
+      "filename": "office-workers-5.webp",
+      "width": 128,
+      "height": 251,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
     },
     {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "gaze": "down",
       "filename": "office-workers-6.webp",
-      "width": 159,
-      "height": 256,
+      "width": 149,
+      "height": 240,
       "anchor": {
         "x": 0.5,
         "y": 0.96
       },
-      "mode": "P",
-      "pose": "sit",
-      "facing": "right",
-      "gaze": "down",
       "supportedFilename": "office-workers-6-supported.webp",
       "seat": {
         "x": 0.19811320754716982,
-        "y": 0.673828125
+        "y": 0.6720020325203252
       }
     }
   ]

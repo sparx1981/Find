@@ -25,8 +25,9 @@ only decoys, the mascot, ambient FX and the radar stay live.
 **Archetypes** (`average`, `stocky`, `tall_lanky`, `elderly` with cane + grey hair, `child` 0.65x) and modular **eyewear / facial hair / headwear**
 come from the `everyday` manifest and, when available, `SceneBlueprint.biome`. Put a 3×2 PNG or JPG in
 `public/assets/raw-sheets/<biome>/` and run `node scripts/slice-characters.mjs`. The script rebuilds the
-256 px WebPs and `manifest.json` in each pack. Optional JSON sidecars use the raw sheet's filename stem
-and a six-entry array in reading order. Tag `pose`, `mode`, and `facing` to guide the director. For a
+WebPs and `manifest.json` in each pack. Each sheet is scaled once so the median of the three tallest
+standing cutouts is 256 px of painted art. Shorter figures keep their resulting pixel dimensions. Optional JSON sidecars use the raw sheet's filename stem
+and a six-entry array in reading order. Tag `pose`, `mode`, and `facing` to guide the director. Use `pose: 'seated'` for artwork that includes a chair or stool. For a
 seated pose on authored furniture, supply a `hip` point and `omitForSeat` polygons in source pixels
 so the slicer can export a chairless version. Untagged sprites are available for ordinary crowd placement.
 

@@ -6,6 +6,10 @@ export type CharMode = 'F' | 'P' | 'B';
 
 /** Biome-agnostic placement; wardrobe and props are painted onto sheet artwork. */
 export interface CrowdConfig {
+  /** Includes authored actors and window vignettes before procedural placements. */
+  maxCharacters?: number;
+  /** Override the sector minimum when a level has a lower total budget. */
+  minPerSector?: number;
   /** Relative weights, e.g. { average: 6, stocky: 2, tall_lanky: 1, elderly: 1, child: 0.4 }. */
   archetypeWeights: Partial<Record<Archetype, number>>;
   /** 'floor_cast' (default) draws a floor-tinted shadow; 'none' for floating / underwater / zero-g scenes. */
@@ -77,7 +81,7 @@ export class CrowdDirector {
       held, expression: want.expression, gaze: want.gaze, submerge: cfg.submergedRatio,
       rot: rr ? rr[0] + r() * (rr[1] - rr[0]) : undefined,
       noShadow: cfg.shadowMode === 'none',
-      seed: this.seed++, pose, mode, archetype, scale: want.scale ?? 0.85 + r() * 0.3,
+      seed: this.seed++, pose, mode, archetype, scale: want.scale ?? 0.94 + r() * 0.12,
       flip: want.flip,
     };
   }

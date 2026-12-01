@@ -113,9 +113,9 @@ export function densityPass(ctx: PaintCtx, wall = 180) {
  * Hard gate (run after densityPass): any walkable sector still under the minimum - side rooms, counters, corners -
  * receives a biome micro-story cluster, then single characters, with relaxed margins. Returns sectors that could not be filled.
  */
-export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: EnvironmentMode, wall = 30): number {
+export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: EnvironmentMode, wall = 30, minPerSector = style.density.minPerSector): number {
   const { r, W, H } = ctx;
-  const { sector, minPerSector } = style.density;
+  const { sector } = style.density;
   const short: { x: number; y: number; have: number }[] = [];
   for (let sy = mode === 'walled' ? 340 : 0; sy < H; sy += sector) for (let sx = 0; sx < W; sx += sector) {
     const right = Math.min(sx + sector, W), bottom = Math.min(sy + sector, H);
@@ -156,8 +156,9 @@ export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: Env
       });
       if (anchor) {
         const { u, v } = unproject(anchor.x, anchor.y);
+        const previous = ctx.census.length;
         story(ctx, template, u, v);
-        have += template.members.length;
+        have += ctx.census.length - previous;
       }
     }
     while (have < minPerSector && spots.length) {
@@ -170,7 +171,9 @@ export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: Env
         if (distance > bestDistance) { best = i; bestDistance = distance; }
       }
       const [{ x, y }] = spots.splice(best, 1);
+      const previous = ctx.census.length;
       ctx.crowdChar(x, y, { poses: ['stand', 'gesture', 'phone', 'carry', 'lean'] });
+      if (ctx.census.length === previous) break;
       have++;
     }
     if (have < minPerSector) short.push({ x: sx, y: sy, have });

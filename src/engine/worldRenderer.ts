@@ -44,6 +44,9 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
   const mode = bp.environmentMode ?? 'walled';
   const director = new CrowdDirector(bp.crowdConfig, r);
+  const maxCharacters = bp.crowdConfig.maxCharacters ?? Infinity;
+  let windowCharacters = 0;
+  const hasCrowdSpace = () => census.length + windowCharacters < maxCharacters;
   const ctx: PaintCtx = {
     W, H, r, backdrop, ground, overlay, director, census,
     isWalkable: (u, v, pad) => floor.isWalkable(u, v, pad) && reservations.isWalkable(u, v, pad),
@@ -78,23 +81,29 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       }
     },
     supportedChar: (x, y, spec, k) => {
+      if (!hasCrowdSpace()) return;
       if (mode === 'floating') spec = { ...spec, noShadow: true };
       items.push({ k, char: { spec, x, y } });
       census.push({ x, y });
     },
     char: (x, y, spec, k) => {
+      if (!hasCrowdSpace()) return;
       const q = unproject(x, y);
       if (!floor.isWalkable(q.u, q.v)) return;
       if (mode === 'floating') spec = { ...spec, noShadow: true };
       items.push({ k: k ?? depth(q.u, q.v), char: { spec, x, y, floor: true } });
       census.push({ x, y });
     },
-    crowdChar: (x, y, want, k) => ctx.char(x, y, director.next(x, y, want), k),
+    crowdChar: (x, y, want, k) => {
+      if (hasCrowdSpace()) ctx.char(x, y, director.next(x, y, want), k);
+    },
     windowVignette: (parent, polygon, paint) => {
       const contents = maskedPanel(parent, polygon);
       paint(contents, (x, y, scale, want) => {
+        if (!hasCrowdSpace()) return;
         const spec = director.next(x, y, { ...want, scale: Math.min(scale, 0.32) });
         contents.addChild(spriteBake.make({ ...spec, noShadow: true }, x, y));
+        windowCharacters++;
       });
     },
     late: (fn) => { lates.push(fn); },
@@ -151,9 +160,15 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       if (bp.walkwaySpline) walkers(ctx, bp.walkwaySpline);
       stories(ctx, bp.microStories, bp.microStoryCount);
       clusters(ctx, bp.clusters.count, bp.clusters.per);
-      scatter(ctx, bp.strays);
-      densityPass(ctx, bp.densityWall ?? 180);
-      densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30);
+      if (Number.isFinite(maxCharacters)) {
+        // Reserve coverage in quieter rooms before spending the remaining budget on strays.
+        densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30, bp.crowdConfig.minPerSector);
+        scatter(ctx, Math.min(bp.strays, Math.max(0, maxCharacters - census.length - windowCharacters)));
+      } else {
+        scatter(ctx, bp.strays);
+        densityPass(ctx, bp.densityWall ?? 180);
+        densityGate(ctx, bp.microStories, mode, bp.densityWall ?? 30, bp.crowdConfig.minPerSector);
+      }
       bp.foreground?.(ctx);
 
     }
@@ -180,7 +195,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     }
     staticRoot.addChild(overlay);
     for (const fn of lates) fn();
-    if (import.meta.env.DEV) console.info(`[scene] ${items.filter(i => i.char).length} characters using ${spriteBake.size} temporary variants`, JSON.stringify(spriteBake.counts));
+    if (import.meta.env.DEV) console.info(`[scene] ${census.length + windowCharacters} characters using ${spriteBake.size} temporary variants`, JSON.stringify(spriteBake.counts));
 
     const tiles = bakeTiles(app, staticRoot, W, H);
     if (import.meta.env.DEV) console.info(`[scene] baked ${tiles.children.length} tiles in ${Math.round(performance.now() - tBuild)}ms total`);

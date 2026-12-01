@@ -1,9 +1,14 @@
 /** Shared by the static tile baker and the character workbench. */
 export const CHARACTER_HEIGHT = 124;
 export const FOOT_ANCHOR = { x: 0.5, y: 0.96 } as const;
+
+/** Older packs used a per-sprite 124px height. New packs share a standing reference. */
+export function characterScale(spriteHeight: number, referenceHeight?: number) {
+  return CHARACTER_HEIGHT / (referenceHeight ?? (spriteHeight * FOOT_ANCHOR.y));
+}
 const PALETTE = [
   [75, 0.22], [44, 0.56], [319, 0.24], [211, 0.29], [12, 0.45],
-  [33, 0.33], [179, 0.20], [261, 0.24], [101, 0.17], [25, 0.42],
+  [33, 0.33], [179, 0.20], [261, 0.24], [101, 0.17], [222, 0.39, -0.17],
 ] as const;
 const ECHOES = ['#E63946', '#FFD166', '#FFFFFF'] as const;
 
@@ -60,23 +65,34 @@ export function shiftClothing(data: Uint8ClampedArray, width: number, height: nu
   const [hueTarget, saturationTarget, lightTarget] =
     echo === '#E63946' ? [356, 0.73, 0.56]
     : echo === '#FFD166' ? [42, 0.91, 0.7]
-    : echo === '#FFFFFF' ? [47, 0.12, 0.94] : [...editorial, 0];
+    : echo === '#FFFFFF' ? [47, 0.12, 0.94] : [editorial[0], editorial[1], 0];
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i + 3]) continue;
     const y = Math.floor(i / 4 / width) / height;
     if (y < 0.24 || y > 0.92) continue; // head, hair and shoes
     const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
-    if (0.2126 * r + 0.7152 * g + 0.0722 * b < 0.22) continue;
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (luminance < 0.22) continue;
     const [hue, saturation, light] = hsl(r, g, b);
     if (saturation < 0.095 || light > 0.91) continue; // paper, sclera and neutral trim
-    if (hue >= 10 && hue <= 42 && saturation >= 0.12 && saturation <= 0.82) continue;
+    const mustard = hue >= 38 && hue <= 58 && saturation > 0.45;
+    // Combine a warm hue band with chroma to preserve muted peach/brown skin,
+    // including shaded forearms and ink-adjacent antialiasing.
+    const y601 = 0.299 * r + 0.587 * g + 0.114 * b;
+    const cb = (b - y601) / 1.772;
+    const cr = (r - y601) / 1.402;
+    const skinSaturation = saturation <= 0.85 || (hue >= 13 && hue < 38 && light >= 0.56);
+    if (!mustard && (hue <= 57 || hue >= 352) && skinSaturation
+      && cb >= -0.28 && cb < 0.012 && cr >= 0.008 && cr <= 0.36) continue;
 
     // Keep the original light/dark folds and mix toward the wardrobe's assigned colour.
-    const strength = echo ? 0.93 : 0.68;
+    const strength = mustard ? 1 : echo ? 0.93 : 0.68;
     const turn = ((hueTarget - hue + 540) % 360) - 180;
     const nextHue = (hue + turn * strength + 360) % 360;
     const nextSaturation = saturation + (saturationTarget - saturation) * strength;
-    const nextLight = echo ? Math.min(0.97, Math.max(0.18, lightTarget + (light - 0.55) * 0.68)) : light;
+    const nextLight = echo
+      ? Math.min(0.97, Math.max(0.18, lightTarget + (light - 0.55) * 0.68))
+      : Math.max(0.18, light + (mustard ? editorial[2] ?? 0 : 0));
     data[i] = channel(nextHue, nextSaturation, nextLight, 0);
     data[i + 1] = channel(nextHue, nextSaturation, nextLight, 8);
     data[i + 2] = channel(nextHue, nextSaturation, nextLight, 4);

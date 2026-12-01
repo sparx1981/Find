@@ -1,5 +1,5 @@
 import { Sprite, Texture } from 'pixi.js';
-import { CHARACTER_HEIGHT, FOOT_ANCHOR, makeVariant, seedRoll, variantForSeed } from '../spriteVariants';
+import { characterScale, FOOT_ANCHOR, makeVariant, seedRoll, variantForSeed } from '../spriteVariants';
 import type { CharacterExpression, CharacterGaze, CharMode, CharSpec, PoseKind } from './director';
 import { POSE_SETS } from './director';
 
@@ -9,7 +9,8 @@ interface Entry {
   height: number;
   anchor: { x: number; y: number };
   mode?: CharMode;
-  pose?: PoseKind;
+  pose?: PoseKind | 'seated';
+  referenceHeight?: number;
   facing?: 'left' | 'right';
   expression?: CharacterExpression;
   gaze?: CharacterGaze;
@@ -42,13 +43,14 @@ function loadPack(pack: string) {
       try {
         const response = await fetch(`${url}/manifest.json`);
         if (!response.ok || response.headers.get('content-type')?.includes('text/html')) return [];
-        const { sprites } = await response.json() as { sprites?: Entry[] };
+        const { sprites, referenceHeight } = await response.json() as { sprites?: Entry[]; referenceHeight?: number };
         if (!Array.isArray(sprites)) return [];
         const results = await Promise.allSettled(sprites.map(async (entry): Promise<CharacterArt> => {
           const image = await loadImage(`${url}/${entry.filename}`);
           const supportedImage = entry.supportedFilename
             ? await loadImage(`${url}/${entry.supportedFilename}`).catch(() => undefined) : undefined;
-          return { ...entry, image, supportedImage, pack };
+          const pose = entry.pose === 'sit' || entry.supportedFilename || entry.seat ? 'seated' : entry.pose;
+          return { ...entry, pose, referenceHeight, image, supportedImage, pack };
         }));
         return results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
       } catch {
@@ -69,12 +71,14 @@ type Library = Awaited<ReturnType<typeof loadCharacterLibrary>>;
 type Variant = ReturnType<typeof variantForSeed>;
 
 function chooseArt(library: Library, spec: CharSpec, preferredPack?: string, neighbours?: Map<CharacterArt, number>) {
-  const seated = POSE_SETS.sit.includes(spec.pose);
-  const matching = library.filter(art => spec.supported ? art.supportedImage && art.seat : (art.pose === 'sit') === seated);
+  const matching = library.filter(art => spec.supported
+    ? art.pose === 'seated' && art.supportedImage && art.seat
+    : art.pose !== 'seated');
   let best: CharacterArt | undefined;
   let high = -Infinity;
-  for (const [i, art] of (matching.length ? matching : library).entries()) {
-    const poseMatch = art.pose && POSE_SETS[art.pose]?.includes(spec.pose);
+  for (const [i, art] of matching.entries()) {
+    const pose = art.pose === 'seated' ? 'sit' : art.pose;
+    const poseMatch = pose && POSE_SETS[pose]?.includes(spec.pose);
     const score = (art.pack === preferredPack ? 1.1 : 0) + (poseMatch ? 1.5 : 0)
       + (art.mode === spec.mode ? 0.8 : 0) + (spec.expression && art.expression === spec.expression ? 0.9 : 0)
       + (spec.gaze && art.gaze === spec.gaze ? 0.45 : 0) + (spec.held && art.held === spec.held ? 1 : 0)
@@ -89,7 +93,7 @@ function place(sprite: Sprite, art: CharacterArt, spec: CharSpec, x: number, y: 
   const anchor = seat ?? art.anchor ?? FOOT_ANCHOR;
   sprite.anchor.set(anchor.x, anchor.y);
   const stature = spec.archetype === 'child' ? 0.68 : spec.archetype === 'tall_lanky' ? 1.08 : 1;
-  const scale = CHARACTER_HEIGHT * spec.scale * stature / (art.height * FOOT_ANCHOR.y);
+  const scale = characterScale(art.height, art.referenceHeight) * spec.scale * stature;
   const flipped = spec.flip === undefined ? variant?.flip : spec.flip !== (art.facing === 'left');
   sprite.scale.set(flipped ? -scale : scale, scale);
   sprite.position.set(x, y);
@@ -150,5 +154,5 @@ export function createSpriteBake(library: Library, biome?: string) {
 export function baseCharacter(library: Library, spec: CharSpec, x: number, y: number, biome?: string) {
   const art = chooseArt(library, spec, biome);
   if (!art) return new Sprite(Texture.EMPTY);
-  return place(new Sprite(Texture.from(art.image)), art, spec, x, y, variantForSeed(spec.seed));
+  return place(new Sprite(Texture.from(spec.supported && art.supportedImage ? art.supportedImage : art.image)), art, spec, x, y, variantForSeed(spec.seed));
 }

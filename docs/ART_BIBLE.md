@@ -12,7 +12,7 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 
 ## 2. Hard invariants (enforced in `src/engine/worldRenderer.ts`)
 1. **Seeded sprite baking.** Give each character a unique seed, vary nearby silhouettes when the pack allows, and bake the scene into 4×3 mipmapped 1024×1024 tiles. Dark ink and skin are preserved during clothing recolouring.
-2. **256x256 density guarantee.** `densityPass` then `densityGate`: any walkable sector with fewer than 12 characters gets a biome micro-story cluster (side rooms, counters, corners included).
+2. **256x256 density guarantee.** `densityPass` then `densityGate`: walkable sectors get a default minimum of 12 characters, including side rooms, counters and corners. The Office uses a five-character minimum and caps its baked cast at 900.
 3. **No blank surface > 40px.** Large primitives use `inkLineTo` / `inkPath` (#26201E, 2.2px outer, 1.25px inner); `isoBox` adds inset panel + seam lines automatically on faces > 40px.
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).
 5. **HUD pan margin.** `style.panMargin` >= 220px top/left when zoomed in.

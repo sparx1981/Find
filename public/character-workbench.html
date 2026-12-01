@@ -61,7 +61,7 @@
   </section>
 </main>
 <script type="module">
-import { CHARACTER_HEIGHT, FOOT_ANCHOR, makeVariant, seedRoll, variantForSeed } from './sprites/character-variants.js';
+import { characterScale, makeVariant, seedRoll, variantForSeed } from './sprites/character-variants.js';
 
 const pack = document.querySelector('#pack');
 const seedInput = document.querySelector('#seed');
@@ -78,20 +78,20 @@ function loadPack(name) {
     const folder = new URL(`./sprites/characters/${name}/`, location.href);
     const response = await fetch(new URL('manifest.json', folder));
     if (!response.ok) throw new Error(`Could not load the ${name} manifest.`);
-    const { sprites } = await response.json();
+    const { sprites, referenceHeight } = await response.json();
     if (!sprites.length) throw new Error(`The ${name} pack has no sprites.`);
     return Promise.all(sprites.map(async entry => {
       const image = new Image();
       image.src = new URL(entry.filename, folder).href;
       await image.decode();
-      return { ...entry, image };
+      return { ...entry, referenceHeight, image };
     }));
   })());
   return packs.get(name);
 }
 
 function drawCharacter(ctx, source, image, x, floorY, flip = false) {
-  const scale = CHARACTER_HEIGHT / (source.height * FOOT_ANCHOR.y);
+  const scale = characterScale(source.height, source.referenceHeight);
   ctx.save();
   ctx.translate(x, floorY);
   ctx.scale(flip ? -scale : scale, scale);
@@ -153,8 +153,9 @@ async function render() {
       const sample = variant(sprites[i % sprites.length], i);
       return card(sample.source, sample.image, sample.flip, `Seed ${seed + i} variant`);
     }));
+    const standing = sprites.filter(sprite => sprite.pose !== 'seated' && sprite.pose !== 'sit');
     const actors = Array.from({ length: 30 }, (_,i) => ({
-      ...variant(sprites[Math.floor(seedRoll(seed+i, 39719) * sprites.length)], 1000 + i),
+      ...variant(standing[Math.floor(seedRoll(seed+i, 39719) * standing.length)], 1000 + i),
       x: 46 + i % 10 * 73 + (seedRoll(seed+i, 73189)-0.5)*24,
       y: 142 + Math.floor(i/10)*40 + (seedRoll(seed+i, 37061)-0.5)*14,
     })).sort((a,b) => a.y-b.y);
