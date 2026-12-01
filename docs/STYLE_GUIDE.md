@@ -29,7 +29,7 @@ humour. Own art, own characters, own jokes. We take the **approach**, never the 
   passive-aggressive notes, a stag do gone wrong, a man proposing in the wrong queue, etc.
 - Keep it satirical / observational, innuendo-level. No nudity, no slurs, nothing targeting
   real people or protected groups, so Google Play content rating stays at "Mature 17+" at worst.
-- Written copy (roasts, decoy messages, find-panel blurbs) is where most of the swearing lives.
+- Written copy (roasts, decoy messages, find-panel blurbs) is where most of the swearing lives. Follow the [background comedy rules](ART_BIBLE.md#3-background-comedy) for discoverable, hand-placed visual gags.
 - The Grumpy Pigeon carries the joke through expression and posture. See the [Mascot Design Bible](MASCOT_DESIGN_BIBLE.md).
 
 ## Restyle status

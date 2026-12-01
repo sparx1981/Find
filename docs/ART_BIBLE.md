@@ -17,9 +17,27 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).
 5. **HUD pan margin.** `style.panMargin` >= 220px top/left when zoomed in.
 
-## 3. Mandatory self-audit before any level is "done"
+## 3. Background comedy
+
+- Author at least three distinct vignettes in different search areas. Give each a setup, an action and a reaction players can read from the characters' poses, gazes and props. Hand-place each scene once. The engine's repeated crowd micro-stories provide background activity.
+- Use adult observational humour that belongs to the setting. Think petty bureaucracy, awkward relationships, rip-off prices, late-night regrets and mild innuendo. Show the joke visually first. A short sign or receipt can add a second beat at search zoom.
+- Keep the action at crowd scale. At map fit, it should sit naturally among the people and clutter. At search zoom, the gag should read without tapping. Save the brightest accents and strongest silhouettes for the level's landmarks and search cues. Leave breathing room around targets and their hitboxes.
+- Stage each vignette with the shared Bézier cast, depth-sorted props and natural prop scale. Pick locations players are likely to pass while searching, including quieter corners.
+
+Examples for tone and staging
+
+| Setting | What the player stumbles upon |
+| --- | --- |
+| Office | A manager presents a chart titled “Mandatory Fun” to two people quietly inching their chairs toward the door. |
+| IKEA | Two adults argue over a flat-pack manual while one uses the unfinished chair as a drinks table. |
+| Festival | Someone drops a £9 pint. Their mate holds a moment of silence while a third person takes a photo. |
+| Airport | A traveller puts on three jumpers at the bag sizer while their partner holds the empty case with both hands. |
+| Portaloo queue | Someone guards the front of the queue while their mate has vanished. A person three places back is taking minutes. |
+
+## 4. Mandatory self-audit before any level is "done"
 - [ ] Every walkable room / side room / corner is populated (screenshot the corners; no Level-2-style empty showrooms).
 - [ ] `blocked` rects cover furniture footprints only, never whole rooms.
+- [ ] At least three distinct comedy vignettes are visible in different areas. In a search-zoom playtest, each reads without a tap and leaves nearby targets clear.
 - [ ] Held props scaled naturally against the body.
 - [ ] Every large counter, table and landmark has 1.25px interior ink and micro-props.
 - [ ] Characters come from the Bezier library: tiny dot eyes / arcs, warm legible skin, two-layer hair, skin hands, angled white-soled shoes.

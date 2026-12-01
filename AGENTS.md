@@ -9,6 +9,9 @@ The full text lives in `docs/ART_BIBLE.md`. Summary:
 - Before finishing any level run the self-audit checklist in `docs/ART_BIBLE.md` (populate every room, natural prop scale, detail on big counters/landmarks, Bezier-library characters).
 - Character look source of truth: `public/character-workbench.html` -> `python3 scripts/gen-bezier-chars.py` regenerates `src/engine/characters/bezier.ts`.
 
+## Background comedy
+Every new level includes at least three distinct, hand-placed adult-comedy vignettes spread across the map. Keep them small and discoverable during the hunt. Follow the staging and playtest checks in `docs/ART_BIBLE.md`.
+
 ## Main search target
 Follow `docs/MASCOT_DESIGN_BIBLE.md` for the Grumpy Pigeon. Each playable level supplies its own artwork for the scene and FIND panel.
 
