@@ -72,6 +72,10 @@ export async function loadCharacterLibrary(biome?: string) {
 type Library = Awaited<ReturnType<typeof loadCharacterLibrary>>;
 type Variant = ReturnType<typeof variantForSeed>;
 
+function isReaction(art: CharacterArt) {
+  return art.expression === 'stressed' || art.expression === 'annoyed' || art.expression === 'detached';
+}
+
 function poseFitness(art: CharacterArt, spec: CharSpec) {
   const pose = art.pose === 'seated' ? 'sit' : art.pose;
   return (pose && POSE_SETS[pose]?.includes(spec.pose) ? 1.5 : 0)
@@ -144,8 +148,9 @@ export function createSpriteBake(library: Library, biome?: string) {
 
   function take(spec: CharSpec, variant: Variant, nearby: ReturnType<typeof nearbyArt>) {
     const pool = spec.supported ? seated : spec.archetype === 'child' && children.length ? children : adults;
+    const wantsReaction = seedRoll(spec.seed, 0x5e25f6a3) < 0.44;
     let selected: { art: CharacterArt; flipped: boolean; tier: number; distance: number } | undefined;
-    let lowestUse = Infinity, bestPose = -Infinity;
+    let bestMood = -1, lowestUse = Infinity, bestPose = -Infinity;
     for (const art of pool) {
       const closest = nearby.get(art);
       let flipped = isFlipped(art, spec, variant);
@@ -156,15 +161,21 @@ export function createSpriteBake(library: Library, biome?: string) {
       const tier = !closest ? 0 : same >= cellSize ** 2 && opposite >= mirroredDistance ** 2 ? 1 : 2;
       const count = usage.get(art) ?? 0;
       const fitness = poseFitness(art, spec);
+      const mood = spec.expression ? Number(art.expression === spec.expression)
+        : spec.supported || spec.archetype === 'child' ? 0 : Number(isReaction(art) === wantsReaction);
       if (selected) {
         if (tier > selected.tier) continue;
         if (tier === selected.tier) {
           // If no legal orientation remains, maximize the distance before considering reuse.
           if (tier === 2 && distance < selected.distance) continue;
-          if ((tier !== 2 || distance === selected.distance) && (count > lowestUse || (count === lowestUse && fitness <= bestPose))) continue;
+          if (tier !== 2 || distance === selected.distance) {
+            if (mood < bestMood) continue;
+            if (mood === bestMood && (count > lowestUse || (count === lowestUse && fitness <= bestPose))) continue;
+          }
         }
       }
       selected = { art, flipped, tier, distance };
+      bestMood = mood;
       lowestUse = count;
       bestPose = fitness;
     }
@@ -179,6 +190,7 @@ export function createSpriteBake(library: Library, biome?: string) {
     get sampling() {
       return {
         silhouettes: Object.fromEntries(library.map(art => [art.pack + '/' + art.filename, usage.get(art) ?? 0])),
+        reactionActors: library.reduce((count, art) => count + (isReaction(art) ? usage.get(art) ?? 0 : 0), 0),
         mirroredRepeats, repeatFallbacks,
       };
     },

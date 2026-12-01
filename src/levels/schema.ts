@@ -76,6 +76,8 @@ export interface PaintCtx {
   overlay: Container;
   director: CrowdDirector;
   census: Pt[];
+  /** Available capacity and space between floor actors, measured in world-screen pixels. */
+  canPlaceCrowd(x: number, y: number): boolean;
   /** Polygon and obstacle test. Extra clearance can never lower the 28px minimum. */
   isWalkable(u: number, v: number, padding?: number): boolean;
   obstacle(footprint: Footprint): void;

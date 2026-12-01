@@ -1,0 +1,33 @@
+[
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "stressed"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "stressed"
+  },
+  {
+    "mode": "F",
+    "pose": "gesture",
+    "expression": "stressed"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "expression": "stressed"
+  },
+  {
+    "mode": "B",
+    "pose": "walkAway",
+    "expression": "stressed"
+  },
+  {
+    "mode": "P",
+    "pose": "walk",
+    "facing": "right",
+    "expression": "stressed"
+  }
+]

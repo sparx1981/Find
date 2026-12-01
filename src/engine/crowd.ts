@@ -19,16 +19,16 @@ export function scatter(ctx: PaintCtx, count: number, wall = 120, want?: { poses
   }
 }
 
-/** Tight clusters of overlapping people (spacing ~30% tighter than a loose scatter). */
+/** Loose groups of at most four passers-by. The scene spacing limit also covers adjacent groups. */
 export function clusters(ctx: PaintCtx, count: number, per: number, wall = 160) {
   const { r, W, H } = ctx;
   let made = 0, guard = 0;
   while (made < count && guard++ < count * 60) {
     const cx = 120 + r() * (W - 240), cy = 380 + r() * (H - 380), { u, v } = unproject(cx, cy);
     if (u < wall || v < wall || !ctx.isWalkable(u, v) || ctx.nearWalkway(cx, cy, style.perspective.walkwayClear)) continue;
-    const n = per - 2 + Math.floor(r() * 5);
+    const n = Math.min(4, Math.max(2, per - 2 + Math.floor(r() * 5)));
     for (let i = 0; i < n; i++) {
-      const x = cx + (r() - 0.5) * 210, y = cy + (r() - 0.5) * 120, q = unproject(x, y);
+      const x = cx + (r() - 0.5) * 255, y = cy + (r() - 0.5) * 166, q = unproject(x, y);
       if (!onScreen(x, y, W, H) || q.u < wall - 60 || q.v < wall - 60 || !ctx.isWalkable(q.u, q.v) || ctx.nearWalkway(x, y, style.perspective.walkwayClear) || !ctx.clear(x, y - 50, 55)) continue;
       ctx.crowdChar(x, y);
     }
@@ -103,8 +103,9 @@ export function densityPass(ctx: PaintCtx, wall = 180) {
     for (let guard = 0; need > 0 && guard < 100; guard++) {
       const x = sx + 14 + r() * (Math.min(sec, ctx.W - sx) - 28), y = sy + 14 + r() * (Math.min(sec, H - sy) - 28), w = unproject(x, y);
       if (w.u < wall || w.v < wall || !ctx.isWalkable(w.u, w.v) || !ctx.clear(x, y - 50, 45) || ctx.nearWalkway(x, y, 30)) continue;
+      const before = ctx.census.length;
       ctx.crowdChar(x, y, { poses: ['stand', 'gesture', 'phone', 'carry'] });
-      need--;
+      if (ctx.census.length > before) need--;
     }
   }
 }
@@ -133,7 +134,7 @@ export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: Env
         for (let x = sx + inset; x < right; x += step) {
           if (!walkable(x, y)) continue;
           hasFloor = true;
-          if (ctx.clear(x, y - 50, 40)) spots.push({ x, y });
+          if (ctx.clear(x, y - 50, 40) && ctx.canPlaceCrowd(x, y)) spots.push({ x, y });
         }
       }
     };
@@ -142,12 +143,8 @@ export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: Env
       spots.length = 0;
       sample(3, 1);
     }
-    if (hasFloor && spots.length < minPerSector - have) {
-      spots.length = 0;
-      sample(1, 0);
-    }
     if (!hasFloor) continue;
-    const valid = (x: number, y: number) => inside(x, y) && walkable(x, y) && ctx.clear(x, y - 50, 40);
+    const valid = (x: number, y: number) => inside(x, y) && walkable(x, y) && ctx.clear(x, y - 50, 40) && ctx.canPlaceCrowd(x, y);
     const template = templates.length ? templates[Math.floor(r() * templates.length)] : undefined;
     if (template && minPerSector - have >= template.members.length) {
       const anchor = spots.find(({ x, y }) => {
@@ -163,13 +160,15 @@ export function densityGate(ctx: PaintCtx, templates: StoryTemplate[], mode: Env
     }
     while (have < minPerSector && spots.length) {
       // Spread the top-up through the available space, especially around props and search targets.
-      let best = 0, bestDistance = -1;
+      let best = -1, bestDistance = -1;
       const nearby = ctx.census.filter(({ x, y }) => inside(x, y));
       for (let i = 0; i < spots.length; i++) {
         const { x, y } = spots[i];
+        if (!ctx.canPlaceCrowd(x, y)) continue;
         const distance = nearby.reduce((d, p) => Math.min(d, (p.x - x) ** 2 + (p.y - y) ** 2), Infinity);
         if (distance > bestDistance) { best = i; bestDistance = distance; }
       }
+      if (best === -1) break;
       const [{ x, y }] = spots.splice(best, 1);
       const previous = ctx.census.length;
       ctx.crowdChar(x, y, { poses: ['stand', 'gesture', 'phone', 'carry', 'lean'] });

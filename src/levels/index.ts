@@ -7,16 +7,15 @@ import l3 from './data/level-03.json';
 import festival from './data/level-festival.json';
 import christmas from './data/level-christmas.json';
 import { christmasBlueprint } from './level6-christmas';
-import l4 from './data/level-04.json';
-import { legacyBlueprint } from './legacy/blueprint';
 import { airportBlueprint } from './level4-airport';
-import { portalooTheme } from './legacy/portaloo';
 import { officeBlueprint } from './level1-office';
 import { festivalBlueprint } from './level3-festival';
 import { ikeaBlueprint } from './level2-ikea';
+import { campaignBlueprint, campaignLevels } from './campaign';
+import { VENUES } from './campaign-data';
 
 /** Gameplay data (names, roasts, par times) lives in JSON; hit positions come from each blueprint's targetPlacement. */
-export const LEVELS = [l1, l2, festival, l3, l4, christmas] as unknown as LevelSchema[];
+export const LEVELS = [l1, l2, festival, l3, campaignLevels[0], christmas, ...campaignLevels.slice(1)] as LevelSchema[];
 
 const blueprints: Record<string, () => SceneBlueprint> = {
   office: officeBlueprint,
@@ -24,11 +23,7 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   festival: festivalBlueprint,
   christmas: christmasBlueprint,
   airport: airportBlueprint,
-  portaloo: () => ({
-    ...legacyBlueprint('portaloo', portalooTheme, 0x86a35a),
-    biome: 'portaloo',
-    targetTint: 0xf0f5df,
-  }),
+  ...Object.fromEntries(VENUES.map(venue => [venue.key, () => campaignBlueprint(venue)])),
 };
 
 export const getBlueprint = (level: LevelSchema) => blueprints[level.theme]();
@@ -45,13 +40,4 @@ export function resolveLevel(level: LevelSchema, bp: SceneBlueprint): LevelSchem
   return level;
 }
 
-/** Planned campaign (spec §5). Levels beyond the playable ones show as locked. */
-export const UPCOMING = [
-  'Black Friday Electronics Stampede',
-  'Sunday Brunch in Shoreditch',
-  'School Nativity Play Backstage',
-  'A&E Waiting Room on a Friday Night',
-  'Tech Conference Afterparty',
-];
-
-export const getLevel = (id: string) => LEVELS.find((l) => l.id === id);
+export const getLevel = (id: string) => LEVELS.find(l => l.id === (id === 'level-04' ? 'level-black-friday' : id));

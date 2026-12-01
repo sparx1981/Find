@@ -109,7 +109,7 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
       <HUD level={level} onRadar={onRadar} onResults={showResults ? undefined : () => setShowResults(true)} />
       <RoastToast />
       {showResults ? (
-        <VictoryModal key={`${level.id}-${round}`} level={level} hasNext={hasNext}
+        <VictoryModal key={`results-${level.id}-${round}`} level={level} hasNext={hasNext}
           onNext={onNext} onReplay={() => setRound((r) => r + 1)} onKeepSearching={() => setShowResults(false)} />
       ) : null}
     </div>

@@ -24,7 +24,7 @@ export interface CrowdConfig {
   facing?: { F: number; P: number; B: number };
 }
 
-export type CharacterExpression = 'neutral' | 'smile' | 'amused' | 'focused' | 'surprised';
+export type CharacterExpression = 'neutral' | 'smile' | 'amused' | 'focused' | 'surprised' | 'stressed' | 'annoyed' | 'detached';
 /** Relative to the character’s facing, before sprite mirroring. */
 export type CharacterGaze = 'ahead' | 'back' | 'down';
 

@@ -9,6 +9,7 @@ import { createSpriteBake, loadCharacterLibrary } from './characters/spriteLibra
 import { makeShadow } from './characters/live';
 import { bakeTiles } from './bake';
 import { clusters, densityGate, densityPass, queue, ring, scatter, stories, walkers } from './crowd';
+import { createCrowdSpacing } from './crowdSpacing';
 import { injectCamouflage } from './camouflage';
 import { depth, unproject } from './iso';
 import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } from './zones';
@@ -22,7 +23,7 @@ const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
 /**
  * World renderer: assembles a blueprint into the static world and enforces the permanent art invariants.
  *  1. Seeded sprite variants are baked into 4x3 mipmapped 1024 tiles.
- *  2. Density gate: every walkable 256x256 sector holds >= style.density.minPerSector characters (densityPass + densityGate).
+ *  2. Density gate: fill walkable 256x256 sectors toward their target without overriding crowd spacing.
  *  3. No blank surface > 40px: all large primitives go through inkLineTo/inkPath and isoBox adds 1.25px interior detail.
  *  4. Camouflage: 35-45 white/red/yellow wing-silhouette echoes injected automatically (bp.camouflageCount, 0 = level supplies its own).
  *  5. HUD pan margin is enforced by GameCanvas from style.panMargin (>= 220 top/left).
@@ -41,6 +42,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const items: SceneItem[] = [], census: Pt[] = [], lates: (() => void)[] = [];
   const floor = createWalkability(bp.walkablePolygon);
   const reservations = createWalkability(bp.walkablePolygon);
+  const spacing = createCrowdSpacing();
   const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
   const mode = bp.environmentMode ?? 'walled';
   const director = new CrowdDirector(bp.crowdConfig, r);
@@ -49,6 +51,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const hasCrowdSpace = () => census.length + windowCharacters < maxCharacters;
   const ctx: PaintCtx = {
     W, H, r, backdrop, ground, overlay, director, census,
+    canPlaceCrowd: (x, y) => hasCrowdSpace() && spacing.allows(x, y),
     isWalkable: (u, v, pad) => floor.isWalkable(u, v, pad) && reservations.isWalkable(u, v, pad),
     obstacle: floor.register,
     reserveCrowdSpace: reservations.register,
@@ -97,13 +100,14 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     char: (x, y, spec, k) => {
       if (!hasCrowdSpace()) return;
       const q = unproject(x, y);
-      if (!floor.isWalkable(q.u, q.v)) return;
+      if (!floor.isWalkable(q.u, q.v) || !spacing.allows(x, y, spec.flip !== undefined)) return;
       if (mode === 'floating') spec = { ...spec, noShadow: true };
       items.push({ k: k ?? depth(q.u, q.v), char: { spec, x, y, floor: true } });
       census.push({ x, y });
+      spacing.add(x, y);
     },
     crowdChar: (x, y, want, k) => {
-      if (hasCrowdSpace()) ctx.char(x, y, director.next(x, y, want), k);
+      if (hasCrowdSpace() && spacing.allows(x, y, want?.flip !== undefined)) ctx.char(x, y, director.next(x, y, want), k);
     },
     windowVignette: (parent, polygon, paint) => {
       const contents = maskedPanel(parent, polygon);
@@ -125,7 +129,11 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       if (!floor.isWalkable(u, v)) items.splice(i, 1);
     }
     census.length = 0;
-    for (const item of items) if (item.char) census.push({ x: item.char.x, y: item.char.y });
+    spacing.clear();
+    for (const { char } of items) if (char) {
+      census.push({ x: char.x, y: char.y });
+      if (char.floor) spacing.add(char.x, char.y);
+    }
   }
 
   staticRoot.addChild(backdrop, ground);
