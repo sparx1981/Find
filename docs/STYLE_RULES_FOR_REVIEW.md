@@ -137,3 +137,15 @@ so Levels 2-4 can reuse the engine with their own config + scene painter (their 
 - **HUD:** FIND panel and Radar button use a 4 px white sticker border with a 3 px ink outline. Camera may pan +220 px past the top/left edges when zoomed in (>0.4x).
 - **Not done / deviations:** desk rows themselves are not curved (only kept off the walkway); paper-airplane motion lines; kitchen checker uses teal/cream
   (not the #FFFFFF/#D8E2E8 pair); pattern rate applies to shirts/hoodies only.
+
+---
+## Changelog: Gemini round 6 ("human-drawn" gap)
+- **Ink:** warm charcoal `#26201E`; silhouettes 2.2 px, interior detail 1.25 px (was `#181818`, 3.5 / 1.75), so dense overlaps stay crisp.
+- **`inkLineTo` / `inkLine` (iso.ts):** straight edges are subdivided every ~22 px with a seeded perpendicular wobble (+-1.2 px, endpoint-deterministic so shared edges match).
+  Used by all iso boxes/walls/windows/signs (via `inkPath`) and by decoration lines on desks, cabinets, vents, seams. Not applied to the 160 px floor-tile outlines (performance).
+- **Anatomy:** skin-toned mitten hands with a thumb and notch emerging from distinct cuffs; angled sneakers with sole line and laces; torsos are curved
+  S-bend polygons with up to +-8 deg lean, shoulder tilt, varied hips and waist; hair has a back layer wrapping the skull, temple locks and stray flicks;
+  facial features tightened around the nose bridge (eyes +-6.5, mouth 12.5).
+- **Meeting room / props:** 14 seated workers in swivel chairs around the oval table, laptops, mugs, bar-chart handouts and papers on the table,
+  a presenter at a free-standing whiteboard; giant stapler with metal staples, brand stamp and a paper jam; purple sofa with seams, wrinkles, throw pillows
+  and someone napping across it; the floating text labels are now outlined cardboard/wooden signs on sticks, stands or ceiling cords.

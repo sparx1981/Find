@@ -11,10 +11,10 @@ export const AX = 0.866;
 export const AY = 0.5;
 export const OX = 2048;
 export const OY = -134;
-export const INK = 0x181818;
+export const INK = 0x26201e;
 /** Two-tier ink: LW for silhouettes, INNER for interior detail. */
-export const LW = 3.5;
-export const INNER = 1.75;
+export const LW = 2.2;
+export const INNER = 1.25;
 
 /** Vertical edges splay outward from the screen centre by `style.perspective.splayDeg` for a hand-drawn, expressive perspective. */
 export const P = (u: number, v: number, z = 0) => {
@@ -31,7 +31,33 @@ export const depth = (u: number, v: number) => u + v;
 
 export interface Shades { top: number; left: number; right: number }
 type Pt = { x: number; y: number };
-const hash = (a: number, b: number) => { const t = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return t - Math.floor(t); };
+export const hash = (a: number, b: number) => { const t = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return t - Math.floor(t); };
+
+
+/**
+ * Hand-drawn straight line: continues the current path from (x0, y0) to (x1, y1), subdividing every ~22px with a seeded
+ * perpendicular micro-wobble (+-1.2px). The wobble depends only on the (ordered) endpoints so shared edges match exactly.
+ */
+export function inkLineTo(g: Graphics, x0: number, y0: number, x1: number, y1: number, amp = 1.2, bow = 0) {
+  const fwd = x0 < x1 || (x0 === x1 && y0 < y1);
+  const ax = fwd ? x0 : x1, ay = fwd ? y0 : y1, bx = fwd ? x1 : x0, by = fwd ? y1 : y0;
+  const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy);
+  if (l < 1) { g.lineTo(x1, y1); return; }
+  const n = Math.max(1, Math.round(l / 22)), nx = -dy / l, ny = dx / l, seed = hash(Math.round(ax) + Math.round(bx) * 0.37, Math.round(ay) + Math.round(by));
+  const pts: number[] = [];
+  for (let k = 1; k <= n; k++) {
+    const t = k / n, wob = k === n ? 0 : (hash(seed * 97 + k, seed * 31 + n) * 2 - 1) * amp, off = wob + bow * 4 * t * (1 - t);
+    pts.push(ax + dx * t + nx * off, ay + dy * t + ny * off);
+  }
+  if (fwd) for (let i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+  else { for (let i = pts.length - 4; i >= 0; i -= 2) g.lineTo(pts[i], pts[i + 1]); g.lineTo(x1, y1); }
+}
+
+/** Wobbly line from (x0, y0) to (x1, y1): moveTo + inkLineTo. */
+export function inkLine(g: Graphics, x0: number, y0: number, x1: number, y1: number, amp = 1.2) {
+  g.moveTo(x0, y0);
+  inkLineTo(g, x0, y0, x1, y1, amp);
+}
 
 /**
  * Hand-inked closed path: corners are slightly rounded and every edge bows by a small deterministic amount.
@@ -54,7 +80,7 @@ export function inkPath(g: Graphics, pts: Pt[], jit = 2, round = 5) {
     const lo = fwd ? a : b, hi = fwd ? b : a;
     const dx = hi.x - lo.x, dy = hi.y - lo.y, l = Math.hypot(dx, dy) || 1;
     const amt = (hash(Math.round(lo.x), Math.round(lo.y) + Math.round(hi.x) * 0.37 + Math.round(hi.y)) * 2 - 1) * jit * Math.min(1, l / 80);
-    g.quadraticCurveTo((post[i].x + pre[j].x) / 2 + (-dy / l) * amt * 2, (post[i].y + pre[j].y) / 2 + (dx / l) * amt * 2, pre[j].x, pre[j].y);
+    inkLineTo(g, post[i].x, post[i].y, pre[j].x, pre[j].y, 1.2, amt);
     g.quadraticCurveTo(b.x, b.y, post[j].x, post[j].y);
   }
   g.closePath();

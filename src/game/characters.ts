@@ -37,8 +37,8 @@ export interface CharOpts {
 const WILD_HAIR = [0x22c55e, 0xec4899, 0x38bdf8, 0xa855f7];
 const rnd = { join: 'round', cap: 'round' } as const;
 /** Kept as exports for other modules. Values come from the live style config. */
-export const INK_OUTER = 3.5;
-export const INK_INNER = 1.75;
+export const INK_OUTER = 2.2;
+export const INK_INNER = 1.25;
 
 export const OUTFITS: Outfit[] = ['shirt', 'shirt', 'shirt', 'suit', 'suit', 'dress', 'hoodie', 'jumper', 'shirt'];
 export const POSES: Pose[] = ['stand', 'stand', 'walk', 'walk', 'wave', 'phone', 'cheer', 'carry', 'point'];
@@ -47,7 +47,7 @@ const SHAPES: HeadShape[] = ['oval', 'pear', 'square', 'cheek', 'bean'];
 type Pt = { x: number; y: number };
 
 /** Tapered, jointed limb: outline pass (silhouette ink) then flat colour pass. */
-function chain(g: Graphics, pts: Pt[], ws: number[], cols: number[], hand: number | undefined, ink: number, outer: number) {
+function chain(g: Graphics, pts: Pt[], ws: number[], cols: number[], hand: number | undefined, ink: number, outer: number, cuff?: number) {
   const quad = (a: Pt, b: Pt, wa: number, wb: number) => {
     const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
     return [a.x + nx * wa / 2, a.y + ny * wa / 2, b.x + nx * wb / 2, b.y + ny * wb / 2, b.x - nx * wb / 2, b.y - ny * wb / 2, a.x - nx * wa / 2, a.y - ny * wa / 2];
@@ -56,7 +56,17 @@ function chain(g: Graphics, pts: Pt[], ws: number[], cols: number[], hand: numbe
   for (let i = 0; i < pts.length; i++) g.circle(pts[i].x, pts[i].y, ws[i] / 2).fill(ink).stroke({ width: outer * 2, color: ink, ...rnd });
   for (let i = 0; i < pts.length - 1; i++) g.poly(quad(pts[i], pts[i + 1], ws[i], ws[i + 1])).fill(cols[i]);
   for (let i = 0; i < pts.length - 1; i++) g.circle(pts[i + 1].x, pts[i + 1].y, ws[i + 1] / 2).fill(cols[i]);
-  if (hand !== undefined) { const e = pts[pts.length - 1]; g.circle(e.x, e.y, ws[ws.length - 1] * 0.72).fill(hand).stroke({ width: outer, color: ink, ...rnd }); }
+  if (hand !== undefined) {
+    const e = pts[pts.length - 1], pv = pts[pts.length - 2], dx = e.x - pv.x, dy = e.y - pv.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = -uy, ny = ux, w = ws[ws.length - 1];
+    // distinct sleeve cuff, then a skin mitten with a thumb notch
+    const c = { x: pv.x + dx * 0.8, y: pv.y + dy * 0.8 }, cw = w * 1.3 / 2, cl = 3.2;
+    g.poly([c.x + nx * cw - ux * cl, c.y + ny * cw - uy * cl, c.x + nx * cw + ux * cl, c.y + ny * cw + uy * cl, c.x - nx * cw + ux * cl, c.y - ny * cw + uy * cl, c.x - nx * cw - ux * cl, c.y - ny * cw - uy * cl]).fill(cuff ?? 0xffffff).stroke({ width: outer * 0.7, color: ink, ...rnd });
+    const hr = w * 0.62, h = { x: e.x + ux * hr * 0.55, y: e.y + uy * hr * 0.55 };
+    g.circle(h.x, h.y, hr).fill(hand).stroke({ width: outer, color: ink, ...rnd });
+    const th = { x: h.x + nx * hr * 0.8 - ux * hr * 0.15, y: h.y + ny * hr * 0.8 - uy * hr * 0.15 };
+    g.ellipse(th.x, th.y, hr * 0.45, hr * 0.3).fill(hand).stroke({ width: outer * 0.6, color: ink, ...rnd }); // thumb
+    g.moveTo(h.x + nx * hr * 0.3, h.y + ny * hr * 0.3).lineTo(h.x + nx * hr * 0.3 + ux * hr * 0.5, h.y + ny * hr * 0.3 + uy * hr * 0.5).stroke({ width: outer * 0.5, color: ink, alpha: 0.6, ...rnd }); // thumb notch
+  }
 }
 
 function bent(a: Pt, b: Pt, bend: number): Pt {
@@ -131,7 +141,11 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
   // adult proportions: head ~35% of height, distinct neck, longer torso/legs
   const torsoTop = y - (sit ? 55 : 73) * s, torsoH = (sit ? 36 : 44) * s, legTop = y - 29 * s;
   const hr = HR * s;
-  const hx = x + (pose === 'sleep' ? 8 * s * f : 0), hy = y - (sit ? 84 : 102) * s + bob;
+  // curved spine: a forward lean / S-bend of up to +-8 degrees, with a matching shoulder tilt
+  const canLean = pose === 'stand' || pose === 'walk' || pose === 'phone' || pose === 'point' || pose === 'wave';
+  const spine = canLean ? ((r() * 2 - 1) * 8 * Math.PI) / 180 : 0;
+  const leanX = Math.sin(spine) * torsoH * 0.9, shDy = Math.sin(spine) * half * 1.1;
+  const hx = x + (pose === 'sleep' ? 8 * s * f : 0) + leanX * 0.9, hy = y - (sit ? 84 : 102) * s + bob;
   const shoulderY = torsoTop + 10 * s;
   const trousers = pick(r, [0x334155, 0x1f2937, 0x78350f, 0x1e3a8a, 0x44403c, 0x3f3f46]);
   const tilt = ((r() * 2 - 1) * C.tiltDeg * Math.PI) / 180, cs = Math.cos(tilt), sn = Math.sin(tilt);
@@ -159,8 +173,11 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
       const ankle = { x: x + side * (spread + 3 * s), y: y - 5 * s - lift };
       const knee = bent(hip, ankle, side * 0.12);
       chain(g, [hip, knee, ankle], [15 * s * bw, 12 * s, 10 * s], [legCol, legCol], undefined, INK, OUTER);
-      g.ellipse(ankle.x + side * 2 * s, ankle.y + 2 * s, 10 * s, 5.5 * s).fill(bare ? pick(r, [0xdc2626, INK, 0xf9a8d4]) : INK).stroke({ width: INNER, color: INK, ...rnd });
-      g.moveTo(ankle.x + side * 2 * s - 10 * s, ankle.y + 7 * s).lineTo(ankle.x + side * 2 * s + 10 * s, ankle.y + 7 * s).stroke({ width: 3, color: INK, ...rnd });
+      const shoeCol = bare ? pick(r, [0xdc2626, 0x26201e, 0xf9a8d4]) : pick(r, [0x2b2b2b, 0x2b2b2b, 0xf3f4f6, 0xdc2626, 0x1e3a8a]);
+      const ax = ankle.x, ay = ankle.y + 1 * s, sd = side;
+      g.poly([ax - sd * 5 * s, ay - 3 * s, ax + sd * 3 * s, ay - 5 * s, ax + sd * 13 * s, ay + 2 * s, ax + sd * 17 * s, ay + 6 * s, ax - sd * 6 * s, ay + 6 * s]).fill(shoeCol).stroke(outer); // angled sneaker
+      g.poly([ax - sd * 6 * s, ay + 6 * s, ax + sd * 17 * s, ay + 6 * s, ax + sd * 17 * s, ay + 9 * s, ax - sd * 6 * s, ay + 9 * s]).fill(0xf5f5f4).stroke(ink); // sole line
+      for (const dx of [4, 8]) g.moveTo(ax + sd * dx * s, ay - 3 * s).lineTo(ax + sd * (dx + 2) * s, ay + 1 * s).stroke({ width: INNER, color: shoeCol === 0xf3f4f6 ? INK : 0xffffff, alpha: 0.8, ...rnd }); // laces
     }
   }
 
@@ -177,36 +194,42 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
   // --- arms: tapered sleeves with bent elbow; left/right deliberately asymmetric ---
   const sleeve = outfit === 'lab' ? 0xf8fafc : outfit === 'suit' ? 0x1f2937 : outfit === 'hivis' ? 0xfacc15 : col;
   const rolled = (outfit === 'shirt' || outfit === 'striped') && r() < 0.4;
-  const lsx = x - (half - 2 * s), rsx = x + (half - 2 * s);
+  const lsx = x - (half - 2 * s) + leanX * 0.5, rsx = x + (half - 2 * s) + leanX * 0.5;
   const armW = 11 * s * (build === 'stocky' ? 1.15 : build === 'slim' ? 0.88 : 1);
   const jl = (-3 - r() * 8) * s, jr = (r() * 12) * s; // different on each side
-  const arm = (sx: number, ex: number, ey: number, bend: number) => {
-    const sh = { x: sx, y: shoulderY }, hand = { x: ex, y: ey };
-    chain(g, [sh, bent(sh, hand, bend), hand], [armW, armW * 0.88, armW * 0.74], [sleeve, rolled ? skin : sleeve], skin, INK, OUTER);
+  const arm = (side: number, ex: number, ey: number, bend: number) => {
+    const sh = { x: side < 0 ? lsx : rsx, y: shoulderY + (side < 0 ? -shDy : shDy) }, hand = { x: ex, y: ey };
+    chain(g, [sh, bent(sh, hand, bend), hand], [armW, armW * 0.88, armW * 0.74], [sleeve, rolled ? skin : sleeve], skin, INK, OUTER, sleeve === 0xffffff || sleeve === M.white ? 0xd8e2e8 : 0xffffff);
   };
   const A: Record<Pose, () => void> = {
-    stand: () => { arm(lsx, lsx - (5 + r() * 6) * s, shoulderY + 34 * s + jl, -0.16); arm(rsx, rsx + (3 + r() * 8) * s, shoulderY + 34 * s + jr, 0.16); },
-    walk: () => { arm(lsx, lsx - 11 * s, shoulderY + 30 * s + jl, -0.2); arm(rsx, rsx + 13 * s, shoulderY + 27 * s + jr, 0.22); },
-    wave: () => { arm(lsx, lsx - 6 * s, shoulderY + 34 * s + jl, -0.16); arm(rsx, rsx + 22 * s, shoulderY - 30 * s, 0.2); },
-    cheer: () => { arm(lsx, lsx - 20 * s, shoulderY - 32 * s, -0.2); arm(rsx, rsx + 20 * s, shoulderY - 32 * s, 0.2); },
-    carry: () => { arm(lsx, x - 7 * s, shoulderY + 29 * s, -0.2); arm(rsx, x + 7 * s, shoulderY + 29 * s, 0.2); },
-    phone: () => { arm(lsx, lsx - 6 * s, shoulderY + 34 * s + jl, -0.16); arm(rsx, hx + 14 * s, hy + 10 * s, 0.3); },
-    point: () => { arm(lsx, lsx - 4 * s, shoulderY + 34 * s + jl, -0.16); arm(rsx, rsx + 36 * s, shoulderY - 8 * s, 0.1); },
-    sit: () => { arm(lsx, lsx + 8 * s, shoulderY + 30 * s + jl, -0.12); arm(rsx, rsx - 5 * s, shoulderY + 34 * s + jr, 0.12); },
-    sleep: () => { arm(lsx, lsx + 12 * s, shoulderY + 32 * s, -0.1); arm(rsx, rsx - 8 * s, shoulderY + 36 * s, 0.1); },
-    cry: () => { arm(lsx, hx - 12 * s, hy + 12 * s, -0.3); arm(rsx, hx + 14 * s, hy + 14 * s, 0.3); },
+    stand: () => { arm(-1, lsx - (5 + r() * 6) * s, shoulderY + 34 * s + jl, -0.16); arm(1, rsx + (3 + r() * 8) * s, shoulderY + 34 * s + jr, 0.16); },
+    walk: () => { arm(-1, lsx - 11 * s, shoulderY + 30 * s + jl, -0.2); arm(1, rsx + 13 * s, shoulderY + 27 * s + jr, 0.22); },
+    wave: () => { arm(-1, lsx - 6 * s, shoulderY + 34 * s + jl, -0.16); arm(1, rsx + 22 * s, shoulderY - 30 * s, 0.2); },
+    cheer: () => { arm(-1, lsx - 20 * s, shoulderY - 32 * s, -0.2); arm(1, rsx + 20 * s, shoulderY - 32 * s, 0.2); },
+    carry: () => { arm(-1, x - 7 * s, shoulderY + 29 * s, -0.2); arm(1, x + 7 * s, shoulderY + 29 * s, 0.2); },
+    phone: () => { arm(-1, lsx - 6 * s, shoulderY + 34 * s + jl, -0.16); arm(1, hx + 14 * s, hy + 10 * s, 0.3); },
+    point: () => { arm(-1, lsx - 4 * s, shoulderY + 34 * s + jl, -0.16); arm(1, rsx + 36 * s, shoulderY - 8 * s, 0.1); },
+    sit: () => { arm(-1, lsx + 8 * s, shoulderY + 30 * s + jl, -0.12); arm(1, rsx - 5 * s, shoulderY + 34 * s + jr, 0.12); },
+    sleep: () => { arm(-1, lsx + 12 * s, shoulderY + 32 * s, -0.1); arm(1, rsx - 8 * s, shoulderY + 36 * s, 0.1); },
+    cry: () => { arm(-1, hx - 12 * s, hy + 12 * s, -0.3); arm(1, hx + 14 * s, hy + 14 * s, 0.3); },
   };
   const behind = pose === 'stand' || pose === 'walk' || pose === 'sit' || pose === 'sleep';
   if (behind) A[pose]();
 
   // --- neck (7px) then torso ---
-  g.rect(x - 7 * s, hy + hr * 0.7, 14 * s, torsoTop - hy - hr * 0.7 + 5 * s).fill(skin).stroke(ink);
+  g.rect(x + leanX * 0.45 - 7 * s, hy + hr * 0.7, 14 * s, torsoTop - hy - hr * 0.7 + 5 * s).fill(skin).stroke(ink);
   const tc = outfit === 'suit' ? 0x1f2937 : outfit === 'lab' ? 0xf8fafc : outfit === 'hivis' ? 0xfacc15 : col;
   if (outfit === 'dress') {
     g.poly([x - 18 * s * bw, torsoTop, x + 18 * s * bw, torsoTop, x + 30 * s * bw, legTop + 16 * s, x - 30 * s * bw, legTop + 16 * s]).fill(col).stroke(outer);
     if (!back) g.moveTo(x - 8 * s, torsoTop).lineTo(x, torsoTop + 11 * s).lineTo(x + 8 * s, torsoTop).stroke(ink); // V-neck seam
   } else {
-    g.roundRect(x - half, torsoTop, half * 2, torsoH, 10 * s).fill(tc).stroke(outer);
+    {
+      const hipHalf = half * (0.8 + r() * 0.3), lx = leanX * 0.5, bot = torsoTop + torsoH, midY = torsoTop + torsoH * 0.55, r8 = 8 * s;
+      const tl = { x: x - half + lx, y: torsoTop - shDy }, tr = { x: x + half + lx, y: torsoTop + shDy };
+      const bl = { x: x - hipHalf - leanX * 0.3, y: bot }, br = { x: x + hipHalf - leanX * 0.3, y: bot };
+      const cl = { x: x - half * (0.86 + r() * 0.12) + leanX * 0.1, y: midY }, cr = { x: x + half * (0.86 + r() * 0.12) + leanX * 0.1, y: midY };
+      g.moveTo(tl.x + r8, tl.y).lineTo(tr.x - r8, tr.y).quadraticCurveTo(tr.x, tr.y, tr.x, tr.y + r8 + 1).quadraticCurveTo(cr.x, cr.y, br.x, br.y).lineTo(bl.x, bl.y).quadraticCurveTo(cl.x, cl.y, tl.x, tl.y + r8 + 1).quadraticCurveTo(tl.x, tl.y, tl.x + r8, tl.y).closePath().fill(tc).stroke(outer);
+    }
     const innerX0 = x - half + 3, innerW = half * 2 - 6;
     if (!back) {
       // clothing patterns on ~25% of shirts: pinstripes, plaid, polka dots
@@ -260,6 +283,7 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
   // ears sit 18% below the head centre for the overhead camera
   const earY = 0.18 * HR + 1;
   if (!back && !profile) { for (const sg of [-1, 1]) { const e = F(sg * (HR * 0.98), earY); g.circle(e.x - off, e.y, 5 * s).fill(skin).stroke({ width: INNER + 0.5, color: INK, ...rnd }); } }
+  if (!back && hairStyle !== 3 && hairStyle !== 1 && hairStyle !== 2) g.poly(flat(place(1.1, 1.13).map((q) => ({ x: q.x, y: q.y + 3 * s })))).fill(hair).stroke(outer); // back layer wrapping the skull
   g.poly(flat(place(1))).fill(back && hairStyle !== 3 ? hair : skin).stroke(outer);
 
   // hair cap (outer polygon wider than the skull) with fringe, buns, tufts, curly clouds and strand lines
@@ -273,6 +297,8 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
       if (hairStyle === 4) g.circle(hx, hy - hr * 1.15, hr * 0.42).fill(hair).stroke(outer); // bun
       if (hairStyle === 0 || hairStyle === 7 || hairStyle === 1) for (const dx of [-11, 0, 11]) { const fp = F(dx, -8); g.circle(fp.x - off * 0.4, fp.y, hr * 0.3).fill(hair).stroke(ink); } // fringe overlapping forehead
     }
+    for (const sg of [-1, 1]) { const t = F(sg * (HR - 2), -3); g.circle(t.x - off * 0.3, t.y, hr * 0.2).fill(hair).stroke(ink); } // side locks at the temples
+    for (let k = 0; k < 4; k++) { const ang = -Math.PI * (0.12 + r() * 0.76), r0 = hr * 1.0, r1 = hr * (1.14 + r() * 0.12); g.moveTo(hx + Math.cos(ang) * r0, hy + Math.sin(ang) * r0 * 1.02).quadraticCurveTo(hx + Math.cos(ang + 0.25) * (r0 + r1) / 2, hy + Math.sin(ang + 0.25) * (r0 + r1) / 2, hx + Math.cos(ang + 0.1) * r1, hy + Math.sin(ang + 0.1) * r1).stroke({ width: INNER, color: INK, ...rnd }); } // stray hair flicks
     for (const dx of [-12, 0, 12]) { const a = F(dx, -16), b = F(dx + 6, -6); g.moveTo(a.x, a.y).quadraticCurveTo(a.x + 5 * s, (a.y + b.y) / 2, b.x, b.y).stroke({ width: INNER, color: INK, alpha: 0.55, ...rnd }); } // strand lines
   } else if (back) {
     if (hairStyle !== 3) {
@@ -285,19 +311,19 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
   }
 
   // --- face ---
-  const E1 = profile ? { x: hx + dir * 9 * s, y: hy + 4 * s } : F(-8, earY), E2 = F(8, earY);
+  const E1 = profile ? { x: hx + dir * 8 * s, y: hy + 4 * s } : F(-6.5, earY), E2 = F(6.5, earY);
   const ex = o.expression ?? (pose === 'cheer' ? 1 : weighted(r, style.expressionWeights));
   if (!back) {
     const eyeDot = (e: Pt) => g.circle(e.x, e.y, 2.5 * s).fill(INK);
     const eyeLine = (e: Pt, t: '^' | 'u' | '-') => { const a = { x: e.x - 5 * s, y: e.y }, b = { x: e.x + 5 * s, y: e.y }; if (t === '-') g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke(ink); else if (t === '^') g.moveTo(a.x, a.y + 2 * s).quadraticCurveTo(e.x, e.y - 6 * s, b.x, b.y + 2 * s).stroke(ink); else g.moveTo(a.x, a.y - 1 * s).quadraticCurveTo(e.x, e.y + 6 * s, b.x, b.y - 1 * s).stroke(ink); };
     const eyes = profile ? [E1] : [E1, E2];
-    const mouthAt = profile ? { x: hx + dir * 9 * s, y: hy + 14 * s } : F(0, 14);
-    const mw = profile ? 4 * s : 7 * s;
+    const mouthAt = profile ? { x: hx + dir * 8 * s, y: hy + 12 * s } : F(0, 12.5);
+    const mw = profile ? 3.5 * s : 5.5 * s;
     const brow = (a: Pt, b: Pt) => g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER + 0.75, color: INK, ...rnd });
     const browPair = (kind: 'raised' | 'furrow' | 'angled' | 'worried') => {
       for (const [i, e] of eyes.entries()) {
         const sg = profile ? dir : i === 0 ? -1 : 1;
-        const by = e.y - 8 * s;
+        const by = e.y - 7 * s;
         if (kind === 'raised') g.moveTo(e.x - 5 * s, by + 1 * s).quadraticCurveTo(e.x, by - 5 * s, e.x + 5 * s, by + 1 * s).stroke({ width: INNER + 0.5, color: INK, ...rnd });
         else if (kind === 'furrow') brow({ x: e.x - sg * -5 * s, y: by - 2 * s }, { x: e.x + sg * -5 * s * -1, y: by + 3 * s });
         else if (kind === 'angled') brow({ x: e.x - 5 * s, y: by + (sg > 0 ? 3 : -2) * s }, { x: e.x + 5 * s, y: by + (sg > 0 ? -2 : 3) * s });
@@ -330,7 +356,7 @@ export function drawChar(g: Graphics, x: number, y: number, r: Rnd, s = 1, o: Ch
     // nose: protruding profile wedge, or an outlined 3/4 nose overlapping the far eye
     if (profile) { g.poly([hx + dir * hr * 0.9, hy + 5 * s, hx + dir * (hr + 9 * s), hy + 11 * s, hx + dir * hr * 0.86, hy + 15 * s]).fill(skin).stroke(outer); g.circle(hx - dir * 1 * s, hy + 6 * s, 5 * s).fill(skin).stroke(ink); }
     else {
-      const N = F(-dir * 2, 10), nt = Math.floor(r() * 4);
+      const N = F(-dir * 2, 9), nt = Math.floor(r() * 4);
       if (nt === 0) g.circle(N.x, N.y, 3 * s).stroke(ink);
       else if (nt === 1) g.moveTo(N.x - dir * 1, N.y - 6 * s).lineTo(N.x - dir * 1, N.y + 3 * s).lineTo(N.x + dir * 5 * s, N.y + 3 * s).stroke(ink);
       else if (nt === 2) g.moveTo(N.x - dir * 2, N.y - 5 * s).quadraticCurveTo(N.x + dir * 5 * s, N.y, N.x + dir * 4 * s, N.y + 4 * s).stroke(ink);

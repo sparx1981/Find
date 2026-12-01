@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { drawLeaf, drawPlant, label, leafCluster, pick, seeded, setShadowTint, type Rnd, type Theme, type ThemeCtx } from '../common';
 import { OFFICE_PALETTE, actionMark, drawChar, type CharOpts, type Pose } from '../characters';
 import { OFFICE_STYLE, applyStyle, style } from '../style';
-import { INK, INNER, LW, P, depth, isoBox, isoFloor, lit, shade, shadowOval, unproject, wallQuad, type Shades } from '../iso';
+import { INK, INNER, LW, P, depth, hash, inkLine, inkLineTo, inkPath, isoBox, isoFloor, lit, shade, shadowOval, unproject, wallQuad, type Shades } from '../iso';
 
 /**
  * Level 1: Monday Morning All-Hands, drawn in 30-degree axonometric (docs/ART_DIRECTION_SPEC.md).
@@ -91,7 +91,7 @@ function drawLitter(g: Graphics, W: number, H: number, r: Rnd, clear: ThemeCtx['
     else if (k === 1) g.roundRect(x, y - 14, 15, 18, 3).fill(0xfef3c7).stroke({ width: INNER, color: INK, join: 'round' }); // cup
     else if (k === 2) g.ellipse(x, y, 26, 9).fill({ color: 0x8b5a2b, alpha: 0.5 }).stroke({ width: INNER, color: INK, join: 'round', alpha: 0.7 }); // spill
     else if (k === 3) g.rect(x, y, 12, 7).fill(pick(r, [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6, 0xec4899])).stroke({ width: INNER, color: INK, join: 'round' }); // confetti
-    else if (k === 4) g.moveTo(x, y).quadraticCurveTo(x + 14, y + 12, x + 30, y).stroke({ width: 3.5, color: INK, join: 'round', cap: 'round' }); // cable
+    else if (k === 4) g.moveTo(x, y).quadraticCurveTo(x + 14, y + 12, x + 30, y).stroke({ width: LW, color: INK, join: 'round', cap: 'round' }); // cable
     else { g.ellipse(x, y, 8, 4).fill(0x6b7280).stroke({ width: INNER, color: INK }); g.ellipse(x + 14, y + 6, 8, 4).fill(0x6b7280).stroke({ width: INNER, color: INK }); } // footprints
   }
 }
@@ -166,8 +166,8 @@ function deskAt(items: Item[], u0: number, v0: number, r: Rnd) {
       shadowOval(g, sx.x + 10, sx.y + 16, 190);
       isoBox(g, u0, v0, 260, 110, 74, WOOD);
       const top = (u: number, v: number) => P(u, v, 74);
-      for (let k = 1; k <= 4; k++) { const a = top(u0 + 12, v0 + k * 20), b = top(u0 + 248, v0 + k * 20 + (k % 2 ? 3 : -3)); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, alpha: 0.28, join: 'round', cap: 'round' }); } // woodgrain
-      for (const du of [70, 150]) { const a = P(u0 + du, v0 + 110, 6), b = P(u0 + du, v0 + 110, 68); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // drawer seams
+      for (let k = 1; k <= 4; k++) { const a = top(u0 + 12, v0 + k * 20), b = top(u0 + 248, v0 + k * 20 + (k % 2 ? 3 : -3)); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, alpha: 0.28, join: 'round', cap: 'round' }); } // woodgrain
+      for (const du of [70, 150]) { const a = P(u0 + du, v0 + 110, 6), b = P(u0 + du, v0 + 110, 68); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // drawer seams
       for (const du of [35, 110, 205]) { const h = P(u0 + du, v0 + 110, 40); g.roundRect(h.x - 8, h.y - 2, 16, 4, 2).fill(0xe5e7eb).stroke({ width: INNER, color: INK, join: 'round' }); } // handles
       const ring = top(u0 + 205, v0 + 78); g.ellipse(ring.x, ring.y, 9, 5).stroke({ width: INNER, color: 0x6b3f1d, alpha: 0.7 }); // coffee ring
       // dual angled monitors (seen from behind), keyboard, mug and a folder stack
@@ -211,7 +211,10 @@ const ARENA = { u: 1150, v: 1400 };
 
 function landmarkItems(items: Item[], r: Rnd, late: (() => void)[]) {
   // giant stapler (arena): body, arm, anvil plate, staple strip
-  items.push({ k: depth(1320, 1760), draw: (g) => { const b = P(1100, 1680); shadowOval(g, b.x, b.y + 24, 330); isoBox(g, 880, 1600, 440, 160, 64, lit(0xdc2626)); isoBox(g, 910, 1620, 360, 120, 56, lit(0xb91c1c), 64); isoBox(g, 1230, 1606, 80, 148, 12, lit(0xcbd5e1), 64); for (let i = 0; i < 5; i++) isoBox(g, 960 + i * 60, 1740, 36, 8, 14, lit(0x9ca3af), 4); for (let i = 0; i < 4; i++) { const a = P(950 + i * 80, 1720, 64); g.moveTo(a.x, a.y).lineTo(a.x + 22, a.y - 8).stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } } }); // arm seams
+  items.push({ k: depth(1320, 1760), draw: (g) => { const b = P(1100, 1680); shadowOval(g, b.x, b.y + 24, 330); isoBox(g, 880, 1600, 440, 160, 64, lit(0xdc2626)); isoBox(g, 910, 1620, 360, 120, 56, lit(0xb91c1c), 64); isoBox(g, 1230, 1606, 80, 148, 12, lit(0xcbd5e1), 64); for (let i = 0; i < 5; i++) isoBox(g, 960 + i * 60, 1740, 36, 8, 14, lit(0x9ca3af), 4); for (let i = 0; i < 4; i++) { const a = P(950 + i * 80, 1720, 64); inkLine(g, a.x, a.y, a.x + 22, a.y - 8); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // arm seams
+    for (let i = 0; i < 9; i++) { const q = P(930 + i * 42, 1760, 22); for (const [w, col] of [[3, 0xcbd5e1], [INNER, INK]] as const) { g.moveTo(q.x - 9, q.y); inkLineTo(g, q.x - 9, q.y, q.x - 9, q.y - 13); inkLineTo(g, q.x - 9, q.y - 13, q.x + 9, q.y - 13); inkLineTo(g, q.x + 9, q.y - 13, q.x + 9, q.y); g.stroke({ width: w, color: col, join: 'round', cap: 'round' }); } } // metallic staples sticking out
+    const st = P(1040, 1640, 124); g.poly([st.x - 44, st.y - 10, st.x + 44, st.y - 14, st.x + 44, st.y + 12, st.x - 44, st.y + 16]).fill(0xfacc15).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); for (let k = 0; k < 3; k++) { inkLine(g, st.x - 30, st.y - 5 + k * 7, st.x + 30 - k * 8, st.y - 7 + k * 7); g.stroke({ width: 1.2, color: INK, join: 'round', cap: 'round' }); } g.circle(st.x - 34, st.y + 1, 5).fill(0xe63946).stroke({ width: 1.2, color: INK }); // brand stamp
+    const pj = P(1290, 1700, 58); g.poly([pj.x - 4, pj.y + 6, pj.x + 6, pj.y - 26, pj.x + 22, pj.y - 12, pj.x + 30, pj.y - 34, pj.x + 44, pj.y - 6, pj.x + 52, pj.y - 20, pj.x + 54, pj.y + 12]).fill(0xffffff).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); inkLine(g, pj.x + 8, pj.y - 12, pj.x + 40, pj.y); g.stroke({ width: 1.2, color: INK, alpha: 0.6, cap: 'round' }); } }); // paper jam
   // birthday cake (arena)
   items.push({ k: depth(1360, 1260), draw: (g) => { const b = P(1250, 1180); shadowOval(g, b.x, b.y + 14, 150); isoBox(g, 1140, 1100, 220, 160, 60, lit(0xf9a8d4)); isoBox(g, 1190, 1130, 120, 100, 55, lit(0xfef3c7), 60); for (let i = 0; i < 6; i++) { const p = P(1200 + i * 20, 1140 + (i % 2) * 40, 118); g.rect(p.x - 3, p.y - 22, 6, 24).fill(0x38bdf8).stroke({ width: INNER, color: INK }); g.poly([p.x, p.y - 40, p.x + 6, p.y - 24, p.x - 6, p.y - 24]).fill(0xf97316).stroke({ width: INNER, color: INK, join: 'round' }); } for (let i = 0; i < 6; i++) { const a = P(1146 + i * 36, 1260, 30); g.circle(a.x, a.y, 7).fill(0xffffff).stroke({ width: INNER, color: INK }); } } });
   late.push(() => {});
@@ -228,8 +231,8 @@ function landmarkItems(items: Item[], r: Rnd, late: (() => void)[]) {
   items.push({ k: depth(3250, 2520), draw: (g) => {
     const b = P(3120, 2410); shadowOval(g, b.x, b.y + 20, 170);
     isoBox(g, 3040, 2330, 180, 160, 200, lit(0xe0f2fe)); isoBox(g, 3100, 2380, 60, 60, 70, lit(0x38bdf8), 200);
-    for (let i = 0; i < 6; i++) { const a = P(3060, 2490, 20 + i * 12), c2 = P(3200, 2490, 20 + i * 12); g.moveTo(a.x, a.y).lineTo(c2.x, c2.y).stroke({ width: INNER, color: INK, alpha: 0.7, join: 'round', cap: 'round' }); } // vents
-    const w = P(3220, 2410, 150); g.poly([w.x, w.y - 22, w.x + 18, w.y + 10, w.x - 18, w.y + 10]).fill(0xfacc15).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); g.moveTo(w.x, w.y - 10).lineTo(w.x, w.y + 1).stroke({ width: INNER + 0.5, color: INK, cap: 'round' }); // warning sticker
+    for (let i = 0; i < 6; i++) { const a = P(3060, 2490, 20 + i * 12), c2 = P(3200, 2490, 20 + i * 12); inkLine(g, a.x, a.y, c2.x, c2.y); g.stroke({ width: INNER, color: INK, alpha: 0.7, join: 'round', cap: 'round' }); } // vents
+    const w = P(3220, 2410, 150); g.poly([w.x, w.y - 22, w.x + 18, w.y + 10, w.x - 18, w.y + 10]).fill(0xfacc15).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); inkLine(g, w.x, w.y - 10, w.x, w.y + 1); g.stroke({ width: INNER + 0.5, color: INK, cap: 'round' }); // warning sticker
     const j = P(3130, 2410, 360); g.ellipse(j.x, j.y, 74, 100).fill(0x7dd3fc).stroke(stroke); g.ellipse(j.x - 18, j.y - 24, 18, 30).fill(0xffffff); g.moveTo(j.x - 60, j.y + 10).quadraticCurveTo(j.x, j.y + 24, j.x + 60, j.y + 10).stroke({ width: INNER, color: INK, alpha: 0.6, join: 'round', cap: 'round' });
     const t = P(3220, 2410, 130); g.circle(t.x, t.y, 12).fill(0xe63946).stroke(stroke);
   } });
@@ -239,7 +242,7 @@ function landmarkItems(items: Item[], r: Rnd, late: (() => void)[]) {
     for (let i = 0; i < 3; i++) {
       isoBox(g, 2620, 2140, 180, 160, 150, lit([0x64748b, 0x94a3b8, 0x475569][i]), i * 150);
       const d = P(2800, 2280, i * 150 + 75); g.roundRect(d.x - 30, d.y - 8, 60, 14, 5).fill(0xe2e8f0).stroke(stroke);
-      const l = P(2800, 2230, i * 150 + 110); g.rect(l.x - 22, l.y - 8, 44, 16).fill(0xffffff).stroke({ width: INNER, color: INK, join: 'round' }); g.moveTo(l.x - 15, l.y).lineTo(l.x + 15, l.y).stroke({ width: INNER, color: INK, alpha: 0.6, cap: 'round' });
+      const l = P(2800, 2230, i * 150 + 110); g.rect(l.x - 22, l.y - 8, 44, 16).fill(0xffffff).stroke({ width: INNER, color: INK, join: 'round' }); inkLine(g, l.x - 15, l.y, l.x + 15, l.y); g.stroke({ width: INNER, color: INK, alpha: 0.6, cap: 'round' });
       const p = P(2740 + i * 20, 2300, i * 150 + 150); g.poly([p.x, p.y, p.x + 30, p.y - 8, p.x + 36, p.y - 30, p.x + 4, p.y - 22]).fill(0xffffff).stroke({ width: INNER + 0.5, color: INK, join: 'round' }); // papers sticking out
     }
   } });
@@ -337,6 +340,29 @@ function clusterCrowd(c: ThemeCtx, items: Item[], clusters: number, per: number,
 }
 
 
+/** Swivel office chair: five-star base with casters, gas stem, seat and curved back. */
+function swivelChair(g: Graphics, x: number, y: number, col = 0x1f2937) {
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; inkLine(g, x, y - 14, x + Math.cos(a) * 30, y - 4 + Math.sin(a) * 9); g.stroke({ width: 4, color: INK, join: 'round', cap: 'round' }); g.circle(x + Math.cos(a) * 30, y - 4 + Math.sin(a) * 9, 4).fill(0x6b7280).stroke({ width: INNER, color: INK }); }
+  g.rect(x - 4, y - 50, 8, 38).fill(0x6b7280).stroke({ width: INNER, color: INK, join: 'round' });
+  g.ellipse(x, y - 52, 28, 14).fill(col).stroke(stroke);
+  g.roundRect(x - 24, y - 100, 48, 46, 12).fill(col).stroke(stroke);
+}
+
+/** Outlined sign mounted on a stick / stand so text never floats over heads. Drawn last (above the crowd); text added via `late`. */
+function signBoard(items: Item[], late: (() => void)[], world: Container, text: string, sub: string | null, cx: number, cy: number, w: number, kind: 'wood' | 'card', foot: { x: number; y: number } | null, cords = false) {
+  const h = sub ? 70 : 52, face = kind === 'wood' ? 0xc89a5b : 0xe2c08d, dark = kind === 'wood' ? 0x8a5a2b : 0xb08a52;
+  items.push({ k: 1e9, draw: (g) => {
+    if (foot) { for (const dx of kind === 'wood' ? [-w * 0.35, w * 0.35] : [0]) { g.moveTo(cx + dx, cy + h / 2); inkLineTo(g, cx + dx, cy + h / 2, cx + dx * 1.15, foot.y); g.stroke({ width: 6, color: dark, join: 'round', cap: 'round' }); g.moveTo(cx + dx, cy + h / 2); inkLineTo(g, cx + dx, cy + h / 2, cx + dx * 1.15, foot.y); g.stroke({ width: 2, color: INK, alpha: 0.9, join: 'round', cap: 'round' }); } }
+    if (cords) for (const dx of [-w / 2 + 20, w / 2 - 20]) inkLine(g, cx + dx, cy - h / 2 - 40, cx + dx, cy - h / 2), g.stroke({ width: INNER + 0.5, color: INK, join: 'round', cap: 'round' });
+    const pts = [{ x: cx - w / 2, y: cy - h / 2 }, { x: cx + w / 2, y: cy - h / 2 + 4 }, { x: cx + w / 2, y: cy + h / 2 + 4 }, { x: cx - w / 2, y: cy + h / 2 }];
+    inkPath(g, pts, 1.5, 4); g.fill(face).stroke({ width: LW, color: INK, join: 'round', cap: 'round' });
+    for (let k = 1; k < 4; k++) { inkLine(g, cx - w / 2 + 10, cy - h / 2 + (h / 4) * k, cx + w / 2 - 10, cy - h / 2 + (h / 4) * k + 3); g.stroke({ width: INNER, color: dark, alpha: 0.55, join: 'round', cap: 'round' }); } // grain / corrugation
+    if (kind === 'card') g.poly([cx - 10, cy - h / 2 - 6, cx + 14, cy - h / 2 - 4, cx + 12, cy - h / 2 + 8, cx - 12, cy - h / 2 + 6]).fill({ color: 0xfde68a, alpha: 0.9 }).stroke({ width: INNER, color: INK, join: 'round' }); // tape
+    for (const dx of [-w / 2 + 8, w / 2 - 8]) g.circle(cx + dx, cy - h / 2 + 8, 2.4).fill(0x6b7280).stroke({ width: 1, color: INK }); // screws
+  } });
+  late.push(() => { label(text, cx, cy - (sub ? 10 : 0) + 2, sub ? 24 : 26, 0x26201e, world); if (sub) label(sub, cx, cy + 18, 15, 0x4a3b2a, world); });
+}
+
 /** Mid-sized walkway clutter: swivel chairs, open boxes, paper stacks, floor plants, cable tangles. */
 function clutterItems(c: ThemeCtx, items: Item[], free: (u: number, v: number) => boolean, count: number) {
   const { r, W, H } = c;
@@ -349,10 +375,7 @@ function clutterItems(c: ThemeCtx, items: Item[], free: (u: number, v: number) =
       const rr = seeded(seed), f = P(u, v);
       shadowOval(g, f.x, f.y + 6, 44);
       if (k === 0) { // swivel chair
-        for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; g.moveTo(f.x, f.y - 14).lineTo(f.x + Math.cos(a) * 30, f.y - 4 + Math.sin(a) * 9).stroke({ width: 5, color: INK, join: 'round', cap: 'round' }); g.circle(f.x + Math.cos(a) * 30, f.y - 4 + Math.sin(a) * 9, 4).fill(0x6b7280).stroke({ width: INNER, color: INK }); }
-        g.rect(f.x - 4, f.y - 50, 8, 38).fill(0x6b7280).stroke({ width: INNER, color: INK, join: 'round' });
-        g.ellipse(f.x, f.y - 52, 28, 14).fill(pick(rr, [0x1f2937, 0xdc2626, 0x2563eb])).stroke(stroke);
-        g.roundRect(f.x - 24, f.y - 100, 48, 46, 12).fill(pick(rr, [0x1f2937, 0xdc2626, 0x2563eb])).stroke(stroke);
+        swivelChair(g, f.x, f.y, pick(rr, [0x1f2937, 0xdc2626, 0x2563eb]));
       } else if (k === 1) { // open box with flaps and paper
         isoBox(g, u - 30, v - 24, 60, 48, 36, lit(0xd9a35f));
         const a = P(u - 30, v - 24, 36), b = P(u + 30, v - 24, 36);
@@ -380,7 +403,7 @@ function camouflageItems(c: ThemeCtx, items: Item[], free: (u: number, v: number
         if (air) shadowOval(g, f.x + 6, f.y + air + 4, 26 * sc);
         g.poly([f.x - 40 * sc, f.y + 4, f.x + 40 * sc, f.y - 8, f.x - 8 * sc, f.y + 20 * sc]).fill(0xffffff).stroke(stroke);
         g.poly([f.x - 8 * sc, f.y + 20 * sc, f.x + 40 * sc, f.y - 8, f.x - 6 * sc, f.y - 4 * sc]).fill(0xe5e7eb).stroke(stroke);
-        g.moveTo(f.x - 40 * sc, f.y + 4).lineTo(f.x - 6 * sc, f.y - 4 * sc).stroke({ width: INNER, color: INK, join: 'round', cap: 'round' });
+        inkLine(g, f.x - 40 * sc, f.y + 4, f.x - 6 * sc, f.y - 4 * sc); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' });
         g.poly([f.x - 40 * sc, f.y + 4, f.x - 46 * sc, f.y - 8 * sc, f.x - 30 * sc, f.y]).fill(0xdc2626).stroke({ width: INNER + 0.5, color: INK, join: 'round' });
       } else if (k === 1) { // red / white mug
         shadowOval(g, f.x, f.y + 6, 22 * sc);
@@ -405,18 +428,18 @@ function monstera(g: Graphics, x: number, y: number, size: number, ang: number, 
     const px = Math.cos(t) * rr * 0.9, py = Math.sin(t) * rr * 0.75 - rr * 0.1;
     pts.push(x + px * Math.cos(ang) - py * Math.sin(ang), y + px * Math.sin(ang) + py * Math.cos(ang));
   }
-  g.poly(pts).fill(col).stroke({ width: 3.5, color: INK, join: 'round', cap: 'round' });
-  for (let k = -3; k <= 3; k++) { const a = ang + k * 0.35 - Math.PI / 2 * 0; g.moveTo(x, y).lineTo(x + Math.cos(a) * size * 0.8, y + Math.sin(a) * size * 0.65).stroke({ width: 1.75, color: INK, alpha: 0.7, join: 'round', cap: 'round' }); }
+  g.poly(pts).fill(col).stroke({ width: LW, color: INK, join: 'round', cap: 'round' });
+  for (let k = -3; k <= 3; k++) { const a = ang + k * 0.35 - Math.PI / 2 * 0; inkLine(g, x, y, x + Math.cos(a) * size * 0.8, y + Math.sin(a) * size * 0.65); g.stroke({ width: INNER, color: INK, alpha: 0.7, join: 'round', cap: 'round' }); }
 }
 
 function drawForeground(g: Graphics, W: number, H: number, r: Rnd) {
   const k = 1.4;
   // cut-off cubicle wall (bottom-left) with sticky notes
   isoBox(g, 1450, 3820, 560, 40, 230 * k * 0.8, lit(0x9fb7c9));
-  for (let i = 0; i < 9; i++) { const u = 1470 + i * 58, z = 80 + ((i * 53) % 150); const a = P(u, 3860, z), b = P(u + 40, 3860, z), c2 = P(u + 40, 3860, z + 38), d = P(u, 3860, z + 38); g.poly([a.x, a.y, b.x, b.y, c2.x, c2.y, d.x, d.y]).fill([0xffd166, 0xf9a8d4, 0xa7f3d0, 0xbae6fd][i % 4]).stroke({ width: INNER + 0.25, color: INK, join: 'round' }); g.moveTo(a.x + 6, a.y - 12).lineTo(b.x - 6, b.y - 12).stroke({ width: 1.2, color: INK, alpha: 0.6, cap: 'round' }); }
+  for (let i = 0; i < 9; i++) { const u = 1470 + i * 58, z = 80 + ((i * 53) % 150); const a = P(u, 3860, z), b = P(u + 40, 3860, z), c2 = P(u + 40, 3860, z + 38), d = P(u, 3860, z + 38); g.poly([a.x, a.y, b.x, b.y, c2.x, c2.y, d.x, d.y]).fill([0xffd166, 0xf9a8d4, 0xa7f3d0, 0xbae6fd][i % 4]).stroke({ width: INNER + 0.25, color: INK, join: 'round' }); inkLine(g, a.x + 6, a.y - 12, b.x - 6, b.y - 12); g.stroke({ width: 1.2, color: INK, alpha: 0.6, cap: 'round' }); }
   // hanging cable trays with drooping cables (bottom-right)
   isoBox(g, 3000, 2800, 760, 40, 18, lit(0x64748b), 360);
-  for (let i = 0; i < 6; i++) { const a = P(3040 + i * 120, 2840, 360); g.moveTo(a.x, a.y).bezierCurveTo(a.x + 10, a.y + 60, a.x - 20, a.y + 110, a.x + 6, a.y + 170 + (i % 3) * 30).stroke({ width: 5, color: [0x111827, 0xe63946, 0x2563eb][i % 3], join: 'round', cap: 'round' }); g.moveTo(a.x, a.y).bezierCurveTo(a.x + 10, a.y + 60, a.x - 20, a.y + 110, a.x + 6, a.y + 170 + (i % 3) * 30).stroke({ width: 1.75, color: 0xffffff, alpha: 0.35, join: 'round', cap: 'round' }); }
+  for (let i = 0; i < 6; i++) { const a = P(3040 + i * 120, 2840, 360); g.moveTo(a.x, a.y).bezierCurveTo(a.x + 10, a.y + 60, a.x - 20, a.y + 110, a.x + 6, a.y + 170 + (i % 3) * 30).stroke({ width: 5, color: [0x111827, 0xe63946, 0x2563eb][i % 3], join: 'round', cap: 'round' }); g.moveTo(a.x, a.y).bezierCurveTo(a.x + 10, a.y + 60, a.x - 20, a.y + 110, a.x + 6, a.y + 170 + (i % 3) * 30).stroke({ width: INNER, color: 0xffffff, alpha: 0.35, join: 'round', cap: 'round' }); }
   // large monstera leaves in both bottom corners
   for (const [x, y, sz, ang, col] of [[130, H - 60, 210 * k * 0.8, -0.5, 0x22a04b], [320, H - 30, 170 * k * 0.8, -1.1, 0x166534], [W - 140, H - 50, 220 * k * 0.8, Math.PI + 0.4, 0x22a04b], [W - 330, H - 20, 170 * k * 0.8, Math.PI + 1.0, 0x166534], [W - 90, H - 330, 150 * k * 0.8, Math.PI + 0.1, 0x4ade80]] as const) monstera(g, x, y, sz, ang, col);
   void r;
@@ -425,9 +448,9 @@ function drawForeground(g: Graphics, W: number, H: number, r: Rnd) {
 /** Ceiling-hung banner: two cords, a flat panel and printed text. */
 function banner(g: Graphics, world: Container, text: string, x: number, y: number, col: number) {
   const w = Math.max(240, text.length * 17), h = 62;
-  for (const dx of [-w / 2 + 20, w / 2 - 20]) g.moveTo(x + dx, 0).lineTo(x + dx, y - h / 2).stroke({ width: INNER + 0.5, color: INK, join: 'round', cap: 'round' });
-  g.poly([x - w / 2, y - h / 2, x + w / 2, y - h / 2 + 6, x + w / 2, y + h / 2 + 6, x - w / 2, y + h / 2]).fill(col).stroke({ width: 3.5, color: INK, join: 'round', cap: 'round' });
-  label(text, x, y + 2, 26, 0x181818, world);
+  for (const dx of [-w / 2 + 20, w / 2 - 20]) inkLine(g, x + dx, 0, x + dx, y - h / 2); g.stroke({ width: INNER + 0.5, color: INK, join: 'round', cap: 'round' });
+  g.poly([x - w / 2, y - h / 2, x + w / 2, y - h / 2 + 6, x + w / 2, y + h / 2 + 6, x - w / 2, y + h / 2]).fill(col).stroke({ width: LW, color: INK, join: 'round', cap: 'round' });
+  label(text, x, y + 2, 26, 0x26201e, world);
 }
 
 export const officeTheme: Theme = {
@@ -461,7 +484,7 @@ export const officeTheme: Theme = {
     items.push({ k: depth(1400, 230), draw: (g) => {
       shadowOval(g, P(1000, 190).x, P(1000, 190).y + 10, 420);
       isoBox(g, 600, 70, 800, 160, 110, COUNTER);
-      for (let i = 1; i < 8; i++) { const a = P(600 + i * 100, 230, 8), b = P(600 + i * 100, 230, 104); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // cabinet doors
+      for (let i = 1; i < 8; i++) { const a = P(600 + i * 100, 230, 8), b = P(600 + i * 100, 230, 104); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // cabinet doors
       for (let i = 0; i < 8; i++) { const h = P(640 + i * 100, 230, 60); g.roundRect(h.x - 6, h.y - 2, 12, 4, 2).fill(0xe5e7eb).stroke({ width: INNER, color: INK }); }
       isoBox(g, 1000, 100, 90, 90, 60, lit(0x1f2937), 110); isoBox(g, 1010, 100, 50, 80, 36, lit(0x0f172a), 120);
       for (let i = 0; i < 6; i++) isoBox(g, 1120 + i * 40, 120, 18, 18, 22, lit(pick(r, [0xffffff, 0xe63946, 0xffd166, 0x38bdf8])), 110); // mugs
@@ -473,23 +496,44 @@ export const officeTheme: Theme = {
 
     // ---- All-Hands Town Hall: open-cutaway glass meeting room (no opaque roof) ----
     isoFloor(ground, MEETING.u0, MEETING.v0, 900, 1000, 0xc7a97e);
-    for (let v = MEETING.v0 + 100; v < MEETING.v1; v += 100) { const a = P(MEETING.u0, v), b = P(MEETING.u1, v); ground.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, alpha: 0.35, join: 'round' }); }
+    for (let v = MEETING.v0 + 100; v < MEETING.v1; v += 100) { const a = P(MEETING.u0, v), b = P(MEETING.u1, v); inkLine(ground, a.x, a.y, b.x, b.y); ground.stroke({ width: INNER, color: INK, alpha: 0.35, join: 'round' }); }
     const tCu = 520, tCv = 900;
-    items.push({ k: depth(700, 1100), draw: (g) => {
+    const seatA = (i: number) => (i / 14) * Math.PI * 2 + 0.15;
+    items.push({ k: depth(tCu, tCv), draw: (g) => {
       const base = P(tCu, tCv); shadowOval(g, base.x, base.y + 16, 250);
-      const ring = (z: number, ku = 1, kv = 1) => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2, q = P(tCu + Math.cos(a) * 190 * ku, tCv + Math.sin(a) * 330 * kv, z); return [q.x, q.y]; }).flat();
+      const ring = (z: number) => Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * Math.PI * 2, q = P(tCu + Math.cos(a) * 190, tCv + Math.sin(a) * 330, z); return [q.x + (hash(i, z) - 0.5) * 2.4, q.y + (hash(z, i) - 0.5) * 2.4]; }).flat();
       for (let z = 0; z <= 62; z += 6) g.poly(ring(z)).fill(shade(0xe39a54, 0.7)); // extruded rim (flat shade)
-      g.poly(ring(66)).fill(0xf2b36a).stroke(stroke); // open table top, interior clearly visible
-      for (const a of [0.4, 1.2, 2.2, 3.6, 4.6, 5.5]) { const q = P(tCu + Math.cos(a) * 110, tCv + Math.sin(a) * 200, 66); g.poly([q.x - 14, q.y - 5, q.x + 14, q.y - 9, q.x + 14, q.y + 5, q.x - 14, q.y + 9]).fill(0xffffff).stroke({ width: INNER, color: INK, join: 'round' }); } // papers
-      const m = P(tCu, tCv, 66); g.circle(m.x, m.y, 9).fill(0x1f2937).stroke({ width: INNER, color: INK }); // speakerphone
+      g.poly(ring(66)).fill(0xf2b36a).stroke(stroke); // open table top
+      for (let k = 1; k < 5; k++) { const a = P(tCu - 150, tCv - 250 + k * 100, 66), b = P(tCu + 150, tCv - 250 + k * 100 + 12, 66); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, alpha: 0.2, join: 'round', cap: 'round' }); } // woodgrain
+      for (let i = 0; i < 14; i++) { // laptops, mugs, charts and papers in front of every seat
+        const a = seatA(i), u = tCu + Math.cos(a) * 120, v = tCv + Math.sin(a) * 215, kind = i % 4;
+        if (kind === 0 || kind === 2) { isoBox(g, u - 24, v - 16, 48, 32, 4, lit(0x9ca3af), 66); isoBox(g, u - 24, v - 16 - (Math.sin(a) > 0 ? 0 : 0), 48, 5, 34, lit(i % 3 ? 0x38bdf8 : 0xfacc15), 70); }
+        else if (kind === 1) { const q = P(u, v, 66); g.poly([q.x - 22, q.y - 8, q.x + 22, q.y - 12, q.x + 22, q.y + 8, q.x - 22, q.y + 12]).fill(0xffffff).stroke({ width: INNER + 0.25, color: INK, join: 'round' }); for (let b = 0; b < 4; b++) g.rect(q.x - 16 + b * 9, q.y + 6 - (b * 5 + 4), 6, b * 5 + 4).fill([0xe63946, 0x38bdf8, 0xffd166, 0x34d399][b]).stroke({ width: 1, color: INK }); } // bar chart
+        else { const q = P(u, v, 66); g.poly([q.x - 18, q.y - 8, q.x + 18, q.y - 10, q.x + 16, q.y + 8, q.x - 20, q.y + 10]).fill(0xffffff).stroke({ width: INNER + 0.25, color: INK, join: 'round' }); inkLine(g, q.x - 12, q.y - 2, q.x + 10, q.y - 3); g.stroke({ width: 1.2, color: INK, alpha: 0.6, cap: 'round' }); }
+        isoBox(g, u + 36, v + 14, 14, 14, 16, lit([0xe63946, 0xffffff, 0xffd166, 0x7dd3fc][i % 4]), 66); // mug
+      }
+      const m = P(tCu, tCv, 66); g.circle(m.x, m.y, 10).fill(0x1f2937).stroke({ width: INNER, color: INK }); // speakerphone
     } });
-    const seatAng = [0.2, 0.9, 1.6, 2.3, 3.1, 3.9, 4.7, 5.5];
-    seatAng.forEach((a, i) => {
-      const u = tCu + Math.cos(a) * 290, v = tCv + Math.sin(a) * 440;
-      const f = P(u, v); census.push({ x: f.x, y: f.y });
-      items.push({ k: depth(u, v), draw: (g) => { drawChar(g, f.x, f.y + 20, seeded(700 + i), 0.95, { pose: i === 2 ? 'sleep' : i === 5 || i === 6 ? 'point' : 'sit', outfit: 'suit', facing: i % 2 ? 'FL' : 'FR', expression: i === 5 || i === 6 ? 4 : undefined }); if (i === 5) actionMark(g, f.x + 40, f.y - 120, '!', 1.1); if (i === 6) actionMark(g, f.x - 40, f.y - 120, '?', 1.1); } });
-    });
-    items.push({ k: depth(300, 520), draw: (g) => { const f = P(190, 520); drawChar(g, f.x, f.y, seeded(5), 1.15, { pose: 'point', outfit: 'suit', facing: 'FR', expression: 1 }); } }); // presenter
+    for (let i = 0; i < 14; i++) {
+      const a = seatA(i), u = tCu + Math.cos(a) * 275, v = tCv + Math.sin(a) * 430, f = P(u, v);
+      census.push(f);
+      items.push({ k: depth(u, v), draw: (g) => {
+        swivelChair(g, f.x, f.y, [0x1f2937, 0x2563eb, 0x6d28d9, 0xe63946][i % 4]);
+        drawChar(g, f.x, f.y + 14, seeded(700 + i), 0.95, { pose: i === 3 ? 'sleep' : 'sit', outfit: i % 3 ? 'suit' : 'shirt', facing: i % 2 ? 'FL' : 'FR', expression: i === 8 || i === 9 ? 4 : undefined, palette: OFFICE_PALETTE });
+        if (i === 8) actionMark(g, f.x + 44, f.y - 118, '!', 1.1);
+        if (i === 9) actionMark(g, f.x - 44, f.y - 118, '?', 1.1);
+        if (i === 3) { for (let z = 0; z < 3; z++) { const zx = f.x + 36 + z * 12, zy = f.y - 120 - z * 16, zs = 6 + z * 2; g.moveTo(zx - zs, zy - zs); inkLineTo(g, zx - zs, zy - zs, zx + zs, zy - zs); inkLineTo(g, zx + zs, zy - zs, zx - zs, zy + zs); inkLineTo(g, zx - zs, zy + zs, zx + zs, zy + zs); g.stroke({ width: INNER + 0.25, color: INK, join: 'round', cap: 'round' }); } } // snoring Zs
+      } });
+    }
+    // presenter at a free-standing whiteboard with a scribbled chart
+    items.push({ k: depth(260, 770), draw: (g) => {
+      const b = P(150, 790); shadowOval(g, b.x, b.y + 12, 120);
+      for (const v of [655, 905]) isoBox(g, 130, v, 12, 12, 70, lit(0x6b7280)); // legs
+      isoBox(g, 126, 640, 20, 290, 200, lit(0xf8fafc), 70); // board
+      for (let k = 0; k < 5; k++) { const bar = 30 + ((k * 47) % 90); wallQuad(g, 'B', 146, 700 + k * 40, 718 + k * 40, 100, 100 + bar, [0xe63946, 0x38bdf8, 0xffd166, 0x34d399, 0xa855f7][k], 1, true); }
+      const a1 = P(146, 690, 230), a2 = P(146, 910, 250); inkLine(g, a1.x, a1.y, a2.x, a2.y); g.stroke({ width: INNER + 0.5, color: 0xe63946, join: 'round', cap: 'round' }); // trend line
+      const pf = P(260, 770); drawChar(g, pf.x, pf.y, seeded(5), 1.15, { pose: 'point', outfit: 'suit', facing: 'FR', expression: 1 });
+    } });
     // translucent glass walls and an open top rim with mullions
     items.push({ k: depth(960, 1400), draw: (g) => {
       wallQuad(g, 'B', 960, 400, 1400, 0, 250, 0xbae6fd, 0.22); wallQuad(g, 'A', 1400, 60, 960, 0, 250, 0xbae6fd, 0.22);
@@ -497,7 +541,7 @@ export const officeTheme: Theme = {
       for (let u = 60; u <= 960; u += 225) wallQuad(g, 'A', 1400, u - 3, u + 3, 0, 250, 0xe0f2fe, 0.9);
       wallQuad(g, 'B', 960, 400, 1400, 244, 256, 0x9bd6f2); wallQuad(g, 'A', 1400, 60, 960, 244, 256, 0x9bd6f2); // open cutaway rim
     } });
-    label('MEETING ROOM 3', P(960, 1400, 290).x, P(960, 1400, 290).y, 34, 0x0369a1, world);
+    { const sp = P(960, 1400, 300); signBoard(items, late, world, 'MEETING ROOM 3', null, sp.x, sp.y, 280, 'card', null, true); }
     blocked.push({ u0: 60, v0: 400, u1: 960, v1: 1400 });
 
     // ---- lounge: cushioned sofa, ping-pong, vending, beanbags and a cluttered coffee table on the terracotta rug ----
@@ -505,16 +549,27 @@ export const officeTheme: Theme = {
     items.push({ k: depth(2520, 1700), draw: (g) => {
       shadowOval(g, P(2250, 1560).x, P(2250, 1560).y + 10, 260);
       isoBox(g, 2000, 1480, 520, 140, 70, lit(0x7c3aed));
-      for (let i = 1; i < 4; i++) { const a = P(2000 + i * 130, 1620, 4), b = P(2000 + i * 130, 1620, 66); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); const bt = P(2000 + i * 130, 1620, 36); g.circle(bt.x, bt.y, 3).fill(0x5b21b6).stroke({ width: INNER, color: INK }); } // cushion seams + buttons
-      for (let i = 0; i < 4; i++) { const a = P(2000 + i * 130 + 10, 1440, 40), b = P(2000 + i * 130 + 120, 1440, 40); g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: INNER, color: INK, alpha: 0.5, join: 'round', cap: 'round' }); }
+      for (let i = 1; i < 4; i++) { const a = P(2000 + i * 130, 1620, 4), b = P(2000 + i * 130, 1620, 66); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); const bt = P(2000 + i * 130, 1620, 36); g.circle(bt.x, bt.y, 3).fill(0x5b21b6).stroke({ width: INNER, color: INK }); } // cushion seams + buttons
+      for (let i = 0; i < 4; i++) { const a = P(2000 + i * 130 + 10, 1440, 40), b = P(2000 + i * 130 + 120, 1440, 40); inkLine(g, a.x, a.y, b.x, b.y); g.stroke({ width: INNER, color: INK, alpha: 0.5, join: 'round', cap: 'round' }); }
     } });
-    for (let i = 0; i < 5; i++) { const u = 2060 + i * 90, v = 1530, f = P(u, v); census.push({ x: f.x, y: f.y }); items.push({ k: depth(2520, 1590), draw: (g) => drawChar(g, f.x, f.y + 4, seeded(800 + i), 1, { pose: 'sit', palette: OFFICE_PALETTE, outfit: i % 2 ? 'hoodie' : 'jumper' }) }); } // people lounging on the sofa
+    for (let i = 0; i < 3; i++) { const u = 2340 + i * 90, v = 1530, f = P(u, v); census.push({ x: f.x, y: f.y }); items.push({ k: depth(2520, 1590), draw: (g) => drawChar(g, f.x, f.y + 4, seeded(800 + i), 1, { pose: 'sit', palette: OFFICE_PALETTE, outfit: i % 2 ? 'hoodie' : 'jumper' }) }); } // people lounging on the sofa
+    items.push({ k: depth(2520, 1700) + 1, draw: (g) => { // someone napping across the sofa, plus throw pillows and fabric wrinkles
+      for (const [u, col] of [[2340, 0xffd166], [2500, 0x2dd4bf]] as const) { const q = P(u, 1500, 70); g.poly([q.x - 26, q.y - 4, q.x + 22, q.y - 10, q.x + 26, q.y - 40, q.x - 22, q.y - 34]).fill(col).stroke({ width: LW, color: INK, join: 'round', cap: 'round' }); inkLine(g, q.x - 16, q.y - 20, q.x + 16, q.y - 24); g.stroke({ width: INNER, color: INK, alpha: 0.6, cap: 'round' }); }
+      for (let k = 0; k < 7; k++) { const a = P(2030 + k * 70, 1500 + (k % 2) * 40, 70); g.moveTo(a.x, a.y).quadraticCurveTo(a.x + 12, a.y - 6, a.x + 26, a.y + 2).stroke({ width: INNER, color: INK, alpha: 0.45, join: 'round', cap: 'round' }); }
+      const h0 = P(2050, 1545, 92), f0 = P(2280, 1545, 84);
+      g.poly([h0.x, h0.y - 16, f0.x, f0.y - 22, f0.x + 6, f0.y + 14, h0.x + 4, h0.y + 24]).fill(0x6366f1).stroke({ width: LW, color: INK, join: 'round', cap: 'round' });
+      for (let k = 1; k < 4; k++) { inkLine(g, h0.x + k * 55, h0.y - 12 + k * 4, h0.x + k * 55 + 4, h0.y + 22 + k * 3); g.stroke({ width: INNER, color: INK, alpha: 0.4, cap: 'round' }); }
+      g.ellipse(f0.x + 18, f0.y + 8, 15, 8).fill(0xf3f4f6).stroke({ width: LW, color: INK }); g.ellipse(f0.x + 16, f0.y - 10, 14, 8).fill(0x2b2b2b).stroke({ width: LW, color: INK }); // sneakers over the arm
+      g.circle(h0.x - 10, h0.y, 22).fill(0xe0ac82).stroke({ width: LW, color: INK }); g.moveTo(h0.x - 28, h0.y - 6).quadraticCurveTo(h0.x - 10, h0.y - 30, h0.x + 8, h0.y - 8).fill(0x3b2a20).stroke({ width: LW, color: INK, join: 'round' });
+      for (const dx of [-17, -3]) g.moveTo(h0.x + dx - 4, h0.y + 2).quadraticCurveTo(h0.x + dx, h0.y + 6, h0.x + dx + 4, h0.y + 2).stroke({ width: INNER, color: INK, cap: 'round' }); // closed eyes
+      for (let z = 0; z < 3; z++) { const zx = h0.x - 40 - z * 14, zy = h0.y - 40 - z * 18, zs = 6 + z * 2; g.moveTo(zx - zs, zy - zs); inkLineTo(g, zx - zs, zy - zs, zx + zs, zy - zs); inkLineTo(g, zx + zs, zy - zs, zx - zs, zy + zs); inkLineTo(g, zx - zs, zy + zs, zx + zs, zy + zs); g.stroke({ width: INNER + 0.25, color: INK, join: 'round', cap: 'round' }); }
+    } });
     items.push({ k: depth(2620, 460), draw: (g) => { isoBox(g, 2500, 340, 120, 120, 250, lit(0x94a3b8)); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const q = P(2500 + 20 + j * 30, 460, 60 + i * 55); g.rect(q.x - 10, q.y - 14, 20, 28).fill(pick(r, [0xe63946, 0xffd166, 0xffffff, 0x38bdf8])).stroke({ width: INNER, color: INK, join: 'round' }); } } });
-    items.push({ k: depth(2800, 640), draw: (g) => { shadowOval(g, P(2560, 590).x, P(2560, 590).y + 12, 260); isoBox(g, 2330, 520, 460, 120, 70, lit(0x16a34a)); isoBox(g, 2554, 520, 12, 120, 22, lit(0xffffff), 70); const n = P(2560, 640, 70); g.moveTo(n.x - 120, n.y).lineTo(n.x + 120, n.y - 4).stroke({ width: INNER, color: 0xffffff, join: 'round', cap: 'round' }); } });
+    items.push({ k: depth(2800, 640), draw: (g) => { shadowOval(g, P(2560, 590).x, P(2560, 590).y + 12, 260); isoBox(g, 2330, 520, 460, 120, 70, lit(0x16a34a)); isoBox(g, 2554, 520, 12, 120, 22, lit(0xffffff), 70); const n = P(2560, 640, 70); inkLine(g, n.x - 120, n.y, n.x + 120, n.y - 4); g.stroke({ width: INNER, color: 0xffffff, join: 'round', cap: 'round' }); } });
     for (const [u, v, col] of [[2750, 1250, 0xe63946], [2860, 1350, 0xffd166], [2640, 1390, 0x38bdf8]] as const) items.push({ k: depth(u + 80, v + 80), draw: (g) => { // stitched beanbags
       const c0 = P(u, v, 30); shadowOval(g, c0.x, c0.y + 40, 90);
       g.ellipse(c0.x, c0.y + 10, 80, 56).fill(col).stroke(stroke); g.ellipse(c0.x - 10, c0.y - 6, 60, 34).fill(shade(col, 0.9)).stroke({ width: INNER, color: INK });
-      for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; g.moveTo(c0.x + Math.cos(a) * 50, c0.y - 6 + Math.sin(a) * 28).lineTo(c0.x + Math.cos(a) * 58 + 3, c0.y - 6 + Math.sin(a) * 33).stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // stitches
+      for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; inkLine(g, c0.x + Math.cos(a) * 50, c0.y - 6 + Math.sin(a) * 28, c0.x + Math.cos(a) * 58 + 3, c0.y - 6 + Math.sin(a) * 33); g.stroke({ width: INNER, color: INK, join: 'round', cap: 'round' }); } // stitches
     } });
     items.push({ k: depth(2420, 1330), draw: (g) => { // cluttered coffee table
       const c0 = P(2330, 1280); shadowOval(g, c0.x, c0.y + 14, 100);
@@ -528,6 +583,8 @@ export const officeTheme: Theme = {
     landmarkItems(items, r, late);
     for (const l of LANDMARKS) blocked.push({ u0: l.u0 - 20, v0: l.v0 - 20, u1: l.u1 + 20, v1: l.v1 + 20 });
     const free = (u: number, v: number) => !blocked.some((b) => inside(u, v, b, 30));
+    { const cs = P(1250, 1180, 220), ct = P(1250, 1180, 118); signBoard(items, late, world, 'HAPPY BIRTHDAY KAREN', '(nobody knows who Karen is)', cs.x, cs.y, 330, 'card', { x: ct.x, y: ct.y }); }
+    { const ws = P(1190, 1500, 170), wf = P(1190, 1500); signBoard(items, late, world, 'ALL-HANDS TOWN HALL', null, ws.x, ws.y, 340, 'wood', { x: wf.x, y: wf.y }); }
 
     // ---- desk lattice (jittered, leaves the walkway clear) ----
     const sleepers = new Set([3, 8, 15, 22]);
@@ -617,9 +674,6 @@ export const officeTheme: Theme = {
     const scene = new Graphics();
     world.addChild(scene);
     for (const it of items) it.draw(scene);
-    label('HAPPY BIRTHDAY KAREN', P(1250, 1180, 175).x, P(1250, 1180, 175).y, 28, 0xdb2777, world);
-    label('(nobody knows who Karen is)', P(1250, 1180, 145).x, P(1250, 1180, 145).y, 18, 0x57534e, world);
-    label('ALL-HANDS TOWN HALL', P(ARENA.u + 120, ARENA.v + 60, 60).x, P(ARENA.u + 120, ARENA.v + 60, 60).y + 90, 26, 0xb91c1c, world);
     late.forEach((f) => f());
 
     // ---- Layer 4: foreground framing at 1.4x (cut-off cubicle wall, cable trays, monstera leaves, banners) ----
@@ -633,7 +687,7 @@ export const officeTheme: Theme = {
     if (id === 'terms-reader') {
       drawChar(g, hit.x, hit.y + 40, seeded(99), 0.62, { pose: 'carry', holding: 'paper', outfit: 'jumper' });
       g.roundRect(hit.x - 14, hit.y + 4, 28, 80, 3).fill(0xffffff).stroke(stroke);
-      for (let i = 0; i < 7; i++) g.moveTo(hit.x - 9, hit.y + 14 + i * 10).lineTo(hit.x + 9, hit.y + 14 + i * 10).stroke({ width: INNER, color: 0x6b7280, join: 'round', cap: 'round' });
+      for (let i = 0; i < 7; i++) inkLine(g, hit.x - 9, hit.y + 14 + i * 10, hit.x + 9, hit.y + 14 + i * 10); g.stroke({ width: INNER, color: 0x6b7280, join: 'round', cap: 'round' });
     } else drawOffset(id, g, hit.x, hit.y);
   },
 
