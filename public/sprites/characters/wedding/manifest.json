@@ -8,6 +8,18 @@
     {
       "file": "sheet-02.png",
       "sprites": 6
+    },
+    {
+      "file": "sheet-03.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-04.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-05.png",
+      "sprites": 6
     }
   ],
   "sprites": [
@@ -143,6 +155,277 @@
       "anchor": {
         "x": 0.5,
         "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "left",
+      "expression": "surprised",
+      "authoredOnly": true,
+      "filename": "sheet-03-1.webp",
+      "width": 205,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "left",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-03-2.webp",
+      "width": 140,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "surprised",
+      "authoredOnly": true,
+      "filename": "sheet-03-3.webp",
+      "width": 261,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "surprised",
+      "authoredOnly": true,
+      "filename": "sheet-03-4.webp",
+      "width": 278,
+      "height": 223,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "left",
+      "expression": "surprised",
+      "authoredOnly": true,
+      "filename": "sheet-03-5.webp",
+      "width": 254,
+      "height": 246,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "annoyed",
+      "authoredOnly": true,
+      "filename": "sheet-03-6.webp",
+      "width": 205,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-04-1.webp",
+      "width": 157,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "left",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-04-2.webp",
+      "width": 176,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-04-3.webp",
+      "width": 187,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-04-4.webp",
+      "width": 140,
+      "height": 257,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "supportedFilename": "sheet-04-4.webp",
+      "seat": {
+        "x": 0.48161764705882354,
+        "y": 0.6280979059366776
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "surprised",
+      "authoredOnly": true,
+      "filename": "sheet-04-5.webp",
+      "width": 178,
+      "height": 257,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "supportedFilename": "sheet-04-5.webp",
+      "seat": {
+        "x": 0.3930635838150289,
+        "y": 0.6161341362997885
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "left",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-04-6.webp",
+      "width": 252,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "stressed",
+      "filename": "sheet-05-1.webp",
+      "width": 91,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "annoyed",
+      "filename": "sheet-05-2.webp",
+      "width": 151,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "stand",
+      "facing": "right",
+      "expression": "detached",
+      "filename": "sheet-05-3.webp",
+      "width": 78,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "annoyed",
+      "filename": "sheet-05-4.webp",
+      "width": 157,
+      "height": 268,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "supportedFilename": "sheet-05-4.webp",
+      "seat": {
+        "x": 0.1806020066889632,
+        "y": 0.5890724946695097
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "surprised",
+      "filename": "sheet-05-5.webp",
+      "width": 158,
+      "height": 258,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "supportedFilename": "sheet-05-5.webp",
+      "seat": {
+        "x": 0.23920265780730898,
+        "y": 0.6144637425179079
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "detached",
+      "filename": "sheet-05-6.webp",
+      "width": 166,
+      "height": 258,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "supportedFilename": "sheet-05-6.webp",
+      "seat": {
+        "x": 0.2113564668769716,
+        "y": 0.6063520099434141
       }
     }
   ]
