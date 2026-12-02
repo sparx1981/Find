@@ -8,6 +8,9 @@ import festival from './data/level-festival.json';
 import christmas from './data/level-christmas.json';
 import { christmasBlueprint } from './level6-christmas';
 import { airportBlueprint } from './level4-airport';
+import { spaceportBlueprint } from './level20-orbital';
+import { bedtimeBlueprint } from './level21-bedtime';
+import { drivingBlueprint } from './level22-driving';
 import { taxDeadlineBlueprint } from './level23-tax';
 import { movingDayBlueprint } from './level24-moving';
 import { ferryBlueprint } from './level25-ferry';
@@ -29,6 +32,9 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   christmas: christmasBlueprint,
   airport: airportBlueprint,
   ...Object.fromEntries(VENUES.map(venue => [venue.key, () => campaignBlueprint(venue)])),
+  spaceport: spaceportBlueprint,
+  bedtime: bedtimeBlueprint,
+  'driving-test': drivingBlueprint,
   'tax-deadline': taxDeadlineBlueprint,
   'moving-day': movingDayBlueprint,
   'ferry-fiasco': ferryBlueprint,

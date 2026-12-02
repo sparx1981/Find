@@ -217,7 +217,7 @@ function pottedShrub(g:Graphics,u:number,v:number,s:number,color:number) {
     line(g,{x:p.x+dx*s,y:p.y+dy*s},{x:p.x+(dx+7)*s,y:p.y+(dy-4)*s},shade(color,.65));
 }
 
-function tree(ctx:PaintCtx,u:number,v:number,s:number) {
+export function tree(ctx:PaintCtx,u:number,v:number,s:number) {
   const r=33*s;
   ctx.fixture({u0:u-r,v0:v-r,u1:u+r,v1:v+r},g=>{
     const base=P(u,v),z=P(u,v,167*s);

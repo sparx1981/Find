@@ -3,7 +3,7 @@ import { label } from '../engine/common';
 import { INK, INNER, LW, P, isoBox, isoFloor, lit, shade, shadowOval, unproject, wallQuad } from '../engine/iso';
 import { floorBoundary, rectangleFootprint } from '../engine/spatial';
 import type { LevelSchema } from '../types/level';
-import { ferryEntry, movingDayEntry, taxDeadlineEntry, VENUES, type CampaignVenue } from './campaign-data';
+import { bedtimeEntry, drivingEntry, ferryEntry, movingDayEntry, orbitalEntry, taxDeadlineEntry, VENUES, type CampaignVenue } from './campaign-data';
 import { fixtureDimensions, paintFixture } from './campaign-fixtures';
 import type { FloorZone, PaintCtx, SceneBlueprint } from './schema';
 import { wallLabel } from './signs';
@@ -13,7 +13,7 @@ const cream = 0xf5ead1, warmInk = 0x332720;
 const line = { color: INK, width: LW, join: 'round', cap: 'round' } as const;
 const detail = { ...line, width: INNER };
 
-export const campaignLevels = [...VENUES, taxDeadlineEntry, movingDayEntry, ferryEntry].map<LevelSchema>(venue => ({
+export const campaignLevels = [...VENUES, orbitalEntry, bedtimeEntry, drivingEntry, taxDeadlineEntry, movingDayEntry, ferryEntry].map<LevelSchema>(venue => ({
   id: 'level-' + venue.key,
   theme: venue.key,
   name: venue.name,
