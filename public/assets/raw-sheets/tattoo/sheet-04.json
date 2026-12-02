@@ -1,0 +1,8 @@
+[
+  {"mode":"F","pose":"stand","facing":"right","expression":"annoyed","authoredOnly":true},
+  {"mode":"F","pose":"stand","facing":"right","expression":"detached","authoredOnly":true},
+  {"mode":"F","pose":"stand","facing":"right","expression":"focused","authoredOnly":true},
+  {"mode":"P","pose":"seated","facing":"right","expression":"annoyed","authoredOnly":true,"hip":[205,871]},
+  {"mode":"P","pose":"seated","facing":"right","expression":"stressed","authoredOnly":true,"hip":[680,880]},
+  {"mode":"P","pose":"seated","facing":"right","expression":"detached","authoredOnly":true,"hip":[1210,883]}
+]
