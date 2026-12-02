@@ -34,6 +34,8 @@ export interface CharSpec {
   expression?: CharacterExpression; gaze?: CharacterGaze;
   held?: 'pint' | 'campChair' | 'backpack';
   supported?: boolean;
+  /** Select an exact sprite from the current biome for a hand-staged action. */
+  authoredFilename?: string;
   scale: number; flip?: boolean;
 }
 
