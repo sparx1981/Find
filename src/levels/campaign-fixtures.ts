@@ -18,7 +18,7 @@ export const fixtureDimensions: Record<FixtureKind, readonly [number, number, nu
   shuttle:[435,230,172], airlock:[226,196,198],
   bunk:[255,162,156], playroom:[255,152,82], sofa:[235,133,100], 'kitchen-island':[263,146,96],
   learner:[290,156,115], papers:[285,170,100], 'removal-van':[376,179,158],
-  'moving-crates':[216,164,93], ferry:[495,207,160], barrier:[250,88,81],
+  'moving-crates':[216,164,93], barrier:[250,88,81],
 };
 
 type Paint = (g: Graphics, accent: number, second: number) => void;
@@ -483,16 +483,6 @@ const painters: Record<FixtureKind, Paint> = {
       box(g,u+w*0.45,v,w*0.12,w*0.7,1,cream,z+h);
       wallQuad(g,'A',v+w*0.7,u+10,u+31,z+9,z+17,a,1,false);
     }
-  },
-  ferry(g,a,b) {
-    box(g,25,7,455,175,20,dark);
-    box(g,30,11,438,166,42,a,20);
-    box(g,111,30,273,130,18,cream,62);
-    box(g,154,40,201,100,57,cream,80);
-    box(g,173,37,161,106,9,b,137);
-    for(let i=0;i<6;i++)wallQuad(g,'A',140,163+i*31,186+i*31,99,122,glass);
-    for (const u of [69,400]) tube(g,u,121,11,65,b,62);
-    for (const u of [86,419]) face(g,u,176,46,()=>g.circle(0,0,13).stroke({...ink,width:5,color:0xb95940}));
   },
   barrier(g,a,b) {
     for (const u of [10,113,220]) {
