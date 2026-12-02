@@ -4,31 +4,34 @@ export type FixtureKind =
   | 'tank' | 'jellyfish' | 'cake' | 'banquet' | 'groceries' | 'freezer'
   | 'train' | 'ticket' | 'art' | 'sculpture' | 'gym' | 'weights'
   | 'car' | 'trestle' | 'ink' | 'flash' | 'shuttle' | 'airlock'
-  | 'bunk' | 'playroom' | 'sofa' | 'kitchen-island' | 'learner' | 'papers' | 'removal-van' | 'moving-crates' | 'ferry' | 'barrier';
+  | 'bunk' | 'playroom' | 'sofa' | 'kitchen-island' | 'learner' | 'papers' | 'removal-van' | 'moving-crates' | 'barrier';
 
 type Point = readonly [x: number, y: number];
 type Site = readonly [kind: FixtureKind, x: number, y: number, caption: string, scale?: number];
 type Joke = readonly [x: number, y: number, object: 'receipt' | 'box' | 'mug' | 'tie' | 'heart' | 'phone' | 'sock' | 'ring', punchline: string];
 type Palette = readonly [floor: number, floorLight: number, wall: number, accent: number, complementary: number];
 
-export interface CampaignVenue {
+interface CampaignEntry {
   slot: number;
   key: string;
   name: string;
   blurb: string;
-  palette: Palette;
-  open?: true;
   smallCast?: true;
-  crowdIntensity?: number;
-  /** Approximate screen positions for the four birds and the spoiler-free preview framing. */
-  targets: readonly [Point, Point, Point, Point];
-  alternateSpots?: readonly [Point, Point, Point];
   preview: Point;
   mascot: readonly [name: string, direction: string];
   birds: readonly [string, string, string];
+  roasts: readonly string[];
+}
+
+export interface CampaignVenue extends CampaignEntry {
+  palette: Palette;
+  open?: true;
+  crowdIntensity?: number;
+  /** Approximate screen positions for the four birds. */
+  targets: readonly [Point, Point, Point, Point];
+  alternateSpots?: readonly [Point, Point, Point];
   fixtures: readonly Site[];
   jokes: readonly [Joke, Joke, Joke];
-  roasts: readonly string[];
 }
 
 export const VENUES: readonly CampaignVenue[] = [
@@ -316,19 +319,13 @@ export const VENUES: readonly CampaignVenue[] = [
     jokes: [[1560,1610,'tie','He brought a laser measure. He did not measure the sofa.'],[2510,1510,'ring','Box 6: things we are definitely dividing amicably.'],[2250,2210,'receipt','The lift will be fixed yesterday.']],
     roasts: ['Everything is labelled MISC.','That box has your kettle. Allegedly.','You couldn’t pay the pigeon to hold the door.'],
   },
-  {
-    slot: 25, key: 'ferry-fiasco', name: 'Ferry Cancelled Again',
-    blurb: 'Everyone packed for the crossing. The pigeon packed a grudge.',
-    palette: [0x83999b,0xafbbb3,0x789496,0x537584,0xb88858],
-    open: true, crowdIntensity: 0.44,
-    targets: [[3050,1675],[1230,1240],[3380,2090],[1525,2140]], alternateSpots: [[805,1810],[2660,1260],[2400,2040]], preview: [2090,1150],
-    mascot: ['Sea Change','He hunkers into a headwind with one eye open and his red scarf whipping behind.'],
-    birds: ['Stowaway Storm-Petrel','Refund Razorbill','Crossing Cormorant'],
-    fixtures: [
-      ['ferry',2080,920,'SAILINGS SUSPENDED',1.6],['ticket',1100,1480,'REFUNDS',1.22],['barrier',2970,1190,'WAIT HERE'],
-      ['ticket',3330,1730,'DO NOT WAIT HERE'],['barrier',2020,1810,'BOARDING LANE'],['trestle',1050,2160,'LOST LUGGAGE'],['ferry',2580,2230,'SPARE FERRY',0.75],
-    ],
-    jokes: [[1530,1590,'receipt','Refund valid for a ferry that actually exists.'],[2650,1510,'mug','He’s seasick on land out of habit.'],[3010,2010,'heart','Honeymoon night one: the car park.']],
-    roasts: ['It was “five minutes” in the other queue too.','The wind has put in a formal complaint.','That’s a bird with a better travel plan.'],
-  },
 ];
+
+export const ferryEntry: CampaignEntry = {
+  slot: 25, key: 'ferry-fiasco', name: 'Ferry Cancelled Again',
+  blurb: 'Everyone packed for the crossing. The pigeon packed a grudge.',
+  preview: [2048,1312],
+  mascot: ['Sea Change','He hunkers into a headwind with one eye open and his red scarf whipping behind.'],
+  birds: ['Stowaway Storm-Petrel','Refund Razorbill','Crossing Cormorant'],
+  roasts: ['It was “five minutes” in the other queue too.','The wind has put in a formal complaint.','That’s a bird with a better travel plan.'],
+};

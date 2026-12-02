@@ -8,6 +8,7 @@ import festival from './data/level-festival.json';
 import christmas from './data/level-christmas.json';
 import { christmasBlueprint } from './level6-christmas';
 import { airportBlueprint } from './level4-airport';
+import { ferryBlueprint } from './level25-ferry';
 import { officeBlueprint } from './level1-office';
 import { festivalBlueprint } from './level3-festival';
 import { ikeaBlueprint } from './level2-ikea';
@@ -26,6 +27,7 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   christmas: christmasBlueprint,
   airport: airportBlueprint,
   ...Object.fromEntries(VENUES.map(venue => [venue.key, () => campaignBlueprint(venue)])),
+  'ferry-fiasco': ferryBlueprint,
 };
 
 export const getBlueprint = (level: LevelSchema): SceneBlueprint => {

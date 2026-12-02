@@ -38,7 +38,6 @@ const PLANS: Record<string, readonly Site[]> = {
   'driving-test': [['pit', 1510, 1160, 1.16], ['pit', 2570, 1350], ['pit', 3220, 1080], ['pit', 1710, 1910], ['pit', 2390, 2080], ['pit', 2710, 2420]],
   'tax-deadline': [['office', 1590, 1100], ['office', 2410, 1280], ['parcel', 1200, 1530], ['office', 2060, 1710], ['office', 2500, 2010], ['parcel', 805, 2040]],
   'moving-day': [['parcel', 1440, 1080], ['parcel', 2620, 1160], ['parcel', 1770, 1370], ['parcel', 1390, 1810], ['parcel', 2610, 2080], ['parcel', 3180, 2140]],
-  'ferry-fiasco': [['dock', 1420, 1130], ['dock', 2520, 1220], ['luggage', 1100, 1800], ['dock', 1880, 1570], ['dock', 2710, 1750], ['luggage', 3050, 2250]],
 };
 
 export function activitiesFor(theme: string): ActivityArea[] {
