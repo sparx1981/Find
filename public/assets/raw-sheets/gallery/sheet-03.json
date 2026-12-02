@@ -1,0 +1,8 @@
+[
+  {"mode":"P","pose":"carry","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"gesture","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"carry","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"gesture","facing":"left","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"phone","facing":"right","expression":"annoyed","authoredOnly":true},
+  {"mode":"F","pose":"carry","expression":"annoyed","authoredOnly":true}
+]
