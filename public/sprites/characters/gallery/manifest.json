@@ -8,6 +8,10 @@
     {
       "file": "sheet-02.png",
       "sprites": 6
+    },
+    {
+      "file": "sheet-03.png",
+      "sprites": 6
     }
   ],
   "sprites": [
@@ -139,6 +143,89 @@
       "facing": "right",
       "filename": "sheet-02-6.webp",
       "width": 139,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-03-1.webp",
+      "width": 95,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-03-2.webp",
+      "width": 139,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-03-3.webp",
+      "width": 115,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "left",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-03-4.webp",
+      "width": 133,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "phone",
+      "facing": "right",
+      "expression": "annoyed",
+      "authoredOnly": true,
+      "filename": "sheet-03-5.webp",
+      "width": 134,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "carry",
+      "expression": "annoyed",
+      "authoredOnly": true,
+      "filename": "sheet-03-6.webp",
+      "width": 117,
       "height": 267,
       "anchor": {
         "x": 0.5,
