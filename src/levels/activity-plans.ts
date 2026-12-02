@@ -33,9 +33,6 @@ const PLANS: Record<string, readonly Site[]> = {
   gym: [['exercise', 1500, 1170], ['exercise', 2470, 1230], ['exercise', 1120, 1590], ['exercise', 1730, 1930], ['exercise', 3370, 1630], ['folding', 3210, 2290]],
   'car-boot': [['market', 1260, 1100], ['market', 2300, 1280], ['market', 2710, 1770], ['market', 1370, 1670], ['market', 880, 2130], ['market', 3250, 2250]],
   tattoo: [['ink', 1450, 1160], ['ink', 2550, 1130], ['ink', 1840, 1450], ['ink', 1430, 1900], ['ink', 2500, 1820], ['ink', 2920, 2240]],
-  spaceport: [['service', 1460, 1220], ['service', 2640, 1240, 1.25], ['luggage', 1040, 1520], ['demo', 2550, 1920], ['service', 3440, 2210], ['luggage', 1040, 2220]],
-  bedtime: [['play', 1590, 1140], ['play', 2240, 1170, 1.13], ['folding', 2730, 1570], ['meal', 1850, 1660], ['play', 1170, 1770], ['play', 2825, 1185, 0.59]],
-  'driving-test': [['pit', 1510, 1160, 1.16], ['pit', 2570, 1350], ['pit', 3220, 1080], ['pit', 1710, 1910], ['pit', 2390, 2080], ['pit', 2710, 2420]],
 };
 
 export function activitiesFor(theme: string): ActivityArea[] {

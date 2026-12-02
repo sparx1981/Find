@@ -241,54 +241,36 @@ export const VENUES: readonly CampaignVenue[] = [
     jokes: [[1550,1550,'heart','Get the name spelled right this time.'],[2340,1250,'receipt','Free touch-up. Tempting cover-up.'],[2680,2020,'phone','Mum has left the group chat.']],
     roasts: ['That’s the tracing paper.','Please read the letters from left to right.','Someone asked for a discreet full sleeve.'],
   },
-  {
-    slot: 20, key: 'spaceport', name: 'Orbital Departures',
-    blurb: 'The last shuttle is boarding. The pigeon has opinions.',
-    palette: [0x798da1,0xb1bdc0,0x8097b7,0x506b91,0xd79f60],
-    targets: [[2900,1870],[1015,1610],[3250,1330],[1710,2250]], preview: [2020,1140],
-    mascot: ['Ground Control','He banks forward with his scarf streaming and a last, unimpressed glance.'],
-    birds: ['Orbit Oriole','Docking-Arm Dove','Moon-Rock Macaw'],
-    fixtures: [
-      ['shuttle',1990,975,'ORBITAL DEPARTURES',1.65],['airlock',990,1280,'AIRLOCK C',1.32],
-      ['airlock',3130,1500,'DOCKING RING',1.4],['keynote',2240,1710,'BOARDING NOW'],['ticket',1200,1930,'CABIN BAGS'],
-      ['shuttle',2900,2270,'STANDBY SHUTTLE'],['bar',1740,2140,'LAST OXYGEN BAR'],
-    ],
-    jokes: [[1460,1560,'receipt','One personal item. Zero emotional baggage.'],[2590,1480,'tie','The captain dressed from the waist up.'],[3520,1880,'heart','Long distance. Very long distance.']],
-    roasts: ['That is an actual satellite. Leave it be.','Please stow all grudges beneath the seat.','The moon’s in a different terminal.'],
-  },
-  {
-    slot: 21, key: 'bedtime', name: 'Bedtime Negotiations',
-    blurb: 'Three children want water. One pigeon wants everyone to go away.',
-    palette: [0xb89474,0xe2c3a1,0xb9aeae,0x67857b,0xb47571],
-    smallCast: true,
-    targets: [[1380,1325],[2450,1455],[1910,960],[2250,1780]], alternateSpots: [[1530,1000],[2280,1020],[1950,1790]], preview: [1835,1260],
-    mascot: ['One More Story','His shoulders sag and a tiny nightcap droops behind a deeply unimpressed stare.'],
-    birds: ['Duvet Dove','Night-Light Nuthatch','Snack-Cup Sparrow'],
-    fixtures: [
-      ['bunk',1900,780,'',1.25],['playroom',1200,1160,'',1.18],['sofa',2450,1190,'',1.26],
-      ['kitchen-island',1650,1630,'',1.12],['sofa',2240,1910,'',0.82],['playroom',990,1470,'',0.8],
-      ['laundry',2540,1690,'',0.69],['bunk',2800,1470,'',0.72],
-    ],
-    jokes: [[2030,1250,'mug','Who reheated this tea four times?'],[1280,1600,'sock','We found the missing sock. In the toaster.'],[2750,1830,'phone','The babysitter has left the group chat.']],
-    roasts: ['Somebody needs water again.','The dinosaur is also refusing to go to bed.','That sound was the clean laundry hitting the floor.'],
-  },
-  {
-    slot: 22, key: 'driving-test', name: 'Driving Test Centre',
-    blurb: 'The pigeon has already failed you on observation.',
-    palette: [0x9ea4a0,0xc1c3a6,0xa6aeae,0x576f61,0xbd785a],
-    open: true, crowdIntensity: 0.37,
-    targets: [[2930,1660],[1160,1250],[1885,2080],[3390,1250]], alternateSpots: [[720,1860],[2440,1250],[3220,2380]], preview: [2250,1300],
-    mascot: ['Mirror Signal Sulk','He cranes one eye backwards as though checking a blind spot.'],
-    birds: ['Mirror Magpie','Parallel-Park Pipit','Examiner’s Egret'],
-    fixtures: [
-      ['learner',2040,960,'BAY ONE',1.5],['learner',1010,1510,'BAY TWO',1.2],['learner',3350,1490,'BAY THREE'],
-      ['ticket',2730,1030,'TEST CENTRE'],['barrier',2090,1740,'REVERSE HERE',1.1],['learner',3030,2180,'NOBODY PASSES HERE'],['barrier',1190,2150,'EXIT'],
-    ],
-    jokes: [[1460,1720,'receipt','First minor fault: turning up.'],[2630,1880,'phone','Mum says to drive it like you stole it.'],[3490,1930,'mug','Emergency stop. The coffee did not stop.']],
-    roasts: ['Have you considered the bus?','That cone was already nervous.','Slow down. There’s a clipboard.'],
-  },
 
 ];
+
+export const orbitalEntry: CampaignEntry = {
+  slot: 20, key: 'spaceport', name: 'Orbital Departures',
+  blurb: 'The last shuttle is boarding. The pigeon has opinions.',
+  mascot: ['Ground Control','He banks forward with his scarf streaming and a last, unimpressed glance.'],
+  birds: ['Orbit Oriole','Docking-Arm Dove','Moon-Rock Macaw'],
+  roasts: ['That is an actual satellite. Leave it be.','Please stow all grudges beneath the seat.','The moon’s in a different terminal.'],
+  preview: [2048, 1200],
+};
+
+export const bedtimeEntry: CampaignEntry = {
+  slot: 21, key: 'bedtime', name: 'Bedtime Negotiations',
+  blurb: 'Three children want water. One pigeon wants everyone to go away.',
+  smallCast: true,
+  mascot: ['One More Story','His shoulders sag and a tiny nightcap droops behind a deeply unimpressed stare.'],
+  birds: ['Duvet Dove','Night-Light Nuthatch','Snack-Cup Sparrow'],
+  roasts: ['Somebody needs water again.','The dinosaur is also refusing to go to bed.','That sound was the clean laundry hitting the floor.'],
+  preview: [1610, 1050],
+};
+
+export const drivingEntry: CampaignEntry = {
+  slot: 22, key: 'driving-test', name: 'Driving Test Centre',
+  blurb: 'The pigeon has already failed you on observation.',
+  mascot: ['Mirror Signal Sulk','He cranes one eye backwards as though checking a blind spot.'],
+  birds: ['Mirror Magpie','Parallel-Park Pipit','Examiner’s Egret'],
+  roasts: ['Have you considered the bus?','That cone was already nervous.','Slow down. There’s a clipboard.'],
+  preview: [2070, 1370],
+};
 
 export const taxDeadlineEntry: CampaignEntry = {
   slot: 23, key: 'tax-deadline', name: 'Tax Deadline at 11:59',
