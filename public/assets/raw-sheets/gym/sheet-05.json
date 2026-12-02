@@ -1,0 +1,8 @@
+[
+  {"mode":"P","pose":"walk","facing":"right","expression":"focused","authoredOnly":true},
+  {"mode":"P","pose":"walk","facing":"right","expression":"focused","authoredOnly":true},
+  {"mode":"P","pose":"walk","facing":"left","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"walk","facing":"right","expression":"focused","authoredOnly":true},
+  {"mode":"P","pose":"walk","facing":"left","expression":"focused","authoredOnly":true},
+  {"mode":"B","pose":"walkAway","facing":"left","expression":"detached","authoredOnly":true}
+]
