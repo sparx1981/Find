@@ -135,7 +135,7 @@ async function sliceSheet(path, destination, name) {
       top: Math.min(...parts.map(component => component.top)), bottom: Math.max(...parts.map(component => component.bottom)),
     };
   });
-  const seated = note => note?.pose === 'seated' || note?.pose === 'sit' || Boolean(note?.hip && note?.omitForSeat);
+  const seated = note => note?.pose === 'seated' || note?.pose === 'sit' || Boolean(note?.hip);
   const adultStanding = note => !seated(note) && note?.archetype !== 'child';
   // Use the median of the tallest three adults to retain the natural height of seated and child sprites.
   const standing = boxes.filter((_, index) => adultStanding(notes[index]))
@@ -152,13 +152,13 @@ async function sliceSheet(path, destination, name) {
     const { omitForSeat, hip, ...tags } = notes[i] ?? {};
     const entry = { ...tags, filename, ...dimensions, anchor };
     if (seated(notes[i])) entry.pose = 'seated';
-    if (hip && omitForSeat) {
-      entry.supportedFilename = stem + '-supported.webp';
+    if (hip) {
+      entry.supportedFilename = omitForSeat ? stem + '-supported.webp' : filename;
       entry.seat = {
         x: (hip[0] - box.left) / (box.right - box.left + 1),
         y: (hip[1] - box.top) / (box.bottom - box.top + 1) * Math.round((box.bottom - box.top + 1) * scale) / dimensions.height,
       };
-      await writeSprite(data, info.width, box, scale, join(destination, entry.supportedFilename), omitForSeat);
+      if (omitForSeat) await writeSprite(data, info.width, box, scale, join(destination, entry.supportedFilename), omitForSeat);
     }
     result.push(entry);
   }

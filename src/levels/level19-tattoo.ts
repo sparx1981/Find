@@ -1,12 +1,12 @@
 import { Graphics } from 'pixi.js';
-import { P, shade, wallQuad } from '../engine/iso';
+import { P, depth, shade, wallQuad } from '../engine/iso';
 import { wallPlane } from '../engine/planes';
 import { rectangleFootprint } from '../engine/spatial';
 import { box, drum, fine, gold, ivory, line, navy, vehicle, vehicleSize } from './iso-fittings';
 import { carton, chair, floorLamp, object, rug, signBoard } from './moving-props';
 import { distributeCast, panelWall, setActor, supportedHunt, tiledDeck } from './scene-details';
 import { seatGuest } from './seating';
-import { paper, queueBelts } from './tax-office';
+import { counterCart, paper, queueBelts } from './tax-office';
 import { wallLabel } from './signs';
 import type { PaintCtx, SceneBlueprint } from './schema';
 
@@ -19,11 +19,16 @@ const boothColors = [plum, slate, rust, 0x7e8766, 0xa48564, 0x757387];
 function hallFloor(ctx: PaintCtx) {
   const g = ctx.ground.addChild(new Graphics());
   g.rect(0, 0, ctx.W, ctx.H).fill(0x9ca2a0);
-  for (let i = 0; i < 6; i++) {
-    const v = 700 + i * 260;
-    line(g, P(2630, v), P(2835, v), 0xded4b8, 4);
+  for (let v = 600; v <= 2196; v += 133) {
+    line(g, P(2618, v), P(2842, v), 0xded4b8, 3);
+    line(g, P(2620, v + 42), P(2620, v + 93), 0xa7a87a, 3);
   }
-  for (const [v, kind, color] of [[752, 'van', ivory], [1280, 'hatch', slate], [1800, 'estate', rust]] as const) {
+  for (const [v, kind, color] of [
+    [627, 'van', ivory], [770, 'hatch', slate], [899, 'estate', rust],
+    [1043, 'hatch', 0x788361], [1301, 'van', plum], [1430, 'estate', 0x548c93],
+    [1565, 'hatch', gold], [1691, 'van', 0xc2bdb0], [1832, 'hatch', 0x974c49],
+    [2095, 'estate', 0x6c728a],
+  ] as const) {
     const [w, d] = vehicleSize[kind];
     object(ctx, 2640, v, w, d, car => vehicle(car, 2640, v, kind, color));
   }
@@ -91,6 +96,20 @@ function flashPrint(g: Graphics, u: number, v: number, z: number, color: number,
   }
 }
 
+function boothCast(ctx: PaintCtx, index: number, u: number, v: number, z: number, seated: boolean) {
+  const { x, y } = P(u, v, z);
+  if (!seated && !ctx.isWalkable(u, v)) return;
+  const sheet = index < 3 ? '03' : '04';
+  const cell = index % 3 + (seated ? 4 : 1);
+  const spec = ctx.director.next(x, y, {
+    poses: [seated ? 'sit' : 'lean'], modes: ['P'], archetype: 'average',
+    scale: seated ? .95 : 1, flip: !seated,
+  });
+  ctx.supportedChar(x, y, {
+    ...spec, supported: seated, noShadow: seated, authoredFilename: `sheet-${sheet}-${cell}.webp`,
+  }, depth(u, v) + .2);
+}
+
 function tattooBooth(ctx: PaintCtx, u: number, v: number, index: number) {
   const color = boothColors[index];
   const consultation = index === 2 || index === 5;
@@ -114,28 +133,28 @@ function tattooBooth(ctx: PaintCtx, u: number, v: number, index: number) {
       flashPrint(g, u + 99, v + 60, 56, rust, index + 1);
     });
     object(ctx, u + 58, v + 117, 43, 45, g => chair(g, u + 58, v + 117, color));
-    seatGuest(ctx, u + 81, v + 143, 36, 'right');
+    boothCast(ctx, index, u + 81, v + 143, 36, true);
   } else if (compactChair) {
     object(ctx, u + 51, v + 49, 72, 60, g => {
       chair(g, u + 60, v + 51, color);
       box(g, u + 100, v + 96, 20, 12, 47, slate);
       box(g, u + 86, v + 90, 41, 21, 7, navy, 47);
     });
-    seatGuest(ctx, u + 83, v + 77, 36, 'right');
+    boothCast(ctx, index, u + 83, v + 77, 36, true);
   } else {
     object(ctx, u + 42, v + 44, 103, 56, g => {
       box(g, u + 50, v + 53, 87, 40, 34, navy);
       box(g, u + 42, v + 44, 103, 56, 9, slate, 34);
       box(g, u + 43, v + 46, 27, 52, 9, 0x93a3a1, 43);
     });
-    seatGuest(ctx, u + 90, v + 77, 44, 'right');
+    boothCast(ctx, index, u + 90, v + 77, 44, true);
   }
   object(ctx, u + 163, v + 55, 43, 40, g => {
     box(g, u + 163, v + 55, 43, 40, 54, 0xa4a8a0);
     for (let i = 0; i < 3; i++) drum(g, u + 174 + i * 9, v + 72, 3, 7, boothColors[i], 54);
   });
   floorLamp(ctx, u + 34, v + 112, 0xd7b878);
-  setActor(ctx, u + 151, v + 156, 0, { poses: [consultation ? 'gesture' : 'lean'], expression: consultation ? 'annoyed' : 'focused', flip: true });
+  boothCast(ctx, index, u + 151, v + 156, 0, false);
 }
 
 function cutawayEdges(ctx: PaintCtx) {
@@ -149,7 +168,43 @@ function cutawayEdges(ctx: PaintCtx) {
   }
 }
 
+function vendorPopUps(ctx: PaintCtx) {
+  for (const [u, v, title, color] of [
+    [1835, 875, 'TACO CART', rust],
+    [2310, 1575, 'INK & ALE', slate],
+  ] as const) {
+    ctx.fixture({ u0: u - 8, u1: u + 100, v0: v - 8, v1: v + 112 }, g => {
+      counterCart(g, u, v, color);
+      wallQuad(g, 'B', u + 94, v + 5, v + 99, 25, 46, color);
+      for (let i = 0; i < 3; i++) {
+        if (title === 'INK & ALE') {
+          drum(g, u + 48 + i * 11, v + 69, 5, 13, 0x9e612d, 55);
+          drum(g, u + 48 + i * 11, v + 69, 5, 2, ivory, 67);
+        } else {
+          drum(g, u + 48 + i * 11, v + 69, 8, 2, ivory, 55);
+          box(g, u + 44 + i * 11, v + 66, 8, 6, 5, gold, 57);
+        }
+      }
+    });
+    wallLabel(ctx.overlay, title, 'B', u + 94.5, v + 5, v + 99, 35, 13, ivory);
+    setActor(ctx, u - 52, v + 45, 0, { poses: ['gesture'], expression: 'focused' });
+    setActor(ctx, u + 139, v + 34, 0, { poses: ['stand', 'phone'], expression: 'detached' });
+  }
+
+  object(ctx, 634, 1735, 67, 112, g => {
+    box(g, 634, 1735, 67, 112, 43, plum);
+    box(g, 638, 1740, 59, 102, 4, ivory, 43);
+    for (let v = 1752, i = 0; v < 1826; v += 24, i++) {
+      box(g, 644, v, 19, 17, 6, boothColors[i], 47);
+      paper(g, 670, v, 47, 18, 15, gold);
+    }
+  });
+  signBoard(ctx, 631, 1728, 115, 'FLASH RAFFLE', plum, ivory);
+  setActor(ctx, 743, 1762, 0, { poses: ['carry'], expression: 'focused' });
+}
+
 function expo(ctx: PaintCtx) {
+  vendorPopUps(ctx);
   signBoard(ctx, 610, 675, 365, 'FLASH MARKET', plum, ivory);
   signBoard(ctx, 1870, 655, 180, 'MERCH', slate, ivory);
   signBoard(ctx, 2290, 1170, 160, 'CHECK-IN', plum, ivory);
@@ -222,7 +277,7 @@ function expo(ctx: PaintCtx) {
   setActor(ctx, 1195, 2321, 51, { poses: ['gesture'], expression: 'focused' });
   for (const u of [888, 992, 1096, 1200, 1304]) for (const v of [2040, 2150]) {
     object(ctx, u, v, 43, 48, g => chair(g, u, v, slate));
-    seatGuest(ctx, u + 22, v + 26, 36, 'right');
+    if ((u === 888 || u === 1200) && v === 2040) seatGuest(ctx, u + 22, v + 26, 36, 'right');
   }
 
   ctx.structure({ u0: 2280, u1: 2440, v0: 1780, v1: 2220 }, 'v', (g, { from, to }) => {
@@ -245,7 +300,7 @@ function expo(ctx: PaintCtx) {
       paper(g, 2160, v + 29, 60, 34, 24, boothColors[i]);
     });
     object(ctx, 2240, v, 44, 45, g => chair(g, 2240, v, plum));
-    seatGuest(ctx, 2262, v + 23, 36, 'left');
+    if (i === 1) seatGuest(ctx, 2262, v + 23, 36, 'left');
   }
   // Stage small groups around their own props, leaving the crossing aisle clear.
   for (const [u, v, name, pose] of [
