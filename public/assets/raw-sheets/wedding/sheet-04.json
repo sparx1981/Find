@@ -1,0 +1,8 @@
+[
+  {"mode":"P","pose":"gesture","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"carry","facing":"left","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"carry","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"seated","facing":"right","expression":"stressed","hip":[204,851],"authoredOnly":true},
+  {"mode":"P","pose":"seated","facing":"right","expression":"surprised","hip":[699,843],"authoredOnly":true},
+  {"mode":"P","pose":"gesture","facing":"left","expression":"stressed","authoredOnly":true}
+]

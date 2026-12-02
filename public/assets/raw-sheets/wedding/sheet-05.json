@@ -1,0 +1,8 @@
+[
+  {"mode":"P","pose":"carry","facing":"right","expression":"stressed"},
+  {"mode":"F","pose":"gesture","facing":"right","expression":"annoyed"},
+  {"mode":"P","pose":"stand","facing":"right","expression":"detached"},
+  {"mode":"P","pose":"seated","facing":"right","expression":"annoyed","hip":[177,829]},
+  {"mode":"P","pose":"seated","facing":"right","expression":"surprised","hip":[684,846]},
+  {"mode":"P","pose":"seated","facing":"right","expression":"detached","hip":[1183,839]}
+]
