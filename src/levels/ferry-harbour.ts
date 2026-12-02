@@ -5,7 +5,7 @@ import { wallLabel } from './signs';
 import {
   box, caseBag, drum, fine, freight, glass, glassPane, gold, ink, ivory, lifebuoy, line,
   navy, pallet, pennant, plane, rails, red, rope, rust, vehicle,
-} from './ferry-fittings';
+} from './iso-fittings';
 import type { FloorPt, PaintCtx, Rect } from './schema';
 
 export const quayStone = 0xd8cbb0;
