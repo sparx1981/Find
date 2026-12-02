@@ -1,7 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, unproject, wallQuad } from '../engine/iso';
 import { rectangleFootprint } from '../engine/spatial';
-import { box, caseBag, drum, fine, glass, gold, ivory, lamp, line, navy, vehicle, vehicleSize } from './iso-fittings';
+import { box, caseBag, drum, fine, glass, gold, ivory, lamp, line, navy, plane, vehicle, vehicleSize } from './iso-fittings';
 import { carton, chair, handcart, object, rug, signBoard } from './moving-props';
 import { distributeCast, panelWall, setActor, supportedHunt, tiledDeck } from './scene-details';
 import { seatGuest } from './seating';
@@ -57,14 +57,24 @@ function stationFloor(ctx: PaintCtx) {
 
 function railway(ctx: PaintCtx) {
   const g = ctx.ground.addChild(new Graphics());
-  // Two carriage roads, separated by an island wide enough for luggage and waiting groups.
+  // Both rails continue to the map edges. The road crosses on flush panels.
+  const trackStart = -800, trackEnd = 3625;
+  const crossingStart = 3020, crossingEnd = 3370;
   for (const v of [490, 840]) {
-    tiledDeck(g, { u0: 255, v0: v, u1: 2905, v1: v + 164 }, -5, 0x979789, 67);
-    ctx.obstacle(rectangleFootprint({ u0: 255, v0: v, u1: 2905, v1: v + 164 }));
-    for (let u = 260; u < 2890; u += 28) box(g, u, v + 24, 8, 114, 2, 0x6f5e55, -3);
+    const track = { u0: trackStart, v0: v, u1: trackEnd, v1: v + 164 };
+    tiledDeck(g, track, -5, 0x979789, 76);
+    ctx.obstacle(rectangleFootprint(track));
+    for (let u = trackStart + 6; u < trackEnd - 9; u += 28) {
+      if (u + 8 >= crossingStart && u <= crossingEnd) continue;
+      plane(g, [
+        { u, v: v + 24, z: -1 }, { u: u + 8, v: v + 24, z: -1 },
+        { u: u + 8, v: v + 138, z: -1 }, { u, v: v + 138, z: -1 },
+      ], 0x6f5e55, false);
+    }
+    tiledDeck(g, { u0: crossingStart, v0: v, u1: crossingEnd, v1: v + 164 }, -.5, 0x838383, 89);
     for (const b of [v + 47, v + 118]) {
-      line(g, P(257, b, 1), P(2905, b, 1), midnight, 6);
-      line(g, P(257, b + 1, 2), P(2905, b + 1, 2), slate, 1.7);
+      line(g, P(trackStart, b, 1), P(trackEnd, b, 1), midnight, 6);
+      line(g, P(trackStart, b + 1, 2), P(trackEnd, b + 1, 2), slate, 1.7);
     }
   }
   for (const [v0, v1] of [[285, 479], [658, 830], [1008, 1134]]) {
@@ -81,7 +91,7 @@ function railway(ctx: PaintCtx) {
   for (const [u, v, name] of [[620, 345, 'PLATFORM 1'], [1080, 730, 'PLATFORM 2'], [667, 1045, 'PLATFORM 3']] as const) {
     signBoard(ctx, u, v, 105, name, teal, ivory);
   }
-  for (const [u, v] of [[595, 720], [1275, 676], [1690, 733], [2100, 1030], [2150, 360]]) {
+  for (const [u, v] of [[595, 720], [1275, 676], [1690, 733], [2100, 1030], [1985, 360]]) {
     platformBench(ctx, u, v);
   }
   for (const [u, v, color] of [[1008, 735, rust], [1310, 1057, plum], [1960, 691, teal], [2190, 1072, wood]]) {
@@ -129,46 +139,88 @@ function carriage(ctx: PaintCtx, u: number, v: number, cab: boolean, color: numb
   wallLabel(ctx.overlay, 'DELAYED', 'A', v + width + 3, u + 171, u + 258, 91, 12, gold);
 }
 
-function footbridge(ctx: PaintCtx) {
-  const u = 2575, start = 385, end = 1087, z = 176;
-  ctx.structure({ u0: u, u1: u + 85, v0: start, v1: end }, 'v', (g, { from, to }) => {
-    box(g, u, from, 85, to - from, 11, steel, z);
-    wallQuad(g, 'B', u + 85.5, from, to, z + 10, z + 53, glass, .53);
-    line(g, P(u + 85, from, z + 53), P(u + 85, to, z + 53), slate, 4);
-    line(g, P(u, from, z + 53), P(u, to, z + 53), slate, 4);
-    for (const b of [from + 5, to - 5]) {
-      line(g, P(u + 85, b, z + 9), P(u + 85, b, z + 51), slate, 3);
-      line(g, P(u, b, z + 9), P(u, b, z + 51), slate, 3);
-    }
-  });
-  for (const v of [401, 743, 1055]) {
-    object(ctx, u + 17, v, 12, 14, g => box(g, u + 17, v, 12, 14, z, slate));
+function stairFlight(ctx: PaintCtx, axis: 'u' | 'v', from: number, to: number, cross: number,
+  width: number, deck: number, risesForward: boolean, order: number) {
+  const footprint = axis === 'u'
+    ? { u0: from, u1: to, v0: cross, v1: cross + width }
+    : { u0: cross, u1: cross + width, v0: from, v1: to };
+  ctx.obstacle(rectangleFootprint(footprint));
+  const steps = 20;
+  const run = (to - from) / steps;
+  const point = (a: number, b: number, z: number) => axis === 'u' ? P(a, b, z) : P(b, a, z);
+  const bottom = risesForward ? from : to;
+  const top = risesForward ? to : from;
+  for (let i = 0; i < steps; i++) {
+    const along = from + i * run;
+    const rise = deck * (risesForward ? i + 1 : steps - i) / steps;
+    ctx.prop(order + i * .02, g => {
+      if (axis === 'u') box(g, along, cross, run, width, rise, slate);
+      else box(g, cross, along, width, run, rise, slate);
+      line(g, point(along + run - 1, cross + 3, rise + 1),
+        point(along + run - 1, cross + width - 3, rise + 1), cream, 1.25);
+    });
   }
-  ctx.structure({ u0: u, u1: u + 85, v0: end, v1: end + 245 }, 'v', (g, { from, to }) => {
-    for (let v = from; v < to - 1; v += 14) {
-      const h = Math.max(6, z - (v - end) * .74);
-      box(g, u, v, 85, Math.min(14, to - v), h, shade(slate, 1.08));
-    }
-    for (const edge of [u + 2, u + 83]) {
-      const a = P(edge, from, z + 36 - (from - end) * .73);
-      const b = P(edge, to, z + 36 - (to - end) * .73);
-      line(g, a, b, navy, 4);
-    }
-  });
-  ctx.structure({ u0: u - 227, u1: u, v0: start, v1: start + 85 }, 'u', (g, { from, to }) => {
-    for (let a = from; a < to - 1; a += 14) {
-      const h = Math.max(6, z - (u - a - 14) * .79);
-      box(g, a, start, Math.min(14, to - a), 85, h, shade(slate, 1.08));
-    }
-    for (const b of [start + 2, start + 83]) {
-      line(g, P(from, b, Math.max(40, z + 36 - (u - from) * .79)),
-        P(to, b, z + 36 - (u - to) * .79), navy, 4);
+  ctx.prop(order + .5, g => {
+    for (const edge of [cross + 3, cross + width - 3]) {
+      line(g, point(bottom, edge, 37), point(top, edge, deck + 37), midnight, 3.5);
+      for (let i = 0; i <= 4; i++) {
+        const t = i / 4;
+        const at = bottom + (top - bottom) * t;
+        line(g, point(at, edge, deck * t + 3), point(at, edge, deck * t + 37), steel, 3);
+      }
     }
   });
-  for (const [i, v] of [454, 590, 760, 933].entries()) {
-    const { x, y } = P(u + 44, v, z + 11);
+}
+
+function footbridge(ctx: PaintCtx) {
+  const u = 2515, width = 112, start = 356, end = 1115, deck = 214;
+  const front = u + width;
+  const top = deck + 37;
+  // The supports stand on the three platforms. Paint the crossing above the
+  // carriage roofs, while keeping its panels and rails in local segments.
+  for (const v of [398, 744, 1058]) {
+    object(ctx, u + 11, v, 27, 29, g => {
+      box(g, u + 11, v, 27, 29, 10, steel);
+      box(g, u + 16, v + 5, 17, 18, deck - 20, slate, 10);
+    });
+    object(ctx, front - 34, v, 27, 29, g => {
+      box(g, front - 34, v, 27, 29, 10, steel);
+      box(g, front - 29, v + 5, 17, 18, deck - 20, slate, 10);
+    });
+  }
+  ctx.obstacle(rectangleFootprint({ u0: u, v0: start, u1: front, v1: end }));
+  const crossingOrder = depth(front, end) + 65;
+  const panels = 10;
+  const span = (end - start) / panels;
+  for (let i = 0; i < panels; i++) {
+    const a = start + span * i, b = start + span * (i + 1);
+    ctx.prop(crossingOrder + i * .04, g => {
+      plane(g, [{ u, v: a, z: deck }, { u: front, v: a, z: deck },
+        { u: front, v: b, z: deck }, { u, v: b, z: deck }], 0xc0c9c9, false);
+      wallQuad(g, 'B', front, a, b, deck - 15, deck, steel, 1, false);
+      line(g, P(front, a, deck - 15), P(front, b, deck - 15), midnight, 2.2);
+      if (i >= 2) {
+        line(g, P(u + 3, a, top), P(u + 3, b, top), midnight, 3);
+        line(g, P(u + 3, a, deck), P(u + 3, a, top), steel, 3);
+      }
+    });
+    ctx.prop(crossingOrder + 1 + i * .04, g => {
+      wallQuad(g, 'B', front, a, b, deck + 4, top, glass, .43, false);
+      line(g, P(front, a, top), P(front, b, top), midnight, 3.3);
+      line(g, P(front, a, deck), P(front, a, top), steel, 3);
+      if (i === panels - 1) line(g, P(front, b, deck), P(front, b, top), steel, 3);
+    });
+  }
+  // Side openings lead directly into both flights, at one shared deck elevation.
+  stairFlight(ctx, 'v', end, end + 281, u, width, deck, false, crossingOrder + 2);
+  stairFlight(ctx, 'u', u - 282, u, start, width, deck, true, crossingOrder - 1);
+  ctx.prop(crossingOrder + .5, g => {
+    line(g, P(u + 3, start, top), P(front, start, top), midnight, 3.3);
+  });
+  for (const [i, v] of [448, 592, 759, 942].entries()) {
+    const { x, y } = P(u + 58, v, deck);
     const spec = ctx.director.next(x, y, { poses: ['walk', 'carry', 'phone'], expression: i % 2 ? 'annoyed' : 'stressed' });
-    ctx.supportedChar(x, y, { ...spec, noShadow: true }, depth(u + 85, v + 102) + .25);
+    ctx.supportedChar(x, y, { ...spec, noShadow: true }, crossingOrder + .45 + i * .08);
   }
 }
 
@@ -306,9 +358,11 @@ function street(ctx: PaintCtx) {
   signBoard(ctx, 2701, 1985, 119, 'BUS REPLACEMENT', rust, ivory);
   signBoard(ctx, 1761, 2615, 116, 'TAXI QUEUE', teal, ivory);
   for (const [u, v, kind, color] of [
-    [825, 2830, 'hatch', slate], [1160, 2970, 'estate', rust], [1500, 2790, 'van', ivory],
+    [503, 2826, 'hatch', plum], [825, 2830, 'hatch', slate], [1160, 2970, 'estate', rust],
+    [1050, 2792, 'hatch', 0xc7a25f], [1275, 2785, 'estate', teal], [1500, 2790, 'van', ivory],
+    [1450, 2988, 'hatch', 0xa0a582], [1686, 2958, 'estate', plum], [2548, 2968, 'hatch', cream],
     [2195, 2910, 'bus', 0xbca267], [2350, 2770, 'hatch', 0xc7a25f], [2680, 2580, 'hatch', plum],
-    [3050, 1325, 'estate', teal], [3076, 1580, 'bus', slate], [3105, 2100, 'van', rust], [990, -360, 'estate', plum], [1635, -303, 'hatch', 0xc7a25f],
+    [3180, 1150, 'hatch', cream], [3050, 1325, 'estate', teal], [3076, 1580, 'bus', slate], [3028, 1910, 'hatch', gold], [3105, 2100, 'van', rust], [990, -360, 'estate', plum], [1635, -303, 'hatch', 0xc7a25f],
   ] as const) {
     const [w, d] = vehicleSize[kind];
     object(ctx, u, v, w, d, g => vehicle(g, u, v, kind, color));
@@ -316,7 +370,7 @@ function street(ctx: PaintCtx) {
   for (const [u, v] of [[660, 2655], [1250, 2670], [1640, 3140], [2310, 2655], [2980, 1810], [3410, 1555], [1150, -382], [1675, -85], [-344, 1757]]) {
     object(ctx, u - 13, v - 13, 26, 26, g => lamp(g, u, v, 139));
   }
-  for (const [u, v] of [[302, 1590], [177, 2007], [1190, 2660], [2720, 1777], [3445, 1788], [1460, 3245]]) {
+  for (const [u, v] of [[302, 1590], [177, 2007], [1190, 2660], [2720, 1777], [3445, 1788], [1460, 3245], [1016, 3195], [1188, 3310], [1690, 3205]]) {
     platformBench(ctx, u, v);
   }
   object(ctx, 1403, 3200, 202, 83, g => {
@@ -325,7 +379,8 @@ function street(ctx: PaintCtx) {
     wallQuad(g, 'A', 3284, 1420, 1590, 22, 77, glass);
   });
   wallLabel(ctx.overlay, 'NEWS & COFFEE', 'A', 3287, 1420, 1590, 87, 16, ivory);
-  for (const [u, v] of [[-50, 1340], [-65, 1720], [113, 2250], [1635, 3260], [2940, 1450], [3455, 1915], [944, -72], [1550, 73], [1420, -113], [-310, 1310], [-295, 1890]]) {
+  for (const [u, v] of [[-50, 1340], [-65, 1720], [113, 2250], [1635, 3260], [2940, 1450], [3455, 1915], [944, -72], [1550, 73], [1420, -113], [-310, 1310], [-295, 1890],
+    [918, 3115], [1148, 3251], [1340, 3136], [1590, 3371], [1846, 3270]]) {
     object(ctx, u - 24, v - 24, 48, 48, g => {
       drum(g, u, v, 22, 18, rust);
       const p = P(u, v, 37);
