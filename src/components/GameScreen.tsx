@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Container } from 'pixi.js';
+import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import GameCanvas from './GameCanvas';
 import HUD from './HUD';
 import RoastToast from './RoastToast';
@@ -33,6 +35,18 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
     const pauseWhenHidden = () => { if (document.hidden) useGameStore.getState().pause(); };
     document.addEventListener('visibilitychange', pauseWhenHidden);
     return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
+  }, []);
+
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== 'android') return;
+    let active = true;
+    const listener = App.addListener('backButton', () => {
+      if (active) useGameStore.getState().pause();
+    });
+    return () => {
+      active = false;
+      void listener.then(handle => handle.remove()).catch(console.error);
+    };
   }, []);
 
   const onReady = useCallback(async (world: Container, viewport: Parameters<typeof buildScene>[2], app: Parameters<typeof buildScene>[0]) => {
