@@ -1,0 +1,8 @@
+[
+  {"mode":"F","pose":"gesture","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"carry","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"stand","facing":"right","expression":"annoyed","authoredOnly":true},
+  {"mode":"P","pose":"walk","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"F","pose":"carry","expression":"annoyed","authoredOnly":true},
+  {"mode":"F","pose":"lean","expression":"detached","authoredOnly":true}
+]

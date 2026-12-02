@@ -12,6 +12,10 @@
     {
       "file": "sheet-03.png",
       "sprites": 6
+    },
+    {
+      "file": "sheet-04.png",
+      "sprites": 6
     }
   ],
   "sprites": [
@@ -246,6 +250,87 @@
       "seat": {
         "x": 0.13356164383561644,
         "y": 0.5993551587301588
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "gesture",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-04-1.webp",
+      "width": 106,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-04-2.webp",
+      "width": 106,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "stand",
+      "facing": "right",
+      "expression": "annoyed",
+      "authoredOnly": true,
+      "filename": "sheet-04-3.webp",
+      "width": 104,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-04-4.webp",
+      "width": 107,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "carry",
+      "expression": "annoyed",
+      "authoredOnly": true,
+      "filename": "sheet-04-5.webp",
+      "width": 176,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "lean",
+      "expression": "detached",
+      "authoredOnly": true,
+      "filename": "sheet-04-6.webp",
+      "width": 174,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
       }
     }
   ]
