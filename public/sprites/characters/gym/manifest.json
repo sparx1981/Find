@@ -8,6 +8,10 @@
     {
       "file": "sheet-02.png",
       "sprites": 6
+    },
+    {
+      "file": "sheet-03.png",
+      "sprites": 6
     }
   ],
   "sprites": [
@@ -143,6 +147,105 @@
       "anchor": {
         "x": 0.5,
         "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-03-1.webp",
+      "width": 146,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-03-2.webp",
+      "width": 166,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "annoyed",
+      "authoredOnly": true,
+      "filename": "sheet-03-3.webp",
+      "width": 156,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "focused",
+      "authoredOnly": true,
+      "filename": "sheet-03-4.webp",
+      "width": 137,
+      "height": 226,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "supportedFilename": "sheet-03-4.webp",
+      "seat": {
+        "x": 0.0975609756097561,
+        "y": 0.5773751510662353
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-03-5.webp",
+      "width": 161,
+      "height": 222,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "supportedFilename": "sheet-03-5.webp",
+      "seat": {
+        "x": 0.16272189349112426,
+        "y": 0.5993926510780443
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "seated",
+      "facing": "right",
+      "expression": "focused",
+      "authoredOnly": true,
+      "filename": "sheet-03-6.webp",
+      "width": 139,
+      "height": 224,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "supportedFilename": "sheet-03-6.webp",
+      "seat": {
+        "x": 0.13356164383561644,
+        "y": 0.5993551587301588
       }
     }
   ]
