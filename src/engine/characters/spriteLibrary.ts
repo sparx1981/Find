@@ -18,6 +18,7 @@ interface Entry {
   supportedFilename?: string;
   seat?: { x: number; y: number };
   backgroundGag?: true;
+  authoredOnly?: true;
   archetype?: 'child';
 }
 
@@ -84,7 +85,7 @@ function poseFitness(art: CharacterArt, spec: CharSpec) {
 }
 
 function chooseArt(library: Library, spec: CharSpec, preferredPack?: string) {
-  const matching = library.filter(art => !art.backgroundGag && (spec.supported
+  const matching = library.filter(art => !art.backgroundGag && !art.authoredOnly && (spec.supported
     ? art.pose === 'seated' && art.supportedImage && art.seat
     : art.pose !== 'seated' && (art.archetype !== 'child' || spec.archetype === 'child')));
   let best: CharacterArt | undefined;
@@ -116,10 +117,12 @@ function place(sprite: Sprite, art: CharacterArt, spec: CharSpec, x: number, y: 
 /** Owns the transient palettes and waterline textures for exactly one tile bake. */
 export function createSpriteBake(library: Library, biome?: string) {
   const gags = library.filter(art => art.pack === biome && art.backgroundGag && art.pose !== 'seated');
+  const authored = new Map(library.filter(art => art.pack === biome && art.authoredOnly)
+    .map(art => [art.filename, art]));
   const textures = new Map<string, Texture>();
   const counts = new Map<string, number>();
   const usage = new Map<CharacterArt, number>();
-  const bag = library.filter(art => !art.backgroundGag)
+  const bag = library.filter(art => !art.backgroundGag && !art.authoredOnly)
     .map((art, i) => ({ art, order: seedRoll(i, 0x439ea329) }))
     .sort((a, b) => a.order - b.order).map(({ art }) => art);
   const adults = bag.filter(art => art.pose !== 'seated' && art.archetype !== 'child');
@@ -148,10 +151,12 @@ export function createSpriteBake(library: Library, biome?: string) {
 
   function take(spec: CharSpec, variant: Variant, nearby: ReturnType<typeof nearbyArt>) {
     const pool = spec.supported ? seated : spec.archetype === 'child' && children.length ? children : adults;
+    const pinned = spec.authoredFilename && authored.get(spec.authoredFilename);
+    const candidates = pinned ? [pinned] : pool;
     const wantsReaction = seedRoll(spec.seed, 0x5e25f6a3) < 0.44;
     let selected: { art: CharacterArt; flipped: boolean; tier: number; distance: number } | undefined;
     let bestMood = -1, lowestUse = Infinity, bestPose = -Infinity;
-    for (const art of pool) {
+    for (const art of candidates) {
       const closest = nearby.get(art);
       let flipped = isFlipped(art, spec, variant);
       if (closest && spec.flip === undefined && closest[flipped ? 1 : 0] < closest[flipped ? 0 : 1]) flipped = !flipped;

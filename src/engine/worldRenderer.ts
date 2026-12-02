@@ -148,7 +148,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     } else {
       const floorG = new Graphics();
       ground.addChild(floorG);
-      bp.backdrop?.(ctx);
+      await bp.backdrop?.(ctx);
       if (mode === 'open') drawOpenZones(floorG, bp.floorZones, W, H, r);
       if (mode === 'walled') {
         drawFloorZones(floorG, bp.floorZones, bp.floorOrigin ?? 60, W, H, r);

@@ -4,6 +4,10 @@
     {
       "file": "sheet-01.png",
       "sprites": 6
+    },
+    {
+      "file": "sheet-02.png",
+      "sprites": 6
     }
   ],
   "sprites": [
@@ -80,6 +84,97 @@
       "filename": "sheet-01-6.webp",
       "width": 95,
       "height": 192,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "B",
+      "pose": "carry",
+      "expression": "focused",
+      "gaze": "back",
+      "facing": "right",
+      "authoredOnly": true,
+      "filename": "sheet-02-1.webp",
+      "width": 119,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "gesture",
+      "expression": "stressed",
+      "gaze": "down",
+      "facing": "right",
+      "authoredOnly": true,
+      "filename": "sheet-02-2.webp",
+      "width": 107,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "expression": "amused",
+      "gaze": "back",
+      "facing": "right",
+      "authoredOnly": true,
+      "filename": "sheet-02-3.webp",
+      "width": 138,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "carry",
+      "archetype": "child",
+      "expression": "focused",
+      "facing": "right",
+      "authoredOnly": true,
+      "filename": "sheet-02-4.webp",
+      "width": 95,
+      "height": 248,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "archetype": "child",
+      "expression": "smile",
+      "facing": "right",
+      "authoredOnly": true,
+      "filename": "sheet-02-5.webp",
+      "width": 122,
+      "height": 246,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "B",
+      "pose": "walkAway",
+      "archetype": "child",
+      "expression": "amused",
+      "gaze": "back",
+      "facing": "right",
+      "authoredOnly": true,
+      "filename": "sheet-02-6.webp",
+      "width": 122,
+      "height": 254,
       "anchor": {
         "x": 0.5,
         "y": 0.96

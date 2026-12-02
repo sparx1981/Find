@@ -131,7 +131,7 @@ export interface SceneBlueprint {
   /** The original mascot art width in world pixels. Early stages can use a larger clue. */
   pigeonWidth?: number;
 
-  backdrop?(ctx: PaintCtx): void;
+  backdrop?(ctx: PaintCtx): void | Promise<void>;
   /** Floor tile origin and size in floor units (tiles start at the walls). */
   floorOrigin?: number;
   floorZones: FloorZone[];
