@@ -1,23 +1,90 @@
 import { Graphics } from 'pixi.js';
-import { P, depth, shade, wallQuad } from '../engine/iso';
-import { rectangleFootprint } from '../engine/spatial';
-import { box, caseBag, drum, fine, glass, ivory, line, navy } from './iso-fittings';
+import { P, depth, shade, unproject, wallQuad } from '../engine/iso';
+import { box, caseBag, drum, fine, glass, ivory, line, navy, plane } from './iso-fittings';
 import { chair, floorLamp, object, rug, signBoard, sofa, sofaSize } from './moving-props';
 import { distributeCast, panelWall, setActor, supportedHunt, tiledDeck } from './scene-details';
 import { seatGuest } from './seating';
 import { wallLabel } from './signs';
 import { counterCart, paper, queueBelts } from './tax-office';
-import type { PaintCtx, SceneBlueprint } from './schema';
+import type { FloorPt, PaintCtx, SceneBlueprint } from './schema';
 
 const world = { width: 4096, height: 2732 };
 const hall = { u0: 400, v0: 490, u1: 2500, v1: 2460 };
 const teal = 0x648f89, ochre = 0xc7a05c, terracotta = 0xb86d57;
 const steel = 0x788487, rubber = 0x3e4548, cream = 0xe1d5b8, slateFloor = 0x71898a;
 
+const lanes = 3;
+const laneWidth = 49;
+const innerMargin = 75;
+const innerRadius = 152;
+const trackWidth = lanes * laneWidth;
+const turf = 0xa4b58b;
+const trackColor = 0xb6715b;
+
+// Offset the same four corner centers for each lane so spacing stays uniform around the bends.
+function laneLoop(offset: number): FloorPt[] {
+  const r = innerRadius + offset;
+  const corners = [
+    [hall.u1 + innerMargin - innerRadius, hall.v0 - innerMargin + innerRadius, -Math.PI / 2],
+    [hall.u1 + innerMargin - innerRadius, hall.v1 + innerMargin - innerRadius, 0],
+    [hall.u0 - innerMargin + innerRadius, hall.v1 + innerMargin - innerRadius, Math.PI / 2],
+    [hall.u0 - innerMargin + innerRadius, hall.v0 - innerMargin + innerRadius, Math.PI],
+  ];
+  return corners.flatMap(([u, v, start]) => Array.from({ length: 17 }, (_, i) => {
+    const angle = start + i * Math.PI / 32;
+    return { u: u + r * Math.cos(angle), v: v + r * Math.sin(angle) };
+  }));
+}
+
+const outerTrack = laneLoop(trackWidth);
+
+function trackFloor(g: Graphics) {
+  g.rect(0, 0, world.width, world.height).fill(turf);
+  for (let v = 85; v < 3090; v += 79) {
+    for (let u = 25; u < 3160; u += 103) {
+      const x = u + (v * 13 + u * 7) % 65;
+      const y = v + (u * 11) % 47;
+      line(g, P(x, y), P(x + 11, y + 4), 0x8ea078, 1.5);
+    }
+  }
+
+  plane(g, laneLoop(trackWidth + 6), 0x8d9877, false);
+  plane(g, outerTrack, trackColor, false);
+  plane(g, laneLoop(0), 0xbdc3a2, false);
+  for (let lane = 0; lane <= lanes; lane++) {
+    const points = laneLoop(lane * laneWidth);
+    g.poly(points.flatMap(({ u, v }) => { const p = P(u, v); return [p.x, p.y]; }))
+      .stroke({ color: ivory, width: lane === 0 || lane === lanes ? 3 : 2.2 });
+  }
+
+  const front = hall.v1 + innerMargin;
+  const finish = 1590;
+  line(g, P(finish, front), P(finish, front + trackWidth), ivory, 4);
+  for (let lane = 0; lane < lanes; lane++) {
+    const v = front + lane * laneWidth;
+    line(g, P(finish - 112 - lane * 24, v + 1), P(finish - 112 - lane * 24, v + laneWidth - 1), ivory, 2);
+    if (lane % 2 === 0) {
+      for (let across = 0; across < 6; across++) {
+        const stripe = front + lane * laneWidth + across * laneWidth / 6;
+        if (across % 2 === 0) plane(g, [
+          { u: finish, v: stripe }, { u: finish + 9, v: stripe },
+          { u: finish + 9, v: stripe + laneWidth / 6 }, { u: finish, v: stripe + laneWidth / 6 },
+        ], ivory, false);
+      }
+    }
+  }
+  for (const u of [715, 1110, 1860, 2235]) {
+    const v = hall.v0 - innerMargin - 15;
+    line(g, P(u, v - 6), P(u + 18, v - 6), ivory, 2.2);
+    line(g, P(u + 18, v - 6), P(u + 11, v - 12), ivory, 2.2);
+    line(g, P(u + 18, v - 6), P(u + 11, v), ivory, 2.2);
+  }
+}
+
 function gymFloor(ctx: PaintCtx) {
   const g = ctx.ground.addChild(new Graphics());
-  g.rect(0, 0, ctx.W, ctx.H).fill(0x8c9799);
-  tiledDeck(g, { u0: 355, v0: 445, u1: 2545, v1: 2505 }, -13, 0xaeb1a8, 68);
+  trackFloor(g);
+  tiledDeck(g, { u0: 381, v0: 471, u1: 2519, v1: 2479 }, -2, 0xaeb1a8, 68);
   tiledDeck(g, hall, 0, 0xd7c8af, 82);
   // The locker room projects into the corridor. Spin and stretching take
   // the two corners left by the stepped free-weight and machine areas.
@@ -37,17 +104,6 @@ function gymFloor(ctx: PaintCtx) {
     [1535, 2500, 1900, 2460, 0xb6a9b4],
     [1240, 1535, 2160, 2460, 0xb6a9b4],
   ]) tiledDeck(g, { u0, u1, v0, v1 }, .2, color, 63);
-
-  // Cutaway rear walls with a mirror run over the free-weight benches.
-  panelWall(g, 'A', hall.v0, hall.u0, hall.u1, 0, 195, 0xe0c477, terracotta);
-  panelWall(g, 'B', hall.u0, hall.v0, hall.v1, 0, 195, cream, teal);
-  for (let u = 1230; u < 2400; u += 180) {
-    wallQuad(g, 'A', 491, u, u + 164, 55, 169, glass);
-    for (const offset of [18, 42, 107]) {
-      line(g, P(u + offset, 492, 65), P(u + offset + 35, 492, 153), 0xdae9e5, 2);
-    }
-  }
-  wallLabel(ctx.overlay, 'JANUARY AT THE GYM', 'A', 491, 514, 1080, 136, 34, navy);
 
   partition(ctx, 'A', 1050, 400, 905, 120, 0x87a5af);
   partition(ctx, 'A', 1050, 995, 1255, 100, 0x87a5af);
@@ -189,13 +245,13 @@ function dumbbell(g: Graphics, u: number, v: number, z: number, radius: number) 
 }
 
 function featuredActor(ctx: PaintCtx, cell: number, u: number, v: number,
-  { z = 0, order = depth(u, v) + .2, sheet = '03' }: { z?: number; order?: number; sheet?: '03' | '04' } = {}) {
+  { z = 0, order = depth(u, v) + .2, sheet = '03', flip = false, scale = 1 }: { z?: number; order?: number; sheet?: '03' | '04' | '05'; flip?: boolean; scale?: number } = {}) {
   const { x, y } = P(u, v, z);
   if (!z && !ctx.isWalkable(u, v)) return;
   const supported = sheet === '03' && cell >= 4;
   const spec = ctx.director.next(x, y, {
     poses: [supported ? 'sit' : cell === 2 ? 'walk' : 'carry'], modes: ['P'],
-    archetype: 'average', scale: 1, flip: false,
+    archetype: 'average', scale, flip,
   });
   ctx.supportedChar(x, y, {
     ...spec, supported, noShadow: z !== 0, authoredFilename: `sheet-${sheet}-${cell}.webp`,
@@ -372,6 +428,42 @@ function machines(ctx: PaintCtx) {
   });
 }
 
+function hurdle(ctx: PaintCtx, u: number, laneCenter: number) {
+  object(ctx, u - 9, laneCenter - 19, 38, 38, g => {
+    for (const v of [laneCenter - 16, laneCenter + 13]) {
+      box(g, u - 8, v, 35, 4, 4, steel);
+      box(g, u, v, 4, 4, 45, navy);
+    }
+    box(g, u - 2, laneCenter - 19, 8, 38, 8, ivory, 43);
+    for (const v of [laneCenter - 15, laneCenter - 4, laneCenter + 7]) {
+      box(g, u - 2, v, 8, 4, 1, terracotta, 51);
+    }
+  });
+}
+
+function trackCast(ctx: PaintCtx) {
+  const back = hall.v0 - innerMargin;
+  const front = hall.v1 + innerMargin;
+  const farSide = hall.u1 + innerMargin;
+  const nearSide = hall.u0 - innerMargin;
+
+  // Hurdle positions line up with their own lanes on the two straights.
+  for (const u of [1180, 1535, 1890]) hurdle(ctx, u, back - laneWidth * 1.5);
+  for (const u of [935, 1325, 2090]) hurdle(ctx, u, front + laneWidth * .5);
+  signBoard(ctx, 1594, 2485, 47, 'LAP', teal, ivory);
+
+  featuredActor(ctx, 1, 855, back - laneWidth * .5, { sheet: '05' });
+  featuredActor(ctx, 2, nearSide - laneWidth * .5, 1310, { sheet: '05' });
+  featuredActor(ctx, 3, farSide + laneWidth * 1.5, 1235, { sheet: '05', flip: true });
+  featuredActor(ctx, 4, 1532, back - laneWidth * 1.5, {
+    sheet: '05', z: 51, scale: .74, order: depth(1535 + 29, back - laneWidth * 1.5 + 19) + .2,
+  });
+  featuredActor(ctx, 5, 2092, front + laneWidth * .5, {
+    sheet: '05', z: 50, scale: .76, flip: true, order: depth(2090 + 29, front + laneWidth * .5 + 19) + .2,
+  });
+  featuredActor(ctx, 6, 1738, front + laneWidth * 2.5, { sheet: '05', flip: true });
+}
+
 function visitors(ctx: PaintCtx) {
   distributeCast(ctx, [
     [756, 602, 987, 975, 3, 5, 0, ['gesture', 'phone', 'carry']],
@@ -390,10 +482,13 @@ function visitors(ctx: PaintCtx) {
 export function gymBlueprint(): SceneBlueprint {
   return {
     id: 'gym', biome: 'gym', environmentMode: 'open', world,
-    walkablePolygon: rectangleFootprint(hall), style: {}, floorZones: [],
-    decor: gymFloor, props: [reception, lockers, recovery, freeWeights, cardio, mobility, machines, visitors], landmarks: [],
-    shadowTint: () => 0x9c9e94, targetTint: 0xdaddcf, crowdIntensity: 0, camouflageCount: 0,
-    crowdConfig: { minPerSector: 0, maxCharacters: 142, archetypeWeights: { average: 7, stocky: 3, elderly: 1 }, heldProps: ['carry', 'phone'] },
+    walkablePolygon: outerTrack, style: {}, floorZones: [],
+    decor: gymFloor, props: [reception, lockers, recovery, freeWeights, cardio, mobility, machines, trackCast, visitors], landmarks: [],
+    shadowTint: (x, y) => {
+      const { u, v } = unproject(x, y);
+      return u >= hall.u0 && u <= hall.u1 && v >= hall.v0 && v <= hall.v1 ? 0x9c9e94 : 0x9a644e;
+    }, targetTint: 0xdaddcf, crowdIntensity: 0, camouflageCount: 0,
+    crowdConfig: { minPerSector: 0, maxCharacters: 148, archetypeWeights: { average: 7, stocky: 3, elderly: 1 }, heldProps: ['carry', 'phone'] },
     queues: [], rings: [], microStories: [], microStoryCount: 0, clusters: { count: 0, per: 0 }, strays: 0,
     ...supportedHunt('gym', { u: 1005, v: 1812, z: 31 }, [
       { u: 1500, v: 781, z: 57 }, { u: 2219, v: 1555, z: 60 }, { u: 525, v: 2300, z: 78 },

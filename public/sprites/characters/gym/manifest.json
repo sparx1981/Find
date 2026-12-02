@@ -16,6 +16,10 @@
     {
       "file": "sheet-04.png",
       "sprites": 6
+    },
+    {
+      "file": "sheet-05.png",
+      "sprites": 6
     }
   ],
   "sprites": [
@@ -327,6 +331,90 @@
       "authoredOnly": true,
       "filename": "sheet-04-6.webp",
       "width": 174,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "right",
+      "expression": "focused",
+      "authoredOnly": true,
+      "filename": "sheet-05-1.webp",
+      "width": 229,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "right",
+      "expression": "focused",
+      "authoredOnly": true,
+      "filename": "sheet-05-2.webp",
+      "width": 172,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "left",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "filename": "sheet-05-3.webp",
+      "width": 124,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "right",
+      "expression": "focused",
+      "authoredOnly": true,
+      "filename": "sheet-05-4.webp",
+      "width": 333,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "left",
+      "expression": "focused",
+      "authoredOnly": true,
+      "filename": "sheet-05-5.webp",
+      "width": 320,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "B",
+      "pose": "walkAway",
+      "facing": "left",
+      "expression": "detached",
+      "authoredOnly": true,
+      "filename": "sheet-05-6.webp",
+      "width": 227,
       "height": 267,
       "anchor": {
         "x": 0.5,
