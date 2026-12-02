@@ -1,0 +1,8 @@
+[
+  {"mode":"P","pose":"carry","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"walk","facing":"right","expression":"stressed","authoredOnly":true},
+  {"mode":"P","pose":"carry","facing":"right","expression":"annoyed","authoredOnly":true},
+  {"mode":"P","pose":"seated","facing":"right","expression":"focused","authoredOnly":true,"hip":[176,839]},
+  {"mode":"P","pose":"seated","facing":"right","expression":"stressed","authoredOnly":true,"hip":[628,850]},
+  {"mode":"P","pose":"seated","facing":"right","expression":"focused","authoredOnly":true,"hip":[1111,852]}
+]

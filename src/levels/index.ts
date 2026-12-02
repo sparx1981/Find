@@ -8,6 +8,7 @@ import festival from './data/level-festival.json';
 import christmas from './data/level-christmas.json';
 import { christmasBlueprint } from './level6-christmas';
 import { airportBlueprint } from './level4-airport';
+import { gymBlueprint } from './level17-gym';
 import { tattooBlueprint } from './level19-tattoo';
 import { spaceportBlueprint } from './level20-orbital';
 import { bedtimeBlueprint } from './level21-bedtime';
@@ -33,6 +34,7 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   christmas: christmasBlueprint,
   airport: airportBlueprint,
   ...Object.fromEntries(VENUES.map(venue => [venue.key, () => campaignBlueprint(venue)])),
+  gym: gymBlueprint,
   tattoo: tattooBlueprint,
   spaceport: spaceportBlueprint,
   bedtime: bedtimeBlueprint,
@@ -47,7 +49,7 @@ export const getBlueprint = (level: LevelSchema): SceneBlueprint => {
   const hunt = searchLayout(level.theme);
   return {
     ...blueprint,
-    activityAreas: level.theme === 'tattoo' ? undefined : activitiesFor(level.theme),
+    activityAreas: (level.theme === 'tattoo' || level.theme === 'gym') ? undefined : activitiesFor(level.theme),
     pigeonWidth: hunt.width ?? (level.theme === 'bedtime' ? 67 : undefined),
     targetPlacement: {
       ...blueprint.targetPlacement,
