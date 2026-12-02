@@ -4,7 +4,7 @@ import { seeded } from '../engine/common';
 import { rectangleFootprint } from '../engine/spatial';
 import type { CharacterExpression, PoseKind } from '../engine/characters/director';
 import { box, caseBag, drum, fine, glass, glassPane, gold, ink, ivory, lamp, lifebuoy, line, navy,
-  pallet, plane, red, rope, rust, vehicle, vehicleSize, type Vehicle } from './ferry-fittings';
+  pallet, plane, red, rope, rust, vehicle, vehicleSize, type Vehicle } from './iso-fittings';
 import { cargoPier, channelFerry, dockBoundary, harbourEdge, harbourGround, laneGrey, quayStone } from './ferry-harbour';
 import type { PaintCtx, SceneBlueprint } from './schema';
 import { seatGuest } from './seating';

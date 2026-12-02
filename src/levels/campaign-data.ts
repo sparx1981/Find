@@ -287,39 +287,26 @@ export const VENUES: readonly CampaignVenue[] = [
     jokes: [[1460,1720,'receipt','First minor fault: turning up.'],[2630,1880,'phone','Mum says to drive it like you stole it.'],[3490,1930,'mug','Emergency stop. The coffee did not stop.']],
     roasts: ['Have you considered the bus?','That cone was already nervous.','Slow down. There’s a clipboard.'],
   },
-  {
-    slot: 23, key: 'tax-deadline', name: 'Tax Deadline at 11:59',
-    blurb: 'The pigeon has declared zero interest and zero patience.',
-    palette: [0xb4a38f,0xd0c1a5,0x9eaeab,0x627477,0x9f6b75],
-    crowdIntensity: 0.34,
-    targets: [[1150,1720],[2990,1150],[2460,2210],[1790,1240]], alternateSpots: [[780,2110],[2630,1040],[3210,2370]], preview: [2080,1340],
-    mascot: ['Deduct This','His wing lifts one curled receipt with a look of contempt.'],
-    birds: ['Receipt Rook','Audit Auk','Late-Filing Linnet'],
-    fixtures: [
-      ['papers',2050,880,'SELF ASSESSMENT',1.42],['papers',1110,1360,'RECEIPT SORTING',1.22],
-      ['checkout',2960,1450,'DEADLINE SUPPORT'],['papers',3250,1870,'PENDING'],['bistro',1510,1990,'TEA AND PANIC'],
-      ['papers',2070,2300,'FORM 43B'],['papers',2740,1810,'NO REFUNDS'],
-    ],
-    jokes: [[1580,1480,'box','A shoebox is not a filing system.'],[2500,1490,'receipt','Can a divorce be a business expense?'],[2910,2190,'phone','Estimated wait: next tax year.']],
-    roasts: ['That’s a receipt for a receipt.','Somebody has deducted a vape as a chimney.','The printer is also self-employed.'],
-  },
-  {
-    slot: 24, key: 'moving-day', name: 'Moving Day, Third Floor',
-    blurb: 'The lift is out. The pigeon has chosen to be completely unhelpful.',
-    palette: [0xb99b7b,0xe1c9a0,0xaeb4a1,0x7b8567,0xa96856],
-    crowdIntensity: 0.3,
-    targets: [[2780,1770],[1330,1220],[3320,1970],[1640,2320]], alternateSpots: [[850,1285],[2390,1160],[2920,2030]], preview: [2000,1420],
-    mascot: ['Pivot, Apparently','He braces one wing against the floor and refuses to lift his end.'],
-    birds: ['Bubble-Wrap Bunting','Van-Door Vireo','Deposit Dove'],
-    fixtures: [
-      ['removal-van',2050,870,'',1.42],['sofa',1120,1530,'',1.15],['moving-crates',2820,1350,'KITCHEN?'],
-      ['moving-crates',1060,1970,'FRAGILE-ish'],['moving-crates',2180,1810,'WHOSE STUFF?'],
-      ['removal-van',2830,2320,'UNLOAD HERE'],['sofa',3320,1510,''],
-    ],
-    jokes: [[1560,1610,'tie','He brought a laser measure. He did not measure the sofa.'],[2510,1510,'ring','Box 6: things we are definitely dividing amicably.'],[2250,2210,'receipt','The lift will be fixed yesterday.']],
-    roasts: ['Everything is labelled MISC.','That box has your kettle. Allegedly.','You couldn’t pay the pigeon to hold the door.'],
-  },
+
 ];
+
+export const taxDeadlineEntry: CampaignEntry = {
+  slot: 23, key: 'tax-deadline', name: 'Tax Deadline at 11:59',
+  blurb: 'The site has crashed. The queue is growing. It’s still one minute to midnight.',
+  preview: [2048,1251],
+  mascot: ['Deduct This','His wing lifts one curled receipt with a look of contempt.'],
+  birds: ['Receipt Rook','Audit Auk','Late-Filing Linnet'],
+  roasts: ['That’s a receipt for a receipt.','Somebody has deducted a vape as a chimney.','The printer is also self-employed.'],
+};
+
+export const movingDayEntry: CampaignEntry = {
+  slot: 24, key: 'moving-day', name: 'Moving Day, Third Floor',
+  blurb: 'The lift is out. The pigeon has chosen to be completely unhelpful.',
+  preview: [2048,1340],
+  mascot: ['Pivot, Apparently','He braces one wing against the floor and refuses to lift his end.'],
+  birds: ['Bubble-Wrap Bunting','Van-Door Vireo','Deposit Dove'],
+  roasts: ['Everything is labelled MISC.','That box has your kettle. Allegedly.','You couldn’t pay the pigeon to hold the door.'],
+};
 
 export const ferryEntry: CampaignEntry = {
   slot: 25, key: 'ferry-fiasco', name: 'Ferry Cancelled Again',
