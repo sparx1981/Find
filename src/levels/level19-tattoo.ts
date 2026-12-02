@@ -1,21 +1,32 @@
 import { Graphics } from 'pixi.js';
 import { P, shade, wallQuad } from '../engine/iso';
+import { wallPlane } from '../engine/planes';
 import { rectangleFootprint } from '../engine/spatial';
-import { box, drum, fine, ivory, line, navy } from './iso-fittings';
+import { box, drum, fine, gold, ivory, line, navy, vehicle, vehicleSize } from './iso-fittings';
 import { carton, chair, floorLamp, object, rug, signBoard } from './moving-props';
 import { distributeCast, panelWall, setActor, supportedHunt, tiledDeck } from './scene-details';
 import { seatGuest } from './seating';
-import { paper } from './tax-office';
+import { paper, queueBelts } from './tax-office';
+import { wallLabel } from './signs';
 import type { PaintCtx, SceneBlueprint } from './schema';
 
 const world = { width: 4096, height: 2732 };
 const hall = { u0: 405, v0: 510, u1: 2510, v1: 2490 };
 const plum = 0x826679, slate = 0x68838b, rust = 0xb77661, wood = 0xb7956e;
+const boothNames = ['OLD SCHOOL', 'FINE LINE', 'COVER-UPS', 'WALK-INS', 'BLACKWORK', 'STENCIL CHECK'];
 const boothColors = [plum, slate, rust, 0x7e8766, 0xa48564, 0x757387];
 
 function hallFloor(ctx: PaintCtx) {
   const g = ctx.ground.addChild(new Graphics());
-  g.rect(0, 0, ctx.W, ctx.H).fill(0x8c9697);
+  g.rect(0, 0, ctx.W, ctx.H).fill(0x9ca2a0);
+  for (let i = 0; i < 6; i++) {
+    const v = 700 + i * 260;
+    line(g, P(2630, v), P(2835, v), 0xded4b8, 4);
+  }
+  for (const [v, kind, color] of [[752, 'van', ivory], [1280, 'hatch', slate], [1800, 'estate', rust]] as const) {
+    const [w, d] = vehicleSize[kind];
+    object(ctx, 2640, v, w, d, car => vehicle(car, 2640, v, kind, color));
+  }
   tiledDeck(g, { u0: 338, v0: 443, u1: 2577, v1: 2557 }, -16, 0xb0aca1, 96);
   tiledDeck(g, hall, 0, 0xd6cbb8, 86);
   tiledDeck(g, { u0: 1810, v0: 1700, u1: 2510, v1: 2490 }, 0, 0xc3b4aa, 57);
@@ -24,12 +35,48 @@ function hallFloor(ctx: PaintCtx) {
   }
   panelWall(g, 'A', hall.v0, hall.u0, hall.u1, 0, 190, 0xe4d8c6, slate);
   panelWall(g, 'B', hall.u0, hall.v0, hall.v1, 0, 190, 0xe4d8c6, plum);
-  for (let v = 620; v < 2370; v += 165) {
-    wallQuad(g, 'B', hall.u0 + 2, v, v + 115, 60, 151, wood);
-    wallQuad(g, 'B', hall.u0 + 3, v + 5, v + 110, 65, 146, ivory);
-    for (let offset = 20; offset < 100; offset += 28) {
-      wallQuad(g, 'B', hall.u0 + 4, v + offset, v + offset + 13, 90, 121, boothColors[(offset + v) % boothColors.length], 1, false);
+  for (const axis of ['A', 'B'] as const) {
+    const fixed = axis === 'A' ? hall.v0 : hall.u0;
+    const onWall = (a: number, z: number) => axis === 'A' ? P(a, fixed + 5, z) : P(fixed + 5, a, z);
+    const limit = axis === 'A' ? hall.u1 : hall.v1;
+    for (let a = 625, i = 0; a + 165 < limit; a += 192, i++) {
+      if (axis === 'B' || a + 135 < 850 || a > 1370) {
+        wallQuad(g, axis, fixed + 2, a, a + 135, 50, 149, wood);
+        wallQuad(g, axis, fixed + 3, a + 6, a + 129, 56, 143, ivory);
+        const decal = ctx.ground.addChild(new Graphics());
+        decal.setFromMatrix(wallPlane(axis, fixed + 4, a + 67, 100));
+        flashMotif(decal, boothColors[i % boothColors.length], i, 3.3);
+      }
+      line(g, onWall(a, 169), onWall(a + 192, 169), navy, 3);
+      line(g, onWall(a, 186), onWall(a + 192, 186), navy, 3);
+      for (let b = a; b < a + 192; b += 48) {
+        line(g, onWall(b, 169), onWall(b + 24, 186), slate, 2);
+        line(g, onWall(b + 24, 186), onWall(b + 48, 169), slate, 2);
+      }
     }
+  }
+  wallQuad(g, 'A', hall.v0 + 6, 850, 1370, 83, 159, plum);
+  wallLabel(ctx.overlay, 'TATTOO CONVENTION', 'A', hall.v0 + 7, 850, 1370, 121, 35, ivory);
+}
+
+function flashMotif(g: Graphics, color: number, index: number, scale: number) {
+  const p = (n: number) => n * scale;
+  switch (index % 3) {
+    case 0:
+      g.moveTo(0, p(9)).bezierCurveTo(p(-19), p(-3), p(-7), p(-15), 0, p(-7))
+        .bezierCurveTo(p(7), p(-15), p(19), p(-3), 0, p(9)).fill(color).stroke(fine);
+      break;
+    case 1:
+      g.ellipse(0, p(-2), p(10), p(8)).fill(color).stroke(fine);
+      g.rect(p(-5), p(2), p(10), p(7)).fill(color).stroke(fine);
+      for (const x of [-4, 4]) g.circle(p(x), p(-2), p(2)).fill(navy);
+      break;
+    default:
+      for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * .4;
+        g.circle(p(6 * Math.cos(a)), p(6 * Math.sin(a)), p(4)).fill(color).stroke(fine);
+      }
+      g.circle(0, 0, p(2.7)).fill(gold).stroke(fine);
   }
 }
 
@@ -44,32 +91,103 @@ function flashPrint(g: Graphics, u: number, v: number, z: number, color: number,
   }
 }
 
-function tattooBooth(ctx: PaintCtx, u: number, v: number, color: number) {
+function tattooBooth(ctx: PaintCtx, u: number, v: number, index: number) {
+  const color = boothColors[index];
+  const consultation = index === 2 || index === 5;
+  const compactChair = index === 1 || index === 4;
   rug(ctx.ground.addChild(new Graphics()), u + 9, v + 12, 224, 167, shade(color, .8));
   ctx.structure({ u0: u, u1: u + 235, v0: v, v1: v + 8 }, 'u', (g, { from, to }) => {
-    panelWall(g, 'A', v, from, to, 0, 115, color, shade(color, .72));
+    panelWall(g, 'A', v, from, to, 0, 135, color, shade(color, .72));
     for (let a = from + 12; a + 25 < to; a += 34) {
       wallQuad(g, 'A', v + 1, a, a + 25, 66, 103, ivory);
       wallQuad(g, 'A', v + 2, a + 7, a + 19, 77, 93, rust, 1, false);
     }
   });
-  object(ctx, u + 42, v + 44, 103, 56, g => {
-    box(g, u + 50, v + 53, 87, 40, 34, navy);
-    box(g, u + 42, v + 44, 103, 56, 9, slate, 34);
-    box(g, u + 43, v + 46, 27, 52, 9, 0x93a3a1, 43);
-  });
+  ctx.structure({ u0: u, u1: u + 8, v0: v + 8, v1: v + 132 }, 'v', (g, { from, to }) =>
+    panelWall(g, 'B', u + 7, from, to, 0, 99, shade(color, .9), shade(color, .7)));
+  wallLabel(ctx.overlay, boothNames[index], 'A', v + 2, u + 32, u + 211, 119, 15, navy);
+  if (consultation) {
+    object(ctx, u + 42, v + 44, 103, 56, g => {
+      box(g, u + 47, v + 49, 93, 46, 50, wood);
+      box(g, u + 42, v + 44, 103, 56, 6, ivory, 50);
+      flashPrint(g, u + 58, v + 54, 56, color, index);
+      flashPrint(g, u + 99, v + 60, 56, rust, index + 1);
+    });
+    object(ctx, u + 58, v + 117, 43, 45, g => chair(g, u + 58, v + 117, color));
+    seatGuest(ctx, u + 81, v + 143, 36, 'right');
+  } else if (compactChair) {
+    object(ctx, u + 51, v + 49, 72, 60, g => {
+      chair(g, u + 60, v + 51, color);
+      box(g, u + 100, v + 96, 20, 12, 47, slate);
+      box(g, u + 86, v + 90, 41, 21, 7, navy, 47);
+    });
+    seatGuest(ctx, u + 83, v + 77, 36, 'right');
+  } else {
+    object(ctx, u + 42, v + 44, 103, 56, g => {
+      box(g, u + 50, v + 53, 87, 40, 34, navy);
+      box(g, u + 42, v + 44, 103, 56, 9, slate, 34);
+      box(g, u + 43, v + 46, 27, 52, 9, 0x93a3a1, 43);
+    });
+    seatGuest(ctx, u + 90, v + 77, 44, 'right');
+  }
   object(ctx, u + 163, v + 55, 43, 40, g => {
     box(g, u + 163, v + 55, 43, 40, 54, 0xa4a8a0);
     for (let i = 0; i < 3; i++) drum(g, u + 174 + i * 9, v + 72, 3, 7, boothColors[i], 54);
   });
   floorLamp(ctx, u + 34, v + 112, 0xd7b878);
-  seatGuest(ctx, u + 90, v + 77, 44, 'right');
-  setActor(ctx, u + 145, v + 144, 0, { poses: ['lean'], expression: 'focused', flip: true });
+  setActor(ctx, u + 151, v + 156, 0, { poses: [consultation ? 'gesture' : 'lean'], expression: consultation ? 'annoyed' : 'focused', flip: true });
+}
+
+function cutawayEdges(ctx: PaintCtx) {
+  for (const [from, to] of [[510, 1200], [1530, 2490]]) {
+    ctx.structure({ u0: 2498, u1: 2510, v0: from, v1: to }, 'v', (g, segment) =>
+      panelWall(g, 'B', 2510, segment.from, segment.to, 0, 55, 0xd9cdbc, slate));
+  }
+  const g = ctx.ground.addChild(new Graphics());
+  for (const u of [2530, 2546, 2562]) {
+    line(g, P(u, 1220, -8), P(u, 1500, -8), 0xe7dac2, 4);
+  }
 }
 
 function expo(ctx: PaintCtx) {
   signBoard(ctx, 610, 675, 365, 'FLASH MARKET', plum, ivory);
-  signBoard(ctx, 1050, 2420, 345, 'BEST IN SHOW', navy, ivory);
+  signBoard(ctx, 1870, 655, 180, 'MERCH', slate, ivory);
+  signBoard(ctx, 2290, 1170, 160, 'CHECK-IN', plum, ivory);
+
+  ctx.structure({ u0: 2030, u1: 2310, v0: 584, v1: 654 }, 'u', (g, { from, to }) => {
+    box(g, from, 584, to - from, 70, 42, slate);
+    for (let u = from + 14, i = 0; u + 48 < to; u += 47, i++) {
+      for (let z = 42; z <= 57; z += 5) box(g, u, 598, 34, 29, 4, boothColors[(i + z) % boothColors.length], z);
+    }
+  });
+  object(ctx, 1960, 610, 45, 138, g => {
+    for (const v of [617, 735]) {
+      box(g, 1975, v, 8, 9, 102, navy);
+      box(g, 1964, v, 33, 8, 7, navy);
+    }
+    box(g, 1976, 617, 6, 127, 6, navy, 97);
+    for (let i = 0; i < 5; i++) {
+      const v = 624 + i * 22;
+      const color = boothColors[i];
+      wallQuad(g, 'B', 1978, v, v + 18, 60, 90, color);
+      wallQuad(g, 'B', 1979, v + 3, v + 15, 57, 86, color);
+      wallQuad(g, 'B', 1980, v + 7, v + 11, 76, 82, ivory, 1, false);
+    }
+  });
+  object(ctx, 2350, 1330, 88, 115, g => {
+    box(g, 2350, 1330, 88, 115, 58, plum);
+    paper(g, 2371, 1350, 58, 45, 35, ivory);
+    drum(g, 2400, 1410, 10, 5, gold, 58);
+  });
+  queueBelts(ctx, 2265, 1255, 1515);
+  setActor(ctx, 2300, 1400, 0, { poses: ['carry'], expression: 'annoyed' });
+  ctx.structure({ u0: 893, u1: 1278, v0: 2420, v1: 2432 }, 'u', (g, { from, to }) => {
+    box(g, from, 2420, to - from, 12, 47, plum, 201);
+  });
+  for (const u of [898, 1260]) {
+    object(ctx, u, 2420, 12, 12, g => box(g, u, 2420, 12, 12, 150, plum, 51));
+  }
+  wallLabel(ctx.overlay, 'BEST IN SHOW', 'A', 2432.5, 893, 1278, 224, 25, ivory);
   signBoard(ctx, 1880, 1760, 265, 'AFTERCARE CAFÉ', rust, ivory);
 
   for (const [i, v] of [875, 1225, 1575, 1925].entries()) {
@@ -83,13 +201,19 @@ function expo(ctx: PaintCtx) {
   }
 
   for (const [i, v] of [855, 1255, 1655].entries()) {
-    tattooBooth(ctx, 955, v, boothColors[i]);
-    tattooBooth(ctx, 1450, v, boothColors[i + 3]);
+    tattooBooth(ctx, 955, v, i);
+    tattooBooth(ctx, 1450, v, i + 3);
   }
 
   ctx.structure({ u0: 810, u1: 1345, v0: 2270, v1: 2430 }, 'u', (g, { from, to }) => {
     box(g, from, 2270, to - from, 160, 44, wood);
     box(g, from, 2290, to - from, 132, 7, plum, 44);
+  });
+  object(ctx, 1045, 2340, 44, 45, g => {
+    box(g, 1045, 2340, 44, 45, 39, plum, 51);
+    drum(g, 1067, 2363, 13, 4, gold, 90);
+    drum(g, 1067, 2363, 5, 13, gold, 94);
+    drum(g, 1067, 2363, 12, 15, gold, 107);
   });
   object(ctx, 1130, 2320, 54, 48, g => {
     box(g, 1130, 2320, 54, 48, 82, navy, 51);
@@ -123,15 +247,20 @@ function expo(ctx: PaintCtx) {
     object(ctx, 2240, v, 44, 45, g => chair(g, 2240, v, plum));
     seatGuest(ctx, 2262, v + 23, 36, 'left');
   }
-  // A permanent misspelling, a second opinion, and a very necessary coffee break.
-  for (const v of [1040, 1440, 1840]) {
-    setActor(ctx, 1272, v, 0, { poses: ['gesture', 'carry'], expression: 'stressed' });
-    setActor(ctx, 1345, v + 50, 0, { poses: ['stand', 'phone'], expression: 'detached' });
+  // Stage small groups around their own props, leaving the crossing aisle clear.
+  for (const [u, v, name, pose] of [
+    [1265, 1055, 'SPELLCHECK SOLD SEPARATELY', 'gesture'],
+    [1250, 1460, 'MUM HAS SEEN IT', 'phone'],
+    [1240, 1850, 'COVER-UP CONSULTS', 'carry'],
+  ] as const) {
+    signBoard(ctx, u + 45, v + 48, 128, name, ivory, navy);
+    setActor(ctx, u, v, 0, { poses: [pose], expression: 'stressed' });
+    setActor(ctx, u + 102, v - 28, 0, { poses: ['stand', 'lean'], expression: 'detached' });
   }
   distributeCast(ctx, [
     [670, 730, 846, 1920, 2, 9, 0, ['carry', 'walk', 'lean']],
     [1250, 645, 2300, 755, 10, 2, 0, ['walk', 'phone']],
-    [1790, 830, 2340, 1770, 5, 7, 0, ['walk', 'carry', 'gesture']],
+    [1790, 830, 2230, 1730, 4, 6, 0, ['walk', 'carry', 'gesture']],
     [1710, 1960, 2030, 2390, 3, 4, 0, ['carry', 'phone', 'lean']],
   ]);
 }
@@ -140,13 +269,13 @@ export function tattooBlueprint(): SceneBlueprint {
   return {
     id: 'tattoo', biome: 'tattoo', world, environmentMode: 'open',
     walkablePolygon: rectangleFootprint(hall), style: {}, floorZones: [],
-    decor: hallFloor, props: [expo], landmarks: [],
+    decor: hallFloor, props: [cutawayEdges, expo], landmarks: [],
     shadowTint: () => 0xb3a694, targetTint: 0xe3c9ba,
     camouflageCount: 0, crowdIntensity: 0,
     crowdConfig: { minPerSector: 0, maxCharacters: 115, archetypeWeights: { average: 7, stocky: 2, elderly: 1 }, heldProps: ['carry', 'coffee', 'phone'] },
     queues: [], rings: [], microStories: [], microStoryCount: 0, clusters: { count: 0, per: 0 }, strays: 0,
     ...supportedHunt('tattoo', { u: 1815, v: 1910, z: 31 }, [
-      { u: 550, v: 1287, z: 73 }, { u: 1090, v: 2335, z: 70 }, { u: 2161, v: 1962, z: 78 },
+      { u: 550, v: 1287, z: 73 }, { u: 1085, v: 2360, z: 103 }, { u: 2161, v: 1962, z: 78 },
     ], [
       { u: 1647, v: 1338, z: 73 }, { u: 542, v: 2000, z: 71 }, { u: 2156, v: 2409, z: 77 },
     ], 0x81766d),
