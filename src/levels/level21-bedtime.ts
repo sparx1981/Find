@@ -135,6 +135,8 @@ function upstairs(ctx:PaintCtx) {
       box(g,u,v,110,231,13,walnut,z);
       quilt(g,u+4,v+9,102,160,z+13,z===27?0x929c8e:0x687c9d);
       box(g,u+21,v+174,74,44,13,ivory,z+14);
+      softToy(g,u+82,v+133,z+52,0x96777b);
+      books(g,u+13,v+76,z+52,2);
     }
     for(let z=14;z<136;z+=20)box(g,u+112,v+24,7,41,6,walnut,z);
     for(const a of [u+109,u+119])box(g,a,v+20,5,51,137,walnut,0);
@@ -155,6 +157,11 @@ function upstairs(ctx:PaintCtx) {
     drum(g,u+60,v+10,5,22,0x919b95,55);
     box(g,u+60,v+9,7,22,5,0x9ba9a0,73);
     drum(g,u+15,v+34,7,13,gold,58);
+    for(const [a,b] of [[37,73],[88,115],[53,167]]){
+      bathDuck(g,u+a,v+b,56);
+      const p=P(u+a,v+b,57);
+      for(const [x,y,r] of [[-11,7,5],[6,3,4],[18,-1,3]])g.circle(p.x+x,p.y+y,r).fill({color:ivory,alpha:.83});
+    }
   });
   furnishing(ctx,357,820,95,81,upper,g=>{
     dresser(g,357,820,0xa7b5a8);
@@ -306,6 +313,83 @@ function downstairs(ctx:PaintCtx){
   for(const [u,v,c] of [[1692,2130,red],[1676,2112,aqua],[1661,2093,gold]])object(ctx,u,v,19,21,g=>box(g,u,v,19,21,14,c));
 }
 
+function bathDuck(g:Graphics,u:number,v:number,z:number) {
+  const p=P(u,v,z);
+  g.ellipse(p.x,p.y-5,10,6).fill(gold).stroke(fine);
+  g.circle(p.x+5,p.y-11,5.3).fill(gold).stroke(fine);
+  g.ellipse(p.x+11,p.y-10,4,2).fill(fadedRed).stroke(fine);
+  g.circle(p.x+7,p.y-12,1).fill(navy);
+}
+
+function softToy(g:Graphics,u:number,v:number,z:number,c:number) {
+  const p=P(u,v,z), stitch=shade(c,.77);
+  g.ellipse(p.x-7,p.y-3,6,5).fill(c).stroke(fine);
+  g.ellipse(p.x+7,p.y-3,6,5).fill(c).stroke(fine);
+  g.ellipse(p.x,p.y-9,9,10).fill(c).stroke(fine);
+  g.circle(p.x-6,p.y-25,4).fill(c).stroke(fine);
+  g.circle(p.x+6,p.y-25,4).fill(c).stroke(fine);
+  g.circle(p.x,p.y-20,8.6).fill(c).stroke(fine);
+  g.ellipse(p.x,p.y-17,4,2.9).fill(cream);
+  for(const dx of [-3,3])g.circle(p.x+dx,p.y-21,1.1).fill(stitch);
+  line(g,{x:p.x-6,y:p.y-13},{x:p.x+7,y:p.y-13},0xb87867,2);
+}
+
+function fabric(g:Graphics,u:number,v:number,z:number,c:number) {
+  const corners=[P(u,v,z),P(u+33,v+5,z+4),P(u+47,v+29,z),P(u+14,v+25,z+2),P(u+2,v+34,z)];
+  g.poly(corners.flatMap(p=>[p.x,p.y])).fill(c).stroke(fine);
+  for(const i of [0,1,2])line(g,P(u+6+i*7,v+9,z+1),P(u+17+i*5,v+24,z+3),shade(c,.72));
+}
+
+function indoorClutter(ctx:PaintCtx) {
+  // A few small clusters per room keep the routes and the existing bird supports readable.
+  const colors=[fadedRed,aqua,lilac,0xb69a69];
+  const clusters=[
+    [463,1171,upper,0],[621,1155,upper,1],[671,1037,upper,2],[861,1070,upper,0],[928,1211,upper,1],
+    [408,1310,upper,1],[548,1434,upper,2],[668,1400,upper,1],[885,1426,upper,3],
+    [515,1554,upper,1],[629,1607,upper,3],[706,1698,upper,2],[546,1718,upper,0],
+    [590,1838,upper,3],[821,1753,upper,1],[721,2098,upper,2],[935,2055,upper,0],[919,1837,upper,3],
+    [1139,1002,0,1],[1281,946,0,0],[1479,889,0,1],[1556,1002,0,2],[1667,1214,0,0],[1735,1117,0,3],
+    [1168,1537,0,3],[1201,1739,0,1],[1252,1861,0,0],[1323,1891,0,2],[1374,2075,0,3],
+    [1458,2040,0,1],[1518,1739,0,1],[1615,1664,0,3],[1672,1847,0,2],[1757,2013,0,1],[1796,2098,0,0],
+  ];
+  for(const [i,[u,v,z,kind]] of clusters.entries()){
+    const c=colors[i%colors.length];
+    ctx.prop(depth(u+18,v+12),g=>{
+      if(kind===0){ fabric(g,u,v,z+.5,c); fabric(g,u+28,v+37,z+.5,colors[(i+2)%4]); }
+      if(kind===1){ books(g,u,v,z,1+i%3); books(g,u+29,v+19,z+1,1); }
+      if(kind===2){ softToy(g,u,v,z,c); box(g,u+21,v-3,9,11,7,gold,z); }
+      if(kind===3){
+        for(const [j,[a,b]] of [[0,0],[16,-7],[-12,18],[23,27],[41,21]].entries()){
+          box(g,u+a,v+b,9+j%3*3,9,5+j%2*4,colors[(i+j)%4],z);
+        }
+      }
+    });
+  }
+  const pieces=[
+    [539,2012,upper,0],[891,1543,upper,1],[658,1241,upper,2],
+    [1465,1313,0,2],[1106,1924,0,0],[1510,2099,0,1],[1674,1618,0,0],
+  ];
+  for(const [u,v,z,kind] of pieces){
+    ctx.floorProp({u0:u,v0:v,u1:u+36,v1:v+32},g=>{
+      if(kind===0){
+        carton(g,u,v,34,29,17,walnut,z,true);
+        for(const [j,[a,b]] of [[3,12],[18,8],[8,22]].entries())box(g,u+a,v+b,10,8,10,colors[j],z+15);
+      }else if(kind===1){
+        box(g,u,v,35,30,21,aqua,z);
+        box(g,u+7,v+5,22,14,12,lilac,z+21);
+        for(const a of [u+6,u+27]){
+          const p=P(a,v+30,z+6);
+          g.circle(p.x,p.y,5.2).fill(0x574e49).stroke(fine);
+        }
+      }else{
+        drum(g,u+17,v+14,13,22,0xa48c70,z);
+        drum(g,u+17,v+14,10,2,aqua,z+22);
+        bathDuck(g,u+17,v+14,z+24);
+      }
+    });
+  }
+}
+
 function bedtimeCast(ctx: PaintCtx) {
   // The original bedtime cast is placed beside each activity at the room's own floor height.
   const cast = [
@@ -336,7 +420,7 @@ export function bedtimeBlueprint():SceneBlueprint{
     id:'bedtime',biome:'bedtime',environmentMode:'open',world,walkablePolygon:rectangleFootprint(house),
     style:{shade:{top:1,left:.84,right:.73}},floorZones:[],decor:houseFloor,
     shadowTint:(x,y)=>unproject(x,y).v>1434?0xc5a584:0xbeaa89,targetTint:0xf3ddca,
-    landmarks:[],props:[upstairs,downstairs,bedtimeGardenProps,bedtimeCast],camouflageCount:0,crowdIntensity:0,
+    landmarks:[],props:[upstairs,downstairs,indoorClutter,bedtimeGardenProps,bedtimeCast],camouflageCount:0,crowdIntensity:0,
     crowdConfig:{minPerSector:0,maxCharacters:6,archetypeWeights:{average:2,child:3},heldProps:[]},
     queues:[],rings:[],microStories:[],microStoryCount:0,clusters:{count:0,per:0},strays:0,
     ...supportedHunt('bedtime',{u:1728,v:1988,z:31},first,second,0xb1967b),
