@@ -2,6 +2,7 @@ import { Sprite, Texture } from 'pixi.js';
 import { characterScale, FOOT_ANCHOR, makeVariant, seedRoll, variantForSeed } from '../spriteVariants';
 import type { CharacterExpression, CharacterGaze, CharMode, CharSpec, PoseKind } from './director';
 import { POSE_SETS } from './director';
+import { dressForWeather } from './weathering';
 
 interface Entry {
   filename: string;
@@ -211,10 +212,12 @@ export function createSpriteBake(library: Library, biome?: string) {
       const supported = spec.supported && art.supportedImage;
       // Keep hand-painted punchline details, such as a red lipstick print, in their original colours.
       const palette = gag ? undefined : variant;
-      const key = `${art.pack}/${art.filename}:${!!supported}:${palette ? palette.camouflage ?? palette.palette : 'original'}:${spec.submerge ?? 0}`;
+      const key = `${art.pack}/${art.filename}:${!!supported}:${palette ? palette.camouflage ?? palette.palette : 'original'}:${spec.submerge ?? 0}:${spec.weathering ?? ''}`;
       let texture = textures.get(key);
       if (!texture) {
-        texture = Texture.from(makeVariant(supported || art.image, palette, spec.submerge), true);
+        const canvas = makeVariant(supported || art.image, palette, spec.submerge);
+        if (spec.weathering) dressForWeather(canvas, spec.weathering);
+        texture = Texture.from(canvas, true);
         textures.set(key, texture);
       }
       counts.set(art.pack, (counts.get(art.pack) ?? 0) + 1);
