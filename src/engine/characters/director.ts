@@ -11,6 +11,8 @@ export interface CrowdConfig {
   maxCharacters?: number;
   /** Override the sector minimum when a level has a lower total budget. */
   minPerSector?: number;
+  /** Crowd spacing and local group radius relative to standard-height sprites. */
+  spacingScale?: number;
   /** Relative weights, e.g. { average: 6, stocky: 2, tall_lanky: 1, elderly: 1, child: 0.4 }. */
   archetypeWeights: Partial<Record<Archetype, number>>;
   /** 'floor_cast' (default) draws a floor-tinted shadow; 'none' for floating / underwater / zero-g scenes. */
@@ -34,6 +36,8 @@ export interface CharSpec {
   expression?: CharacterExpression; gaze?: CharacterGaze;
   held?: 'pint' | 'campChair' | 'backpack';
   supported?: boolean;
+  /** Static clothing overlays for the rain-soaked car boot fair. */
+  weathering?: 'mud' | 'marshal';
   /** Select an exact sprite from the current biome for a hand-staged action. */
   authoredFilename?: string;
   scale: number; flip?: boolean;
