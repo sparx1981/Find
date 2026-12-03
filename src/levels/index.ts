@@ -13,6 +13,7 @@ import { supermarketBlueprint } from './level14-supermarket';
 import { railBlueprint } from './level15-rail';
 import { galleryBlueprint } from './level16-gallery';
 import { gymBlueprint } from './level17-gym';
+import { carBootBlueprint } from './level18-car-boot';
 import { tattooBlueprint } from './level19-tattoo';
 import { spaceportBlueprint } from './level20-orbital';
 import { bedtimeBlueprint } from './level21-bedtime';
@@ -43,6 +44,7 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   rail: railBlueprint,
   gallery: galleryBlueprint,
   gym: gymBlueprint,
+  'car-boot': carBootBlueprint,
   tattoo: tattooBlueprint,
   spaceport: spaceportBlueprint,
   bedtime: bedtimeBlueprint,
@@ -57,7 +59,7 @@ export const getBlueprint = (level: LevelSchema): SceneBlueprint => {
   const hunt = searchLayout(level.theme);
   return {
     ...blueprint,
-    activityAreas: (level.theme === 'tattoo' || level.theme === 'gym' || level.theme === 'gallery' || level.theme === 'rail' || level.theme === 'supermarket' || level.theme === 'wedding') ? undefined : activitiesFor(level.theme),
+    activityAreas: (level.theme === 'tattoo' || level.theme === 'gym' || level.theme === 'gallery' || level.theme === 'rail' || level.theme === 'supermarket' || level.theme === 'wedding' || level.theme === 'car-boot') ? undefined : activitiesFor(level.theme),
     pigeonWidth: hunt.width ?? (level.theme === 'bedtime' ? 67 : undefined),
     targetPlacement: {
       ...blueprint.targetPlacement,
