@@ -1,0 +1,58 @@
+name: Verify the night garden and car boot fair
+on:
+  push:
+    branches: [codex/check-night-garden-and-car-boot]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx tsc --noEmit -p .
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Render both levels at phone size
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/fair-vite.log" 2>&1 &
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const base = 'http://127.0.0.1:4173';
+          for (let i=0;i<30;i++) {
+            if (await fetch(base).then(r=>r.ok).catch(()=>false)) break;
+            await new Promise(resolve=>setTimeout(resolve,1000));
+          }
+          const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try {
+            for(const level of ['level-bedtime','level-car-boot']) {
+              const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+              const errors=[], reports=[];
+              page.on('pageerror',error=>errors.push(error.message));
+              page.on('console',message=>{
+                const line=message.text();
+                if(line.startsWith('[scene] ') || line.startsWith('[birds] ')) console.log(line);
+                if(line.startsWith('[birds] '+level+' ')) reports.push(JSON.parse(line.slice(line.indexOf('[{'))));
+              });
+              await page.goto(base+'/?test&level='+level);
+              await page.getByRole('button',{name:'Pause',exact:true}).waitFor({timeout:120000});
+              assert.equal(await page.locator('canvas').count(),1);
+              assert.deepEqual(errors,[]);
+              assert.equal(reports.flat().length,4);
+              assert.ok(reports.flat().every(b=>b.visible>=.7));
+              await page.screenshot({path:level+'.png'});
+              await page.close();
+            }
+          } finally {await browser.close();}
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-renders
+          path: level-*.png
+          retention-days: 3
