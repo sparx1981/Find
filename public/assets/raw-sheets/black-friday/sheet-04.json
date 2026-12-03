@@ -1,0 +1,8 @@
+[
+  {"mode":"F","pose":"gesture","archetype":"child","expression":"annoyed","authoredOnly":true,"preservePalette":true},
+  {"mode":"B","pose":"walkAway","facing":"right","archetype":"child","expression":"focused","authoredOnly":true,"preservePalette":true},
+  {"mode":"P","pose":"lean","facing":"right","archetype":"child","expression":"surprised","authoredOnly":true,"preservePalette":true},
+  {"mode":"F","pose":"carry","facing":"right","expression":"annoyed","authoredOnly":true,"preservePalette":true},
+  {"mode":"P","pose":"gesture","facing":"right","expression":"annoyed","authoredOnly":true,"preservePalette":true},
+  {"mode":"P","pose":"lean","facing":"left","expression":"detached","authoredOnly":true,"preservePalette":true}
+]
