@@ -1,8 +1,9 @@
 import { Graphics } from 'pixi.js';
-import { P, depth, isoFloor, shade, unproject, wallQuad } from '../engine/iso';
+import { P, depth, shade, unproject, wallQuad } from '../engine/iso';
 import { rectangleFootprint } from '../engine/spatial';
 import { box, drum, fine, gold, ink, ivory, line, navy, plane, rails, red } from './iso-fittings';
 import { carton, chair, dresser, floorLamp, object, rug, shelf, sofa, sofaSize } from './moving-props';
+import { bedtimeGardenProps, nightGardenFloor } from './bedtime-garden';
 import { glazed } from './tax-office';
 import { panelWall, supportedHunt, tiledDeck } from './scene-details';
 import type { FloorPt, PaintCtx, SceneBlueprint } from './schema';
@@ -39,13 +40,7 @@ function wallOpening(g:Graphics,axis:'A'|'B',at:number,along:number,z:number,c:n
 
 function houseFloor(ctx:PaintCtx) {
   const g=ctx.ground.addChild(new Graphics());
-  g.rect(0,0,ctx.W,ctx.H).fill(0x35485d);
-  for(let y=15;y<ctx.H;y+=56)for(let x=12;x<ctx.W;x+=78){
-    const a=x+ctx.r()*65,b=y+ctx.r()*45;
-    g.moveTo(a,b).quadraticCurveTo(a+15,b-13,a+33,b-5).stroke({ ...fine,color:0x526474,alpha:.54 });
-    if(ctx.r()<.28) g.circle(a,b-6,2.6).fill(0x92978d);
-  }
-  isoFloor(g,180,615,1795,1680,0x596a6d,.82);
+  nightGardenFloor(ctx,g);
   box(g,house.u0-13,house.v0-13,house.u1-house.u0+26,house.v1-house.v0+26,46,0x9da697,-46);
   tiledDeck(g,bath,upper,0xa3bdb7,57);
   tiledDeck(g,bedroom,upper,0xc5ab89,39);
@@ -341,7 +336,7 @@ export function bedtimeBlueprint():SceneBlueprint{
     id:'bedtime',biome:'bedtime',environmentMode:'open',world,walkablePolygon:rectangleFootprint(house),
     style:{shade:{top:1,left:.84,right:.73}},floorZones:[],decor:houseFloor,
     shadowTint:(x,y)=>unproject(x,y).v>1434?0xc5a584:0xbeaa89,targetTint:0xf3ddca,
-    landmarks:[],props:[upstairs,downstairs,bedtimeCast],camouflageCount:0,crowdIntensity:0,
+    landmarks:[],props:[upstairs,downstairs,bedtimeGardenProps,bedtimeCast],camouflageCount:0,crowdIntensity:0,
     crowdConfig:{minPerSector:0,maxCharacters:6,archetypeWeights:{average:2,child:3},heldProps:[]},
     queues:[],rings:[],microStories:[],microStoryCount:0,clusters:{count:0,per:0},strays:0,
     ...supportedHunt('bedtime',{u:1728,v:1988,z:31},first,second,0xb1967b),
