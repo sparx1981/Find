@@ -8,6 +8,7 @@ import festival from './data/level-festival.json';
 import christmas from './data/level-christmas.json';
 import { christmasBlueprint } from './level6-christmas';
 import { airportBlueprint } from './level4-airport';
+import { aquariumBlueprint } from './level12-aquarium';
 import { weddingBlueprint } from './level13-wedding';
 import { supermarketBlueprint } from './level14-supermarket';
 import { railBlueprint } from './level15-rail';
@@ -39,6 +40,7 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   christmas: christmasBlueprint,
   airport: airportBlueprint,
   ...Object.fromEntries(VENUES.map(venue => [venue.key, () => campaignBlueprint(venue)])),
+  aquarium: aquariumBlueprint,
   wedding: weddingBlueprint,
   supermarket: supermarketBlueprint,
   rail: railBlueprint,
@@ -59,7 +61,7 @@ export const getBlueprint = (level: LevelSchema): SceneBlueprint => {
   const hunt = searchLayout(level.theme);
   return {
     ...blueprint,
-    activityAreas: (level.theme === 'tattoo' || level.theme === 'gym' || level.theme === 'gallery' || level.theme === 'rail' || level.theme === 'supermarket' || level.theme === 'wedding' || level.theme === 'car-boot') ? undefined : activitiesFor(level.theme),
+    activityAreas: (level.theme === 'tattoo' || level.theme === 'gym' || level.theme === 'gallery' || level.theme === 'rail' || level.theme === 'supermarket' || level.theme === 'wedding' || level.theme === 'car-boot' || level.theme === 'aquarium') ? undefined : activitiesFor(level.theme),
     pigeonWidth: hunt.width ?? (level.theme === 'bedtime' ? 67 : undefined),
     targetPlacement: {
       ...blueprint.targetPlacement,

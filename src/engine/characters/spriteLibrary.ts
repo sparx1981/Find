@@ -20,6 +20,7 @@ interface Entry {
   seat?: { x: number; y: number };
   backgroundGag?: true;
   authoredOnly?: true;
+  preservePalette?: true;
   archetype?: 'child';
 }
 
@@ -210,8 +211,8 @@ export function createSpriteBake(library: Library, biome?: string) {
       const art = selected?.art;
       if (!art) return new Sprite(Texture.EMPTY);
       const supported = spec.supported && art.supportedImage;
-      // Keep hand-painted punchline details, such as a red lipstick print, in their original colours.
-      const palette = gag ? undefined : variant;
+      // Preserve painted punchlines and matching uniforms.
+      const palette = gag || art.preservePalette ? undefined : variant;
       const key = `${art.pack}/${art.filename}:${!!supported}:${palette ? palette.camouflage ?? palette.palette : 'original'}:${spec.submerge ?? 0}:${spec.weathering ?? ''}`;
       let texture = textures.get(key);
       if (!texture) {
