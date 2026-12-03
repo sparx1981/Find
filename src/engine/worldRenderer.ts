@@ -43,7 +43,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const items: SceneItem[] = [], census: Pt[] = [], lates: (() => void)[] = [];
   const floor = createWalkability(bp.walkablePolygon);
   const reservations = createWalkability(bp.walkablePolygon);
-  const spacing = createCrowdSpacing();
+  const spacing = createCrowdSpacing(bp.crowdConfig.spacingScale);
   const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
   const mode = bp.environmentMode ?? 'walled';
   const director = new CrowdDirector(bp.crowdConfig, r);
