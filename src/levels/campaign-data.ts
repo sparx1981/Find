@@ -96,7 +96,7 @@ export const VENUES: readonly CampaignVenue[] = [
   },
   {
     slot: 10, key: 'tech-party', name: 'Tech Conference Afterparty',
-    blurb: 'The pigeon has declined a demo and three calendar invites.',
+    blurb: 'Every demo is crashing. Find the birds before someone tries a reboot.',
     palette: [0x788693,0xb2b6b4,0x7c819a,0x516883,0xc584a5],
     targets: [[2600,1320],[1110,1750],[3400,1930],[1655,2165]], preview: [2110,1150],
     mascot: ['Hard Pass','One wing stops the pitch before it begins.'],

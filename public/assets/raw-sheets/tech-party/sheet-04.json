@@ -1,0 +1,8 @@
+[
+  {"mode":"P","pose":"gesture","facing":"right","expression":"stressed","authoredOnly":true,"preservePalette":true},
+  {"mode":"P","pose":"stand","facing":"left","expression":"stressed","authoredOnly":true,"preservePalette":true},
+  {"mode":"P","pose":"stand","facing":"left","expression":"annoyed","authoredOnly":true,"preservePalette":true},
+  {"mode":"P","pose":"walk","facing":"left","expression":"stressed","archetype":"child","authoredOnly":true,"preservePalette":true},
+  {"mode":"P","pose":"lean","facing":"right","expression":"stressed","archetype":"child","authoredOnly":true,"preservePalette":true},
+  {"mode":"P","pose":"gesture","facing":"right","expression":"surprised","archetype":"child","authoredOnly":true,"preservePalette":true}
+]

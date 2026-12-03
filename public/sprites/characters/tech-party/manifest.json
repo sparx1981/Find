@@ -8,6 +8,14 @@
     {
       "file": "sheet-02.png",
       "sprites": 6
+    },
+    {
+      "file": "sheet-03.png",
+      "sprites": 6
+    },
+    {
+      "file": "sheet-04.png",
+      "sprites": 6
     }
   ],
   "sprites": [
@@ -140,6 +148,189 @@
       "filename": "sheet-02-6.webp",
       "width": 134,
       "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-03-1.webp",
+      "width": 230,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "surprised",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-03-2.webp",
+      "width": 211,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "left",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-03-3.webp",
+      "width": 186,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "carry",
+      "facing": "right",
+      "expression": "surprised",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-03-4.webp",
+      "width": 237,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "left",
+      "expression": "annoyed",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-03-5.webp",
+      "width": 158,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-03-6.webp",
+      "width": 239,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-04-1.webp",
+      "width": 117,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "stand",
+      "facing": "left",
+      "expression": "stressed",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-04-2.webp",
+      "width": 125,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "stand",
+      "facing": "left",
+      "expression": "annoyed",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-04-3.webp",
+      "width": 109,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "left",
+      "expression": "stressed",
+      "archetype": "child",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-04-4.webp",
+      "width": 135,
+      "height": 229,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "lean",
+      "facing": "right",
+      "expression": "stressed",
+      "archetype": "child",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-04-5.webp",
+      "width": 130,
+      "height": 217,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "gesture",
+      "facing": "right",
+      "expression": "surprised",
+      "archetype": "child",
+      "authoredOnly": true,
+      "preservePalette": true,
+      "filename": "sheet-04-6.webp",
+      "width": 201,
+      "height": 218,
       "anchor": {
         "x": 0.5,
         "y": 0.96
