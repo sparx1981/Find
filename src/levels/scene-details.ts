@@ -33,8 +33,8 @@ export function setActor(ctx:PaintCtx,u:number,v:number,z:number,want:Parameters
 }
 
 type CastBand = readonly [u0:number,v0:number,u1:number,v1:number,cols:number,rows:number,z:number,poses:PoseKind[]];
-export function distributeCast(ctx:PaintCtx,bands:readonly CastBand[]) {
-  const moods:CharacterExpression[]=['focused','stressed','annoyed','detached','neutral'];
+export function distributeCast(ctx:PaintCtx,bands:readonly CastBand[],
+  moods:readonly CharacterExpression[]=['focused','stressed','annoyed','detached','neutral']) {
   const slots=bands.map(([a,b,c,d,cols,rows,z,poses])=>Array.from({length:cols*rows},(_,i)=>({
     u:a+(c-a)*(i%cols+.2+ctx.r()*.6)/cols,v:b+(d-b)*(Math.floor(i/cols)+.2+ctx.r()*.6)/rows,z,
     want:{poses:[poses[Math.floor(ctx.r()*poses.length)]],expression:moods[Math.floor(ctx.r()*moods.length)]},
