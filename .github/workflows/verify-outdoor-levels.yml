@@ -51,6 +51,44 @@ jobs:
             }
           } finally {await browser.close();}
           NODE
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const browser=await chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try {
+            for(const key of ['bedtime','car-boot']) {
+              const page=await browser.newPage();
+              await page.goto('http://127.0.0.1:4173/');
+              const b64=await page.evaluate(async key=>{
+                const {Application,Container,Rectangle}=await import('/node_modules/.vite/deps/pixi__js.js');
+                const {getLevel,getBlueprint,resolveLevel}=await import('/src/levels/index.ts');
+                const {buildScene}=await import('/src/engine/scene.ts');
+                const app=new Application();
+                await app.init({width:640,height:360});
+                app.stop();
+                const level=structuredClone(getLevel('level-'+key)), bp=getBlueprint(level);
+                const scene=new Container();
+                await buildScene(app,scene,{},resolveLevel(level,bp),bp);
+                const {width,height}=level.world;
+                const raw=app.renderer.extract.canvas({target:scene.children[0],frame:new Rectangle(0,0,width,height),resolution:.25});
+                const dst=document.createElement('canvas');
+                dst.width=640;
+                dst.height=360;
+                const ctx=dst.getContext('2d');
+                const scale=Math.min(640/raw.width,360/raw.height);
+                ctx.fillStyle=key==='bedtime'?'#364d58':'#685a4a';
+                ctx.fillRect(0,0,640,360);
+                ctx.drawImage(raw,(640-raw.width*scale)/2,0,raw.width*scale,raw.height*scale);
+                const data=dst.toDataURL('image/webp',.82).split(',')[1];
+                scene.destroy({children:true});
+                app.destroy();
+                return data;
+              },key);
+              const chunks=b64.match(/.{1,3300}/g);
+              for (const [i,chunk] of chunks.entries()) console.log('LEVEL_ART',key,i,chunk);
+              await page.close();
+            }
+          } finally {await browser.close();}
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: phone-renders
