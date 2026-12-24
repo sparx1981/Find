@@ -52,8 +52,10 @@ async function convert(raw, kind, name) {
     const filter = joined(`volume=${-24 - mean}dB`, 0, seconds - JOIN, 'alimiter=limit=0.35:release=200:level=0:latency=1');
     await ffmpeg(['-i', raw, '-filter_complex', filter, '-map', '[out]', '-ac', '1', '-map_metadata', '-1', '-b:a', '64k', out]);
   } else {
-    const gain = -2 - (await measure(raw)).max;
-    await ffmpeg(['-i', raw, '-af', `silenceremove=start_periods=1:start_threshold=-45dB,volume=${gain}dB`,
+    const { mean, max } = await measure(raw);
+    // Speech is matched by loudness, so a shouted word doesn't make the rest of its line quiet.
+    const gain = kind === 'voice' ? -17 - mean : -2 - max;
+    await ffmpeg(['-i', raw, '-af', `silenceremove=start_periods=1:start_threshold=-45dB,volume=${gain}dB,alimiter=limit=0.8:level=0:latency=1`,
       '-ac', '1', '-ar', '44100', '-map_metadata', '-1', '-b:a', '96k', out]);
   }
   return `${kind}/${name}`;

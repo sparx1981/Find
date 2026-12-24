@@ -92,7 +92,10 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
         if (sceneRef.current === scene && s.status === 'celebrating') {
           const stars = starRating(s.bonusFound.length, level.bonus.length, s.finalTime, level.parSeconds);
           st.finish(stars);
-          if (stars === 3) audio.say('win');
+          // Wait for the pigeon to finish moaning about being found.
+          if (stars === 3) setTimeout(() => {
+            if (sceneRef.current === scene && useGameStore.getState().status === 'won') audio.say('win');
+          }, 2400);
         }
       });
       return;

@@ -128,7 +128,12 @@ export const audio = {
   scene(name: string) {
     endJingle();
     // Fetch the short sounds early so the first tap isn't silent while its file loads.
-    if (!settings().muted) for (const key of Object.keys(FILES)) if (key.startsWith('sfx/')) load(key, SFX_VOLUME);
+    if (!settings().muted) {
+      for (const key of Object.keys(FILES)) {
+        if (key.startsWith('sfx/')) load(key, SFX_VOLUME);
+        else if (key.startsWith('voice/')) load(key, VOICE_VOLUME);
+      }
+    }
     music.duck(1);
     ambience.duck(1);
     music.set(name);
