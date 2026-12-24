@@ -216,7 +216,7 @@ export function createSpriteBake(library: Library, biome?: string) {
       const key = `${art.pack}/${art.filename}:${!!supported}:${palette ? palette.camouflage ?? palette.palette : 'original'}:${spec.submerge ?? 0}:${spec.weathering ?? ''}`;
       let texture = textures.get(key);
       if (!texture) {
-        const canvas = makeVariant(supported || art.image, palette, spec.submerge);
+        const canvas = makeVariant(supported || art.image, palette, spec.submerge, biome);
         if (spec.weathering) dressForWeather(canvas, spec.weathering);
         texture = Texture.from(canvas, true);
         textures.set(key, texture);

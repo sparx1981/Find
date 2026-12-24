@@ -175,7 +175,7 @@ async function render() {
     function variant(source, salt) {
       const settings = variantForSeed(seed + salt);
       const key = source.filename + ':' + (settings.camouflage ?? settings.palette);
-      if (!cache.has(key)) cache.set(key, makeVariant(source.image, settings));
+      if (!cache.has(key)) cache.set(key, makeVariant(source.image, settings, 0, name));
       return { source, image: cache.get(key), flip: settings.flip };
     }
     base.replaceChildren(...sprites.map(source => card(source, source.image, false, source.filename)));

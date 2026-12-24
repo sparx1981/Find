@@ -18,6 +18,7 @@
     {
       "mode": "F",
       "pose": "gesture",
+      "preservePalette": true,
       "filename": "sheet-01-1.webp",
       "width": 145,
       "height": 267,
@@ -118,6 +119,7 @@
     {
       "mode": "B",
       "pose": "walkAway",
+      "preservePalette": true,
       "filename": "sheet-02-4.webp",
       "width": 89,
       "height": 267,
@@ -183,6 +185,7 @@
       "facing": "right",
       "expression": "stressed",
       "authoredOnly": true,
+      "preservePalette": true,
       "filename": "sheet-03-3.webp",
       "width": 178,
       "height": 267,

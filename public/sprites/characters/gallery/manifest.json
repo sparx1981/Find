@@ -169,6 +169,7 @@
       "facing": "right",
       "expression": "stressed",
       "authoredOnly": true,
+      "preservePalette": true,
       "filename": "sheet-03-2.webp",
       "width": 139,
       "height": 267,
