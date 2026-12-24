@@ -1,417 +1,84 @@
 import { Graphics } from 'pixi.js';
-import { P, depth, shade, unproject, wallQuad } from '../engine/iso';
-import { box, drum, fine, freight, glass, glassPane, gold, ivory, lamp, line, navy, rails, vehicle, vehicleSize } from './iso-fittings';
-import { carton, chair, object, signBoard } from './moving-props';
-import { distributeCast, panelWall, setActor, supportedHunt, tiledDeck } from './scene-details';
-import { seatGuest } from './seating';
-import { wallLabel } from './signs';
-import { counterCart, paper, paperPile, queueBelts } from './tax-office';
+import { P, depth, unproject, wallQuad } from '../engine/iso';
+import { ellipseFootprint, floorBoundary } from '../engine/spatial';
+import { basketCart, looseDog } from './black-friday-props';
+import { spill } from './conference-exhibits';
+import { box, drum, fine, gold, ink, ivory, line, navy } from './iso-fittings';
+import { object, signBoard } from './moving-props';
+import { distributeCast, supportedHunt, tiledDeck } from './scene-details';
 import type { PaintCtx, SceneBlueprint } from './schema';
+import { butter, cakeStand, chat, espressoMachine, floorLitter, hang, leaf, lineUp, lowWall, mint, oak, pink, plaque, player, pram, roundTable, serviceCounter, sky, slate, steel, tillPoint, tomato, venueWall } from './venue-kit';
+import { chestFreezer, gateway, gondola, produceStand, townCrowd, townEdge, townGround } from './venue-attractions';
+import { carpet, checker, seatRow } from './venue-props';
 
 const world = { width: 4096, height: 2732 };
-const hall = { u0: 350, v0: 525, u1: 2550, v1: 2480 };
-const walkable = ([[0, 0], [world.width, 0], [world.width, world.height], [0, world.height]] as const)
-  .map(([x, y]) => unproject(x, y));
-const teal = 0x567d75, rust = 0xab5e4e, cream = 0xe4d9bd, steel = 0x8c9998;
-const plum = 0x8f6774, wood = 0xc1a178, olive = 0x879464;
-const packaging = [rust, 0xc68f4c, olive, 0x668ca5, plum];
+const brand = 0x2f9160, yellow = 0xf8cf33, tarmac = 0xa2a9ab;
+const stock = [tomato, yellow, 0x3e8fd0, ivory, leaf, pink, 0xf39a3a, 0x8a5cc7];
 
-function partition(ctx: PaintCtx, axis: 'A' | 'B', at: number, from: number, to: number, color: number, height = 128) {
-  const footprint = axis === 'A' ? { u0: from, v0: at - 5, u1: to, v1: at + 5 }
-    : { u0: at - 5, v0: from, u1: at + 5, v1: to };
-  ctx.structure(footprint, axis === 'A' ? 'u' : 'v', (g, section) =>
-    panelWall(g, axis, at, section.from, section.to, 0, height, color, shade(color, .78)));
+function ground(ctx: PaintCtx) {
+  const g = ctx.ground.addChild(new Graphics()); townGround(g, tarmac);
+  tiledDeck(g, { u0: 260, v0: 260, u1: 2820, v1: 2360 }, .5, 0xf3eedd, 76); tiledDeck(g, { u0: 200, v0: 2360, u1: 2880, v1: 2540 }, .3, 0xded8c8, 62);
+  checker(g, { u0: 260, v0: 260, u1: 900, v1: 860 }, 0xe5efd4, 0xb8d89a, 60); checker(g, { u0: 920, v0: 260, u1: 1560, v1: 700 }, 0xf5e4c5, 0xe0b880, 58); checker(g, { u0: 1580, v0: 260, u1: 2200, v1: 700 }, 0xdceff3, 0x9ed0df, 58); checker(g, { u0: 2220, v0: 260, u1: 2820, v1: 700 }, 0xf4d8d5, 0xdf8f86, 58);
+  checker(g, { u0: 260, v0: 1000, u1: 780, v1: 1660 }, 0xf6ead0, 0xe9a85c, 60); carpet(g, { u0: 260, v0: 1700, u1: 780, v1: 2360 }, 0x8fc7b4); tiledDeck(g, { u0: 1960, v0: 1880, u1: 2820, v1: 2360 }, .7, 0xcfe0d8, 70);
+  for (const [u, v, w, h] of [[1500, 1330, 120, 50], [1090, 1800, 90, 36], [2560, 900, 90, 40]] as const) spill(g, u, v, 1, w, h, u < 1200);
+  floorLitter(g, { u0: 280, v0: 280, u1: 2800, v1: 2340 }, 190, [yellow, ivory, tomato, leaf], 5);
 }
-
-function floor(ctx: PaintCtx) {
-  const g = ctx.ground.addChild(new Graphics());
-  g.rect(0, 0, ctx.W, ctx.H).fill(0xc0bbab);
-  tiledDeck(g, { u0: -1300, v0: -1300, u1: 4160, v1: 4160 }, -8, 0xc3bdad, 102);
-  tiledDeck(g, { u0: 280, v0: 490, u1: 2850, v1: 2560 }, -3, 0xbfbcb0, 82);
-  tiledDeck(g, hall, 0, 0xded2b4, 64);
-  for (const [u0, v0, u1, v1, color] of [
-    [350, 1380, 938, 2050, 0xcbb4a2], [350, 2090, 825, 2480, 0xabbdb7],
-    [1920, 1970, 2550, 2480, 0xb7c1b6], [2060, 525, 2550, 1430, 0xc9d2c8],
-  ]) tiledDeck(g, { u0, v0, u1, v1 }, .2, color, 58);
-  tiledDeck(g, { u0: 260, v0: 2710, u1: 3820, v1: 3100 }, -6, 0x868684, 102);
-  tiledDeck(g, { u0: 3040, v0: -100, u1: 3370, v1: 3550 }, -6, 0x8b8988, 102);
-  tiledDeck(g, { u0: 1075, v0: -380, u1: 2480, v1: 380 }, -5, 0xb4b3a5, 102);
-  tiledDeck(g, { u0: -640, v0: 615, u1: 305, v1: 1625 }, -5, 0xa6ac9b, 84);
-  tiledDeck(g, { u0: 920, v0: -990, u1: 2210, v1: -422 }, -5, 0xc9aa91, 66);
-  tiledDeck(g, { u0: 1000, v0: 3185, u1: 2110, v1: 4100 }, -5, 0xb3bea1, 85);
-  tiledDeck(g, { u0: 3440, v0: 1060, u1: 4040, v1: 2110 }, -5, 0xaeb9a3, 85);
-  for (let u = 330; u < 2930; u += 150) line(g, P(u, 2910, -4), P(u + 58, 2910, -4), ivory, 3);
-  for (let v = 590; v < 2620; v += 152) line(g, P(3200, v, -4), P(3200, v + 60, -4), ivory, 3);
-  for (let u = 1900; u < 2080; u += 26) line(g, P(u, 2730, -4), P(u, 3072, -4), ivory, 9);
-  for (const u of [1190, 1440, 1690, 1940, 2190]) {
-    line(g, P(u, -375, -4), P(u, -103, -4), ivory, 2.5);
-  }
-
-  panelWall(g, 'A', 525, 350, 1030, 0, 165, 0xd9c898, teal);
-  panelWall(g, 'A', 525, 1185, 2550, 0, 165, 0xd9c898, teal);
-  panelWall(g, 'B', 350, 525, 1265, 0, 174, 0xb2c6c6, teal);
-  for (const u of [460, 675, 1280, 1500, 1715, 1950, 2170, 2370]) {
-    glassPane(g, u, 525.7, 139, 42, 65);
-  }
-  wallLabel(ctx.overlay, 'MIDNIGHT SUPERMARKET', 'A', 526, 1380, 2040, 121, 33, navy);
-  partition(ctx, 'A', 1380, 350, 764, 0xbbc3bc, 142);
-  partition(ctx, 'B', 938, 1480, 1710, 0xc4c6b4, 133);
-  partition(ctx, 'B', 938, 1898, 2050, 0xc4c6b4, 112);
-  partition(ctx, 'A', 2090, 350, 665, 0xb4c8bf);
-  partition(ctx, 'B', 825, 2220, 2480, 0xb4c8bf, 95);
-  partition(ctx, 'B', 2550, 575, 1420, cream, 46);
-  partition(ctx, 'B', 2550, 1590, 1950, cream, 46);
-  partition(ctx, 'B', 2550, 2120, 2455, cream, 46);
+function shell(ctx: PaintCtx) {
+  for (const [a, b, c, t, k] of [[260, 910, 0xd8ebc4, brand, 'panel'], [910, 1570, 0xf4d9aa, 0xb97839, 'brick'], [1570, 2210, 0xcfe8ef, 0x3f8ea6, 'tile'], [2210, 2820, 0xf3cfc9, 0xb84d48, 'tile']] as const) venueWall(ctx, 'A', 260, a, b, 214, c, t, k);
+  for (const [a, b, c, t, k] of [[260, 930, 0xd8ebc4, brand, 'panel'], [930, 1680, 0xf7dda8, 0xcf7b32, 'stripe'], [1680, 2360, 0xc6e6da, 0x3c8c78, 'panel']] as const) venueWall(ctx, 'B', 260, a, b, 214, c, t, k);
+  for (const [a, b] of [[260, 480], [640, 780]] as const) lowWall(ctx, 'u', 984, a, b, 58, 0xe9a85c); lowWall(ctx, 'u', 1676, 260, 620, 58, 0x3c8c78); for (const [a, b] of [[1000, 1230], [1440, 1880], [2060, 2360]] as const) lowWall(ctx, 'v', 786, a, b, 58, a < 1300 ? 0xe9a85c : 0x3c8c78);
+  for (const [a, b] of [[260, 1310], [1610, 2836]] as const) lowWall(ctx, 'u', 2360, a, b, 42, brand, true); lowWall(ctx, 'v', 2820, 260, 2360, 42, brand, true); gateway(ctx, 'A', 2360, 1330, 1590, 'ALWAYS OPEN. NEVER OK.', brand, yellow);
 }
-
-function product(g: Graphics, u: number, v: number, z: number, color: number, can: boolean) {
-  if (can) {
-    drum(g, u + 7, v + 7, 6, 17, color, z);
-    drum(g, u + 7, v + 7, 5, 1, steel, z + 17);
-    const a = P(u + 6, v + 13, z + 6);
-    g.ellipse(a.x, a.y, 2.3, 3.1).fill(ivory);
-  } else {
-    box(g, u, v, 14, 14, 20, color, z);
-    wallQuad(g, 'A', v + 14.4, u + 3, u + 11, z + 7, z + 14, ivory, 1, false);
-  }
+function fresh(ctx: PaintCtx) {
+  plaque(ctx, 'STOP SQUEEZING THE MELONS', 'A', 260, 310, 860, 196, brand, yellow, 28); plaque(ctx, 'FRUIT & VEG: 1 OF YOUR 5', 'B', 260, 330, 860, 196, brand, ivory, 28); for (const v of [300, 460, 620, 780]) hang(ctx, 'B', 260, v, 116, 78, 88, v % 320 ? 'poster' : 'window', [leaf, yellow][(v / 160 | 0) % 2]); for (const u of [320, 520, 720]) hang(ctx, 'A', 260, u, 116, 78, 88, 'menu', brand);
+  produceStand(ctx, 330, 330, ['apples', 'oranges', 'lettuce', 'bananas', 'apples', 'lettuce']); produceStand(ctx, 330, 540, ['aubergines', 'aubergines', 'aubergines', 'oranges']); produceStand(ctx, 330, 740, ['lettuce', 'apples', 'oranges', 'bananas', 'lettuce']);
+  signBoard(ctx, 660, 560, 140, 'AUBERGINES: STOP TEXTING', 0x70447e, ivory); for (const [u, v, f] of [[420, 660, false], [500, 670, true], [580, 680, true], [790, 610, true]] as const) player(ctx, u, v, { pose: u < 450 ? 'phone' : 'gesture', flip: f, expression: 'amused' });
+  // Bakery
+  plaque(ctx, 'NICE BUNS', 'A', 260, 1040, 1420, 196, 0xb97839, ivory, 34); for (const u of [940, 1100, 1260, 1420]) hang(ctx, 'A', 260, u, 120, 78, 88, 'shelf', [gold, oak, tomato][(u / 160 | 0) % 3]); serviceCounter(ctx, 940, 430, 580, 'u', 0xb97839, ivory, (g, u, v, z, i) => { if (i % 2) cakeStand(g, u, v, z, i); else for (let k = 0; k < 6; k++) { const p = P(u - 20 + (k % 3) * 20, v - 12 + Math.floor(k / 3) * 22, z + 4); g.ellipse(p.x, p.y, 12, 7).fill([0xc98747, 0xe0ab63][k % 2]).stroke(fine); } }); for (const u of [1000, 1180, 1380]) player(ctx, u, 385, { pose: 'carry', flip: u > 1200, expression: 'focused' }); lineUp(ctx, [[940, 550], [1530, 560]], 54);
+  // Fish
+  plaque(ctx, 'FISH: LOOKS BACK AT YOU', 'A', 260, 1650, 2140, 196, 0x3f8ea6, ivory, 28); for (const u of [1600, 1760, 1920, 2070]) hang(ctx, 'A', 260, u, 116, 78, 88, u % 320 ? 'poster' : 'window', sky); serviceCounter(ctx, 1600, 430, 570, 'u', 0x3f8ea6, 0xe7f6f8, (g, u, v, z, i) => { for (let k = 0; k < 3; k++) { const p = P(u - 26 + k * 26, v + (k % 2) * 12 - 6, z + 4); g.poly([p.x - 23, p.y - 9, p.x - 11, p.y, p.x - 23, p.y + 9]).fill([0x7fa9b8, 0xf08a72, 0xb7c7c9][(i + k) % 3]).stroke(fine).ellipse(p.x + 3, p.y, 18, 8).fill([0x7fa9b8, 0xf08a72, 0xb7c7c9][(i + k) % 3]).stroke(fine).circle(p.x + 13, p.y - 2, 2.4).fill(navy); } }); for (const u of [1680, 1900, 2080]) player(ctx, u, 385, { pose: 'gesture', flip: u > 1800, expression: 'surprised' });
+  // Meat
+  plaque(ctx, 'MEET YOUR MEAT', 'A', 260, 2290, 2570, 196, 0xb84d48, ivory, 30); serviceCounter(ctx, 2250, 430, 520, 'u', 0xb84d48, ivory, (g, u, v, z) => { for (let k = 0; k < 6; k++) { const p = P(u - 28 + k * 11, v, z + 5); g.ellipse(p.x, p.y, 7, 13).fill(0xc96a56).stroke({ ...fine, width: 1 }); } }); ctx.prop(depth(2700, 262), g => { for (let i = 0; i < 7; i++) { const p = P(2260 + i * 48, 270, 132); line(g, { x: p.x, y: p.y - 22 }, p, steel, 3); g.ellipse(p.x, p.y + 20, 9, 23).fill(i % 2 ? 0xc96a56 : 0xa64f43).stroke(ink); } }); for (const u of [2320, 2480, 2640]) player(ctx, u, 385, { pose: 'carry', flip: u > 2400, expression: 'focused' }); lineUp(ctx, [[1620, 555], [2740, 560]], 60);
 }
-
-function gondola(ctx: PaintCtx, start: number, end: number, v: number, stock: 'empty' | 'sparse' | 'full') {
-  ctx.structure({ u0: start, v0: v, u1: end, v1: v + 62 }, 'u', (g, segment) => {
-    const { from, to } = segment;
-    const length = to - from;
-    box(g, from, v, length, 62, 11, steel);
-    box(g, from, v + 4, length, 7, 106, 0xc3c8bf, 11);
-    box(g, from, v + 8, 4, 49, 107, steel, 11);
-    for (const [row, z] of [17, 47, 77].entries()) {
-      box(g, from, v + 9, length, 53, 5, 0xd9d9cd, z);
-      box(g, from, v + 60, length, 2, 6, steel, z);
-      for (let u = from + 8, col = 0; u + 14 < to - 4; u += 20, col++) {
-        if ((row + col) % 2 === 0) wallQuad(g, 'A', v + 62.5, u, u + 9, z + 1, z + 5, ivory, 1, false);
-        if (stock === 'empty' || (stock === 'sparse' && (row + col + Math.floor(from / 90)) % 7 !== 0)) continue;
-        const color = packaging[(Math.floor(from / 120) + row + Math.floor(col / 3)) % packaging.length];
-        product(g, u, v + 42, z + 5, color, (row + col) % 3 !== 0);
-      }
-    }
-    box(g, from, v + 6, length, 23, 5, ivory, 117);
-  });
-}
-
-function actor(ctx: PaintCtx, cell: number, u: number, v: number, flip = false) {
-  const { x, y } = P(u, v);
-  if (!ctx.isWalkable(u, v) || !ctx.clear(x, y - 48, 23)) return;
-  const spec = ctx.director.next(x, y, { modes: ['P'], poses: ['gesture', 'carry'], expression: 'stressed', flip });
-  ctx.supportedChar(x, y, { ...spec, authoredFilename: `sheet-03-${cell}.webp` }, depth(u, v));
-}
-
-function trolley(ctx: PaintCtx, u: number, v: number, loaded: boolean) {
-  object(ctx, u, v, 68, 49, g => {
-    for (const a of [u + 10, u + 55]) for (const b of [v + 6, v + 39]) drum(g, a, b, 5, 6, navy);
-    box(g, u + 5, v + 5, 55, 37, 4, steel, 10);
-    for (const a of [u + 7, u + 54]) {
-      line(g, P(a, v + 8, 12), P(a, v + 8, 49), navy, 2);
-      line(g, P(a, v + 41, 12), P(a, v + 41, 49), navy, 2);
-    }
-    for (const b of [v + 8, v + 41]) {
-      for (const z of [22, 30, 38, 47]) line(g, P(u + 8, b, z), P(u + 56, b, z), steel, 1.5);
-      for (const a of [u + 15, u + 26, u + 38, u + 48]) line(g, P(a, b, 21), P(a, b, 47), steel, 1.4);
-    }
-    line(g, P(u + 58, v + 8, 47), P(u + 58, v + 41, 47), steel, 2);
-    line(g, P(u + 6, v + 8, 54), P(u + 6, v + 42, 54), rust, 5);
-    if (loaded) {
-      box(g, u + 19, v + 13, 20, 21, 16, wood, 34);
-      product(g, u + 40, v + 21, 35, rust, true);
-    }
-  });
-}
-
 function aisles(ctx: PaintCtx) {
-  signBoard(ctx, 445, 681, 154, 'FRESH PRODUCE', teal, ivory);
-  signBoard(ctx, 825, 788, 199, 'SOLD OUT. AGAIN.', rust, ivory);
-  gondola(ctx, 880, 1890, 692, 'empty');
-  gondola(ctx, 1080, 2000, 941, 'sparse');
-  gondola(ctx, 1040, 1970, 1196, 'full');
-  gondola(ctx, 1390, 2150, 1480, 'full');
-  for (const [i, u, v] of [[0, 519, 906], [1, 716, 1090], [2, 497, 1140]]) {
-    object(ctx, u, v, 113, 79, g => {
-      box(g, u, v, 113, 79, 42, wood);
-      box(g, u + 4, v + 4, 105, 71, 6, cream, 42);
-      for (let a = 0; a < 7; a++) for (let b = 0; b < 3; b++) {
-        if (i === 1 && (a + b) % 3 !== 0) continue;
-        drum(g, u + 12 + a * 14, v + 14 + b * 23, 5, 5, i === 2 ? gold : olive, 48);
-      }
-    });
-  }
-  for (const [i, v] of [692, 862, 1032, 1200].entries()) {
-    object(ctx, 2205, v, 100, 103, g => {
-      box(g, 2205, v, 100, 103, 53, steel);
-      box(g, 2210, v + 8, 90, 91, 5, cream, 53);
-      for (const a of [2220, 2250, 2278]) product(g, a, v + 25, 58, packaging[i], false);
-      wallQuad(g, 'B', 2305.6, v + 9, v + 94, 25, 50, glass);
-      line(g, P(2306, v + 21, 30), P(2306, v + 42, 46), ivory, 1.4);
-    });
-  }
-  signBoard(ctx, 2385, 790, 152, 'FREEZERS', teal, ivory);
-  for (const [u, v, load] of [[820, 1060, false], [1300, 1090, true], [1960, 1130, false], [2043, 1580, true]] as const) {
-    trolley(ctx, u, v, load);
-  }
-  actor(ctx, 2, 1570, 842, true);
-  actor(ctx, 4, 1746, 1638);
+  const names = ['TINS & SADNESS', 'LOO ROLL: MAX 2', 'WINE O’CLOCK', 'CRISPS: SHARING (LOL)', 'BABY. NEXT TO CONDOMS.'];
+  for (let i = 0; i < 5; i++) { const v = 800 + i * 212; gondola(ctx, 900, v, 830, 'u', [brand, slate, 0x7b3f55, 0xcf7b32, 0x3f8ea6][i], i === 1 ? [ivory, 0xf2f6f6, pink] : i === 2 ? [0x3c7a52, 0x8f3050, 0xd9c26a] : stock, (['tins', 'rolls', 'bottles', 'boxes', 'boxes'] as const)[i]); plaque(ctx, names[i], 'A', v + 72, 930, 1310, 142, [yellow, sky, gold, tomato, pink][i], navy, 28); }
+  for (let i = 0; i < 3; i++) { chestFreezer(ctx, 1850, 800 + i * 250, 640, 'u'); }
+  // Somebody has gone in for the last Viennetta
+  ctx.prop(depth(2270, 1140), g => { const p = P(2200, 1092, 50); for (const x of [-12, 10]) { g.moveTo(p.x + x, p.y).quadraticCurveTo(p.x + x * 1.8, p.y - 28, p.x + x * 2.6, p.y - 58).stroke({ color: 0x26201e, width: 19 }).moveTo(p.x + x, p.y).quadraticCurveTo(p.x + x * 1.8, p.y - 28, p.x + x * 2.6, p.y - 58).stroke({ color: 0x4d6fa8, width: 14 }); g.ellipse(p.x + x * 3, p.y - 65, 14, 9).fill(tomato).stroke(ink); } g.ellipse(p.x, p.y, 27, 16).fill(0x4d6fa8).stroke(ink); }); signBoard(ctx, 2290, 1160, 130, 'LAST ONE. WORTH IT.', 0x3f8ea6, ivory); for (const [u, v, f] of [[2120, 1190, false], [2250, 1210, true], [2360, 1200, true]] as const) player(ctx, u, v, { pose: u > 2300 ? 'phone' : 'gesture', flip: f, expression: 'surprised' });
+  // Yellow-sticker brawl
+  object(ctx, 2580, 860, 150, 86, g => { box(g, 2580, 860, 150, 86, 46, yellow); for (let i = 0; i < 12; i++) { box(g, 2588 + (i % 4) * 35, 868 + Math.floor(i / 4) * 25, 27, 18, 9 + i % 3 * 5, stock[i % 8], 46); } }); signBoard(ctx, 2590, 800, 140, 'REDUCED: 9P. MAY BITE.', tomato, yellow); for (const [u, v, f] of [[2540, 880, false], [2550, 960, false], [2620, 980, false], [2700, 980, true], [2770, 940, true], [2770, 860, true], [2600, 1040, false], [2720, 1050, true]] as const) player(ctx, u, v, { pose: 'gesture', flip: f, expression: 'annoyed', archetype: u > 2690 ? 'elderly' : undefined });
+  // Collapsed tin pyramid
+  for (let r = 0; r < 4; r++) ctx.fixture(ellipseFootprint(2600, 1360 + r * 30, 66 - r * 5, 14), g => { for (let k = 0; k < 6 - r; k++) for (let z = 0; z < 4 - r; z++) if ((k + z + r) % 5 !== 4) drum(g, 2540 + k * 24 + z * 9, 1360 + r * 30, 10, 20, k % 2 ? tomato : ivory, z * 20); }); { const g = ctx.ground.addChild(new Graphics()); for (let i = 0; i < 16; i++) { const p = P(2510 + (i * 47) % 240, 1500 + (i * 31) % 120); g.ellipse(p.x, p.y, 12, 7).fill(i % 2 ? tomato : ivory).stroke(fine).ellipse(p.x + 7, p.y, 4, 6).fill(steel).stroke({ ...fine, width: 1 }); } } signBoard(ctx, 2720, 1340, 120, 'WASN’T ME', tomato, ivory); player(ctx, 2500, 1560, { pose: 'gesture', flip: false, expression: 'surprised' });
 }
-
-function fallenStock(ctx: PaintCtx) {
-  signBoard(ctx, 1670, 1268, 138, 'DOMINO EFFECT', plum, ivory);
-  const g = ctx.ground.addChild(new Graphics());
-  const spill = P(1820, 1390);
-  g.moveTo(spill.x - 26, spill.y).quadraticCurveTo(spill.x - 31, spill.y - 12, spill.x - 5, spill.y - 9)
-    .quadraticCurveTo(spill.x + 29, spill.y - 16, spill.x + 26, spill.y - 1)
-    .quadraticCurveTo(spill.x + 8, spill.y + 16, spill.x - 26, spill.y).fill(0x9e5245);
-  g.ellipse(spill.x + 31, spill.y + 8, 6, 3).fill(rust);
-  for (const [i, u, v, z] of [
-    [0, 1758, 1269, 114], [1, 1785, 1299, 86], [2, 1812, 1330, 53], [3, 1833, 1358, 24],
-    [4, 1859, 1392, 0], [5, 1771, 1417, 0], [6, 1843, 1422, 0],
-  ]) {
-    object(ctx, u, v, 19, 18, g => {
-      if (i < 4) {
-        const a = P(u + 8, v + 8, z);
-        g.poly([a.x - 2, a.y - 14, a.x + 4, a.y - 17, a.x + 15, a.y - 11, a.x + 10, a.y - 8])
-          .fill(shade(packaging[i], 1.13)).stroke(fine);
-        g.poly([a.x + 10, a.y - 8, a.x + 15, a.y - 11, a.x + 9, a.y + 6, a.x + 4, a.y + 9])
-          .fill(shade(packaging[i], .77)).stroke(fine);
-        g.poly([a.x - 9, a.y + 3, a.x - 2, a.y - 14, a.x + 10, a.y - 8, a.x + 4, a.y + 9])
-          .fill(packaging[i]).stroke(fine);
-        line(g, { x: a.x - 4, y: a.y - 7 }, { x: a.x + 6, y: a.y - 2 }, ivory, 2.2);
-      } else {
-        product(g, u, v, z, packaging[i % packaging.length], i % 2 === 1);
-      }
-    });
-  }
-  actor(ctx, 1, 1738, 1369);
-  setActor(ctx, 1940, 1374, 0, { poses: ['gesture'], expression: 'surprised' }, 18);
-  for (const [u, v] of [[2100, 1330], [2095, 1380]]) {
-    object(ctx, u, v, 37, 39, g => carton(g, u, v, 36, 38, 19, wood, 0, true));
-  }
+function front(ctx: PaintCtx) {
+  // Staffed tills and self-checkout purgatory
+  for (let i = 0; i < 5; i++) { const u = 880 + i * 172; serviceCounter(ctx, u, 1960, 230, 'v', i % 2 ? yellow : brand, ivory, (g, a, v, z, k) => k ? [0, 1, 2].forEach(q => box(g, a - 24 + q * 17, v - 12, 13, 22, 10 + ((q + i) % 3) * 6, stock[(q + i * 2 + k) % 8], z)) : tillPoint(g, a, v, z), 50, 54); player(ctx, u + 84, 2010, { pose: 'phone', flip: true, expression: 'detached' }); lineUp(ctx, [[u + 104, 1895], [u + 104, 1960]], 50); } plaque(ctx, 'TILLS: PICK THE SLOW ONE', 'A', 1945, 900, 1300, 70, brand, yellow, 30);
+  for (let i = 0; i < 8; i++) { const u = 2010 + (i % 4) * 190, v = 1960 + Math.floor(i / 4) * 190; object(ctx, u, v, 80, 58, g => { box(g, u, v, 80, 58, 52, slate); box(g, u + 4, v + 4, 32, 46, 5, steel, 52); box(g, u + 44, v + 8, 30, 12, 46, navy, 52); wallQuad(g, 'A', v + 20.6, u + 47, u + 71, 64, 94, i % 3 === 1 ? tomato : mint); line(g, P(u + 74, v + 8, 98), P(u + 74, v + 8, 128), slate, 3); const p = P(u + 74, v + 8, 132); g.circle(p.x, p.y, 7).fill(i % 3 === 1 ? tomato : leaf).stroke(ink); }); player(ctx, u + 34, v + 92, { pose: i % 2 ? 'gesture' : 'carry', flip: i % 2 > 0, expression: i % 3 === 1 ? 'annoyed' : 'stressed' }); } signBoard(ctx, 1990, 1860, 170, 'UNEXPECTED ITEM: YOUR LIFE CHOICES', tomato, ivory);
+  // Café and pharmacy
+  plaque(ctx, 'CAFÉ: YESTERDAY’S', 'B', 260, 1060, 1580, 196, 0xcf7b32, ivory, 28); for (const [v, k] of [[1010, 'menu'], [1170, 'menu'], [1330, 'clock'], [1490, 'window']] as const) hang(ctx, 'B', 260, v, 110, 78, 88, k, slate); serviceCounter(ctx, 330, 1040, 260, 'v', 0xcf7b32, ivory, (g, u, v, z, i) => i % 2 ? cakeStand(g, u, v, z, i) : espressoMachine(g, u, v, z)); player(ctx, 300, 1130, { pose: 'carry', flip: false }); for (const [i, [u, v]] of [[540, 1100], [680, 1290], [480, 1420], [660, 1540], [370, 1560]].entries()) roundTable(ctx, u, v, { laid: 'brunch', seat: [tomato, yellow][i % 2], seed: i });
+  plaque(ctx, 'PHARMACY: SPEAK UP, DEAR', 'B', 260, 1760, 2300, 196, 0x3c8c78, ivory, 28); for (const v of [1710, 1880, 2050, 2210]) hang(ctx, 'B', 260, v, 130, 78, 88, 'shelf', [ivory, tomato, sky, pink][(v / 170 | 0) % 4]); serviceCounter(ctx, 370, 1790, 420, 'v', 0x3c8c78, ivory, (g, u, v, z, i) => i % 2 ? tillPoint(g, u, v, z) : [-14, 0, 14].forEach((a, k) => drum(g, u + a, v, 5, 14, [ivory, sky, tomato][k], z))); for (const v of [1850, 2090]) player(ctx, 325, v, { pose: 'gesture', flip: false, expression: 'amused' }); lineUp(ctx, [[490, 1780], [490, 2300]], 52); signBoard(ctx, 590, 1790, 130, 'CREAM? WHERE EXACTLY?', 0x3c8c78, ivory); seatRow(ctx, 590, 2230, 3, 'u', yellow, { fill: 1 });
+  for (const [i, [u, v]] of [[1790, 740], [2600, 1700], [1800, 1560], [830, 1880], [2700, 640], [860, 700], [1760, 2110]].entries()) basketCart(ctx, u, v, 0, i % 4 + 1); for (const [u, v] of [[1330, 2160], [1530, 2160]] as const) object(ctx, u, v, 90, 90, g => { for (let i = 0; i < 4; i++) { const p = P(u + 20 + (i % 2) * 40, v + 20 + Math.floor(i / 2) * 40, 0); g.poly([p.x - 21, p.y - 23, p.x + 21, p.y - 23, p.x + 15, p.y + 3, p.x - 15, p.y + 3]).fill([tomato, sky, pink, butter][i]).stroke(ink); for (let k = 0; k < 5; k++) { g.circle(p.x - 14 + k * 7, p.y - 34 - (k % 2) * 10, 8).fill(stock[(k + i) % 8]).stroke({ ...fine, width: 1 }); } } });
 }
-
-function cafeAndSecurity(ctx: PaintCtx) {
-  signBoard(ctx, 454, 1430, 150, 'SUPERMARKET CAFÉ', rust, ivory);
-  ctx.fixture({ u0: 448, v0: 1618, u1: 558, v1: 1738 }, g => counterCart(g, 456, 1626, teal));
-  for (const [i, u, v] of [[0, 672, 1510], [1, 670, 1790], [2, 762, 1974], [3, 490, 1875]]) {
-    object(ctx, u - 31, v - 31, 62, 62, g => {
-      drum(g, u, v, 7, 38, navy);
-      drum(g, u, v, 30, 6, wood, 38);
-      drum(g, u - 12, v + 4, 8, 9, ivory, 44);
-      drum(g, u + 12, v - 7, 8, 3, cream, 44);
-      paper(g, u + 4, v + 6, 44, 16, 14);
-    });
-    object(ctx, u - 100, v - 16, 42, 43, g => chair(g, u - 100, v - 16, plum));
-    if (i !== 0) object(ctx, u + 51, v - 34, 45, 45, g => chair(g, u + 51, v - 34, teal));
-    if (i === 1) seatGuest(ctx, u - 78, v + 7, 36, 'right', depth(u - 58, v + 27) + .1);
-  }
-  const stain = ctx.ground.addChild(new Graphics());
-  const p = P(644, 1669);
-  stain.ellipse(p.x, p.y, 21, 9).fill(0x987759);
-  stain.ellipse(p.x + 24, p.y + 5, 4, 2).fill(0x987759);
-  actor(ctx, 6, 631, 1640);
-
-  signBoard(ctx, 429, 2140, 121, 'SECURITY', teal, ivory);
-  object(ctx, 470, 2280, 112, 79, g => {
-    box(g, 470, 2280, 112, 79, 58, teal);
-    box(g, 470, 2280, 112, 79, 8, steel, 58);
-    for (const v of [2294, 2318]) {
-      box(g, 490, v, 12, 22, 19, navy, 66);
-      wallQuad(g, 'B', 503, v + 3, v + 19, 69, 82, glass, 1, false);
-    }
-    paperPile(g, 540, 2320, 66, 3);
-  });
-  actor(ctx, 3, 640, 2301);
-  queueBelts(ctx, 874, 2200, 2420);
+function outside(ctx: PaintCtx) {
+  townEdge(ctx, { colors: [tomato, 0x5aa09c, yellow, 0x9b7fb8, brand, 0x6f8fc0], back: 'cars', right: 'cars' });
+  for (const [u, v] of [[640, 2430], [2100, 2430]] as const) { for (let i = 0; i < 5; i++) basketCart(ctx, u + i * 46, v, 0, 0); signBoard(ctx, u - 60, v + 50, 130, 'WONKY WHEEL RETURNS', brand, yellow); }
+  // One trolley has seen the canal
+  signBoard(ctx, 1020, 2480, 130, 'FLOWERS: YOU FORGOT, DIDN’T YOU', tomato, ivory); for (let i = 0; i < 6; i++) ctx.fixture(ellipseFootprint(1060 + i * 38, 2430, 14, 14), g => { drum(g, 1060 + i * 38, 2430, 12, 24, sky); const p = P(1060 + i * 38, 2430, 26); for (let k = 0; k < 6; k++) g.circle(p.x - 12 + k * 5, p.y - 11 - (k % 2) * 9, 7).fill([tomato, pink, yellow, ivory][(i + k) % 4]).stroke({ ...fine, width: 1 }); }); looseDog(ctx, 1770, 2480); pram(ctx, 2560, 2430, 0x6f8fc0);
 }
-
-function checkout(ctx: PaintCtx) {
-  signBoard(ctx, 1065, 1821, 151, 'CHECKOUT', teal, ivory);
-  for (const [i, u] of [1120, 1375, 1630].entries()) {
-    const v = 1975 + (i % 2) * 35;
-    ctx.structure({ u0: u, v0: v, u1: u + 71, v1: v + 154 }, 'v', (g, { from, to }) => {
-      box(g, u, from, 71, to - from, 63, steel);
-      box(g, u + 8, from, 54, to - from, 5, 0x384649, 63);
-      if (from === v) {
-        box(g, u + 41, v + 17, 23, 20, 22, navy, 68);
-        wallQuad(g, 'A', v + 38, u + 44, u + 61, 73, 87, glass);
-        product(g, u + 17, v + 58, 68, olive, false);
-      }
-    });
-    trolley(ctx, u + 122, v - 185, i !== 1);
-    queueBelts(ctx, u + 127, v - 125, v + 72);
-  }
-  actor(ctx, 5, 1490, 2130, true);
-  for (const [i, u] of [1120, 1375, 1630].entries()) {
-    const v = 1975 + i % 2 * 35;
-    for (const offset of [-89, 3, 95]) {
-      setActor(ctx, u + 177, v + offset, 0,
-        { poses: ['carry', 'phone'], expression: 'annoyed', flip: true }, 21);
-    }
-  }
-  signBoard(ctx, 1920, 2160, 217, 'SELF CHECKOUT', rust, ivory);
-  for (const [i, u] of [1900, 2024, 2148, 2272, 2396].entries()) {
-    const v = i % 2 ? 2280 : 2255;
-    object(ctx, u, v, 66, 55, g => {
-      box(g, u, v, 66, 55, 61, slateBody);
-      box(g, u + 6, v + 9, 22, 37, 36, steel, 61);
-      wallQuad(g, 'B', u + 29, v + 14, v + 40, 71, 94, 0xbf4c43);
-      line(g, P(u + 29.5, v + 18, 84), P(u + 29.5, v + 36, 84), cream, 2);
-      box(g, u + 35, v + 8, 23, 40, 6, navy, 61);
-    });
-  }
-  signBoard(ctx, 2446, 1954, 126, 'STAFF CALLED', plum, ivory);
-  for (const [u, v] of [[1880, 2360], [2150, 2037], [2350, 2394]]) trolley(ctx, u, v, true);
-}
-
-const slateBody = 0x929c9d;
-
-function street(ctx: PaintCtx) {
-  signBoard(ctx, 2615, 2090, 133, 'ENTRANCE', teal, ivory);
-  signBoard(ctx, 2560, 1582, 129, 'TROLLEYS', teal, ivory);
-  for (const [u, v, kind, color] of [
-    [626, 2820, 'hatch', rust], [948, 2970, 'estate', teal], [1310, 2790, 'van', cream],
-    [1444, 2970, 'hatch', plum], [2240, 2775, 'van', slateBody], [2550, 2940, 'hatch', olive],
-    [3060, 1395, 'estate', teal], [3077, 1690, 'van', rust], [3045, 2110, 'hatch', 0x7b91a5],
-    [1175, -225, 'van', cream], [1483, -215, 'hatch', teal], [1830, -185, 'estate', plum],
-  ] as const) {
-    const [w, d] = vehicleSize[kind];
-    object(ctx, u, v, w, d, g => vehicle(g, u, v, kind, color));
-  }
-  for (const [u, v] of [[1020, 3175], [1630, 3230], [2530, 2580], [2910, 1595], [1270, -81], [-170, 1590]]) {
-    object(ctx, u - 12, v - 12, 24, 24, g => lamp(g, u, v, 137));
-  }
-  for (const [u, v] of [[2670, 1650], [2763, 1655], [2830, 1840], [1040, 2600], [200, 1710]]) trolley(ctx, u, v, false);
-  for (const [u, v] of [[1120, 3230], [1730, 3390], [2660, 2410], [2980, 1920], [-200, 1320], [1950, 260], [1260, 80]]) {
-    object(ctx, u - 25, v - 25, 50, 50, g => {
-      drum(g, u, v, 22, 20, rust);
-      const p = P(u, v, 42);
-      for (const [x, y, r] of [[-9, 0, 17], [9, -4, 18], [0, -14, 17]]) {
-        g.ellipse(p.x + x, p.y + y, r, r * .7).fill(olive).stroke(fine);
-      }
-    });
-  }
-}
-
-function bench(ctx: PaintCtx, u: number, v: number) {
-  object(ctx, u, v, 104, 36, g => {
-    for (const a of [u + 9, u + 86]) box(g, a, v + 3, 8, 30, 24, navy);
-    box(g, u, v, 104, 36, 7, wood, 24);
-    box(g, u, v, 104, 6, 30, wood, 30);
-    line(g, P(u + 4, v + 11, 31.5), P(u + 100, v + 11, 31.5), 0x846952);
-    line(g, P(u + 4, v + 22, 31.5), P(u + 100, v + 22, 31.5), 0x846952);
-  });
-}
-
-function outdoorBed(ctx: PaintCtx, u: number, v: number, w: number, d: number, flowering: boolean) {
-  object(ctx, u, v, w, d, g => {
-    box(g, u, v, w, d, 18, wood);
-    box(g, u + 4, v + 4, w - 8, d - 8, 2, 0x6b614b, 18);
-    for (let a = 18; a < w - 12; a += 26) for (let b = 16; b < d - 11; b += 27) {
-      const p = P(u + a, v + b, 36 + (a + b) % 14);
-      g.ellipse(p.x - 3, p.y + 3, 14, 8).fill(0x687e59).stroke(fine);
-      g.ellipse(p.x + 7, p.y - 2, 11, 7).fill(olive).stroke(fine);
-      if (flowering) g.circle(p.x, p.y - 5, 4).fill((a + b) % 3 ? gold : rust).stroke(fine);
-    }
-  });
-}
-
-function forecourt(ctx: PaintCtx) {
-  // Loading yard and the delivery stranded outside the stockroom.
-  ctx.structure({ u0: 580, v0: 84, u1: 1010, v1: 294 }, 'u', (g, { from, to }) => {
-    box(g, from, 84, to - from, 210, 93, 0xbba992);
-    box(g, from, 84, to - from, 210, 8, 0x7d9292, 93);
-    wallQuad(g, 'A', 294.6, from + 11, to - 11, 3, 71, steel);
-    for (let z = 13; z < 69; z += 9) line(g, P(from + 12, 295, z), P(to - 12, 295, z), 0x6e7977);
-  });
-  signBoard(ctx, 755, 346, 143, 'DELIVERIES CLOSED', rust, ivory);
-  partition(ctx, 'B', -515, 865, 1240, 0xb8b5a4, 148);
-  for (const [i, v] of [899, 1150, 1375].entries()) {
-    object(ctx, -420, v, 167, 99, g => freight(g, -420, v, 167, [teal, rust, steel][i]));
-  }
-  signBoard(ctx, -440, 1450, 143, 'LOADING ONLY', teal, ivory);
-  object(ctx, -240, 1410, 193, 84, g => vehicle(g, -240, 1410, 'van', 0xc6a36a));
-  for (const [u, v] of [[-124, 1240], [-150, 1298], [-217, 1515], [44, 1460]]) {
-    object(ctx, u, v, 57, 53, g => {
-      carton(g, u, v, 53, 48, 38, wood);
-      carton(g, u + 5, v + 5, 37, 34, 21, cream, 38, true);
-    });
-  }
-
-  // Garden-sale tables run behind the parking bays.
-  partition(ctx, 'A', -838, 1080, 2180, 0xc9b18d, 105);
-  signBoard(ctx, 1320, -533, 170, 'LAST-CHANCE PLANTS', teal, ivory);
-  for (const [i, u] of [1210, 1475, 1710, 1925].entries()) {
-    outdoorBed(ctx, u, -775 + i % 2 * 85, 147, 72, i % 2 === 0);
-  }
-  outdoorBed(ctx, 1995, -498, 146, 67, true);
-  bench(ctx, 1625, -477);
-
-  // Bus shelter and planters across the street from the front doors.
-  object(ctx, 1390, 3325, 116, 45, g => {
-    glassPane(g, 1391, 3326, 114, 8, 92);
-    for (const u of [1394, 1502]) box(g, u, 3364, 4, 5, 100, navy);
-    box(g, 1390, 3325, 116, 45, 7, teal, 100);
-  });
-  bench(ctx, 1396, 3398);
-  signBoard(ctx, 1240, 3370, 103, 'BUS STOP', teal, ivory);
-  outdoorBed(ctx, 1480, 3600, 184, 111, false);
-  outdoorBed(ctx, 1675, 3650, 139, 116, true);
-  object(ctx, 965, 2800, 291, 93, g => vehicle(g, 965, 2800, 'bus', teal));
-
-  // The cart return, recycling point, and pocket garden at the other road edge.
-  signBoard(ctx, 3510, 1440, 132, 'CART RETURN', teal, ivory);
-  ctx.structure({ u0: 3510, v0: 1500, u1: 3660, v1: 1508 }, 'u', (g, section) =>
-    rails(g, section.from, 1504, section.to, 1504, 0, 49, teal));
-  for (const [u, v] of [[3510, 1518], [3578, 1540], [3672, 1555]]) trolley(ctx, u, v, false);
-  for (const [u, v] of [[3540, 1810], [3740, 1695], [3500, 2010]]) outdoorBed(ctx, u, v, 127, 77, true);
-  for (const [u, v] of [[3625, 1745], [3575, 1950]]) bench(ctx, u, v);
-  for (const [u, v] of [[2725, 715], [2730, 963], [2740, 1227]]) outdoorBed(ctx, u, v, 62, 127, false);
-  for (const [i, v] of [1300, 1344, 1386].entries()) {
-    object(ctx, 3535, v, 32, 32, g => {
-      box(g, 3535, v, 32, 32, 49, [teal, olive, plum][i]);
-      box(g, 3534, v - 1, 34, 34, 7, steel, 49);
-    });
-  }
-}
-
 function crowd(ctx: PaintCtx) {
-  distributeCast(ctx, [
-    [455, 625, 840, 1325, 4, 7, 0, ['walk', 'phone', 'carry']],
-    [873, 807, 2049, 885, 11, 2, 0, ['phone', 'carry', 'gesture']],
-    [935, 1055, 2070, 1156, 10, 2, 0, ['walk', 'gesture', 'lean']],
-    [1020, 1285, 2160, 1449, 10, 3, 0, ['gesture', 'carry', 'walk']],
-    [2080, 681, 2445, 1400, 3, 7, 0, ['phone', 'carry', 'walk']],
-    [445, 1440, 899, 2011, 4, 5, 0, ['gesture', 'lean', 'carry']],
-    [1000, 1705, 1735, 2185, 7, 6, 0, ['phone', 'gesture', 'carry']],
-    [1820, 1735, 2475, 2190, 6, 5, 0, ['gesture', 'phone', 'carry']],
-    [1710, 2230, 2459, 2415, 7, 3, 0, ['walk', 'carry', 'gesture']],
-    [865, 2200, 1370, 2465, 4, 4, 0, ['phone', 'carry', 'walk']],
-    [2580, 1850, 2950, 2490, 4, 5, 0, ['carry', 'walk', 'gesture']],
-    [279, 2508, 2470, 2670, 15, 2, 0, ['walk', 'carry', 'phone']],
-    [935, 3150, 1830, 3630, 8, 3, 0, ['carry', 'walk']],
-    [1010, -64, 2305, 460, 9, 3, 0, ['walk', 'carry', 'gesture']],
-    [-195, 855, 304, 2150, 4, 9, 0, ['walk', 'phone', 'carry']],
-    [1100, -660, 2120, -441, 7, 2, 0, ['carry', 'lean', 'gesture']],
-    [3450, 1490, 3765, 2010, 3, 5, 0, ['phone', 'carry', 'walk']],
-  ]);
+  for (const [u, v, n] of [[850, 900, 2], [1120, 720, 3], [1780, 640, 3], [2480, 660, 3], [1790, 1000, 2], [1800, 1290, 2], [2560, 1150, 2], [2430, 1560, 3], [2060, 1740, 3], [1450, 2280, 3], [680, 1130, 2], [700, 1980, 2], [2700, 1800, 3]] as const) chat(ctx, u, v, n);
+  distributeCast(ctx, [[890, 700, 2760, 790, 16, 1, 0, ['walk', 'carry']], [900, 890, 1750, 1000, 9, 1, 0, ['carry', 'walk', 'phone']], [900, 1100, 1750, 1210, 9, 1, 0, ['carry', 'gesture', 'walk']], [900, 1312, 1750, 1420, 9, 1, 0, ['carry', 'walk', 'phone']], [900, 1524, 1750, 1640, 9, 1, 0, ['carry', 'walk']], [840, 1740, 2780, 1930, 17, 2, 0, ['carry', 'walk', 'phone']], [1850, 900, 2520, 1040, 7, 1, 0, ['carry', 'walk']], [1850, 1390, 2480, 1680, 7, 3, 0, ['carry', 'walk', 'gesture']], [2540, 1100, 2800, 1300, 3, 2, 0, ['walk', 'carry']], [280, 880, 860, 970, 6, 1, 0, ['walk', 'carry']], [840, 2210, 2780, 2340, 17, 1, 0, ['walk', 'carry']], [480, 1040, 770, 1650, 3, 5, 0, ['carry', 'walk']], [540, 1880, 770, 2340, 2, 5, 0, ['stand', 'phone']], [640, 330, 880, 960, 2, 5, 0, ['carry', 'gesture']]]); townCrowd(ctx);
 }
 
 export function supermarketBlueprint(): SceneBlueprint {
   return {
-    id: 'supermarket', biome: 'supermarket', environmentMode: 'open', world,
-    walkablePolygon: walkable, style: {}, floorZones: [], decor: floor, landmarks: [],
-    props: [aisles, fallenStock, cafeAndSecurity, checkout, street, forecourt, crowd],
-    shadowTint: () => 0xb4a58d, targetTint: 0xe4d7bb, crowdIntensity: 0, camouflageCount: 36,
-    crowdConfig: { minPerSector: 0, maxCharacters: 260, archetypeWeights: { average: 7, elderly: 2, stocky: 3 }, heldProps: ['carry', 'coffee', 'phone'] },
+    id: 'supermarket', biome: 'supermarket', environmentMode: 'open', world, walkablePolygon: floorBoundary(world.width, world.height),
+    style: {}, floorZones: [], decor: ground, landmarks: [], props: [shell, fresh, aisles, front, outside, crowd],
+    shadowTint: (x, y) => { const { u, v } = unproject(x, y); return v > 2820 && v < 3140 && true ? 0x8c959c : u > 260 && u < 2820 && v > 260 && v < 2360 ? 0xe9e4d2 : tarmac; },
+    targetTint: 0xfbf9f2, camouflageCount: 40, crowdIntensity: 0, pigeonWidth: 67,
+    crowdConfig: { minPerSector: 0, maxCharacters: 680, spacingScale: 1, archetypeWeights: { average: 6, stocky: 2, tall_lanky: 1, elderly: 1 }, heldProps: ['carry', 'phone'] },
     queues: [], rings: [], microStories: [], microStoryCount: 0, clusters: { count: 0, per: 0 }, strays: 0,
-    ...supportedHunt('supermarket', { u: 1636, v: 1595, z: 31 }, [
-      { u: 1410, v: 740, z: 91 }, { u: 2243, v: 914, z: 74 }, { u: 1410, v: 2087, z: 82 },
-    ], [
-      { u: 673, v: 1790, z: 61 }, { u: 1881, v: 1399, z: 31 }, { u: 2297, v: 2311, z: 78 },
-    ], 0xa29379),
+    ...supportedHunt('supermarket', { u: 2470, v: 1770, z: 31 }, [{ u: 480, v: 575, z: 62 }, { u: 2070, v: 840, z: 56 }, { u: 1080, v: 2060, z: 54 }], [{ u: 1780, v: 464, z: 66 }, { u: 404, v: 1990, z: 66 }, { u: 1300, v: 1030, z: 140 }], 0xd9b77a),
   };
 }

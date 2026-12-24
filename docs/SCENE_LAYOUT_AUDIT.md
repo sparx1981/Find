@@ -18,13 +18,13 @@ The previous campaign often had one large landmark per area and the same little 
 | 10. Tech Conference | Organize secondary displays into demo points with cables, screens and papers at work height. Keep tables and bar clutter in the social spaces. |
 | 11. Launderette | Rebuilt as a parade of three shops: dry cleaner, launderette and kebab shop, with washing lines behind and a canal beside the street. |
 | 12. Aquarium | Make the tank glass a searchable surface with rockwork, fish, rays, octopuses and plants. Add side exhibits and viewing barriers, with gatherings on the dry side. |
-| 13. Wedding | Extend the table plan with dressed table groups, chairs and service trays. Keep the dance floor and cake approach readable. |
-| 14. Supermarket | Give the aisles continuous stock displays. Group product families on shelf tiers, add distinct lids and labels, and connect displays to carts and crates. |
+| 13. Wedding | Rebuilt as a wedding venue: ceremony, reception with a leaning cake, disco, bar, kitchen and bridal loos, with a garden, bouncy castle and car park. |
+| 14. Supermarket | Rebuilt as a full supermarket: produce, bakery, fish and meat halls, stocked aisles, freezers, café, pharmacy, tills and an outdoor trolley park. |
 | 15. Rail Platform | Keep track areas legible and distribute waiting and baggage stations along the platform. Use the cafés as separate stopping points. |
-| 16. Modern Art Gallery | Group plinths and small exhibits behind short barriers with room to look. Use benches and service points to break up the long display walls. |
-| 17. Gym | Separate exercise areas into rack and kit groups. Put towels, equipment trays and small gear close to the people using them. |
+| 16. Modern Art Gallery | Rebuilt as a gallery floor: old masters, moderns, blue period, performance art, life drawing, gift shop, café and auction room, with a sculpture garden. |
+| 17. Gym | Rebuilt as a leisure centre: spin studio, weights, yoga, sauna, treadmills, boxing ring, changing room, juice bar and pool, with a running track outside. |
 | 18. Car Boot Sale | Turn isolated cars and tables into stalls with sale displays, spare stock, bags and trolleys on their working sides. |
-| 19. Tattoo Convention | Create station-scale booths with tools, choices on display, seating and supply carts near the work surface. |
+| 19. Tattoo Convention | Rebuilt as a convention hall: sixteen named booths, contest stage and judges, bar, aftercare lounge and entrance carpet, with motorbikes and food outside. |
 | 20. Orbital Departures | Give the shuttle a readable hull and landing pad. Group service bays, work carts, barriers and baggage around the equipment. |
 | 21. Bedtime Negotiations | Keep the deliberately small home cast. Concentrate the play equipment, laundry, toys and cloth around furniture and domestic activities. |
 | 22. Driving Test Centre | Split the yard into test bays. Mark the ground around practice areas and put cones, markers and kit beside their barriers. |
