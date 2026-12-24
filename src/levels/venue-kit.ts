@@ -305,7 +305,7 @@ export function longTable(ctx: PaintCtx, u: number, v: number, length: number, a
   }
 }
 
-type CounterItem = (g: Graphics, u: number, v: number, z: number, index: number) => void;
+export type CounterItem = (g: Graphics, u: number, v: number, z: number, index: number) => void;
 /** Serving counter with a panelled front and props repeated along its top. */
 export function serviceCounter(ctx: PaintCtx, u: number, v: number, length: number, axis: 'u' | 'v', color: number, top: number,
   item: CounterItem, h = 62, width = 68) {

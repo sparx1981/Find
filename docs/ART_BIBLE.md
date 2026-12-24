@@ -65,3 +65,7 @@ The [search-and-find study](SEARCH_DESIGN_RESEARCH.md) sets campaign benchmarks 
 ## Cutaway venue kit
 
 Build rooms, seating, counters, stalls and streets from `venue-kit.ts` and `venue-props.ts`. Full-height walls go on the two back planes, `lowWall` on the near sides. Mount lettering with `plaque` or `ctx.mounted` so it sorts with its host. Dress every room, then the ground outside the building to the edge of the map.
+
+### Dressing quiet areas
+
+`dress` in `src/levels/venue-dressing.ts` fills the gaps of an existing scene with tables, picnics, stalls, joke signs and small stunts. Positions are percentages of the picture. It only places a group where the whole group fits on walkable floor and clear of every hiding spot. Use `only` to stay on one storey, and `outside` with `keep` for ground beyond the walkable polygon. Readers stand at the ends of a sign, never in front of it.

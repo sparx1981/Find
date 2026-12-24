@@ -8,36 +8,37 @@ import { seatGuest } from './seating';
 import { balconyRail, facade, labelOnWall, raisedDeck, stairs } from './public-interiors';
 import { creature, pail, paintPenguin, pale, penguin, puddle, splash, starfish, tank, teal, tidePool, water } from './aquarium-exhibits';
 import type { CharacterExpression, PoseKind } from '../engine/characters/director';
+import { dress } from './venue-dressing';
 import type { PaintCtx, Rect, SceneBlueprint } from './schema';
 
 const world={width:4096,height:2732};
 const walkable=([[0,0],[world.width,0],[world.width,world.height],[0,world.height]] as const).map(([x,y])=>unproject(x,y));
 const alto=172, middle=38;
-const seafoam=0xa5cbc0, slate=0x687f91, cream=0xdfcea9, wood=0xb69570, brick=0xad6f69;
+const seafoam=0x9de1cd, slate=0x6b9abf, cream=0xecd092, wood=0xd59a58, brick=0xcf5e53;
 const mezzanine={u0:498,v0:354,u1:2675,v1:844};
 const poolDeck={u0:1000,v0:1070,u1:1925,v1:1780};
 const angry:CharacterExpression[]=['stressed','annoyed','surprised','detached','focused'];
 
 function floor(ctx:PaintCtx) {
   const g=ctx.ground.addChild(new Graphics());
-  g.rect(0,0,ctx.W,ctx.H).fill(0xa8bbc0);
-  tiledDeck(g,{u0:-1515,v0:-1515,u1:4650,v1:4620},-12,0xa9bdc2,107);
-  tiledDeck(g,{u0:206,v0:445,u1:2790,v1:2700},0,0xa9c9c6,68);
+  g.rect(0,0,ctx.W,ctx.H).fill(0xacd1da);
+  tiledDeck(g,{u0:-1515,v0:-1515,u1:4650,v1:4620},-12,0xacd2dc,107);
+  tiledDeck(g,{u0:206,v0:445,u1:2790,v1:2700},0,0xa5e0da,68);
   const rooms:[Rect,number][]=[
-    [{u0:-490,v0:1060,u1:495,v1:1795},0x92b3bb],
-    [{u0:1265,v0:-660,u1:2390,v1:280},0x8ea9b4],
-    [{u0:347,v0:1680,u1:975,v1:2380},0xe0c7a3],
-    [{u0:390,v0:2390,u1:1145,v1:2775},0xd5c9ad],
-    [{u0:1007,v0:1995,u1:1600,v1:2485},0xc1caca],
-    [{u0:1660,v0:2130,u1:2260,v1:2610},0xb9cfcb],
-    [{u0:2400,v0:1330,u1:2910,v1:2350},0xaeabc0],
-    [{u0:915,v0:2930,u1:1930,v1:3870},0x9fb6bc],
-    [{u0:2980,v0:1040,u1:3850,v1:2290},0xa0bac0],
+    [{u0:-490,v0:1060,u1:495,v1:1795},0x8dc9d8],
+    [{u0:1265,v0:-660,u1:2390,v1:280},0x8cbfd4],
+    [{u0:347,v0:1680,u1:975,v1:2380},0xedc488],
+    [{u0:390,v0:2390,u1:1145,v1:2775},0xe7d2a1],
+    [{u0:1007,v0:1995,u1:1600,v1:2485},0xcad4d4],
+    [{u0:1660,v0:2130,u1:2260,v1:2610},0xb9e3dc],
+    [{u0:2400,v0:1330,u1:2910,v1:2350},0xb7b1da],
+    [{u0:915,v0:2930,u1:1930,v1:3870},0xa1cdd8],
+    [{u0:2980,v0:1040,u1:3850,v1:2290},0x9fcfda],
   ];
   for(const [room,c] of rooms)tiledDeck(g,room,.1,c,58);
   for(const [u,v,w,d] of [[245,910,525,410],[640,1380,290,195],[1960,1120,440,680],[1510,1860,760,164],[2300,1980,100,660]]){
-    isoFloor(g,u,v,w,d,0x879ca8,.24,false);
-    line(g,P(u+5,v+d,1),P(u+w-5,v+d,1),0x8baab0,2.3);
+    isoFloor(g,u,v,w,d,0x8cb5cd,.24,false);
+    line(g,P(u+5,v+d,1),P(u+w-5,v+d,1),0x8bc6d1,2.3);
   }
   for(const [i,[u,v,w,h]] of [[910,1384,245,74],[2060,1118,324,89],[2070,1280,252,96],[1940,1575,259,84],
     [1876,1860,331,112],[2170,2045,244,77],[1661,2394,257,79],[2090,2488,191,68],[2500,2185,306,91],
@@ -48,12 +49,12 @@ function floor(ctx:PaintCtx) {
   for(let i=0;i<168;i++){
     const u=275+(i*661)%2490,v=821+(i*433)%1785;
     const p=P(u,v,.2);
-    g.ellipse(p.x,p.y,2+i%5,1.7).fill(i%5?0x77a2a9:ivory);
-    if(i%7===0) line(g,p,{x:p.x+9,y:p.y-3},0xd6e6d9);
+    g.ellipse(p.x,p.y,2+i%5,1.7).fill(i%5?0x6fc0cd:ivory);
+    if(i%7===0) line(g,p,{x:p.x+9,y:p.y-3},0xd1f0d7);
   }
-  raisedDeck(ctx,mezzanine,alto,0xb4cbd0,38);
-  raisedDeck(ctx,{u0:2265,v0:844,u1:2675,v1:1165},alto,0xa5bcc7,25);
-  raisedDeck(ctx,poolDeck,middle,0xa5c6c6,15);
+  raisedDeck(ctx,mezzanine,alto,0xb0dbe4,38);
+  raisedDeck(ctx,{u0:2265,v0:844,u1:2675,v1:1165},alto,0xa1cbdf,25);
+  raisedDeck(ctx,poolDeck,middle,0xa2dede,15);
   stairs(ctx,756,844,151,302,alto,0,12);
   stairs(ctx,2030,844,155,286,alto,0,12);
   stairs(ctx,2308,1165,149,282,alto,0,11);
@@ -62,9 +63,9 @@ function floor(ctx:PaintCtx) {
   for(const [a,b] of [[502,746],[912,2010],[2191,2262]]) balconyRail(ctx,841,a,b,alto);
   balconyRail(ctx,1160,2465,2671,alto);
   for(const [a,b] of [[1013,1149],[1335,1671],[1828,1917]]) balconyRail(ctx,1778,a,b,middle);
-  facade(ctx,'A',351,495,2675,alto,224,0x9ebdc6);
-  facade(ctx,'B',498,355,822,alto,208,0xa4bfc4);
-  facade(ctx,'B',2675,370,1120,alto,198,0x9bb8c5);
+  facade(ctx,'A',351,495,2675,alto,224,0x96cede);
+  facade(ctx,'B',498,355,822,alto,208,0xa2d4dd);
+  facade(ctx,'B',2675,370,1120,alto,198,0x92c6dd);
   for(const [u,v,title] of [[751,1165,'STAIRS'],[1970,1152,'STAIRS'],[2308,1474,'NO RUNNING'],[1245,1901,'SLIPPERY WHEN WET']] as const){
     signBoard(ctx,u,v,132,title,teal,ivory);
   }
@@ -104,11 +105,11 @@ function cases(ctx:PaintCtx) {
 function tunnel(ctx:PaintCtx) {
   const u=-180,v=1483,w=223,length=386;
   const g=ctx.ground.addChild(new Graphics());
-  isoFloor(g,u,v,length,w,0x94b9c4,.91);
+  isoFloor(g,u,v,length,w,0x88c9dd,.91);
   for(const [a,b] of [[u,v],[u,v+w]]){
     ctx.structure({u0:a,v0:b,u1:a+length,v1:b+8},'u',(h,{from,to})=>{
-      wallQuad(h,'A',b+.6,from,to,10,53,0x8cbdc9,.45,false);
-      rails(h,from,b,to,b,0,52,0x799cab);
+      wallQuad(h,'A',b+.6,from,to,10,53,0x77cbe0,.45,false);
+      rails(h,from,b,to,b,0,52,0x71b2ce);
     });
   }
   for(let a=u;a<=u+length;a+=77){
@@ -117,9 +118,9 @@ function tunnel(ctx:PaintCtx) {
         right=P(a,v+w,104),end=P(a,v+w,9);
       h.moveTo(start.x,start.y).lineTo(left.x,left.y)
         .bezierCurveTo(left.x,left.y-70,peak.x+27,peak.y-65,right.x,right.y)
-        .lineTo(end.x,end.y).stroke({ ...fine,color:0x49778e,width:6 });
+        .lineTo(end.x,end.y).stroke({ ...fine,color:0x328fbd,width:6 });
       h.moveTo(left.x+4,left.y-3).bezierCurveTo(left.x+4,left.y-63,peak.x+27,peak.y-56,right.x+3,right.y-2)
-        .stroke({ ...fine,color:0xc5e4e2,width:2.3 });
+        .stroke({ ...fine,color:0xb9efec,width:2.3 });
     });
   }
   signBoard(ctx,132,1719,144,'TUNNEL EXIT',teal,ivory);
@@ -128,11 +129,11 @@ function tunnel(ctx:PaintCtx) {
 function overflow(ctx:PaintCtx) {
   for(const [a,w,text] of [[1060,181,'TOUCH POOL'],[1510,161,'STINGRAY'],[1740,160,'JELLYFISH']] as const){
     ctx.prop(depth(a+w/2,862),g=>{
-      wallQuad(g,'A',844.8,a,a+w,22,122,0x82b6bd);
-      wallQuad(g,'A',845.15,a+9,a+w-9,27,44,0x669b9a,1,false);
+      wallQuad(g,'A',844.8,a,a+w,22,122,0x70ccd9);
+      wallQuad(g,'A',845.15,a+9,a+w-9,27,44,0x5dc5c3,1,false);
       for(let i=0;i<4;i++){
         const p=P(a+21+i*44,845.5,62+i%2*13);
-        creature(g,p,.43,text==='JELLYFISH'?'jelly':'fish',[gold,0xbfb7ca,seafoam][i%3],i%2===0);
+        creature(g,p,.43,text==='JELLYFISH'?'jelly':'fish',[gold,0xcbbbe0,seafoam][i%3],i%2===0);
         g.circle(p.x+11,p.y-22,2.4).stroke({ ...fine,color:pale });
       }
     });
@@ -145,7 +146,7 @@ function overflow(ctx:PaintCtx) {
       g.moveTo(start.x-10,start.y).quadraticCurveTo(start.x-24,start.y+103,lower.x-22,lower.y)
         .quadraticCurveTo(lower.x-4,lower.y+16,lower.x+33,lower.y)
         .quadraticCurveTo(start.x+22,start.y+80,start.x+10,start.y).closePath()
-        .fill({color:0x8ac8d3,alpha:.67}).stroke({ ...fine,color:pale,width:2 });
+        .fill({color:0x6bd3e5,alpha:.67}).stroke({ ...fine,color:pale,width:2 });
       splash(g,{x:lower.x-3,y:lower.y-16},i%2?49:-52,27);
       for(const [x,y] of [[-3,39],[5,73],[8,115],[-9,85]]) {
         g.ellipse(start.x+x,start.y+y,3,9).fill({color:pale,alpha:.76});
@@ -163,7 +164,7 @@ function shore(ctx:PaintCtx) {
   for(const [a,b] of [[1058,1078],[1260,1150],[1605,1143],[1875,1090]]){
     ctx.prop(depth(a,b)+2,g=>{
       const z=middle+13;
-      drum(g,a,b,9,13,0x8ba7a6,middle);
+      drum(g,a,b,9,13,0x94ccca,middle);
       for(const i of [0,1,2])drum(g,a+7*i,b+5*i,5,10-i*2,seafoam,z+4*i);
     });
   }
@@ -175,18 +176,18 @@ function shore(ctx:PaintCtx) {
     const z=onDeck?middle+.8:1;
     const draw=(h:Graphics)=>{
       if(i%4===0)starfish(h,u,v,z,16);
-      else creature(h,P(u,v,z+5),.40+i%3*.07,'fish',i%2?0xc39172:0x709ba2,i%2===0);
+      else creature(h,P(u,v,z+5),.40+i%3*.07,'fish',i%2?0xdc8651:0x69bcc9,i%2===0);
     };
     if(onDeck)ctx.prop(depth(u,v)-58,draw);else draw(g);
   }
   for(const [u,v,z] of [[1633,1700,middle],[1746,1585,middle],[1840,1737,middle],[2010,1511,0],[2100,1843,0],[1994,2440,0]]){
-    const draw=(h:Graphics)=>pail(h,u,v,0xc08270,z);
+    const draw=(h:Graphics)=>pail(h,u,v,0xda6f50,z);
     if(z)ctx.prop(depth(u,v),draw);else object(ctx,u-12,v-12,24,24,draw);
   }
   for (const [u,v,z] of [[1800,1473,middle],[1900,1725,middle],[2001,1192,0],[2155,1336,0],[2160,1758,0],[2250,1950,0],[1380,1877,0]]){
     const draw=(h:Graphics)=>{
       box(h,u-8,v-8,16,16,3,navy,z);
-      drum(h,u,v,7,10,0xc78153,z+3);drum(h,u,v,4,3,ivory,z+13);drum(h,u,v,3,7,0xc78153,z+16);
+      drum(h,u,v,7,10,0xdf7028,z+3);drum(h,u,v,4,3,ivory,z+13);drum(h,u,v,3,7,0xdf7028,z+16);
     };
     if(z)ctx.prop(depth(u,v),draw);else object(ctx,u-9,v-9,18,18,draw);
   }
@@ -207,17 +208,17 @@ function shore(ctx:PaintCtx) {
 }
 
 function penguinPlay(ctx:PaintCtx) {
-  const ice=0xc7dcda;
+  const ice=0xc3ebe7;
   ctx.fixture({u0:1482,v0:392,u1:1937,v1:545},g=>{
     box(g,1482,392,455,153,19,ice,alto);
     for(const [i,[u,v]] of [[1507,437],[1610,420],[1818,444],[1875,421]].entries()){
       box(g,u,v,49+i%2*16,41,17+i*3,ice,alto+19);
-      box(g,u+10,v+9,33,25,9,0xdce7df,alto+36+i*3);
+      box(g,u+10,v+9,33,25,9,0xe0ebe3,alto+36+i*3);
     }
     for(const [i,[u,v]] of [[1560,481],[1693,443],[1732,496],[1855,491],[1900,460]].entries()){
       paintPenguin(g,u,v,alto+19,i%2===1,i===2);
     }
-    wallQuad(g,'A',545.8,1489,1932,alto+18,alto+59,0xb0d4d4,.32,false);
+    wallQuad(g,'A',545.8,1489,1932,alto+18,alto+59,0xa7e6e6,.32,false);
     for(const u of [1493,1602,1711,1821,1927]) line(g,P(u,546,alto+16),P(u,546,alto+68),teal,3);
     line(g,P(1490,546,alto+65),P(1930,546,alto+65),teal,4);
   });
@@ -239,9 +240,9 @@ function penguinPlay(ctx:PaintCtx) {
   for(const [i,[u,v]] of [[2435,551],[2500,613],[2587,751]].entries()){
     ctx.prop(depth(u,v),g=>{
       const z=alto+2;
-      plane(g,[{u,v,z:z+7},{u:u+86,v:v+1,z:z+42-i*12},{u:u+89,v:v+42,z:z+36-i*10},{u:u+2,v:v+42,z}],0xc6c5aa);
-      line(g,P(u+8,v+14,z+9),P(u+77,v+14,z+34-i*10),0x719196);
-      line(g,P(u+10,v+30,z+9),P(u+75,v+30,z+34-i*10),0x719196);
+      plane(g,[{u,v,z:z+7},{u:u+86,v:v+1,z:z+42-i*12},{u:u+89,v:v+42,z:z+36-i*10},{u:u+2,v:v+42,z}],0xdedcaa);
+      line(g,P(u+8,v+14,z+9),P(u+77,v+14,z+34-i*10),0x77b8c2);
+      line(g,P(u+10,v+30,z+9),P(u+75,v+30,z+34-i*10),0x77b8c2);
     });
   }
 }
@@ -251,23 +252,23 @@ function kiosk(ctx:PaintCtx,u:number,v:number,sparking=false) {
     box(g,u,v,46,43,14,slate);
     box(g,u+9,v+10,28,24,47,seafoam,14);
     box(g,u+4,v+6,41,32,29,teal,59);
-    wallQuad(g,'B',u+45.6,v+10,v+35,64,83,sparking?0xa96d69:water);
+    wallQuad(g,'B',u+45.6,v+10,v+35,64,83,sparking?0xcd5e56:water);
     for(const d of [0,5,10]) line(g,P(u+46,v+15,70+d),P(u+46,v+29,70+d),pale);
     if(sparking){
       const p=P(u+45,v+23,78);
-      for(const [x,y] of [[12,-21],[22,-8],[18,14],[-5,-18]]) line(g,p,{x:p.x+x,y:p.y+y},0xf4bc58,2.9);
+      for(const [x,y] of [[12,-21],[22,-8],[18,14],[-5,-18]]) line(g,p,{x:p.x+x,y:p.y+y},0xf9af2d,2.9);
     }
   });
 }
 
 function plant(ctx:PaintCtx,u:number,v:number,r:number) {
   ctx.fixture(ellipseFootprint(u,v,r,r),g=>{
-    drum(g,u,v,r,24,0x947b71);drum(g,u,v,r*.78,3,0x675c50,24);
+    drum(g,u,v,r,24,0xc18e79);drum(g,u,v,r*.78,3,0x675c50,24);
     const p=P(u,v,25);
     for(const [i,[x,y]] of [[-31,-70],[-20,-84],[5,-96],[24,-82],[40,-65],[-41,-49],[28,-49]].entries()){
       g.moveTo(p.x,p.y).quadraticCurveTo(p.x+x*.81,p.y+y*.63,p.x+x,p.y+y)
-        .quadraticCurveTo(p.x+x*.26-6,p.y+y*.77,p.x,p.y).fill(i%2?0x6a9383:0x548579).stroke(fine);
-      line(g,p,{x:p.x+x*.88,y:p.y+y*.9},0x426f6a);
+        .quadraticCurveTo(p.x+x*.26-6,p.y+y*.77,p.x,p.y).fill(i%2?0x6dc0a0:0x50b89f).stroke(fine);
+      line(g,p,{x:p.x+x*.88,y:p.y+y*.9},0x42aba0);
     }
   });
 }
@@ -298,18 +299,18 @@ function cafe(ctx:PaintCtx) {
   facade(ctx,'A',1690,347,530,0,135,cream);
   facade(ctx,'A',1690,679,975,0,135,cream);
   labelOnWall(ctx,'CAFÉ & REFRESHMENTS','B',353,1755,2137,115);
-  booth(ctx,403,1803,179,'CAFÉ PICKUP',0x927e6e);
+  booth(ctx,403,1803,179,'CAFÉ PICKUP',0xc09675);
   for(const [i,[u,v]] of [[530,1970],[717,1815],[738,2140],[558,2240],[837,2306],[538,2960],[850,3080],[1220,3473]].entries()){
-    const color=i%2?0xbea57b:0xb19978;
+    const color=i%2?0xd9ad64:0xd2a66a;
     object(ctx,u-34,v-31,68,62,g=>{
       drum(g,u,v,9,42,slate);drum(g,u,v,34,6,color,42);
       for(const [a,b] of [[-11,-7],[9,10],[14,-11]]){
         drum(g,u+a,v+b,7,2,ivory,48);
-        drum(g,u+a,v+b,4,8,i%3?0xa59a83:brick,50);
+        drum(g,u+a,v+b,4,8,i%3?0xcbb588:brick,50);
       }
     });
     object(ctx,u-98,v-10,45,45,g=>chair(g,u-98,v-10,slate));
-    object(ctx,u+43,v-38,45,45,g=>chair(g,u+43,v-38,0x889a9a));
+    object(ctx,u+43,v-38,45,45,g=>chair(g,u+43,v-38,0x9dc4c4));
     if(i%3!==0&&i!==5)seatGuest(ctx,u-74,v+12,40,'right',depth(u-55,v+31)+.2);
     if(i%3===0)seatGuest(ctx,u+65,v-16,40,'left',depth(u+87,v+6)+.2);
   }
@@ -323,8 +324,8 @@ function cafe(ctx:PaintCtx) {
 }
 
 function shopAndLobby(ctx:PaintCtx) {
-  facade(ctx,'A',2394,385,620,0,152,0xd8caac);
-  facade(ctx,'A',2394,817,1080,0,139,0xd8caac);
+  facade(ctx,'A',2394,385,620,0,152,0xe8d09d);
+  facade(ctx,'A',2394,817,1080,0,139,0xe8d09d);
   labelOnWall(ctx,'GIFT SHOP','A',2399,833,1075,120);
   for(const [row,[u,v,w]] of [[482,2510,220],[694,2640,175],[875,2465,173]].entries()) {
     ctx.structure({u0:u,v0:v,u1:u+w,v1:v+52},'u',(g,{from,to})=>{
@@ -335,7 +336,7 @@ function shopAndLobby(ctx:PaintCtx) {
         for(let a=from+9;a<to-14;a+=19){
           const p=P(a,v+39,z+14);
           if(row===1)box(g,a,v+28,12,13,14,a%2?brick:teal,z+5);
-          else creature(g,p,.29,'fish',[0xced0a4,brick,gold,teal][Math.floor(a/19+z)%4],row===2);
+          else creature(g,p,.29,'fish',[0xe0e497,brick,gold,teal][Math.floor(a/19+z)%4],row===2);
         }
       }
     });
@@ -346,7 +347,7 @@ function shopAndLobby(ctx:PaintCtx) {
   pinned(ctx,814,2555,3,6,0,true);
   pinned(ctx,974,2698,4,6,0,false,true);
   booth(ctx,1045,2040,201,'TICKETS',teal);
-  booth(ctx,1370,2131,167,'INFO',0x7495a4);
+  booth(ctx,1370,2131,167,'INFO',0x6eaeca);
   for(const [i,u] of [997,1140,1290,1440].entries()){
     ctx.structure({u0:u-4,v0:2238+i%2*84,u1:u+4,v1:2420+i%2*75},'v',(g,{from,to})=>{
       for(const p of [from,to]){
@@ -364,9 +365,9 @@ function shopAndLobby(ctx:PaintCtx) {
 
 function utility(ctx:PaintCtx) {
   facade(ctx,'A',2171,1740,2244,0,143,seafoam);
-  facade(ctx,'B',1740,2171,2375,0,141,0xb2c6c1);
-  facade(ctx,'B',1935,2204,2395,0,101,0xadc4c0);
-  facade(ctx,'B',2082,2204,2385,0,101,0xadc4c0);
+  facade(ctx,'B',1740,2171,2375,0,141,0xb7ded4);
+  facade(ctx,'B',1935,2204,2395,0,101,0xb1ddd5);
+  facade(ctx,'B',2082,2204,2385,0,101,0xb1ddd5);
   labelOnWall(ctx,'STAFF ONLY','A',2177,1780,1990,115);
   for(const [i,u] of [1804,1959,2114].entries()){
     object(ctx,u,2242,56,73,g=>{
@@ -387,26 +388,26 @@ function utility(ctx:PaintCtx) {
 
 function margins(ctx:PaintCtx) {
   const g=ctx.ground.addChild(new Graphics());
-  for(const [u,v,w,d,c] of [[525,-505,790,700,0x9eb6be],[1700,2910,615,524,0xb2c7c4],
-    [3160,1680,608,599,0xa9bab9],[-630,1155,400,536,0x8ba9b7],
-    [-85,715,545,340,0x8dabb4],[2250,2625,572,388,0x9bb8b6]]){
+  for(const [u,v,w,d,c] of [[525,-505,790,700,0x9ecad9],[1700,2910,615,524,0xb6dfd9],
+    [3160,1680,608,599,0xb4d7d5],[-630,1155,400,536,0x85bcd5],
+    [-85,715,545,340,0x8bc3d4],[2250,2625,572,388,0x9fd6d2]]){
     tiledDeck(g,{u0:u,v0:v,u1:u+w,v1:v+d},.15,c,65);
   }
-  facade(ctx,'A',754,-28,435,0,135,0x9eb9bd);
+  facade(ctx,'A',754,-28,435,0,135,0x9fd1d9);
   labelOnWall(ctx,'TIDE LAB','A',760,58,249,112);
   tank(ctx,18,785,214,92,0,111,'fish','NURSERY');
-  bench(ctx,278,968,0x839ca2);
+  bench(ctx,278,968,0x8bbdc9);
   plant(ctx,105,979,22);
   kiosk(ctx,353,817,false);
-  booth(ctx,2355,2794,145,'LOST PROPERTY',0x809da3);
-  bench(ctx,2602,2684,0x879f9d);
+  booth(ctx,2355,2794,145,'LOST PROPERTY',0x85beca);
+  bench(ctx,2602,2684,0x96c7c3);
   plant(ctx,2478,2720,27);
   plant(ctx,2680,2814,35);
-  facade(ctx,'A',-285,712,1308,0,113,0x9bb7bf);
+  facade(ctx,'A',-285,712,1308,0,113,0x98cbda);
   labelOnWall(ctx,'OCEAN CLASSROOM','A',-280,770,1008,93);
   booth(ctx,922,-187,197,'SCHOOL CHECK-IN',teal);
   for(const [u,v] of [[823,-61],[1173,34],[1018,122],[1645,3294],[1675,3509],[3270,1761],[3330,1968]]){
-    bench(ctx,u,v,0x889e9f);
+    bench(ctx,u,v,0x98c5c7);
   }
   for(const [u,v] of [[960,62],[1750,3205],[3450,1830],[-302,1429],[-310,1535],[1943,3186]]){
     plant(ctx,u,v,30);
@@ -415,9 +416,9 @@ function margins(ctx:PaintCtx) {
   labelOnWall(ctx,'LOCKERS','A',3025,1640,1803,89);
   for(const [i,u] of [1655,1730,1805,1880,1955].entries()){
     object(ctx,u,3040,57,32,h=>{
-      box(h,u,3040,57,32,102,i%2?0x809dac:0x939eb0);
+      box(h,u,3040,57,32,102,i%2?0x7cb3cf:0x99aed1);
       for(const z of [4,54]) {
-        wallQuad(h,'A',3072.4,u+5,u+51,z,z+46,0xabc4c4,1,false);
+        wallQuad(h,'A',3072.4,u+5,u+51,z,z+46,0xaddddd,1,false);
         line(h,P(u+40,3073,z+23),P(u+46,3073,z+23),navy,2);
       }
     });
@@ -430,7 +431,7 @@ function margins(ctx:PaintCtx) {
     if(p.x>23&&p.x<ctx.W-23&&p.y>42&&p.y<ctx.H-12)plant(ctx,u,v,20+u%8);
   }
   for(const [u,v] of [[965,3260],[1529,3400],[1398,2820],[2501,1993],[2825,2233],[3170,1710],[-56,1435],[1815,40],[2190,-37],[2725,1280],[635,1535]]){
-    bench(ctx,u,v,0x91a5a4);
+    bench(ctx,u,v,0xa1cbc9);
   }
   for(const [u,v,on] of [[1124,2798,true],[1447,3540,false],[3195,1965,true],[2708,2049,false],[-80,1567,false],[2208,-208,true]] as const){
     kiosk(ctx,u,v,on);
@@ -491,18 +492,23 @@ function visitors(ctx:PaintCtx) {
   }
 }
 
+function dressing(ctx: PaintCtx) {
+  dress(ctx, { colors: [0xf26a5a, 0xf2b632, 0x3f7fc1, 0x8a5cc7, 0x2f9f8a], tables: [[2, 66, 30, 96], [72, 88, 98, 98], [2, 22, 14, 30]], umbrellas: true, chats: [[30, 82, 60, 98], [70, 0, 98, 12]], plants: [[60, 90, 98, 98]],
+    gags: [[46, 88, 'THE SHARK KNOWS WHAT YOU DID'], [12, 72, 'DO NOT LICK THE JELLYFISH'], [90, 62, 'SEAL OF DISAPPROVAL'], [30, 26, 'STOP TAPPING. SIGNED, THE FISH'], [62, 76, 'NEMO: STILL LOST'], [24, 92, 'WET FLOOR? IT’S AN AQUARIUM']], stunts: [[92, 52, 'tub'], [36, 92, 'bin'], [94, 90, 'case']], stalls: [[20, 88, 'FISH & CHIPS. SORRY.', 'fish'], [86, 92, 'SQUID PRO QUO', 'pies']] });
+}
+
 export function aquariumBlueprint():SceneBlueprint{
   return {
     id:'aquarium',biome:'aquarium',environmentMode:'open',world,walkablePolygon:walkable,
     style:{},floorZones:[],decor:floor,landmarks:[],
-    props:[cases,tunnel,overflow,shore,penguinPlay,cafe,shopAndLobby,utility,margins,visitors],
-    shadowTint:()=>0x879fa5,targetTint:0xc3d5d1,camouflageCount:36,crowdIntensity:0,
-    crowdConfig:{minPerSector:0,maxCharacters:490,spacingScale:.78,archetypeWeights:{average:7,stocky:3,elderly:2},heldProps:['carry','phone','coffee']},
+    props:[cases,tunnel,overflow,shore,penguinPlay,cafe,shopAndLobby,utility,margins,dressing,visitors],
+    shadowTint:()=>0x8fbfcb,targetTint:0xc3e7df,camouflageCount:36,crowdIntensity:0,
+    crowdConfig:{minPerSector:0,maxCharacters:660,spacingScale:.78,archetypeWeights:{average:7,stocky:3,elderly:2},heldProps:['carry','phone','coffee']},
     queues:[],rings:[],microStories:[],microStoryCount:0,clusters:{count:0,per:0},strays:0,
     ...supportedHunt('aquarium',{u:1925,v:1955,z:31},[
       {u:1134,v:2079,z:83},{u:1828,v:491,z:alto+39},{u:1330,v:1511,z:middle+82},
     ],[
       {u:757,v:2550,z:85},{u:2070,v:2290,z:30},{u:2524,v:508,z:alto+207},
-    ],0x789ba3),
+    ],0x76baca),
   };
 }

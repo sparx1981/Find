@@ -5,6 +5,8 @@ import { box, caseBag, drum, fine, glass, gold, ink, ivory, line, navy, plane, r
 import { chair, handcart, object, saleTable, signBoard } from './moving-props';
 import { counterCart, glazed, paper, queueBelts, streetSign } from './tax-office';
 import { distributeCast, panelWall, setActor, supportedHunt, tiledDeck } from './scene-details';
+import { dress } from './venue-dressing';
+import { player } from './venue-kit';
 import type { FloorPt, PaintCtx, Rect, SceneBlueprint } from './schema';
 import { seatGuest } from './seating';
 import { wallLabel } from './signs';
@@ -12,7 +14,7 @@ import { wallLabel } from './signs';
 const world={width:4096,height:2732};
 const terminal={u0:542,v0:828,u1:2481,v1:2778};
 const upper=195, edge=1411;
-const deck=0xc6c9b0, blue=0x6a969a, rust=0xc47b62, steel=0x94aaa4, charcoal=0x324a57;
+const deck=0xdae0b1, blue=0x66bdc4, rust=0xdd6136, steel=0xa1cec1, charcoal=0x324a57;
 const aircraft={u:1460,v:418,length:1120,span:405};
 const display={u0:772,v0:1500,u1:1054,v1:1762};
 const cafe={u:847,v:2335};
@@ -25,18 +27,18 @@ function sky(ctx:PaintCtx) {
   const g=ctx.backdrop.addChild(new Graphics());
   g.rect(0,0,ctx.W,ctx.H).fill(0x26394d);
   // Distant horizon and layers of chalk stars.
-  g.circle(4240,-176,825).fill(0x7b9dab).stroke({ ...fine,width:9,color:0xc5cbb2 });
-  g.circle(4240,-207,772).fill(0x89a9ad).stroke({ ...fine,width:3,color:0xa4b5a8 });
-  for(const [x,y,w,h,c] of [[3845,131,252,61,0xb4bcaa],[3761,285,228,43,0x9fb7a5],[3942,380,199,66,0xa0b3a4]]){
+  g.circle(4240,-176,825).fill(0x74b4ce).stroke({ ...fine,width:9,color:0xd6e1b2 });
+  g.circle(4240,-207,772).fill(0x8bc8cf).stroke({ ...fine,width:3,color:0xb1d4b9 });
+  for(const [x,y,w,h,c] of [[3845,131,252,61,0xc8d8b4],[3761,285,228,43,0xa6d5b2],[3942,380,199,66,0xacd3b4]]){
     g.ellipse(x,y,w,h).fill(c);
-    for(let i=0;i<11;i++)line(g,{x:x-w/2+i*27,y:y+i*3},{x:x-w/2+74+i*27,y:y+i*3-12},0xc0c7b6);
+    for(let i=0;i<11;i++)line(g,{x:x-w/2+i*27,y:y+i*3},{x:x-w/2+74+i*27,y:y+i*3-12},0xd0dfbc);
   }
   for(let i=0;i<425;i++){
     const x=12+ctx.r()*(ctx.W-24),y=9+ctx.r()*(ctx.H-18);
     if(Math.hypot(x-4240,y+176)<828)continue;
     const size=i%11===0?3.5:1+ctx.r()*2;
-    g.circle(x,y,size).fill(i%3===0?0xd1c9a9:0x829da3);
-    if(i%17===0){line(g,{x:x-7,y},{x:x+7,y},0xa1b9b7);line(g,{x,y:y-6},{x,y:y+6},0xa1b9b7);}
+    g.circle(x,y,size).fill(i%3===0?0xe4d69e:0x88beca);
+    if(i%17===0){line(g,{x:x-7,y},{x:x+7,y},0xa8d6d3);line(g,{x,y:y-6},{x,y:y+6},0xa8d6d3);}
   }
 }
 function support(g:Graphics,r:Rect,z:number,color:number){
@@ -44,7 +46,7 @@ function support(g:Graphics,r:Rect,z:number,color:number){
   box(g,u0,v0,u1-u0,v1-v0,z,color,-38);
 }
 function stairs(g:Graphics,u:number,v:number,w:number) {
-  for(let i=0;i<13;i++)box(g,u+i*15,v,15,w,upper-i*15,0xa5b0a2);
+  for(let i=0;i<13;i++)box(g,u+i*15,v,15,w,upper-i*15,0xb9d1b3);
   for(const b of [v+4,v+w-4]){
     for(let i=0;i<=12;i+=3)line(g,P(u+i*15,b,upper-i*15),P(u+i*15,b,upper-i*15+48),steel,4);
     line(g,P(u,b,upper+48),P(u+192,b,49),navy,4.5);
@@ -55,26 +57,26 @@ function decks(ctx:PaintCtx){
   const {u0,v0,u1,v1}=terminal;
   support(g,terminal,38,steel);
   for(const [r,z,c] of [
-    [{u0,v0,u1:edge,v1:1490},upper,0xb5baa5],
-    [{u0,v0:1490,u1:edge,v1:2011},upper,0x99aaa1],
-    [{u0,v0:2011,u1:edge,v1},upper,0xcdb89a],
-    [{u0:edge,v0,u1,v1:1550},0,0xb6c3ad],
-    [{u0:edge,v0:1550,u1,v1:2084},0,0xc7c9ad],
+    [{u0,v0,u1:edge,v1:1490},upper,0xcdd7ad],
+    [{u0,v0:1490,u1:edge,v1:2011},upper,0xaacebb],
+    [{u0,v0:2011,u1:edge,v1},upper,0xe2be8a],
+    [{u0:edge,v0,u1,v1:1550},0,0xc3dcb2],
+    [{u0:edge,v0:1550,u1,v1:2084},0,0xdce0ac],
     [{u0:edge,v0:2084,u1,v1},0,deck],
   ] as const)tiledDeck(g,r,z,c,60);
-  box(g,edge-22,v0,22,v1-v0,upper,0x8ca49d);
+  box(g,edge-22,v0,22,v1-v0,upper,0x99cabc);
   for(const z of [34,57,90,159]){
     line(g,P(edge+.7,v0,z),P(edge+.7,v1,z),shade(steel,.64),3);
     if(z===90)wallQuad(g,'B',edge+1,v0+7,v1-7,z,z+9,rust,1,false);
   }
   // Mechanical spine between the decks, broken at each stair opening.
   for(const [a,b] of [[843,940],[1077,1854],[2015,2582],[2739,v1-7]]) {
-    box(g,edge-5,a,25,b-a,21,0xb3b59d,120);
-    box(g,edge+2,a+3,19,b-a-6,4,0xba8761,142);
+    box(g,edge-5,a,25,b-a,21,0xd0d4a5,120);
+    box(g,edge+2,a+3,19,b-a-6,4,0xd77e3b,142);
     for(let v=a+24;v<b-20;v+=79){
       wallQuad(g,'B',edge+2,v,v+31,43,73,charcoal);
       for(let c=v+5;c<v+30;c+=5)line(g,P(edge+3,c,51),P(edge+3,c,66),steel);
-      box(g,edge+10,v+46,9,9,32,0x8e9b92,128);
+      box(g,edge+10,v+46,9,9,32,0xa7c5b0,128);
     }
   }
   for(let v=v0+41;v<v1-62;v+=151){
@@ -87,17 +89,17 @@ function decks(ctx:PaintCtx){
     ctx.obstacle(rectangleFootprint({u0:edge,v0:v,u1:edge+195,v1:v+111}));
   }
   for(const [start,end] of [[837,943],[1066,1876],[2004,2588],[2724,v1-6]]) rails(g,edge-7,start,edge-7,end,upper,45,blue);
-  panelWall(g,'B',u0,v0,v1,upper,183,0x9aa9a3,blue);
+  panelWall(g,'B',u0,v0,v1,upper,183,0xadcdc0,blue);
   for(let v=v0+41;v<v1-90;v+=151){
     const a=u0+.6;
     glazed(g,{plane:'B',at:a},v,v+108,upper+57,107);
-    wallQuad(g,'B',a+.7,v+5,v+103,upper+62,upper+158,0x61868c,1,false);
+    wallQuad(g,'B',a+.7,v+5,v+103,upper+62,upper+158,0x63b0bc,1,false);
     const p=P(a+1,v+55,upper+113);
-    g.circle(p.x-11,p.y-8,2.7).fill(0xc7c7a7).circle(p.x+26,p.y+10,1.9).fill(0xded0a8);
+    g.circle(p.x-11,p.y-8,2.7).fill(0xdfdfa4).circle(p.x+26,p.y+10,1.9).fill(0xecd492);
     line(g,P(a+1.2,v+24,upper+72),P(a+1.2,v+51,upper+147),glass,2);
     wallQuad(g,'B',a+1.5,v+57,v+61,upper+61,upper+159,steel,1,false);
   }
-  panelWall(g,'A',v0,u0,edge,upper,139,0xb1b6a1,blue);
+  panelWall(g,'A',v0,u0,edge,upper,139,0xcbd5ab,blue);
   for(let a=u0+60;a<edge-77;a+=109)glazed(g,{plane:'A',at:v0+.6},a,a+73,upper+45,75);
   streetSign(ctx,g,{plane:'B',at:u0+2},916,246,upper+121,'ORBITAL DEPARTURES',charcoal);
   streetSign(ctx,g,{plane:'B',at:u0+2},2171,213,upper+120,'LAST OXYGEN CAFÉ',charcoal);
@@ -126,19 +128,19 @@ function shuttle(ctx:PaintCtx) {
   const base=hull(23,.88), stripe=hull(79,.98), top=hull(189,1);
   for(let i=6;i<ring.length;i++){
     const j=(i+1)%ring.length;
-    plane(g,[base[i],base[j],stripe[j],stripe[i]],0x87978e);
+    plane(g,[base[i],base[j],stripe[j],stripe[i]],0x9fc3af);
     plane(g,[stripe[i],stripe[j],top[j],top[i]],ivory);
   }
-  plane(g,top,0xe4debf);
+  plane(g,top,0xefe5b0);
   const canopy=[{u:u+64,v:v+125,z:178},{u:u+187,v:v+69,z:191},{u:u+236,v:v+295,z:191},{u:u+101,v:v+312,z:179}];
   plane(g,canopy,charcoal);
   for(let i=0;i<4;i++){
     const b=v+135+i*40;
     line(g,P(u+77,b,183),P(u+213,b-28,192),glass,3.9);
   }
-  box(g,u+234,v+91,505,203,34,0xd0d1b8,189);
+  box(g,u+234,v+91,505,203,34,0xe2e4b6,189);
   for(let a=u+258;a<u+706;a+=53){
-    line(g,P(a,v+99,224),P(a,v+287,224),0x929e91);
+    line(g,P(a,v+99,224),P(a,v+287,224),0xabc7a9);
     line(g,P(a,v+169,225),P(a+29,v+169,225),red,1.9);
   }
   for(let a=u+235;a<u+930;a+=42){
@@ -149,17 +151,17 @@ function shuttle(ctx:PaintCtx) {
   }
   wallQuad(g,'A',v+d+.2,u+242,u+849,83,112,rust,1,false);
   wallQuad(g,'A',v+d+.8,u+535,u+665,84,186,charcoal);
-  wallQuad(g,'A',v+d+1.4,u+543,u+655,92,178,0x80a5a6);
+  wallQuad(g,'A',v+d+1.4,u+543,u+655,92,178,0x82c9cb);
   for(const [a,b] of [[u+224,v+48],[u+246,v+d-28],[u+813,v+97],[u+816,v+d-39]]) {
-    box(g,a,b,208,36,53,0x859694,112);
+    box(g,a,b,208,36,53,0x9cc2be,112);
     box(g,a+4,b-2,199,38,12,charcoal,153);
     for(const t of [17,44,71,98,125,152])line(g,P(a+t,b+36.6,119),P(a+t,b+36.6,151),navy);
     wallQuad(g,'A',b+37,a+8,a+181,133,142,rust,1,false);
   }
   plane(g,[{u:u+650,v:v+143,z:220},{u:u+897,v:v+143,z:229},
-    {u:u+963,v:v+143,z:363},{u:u+765,v:v+143,z:302}],0xc18469);
+    {u:u+963,v:v+143,z:363},{u:u+765,v:v+143,z:302}],0xdb7244);
   plane(g,[{u:u+750,v:v+260,z:110},{u:u+915,v:v+353,z:78},
-    {u:u+1035,v:v+534,z:69},{u:u+724,v:v+363,z:96}],0xb8bdaf);
+    {u:u+1035,v:v+534,z:69},{u:u+724,v:v+363,z:96}],0xced9bb);
   for(const a of [u+801,u+891,u+968])line(g,P(a,v+407,86),P(a+37,v+448,78),rust,3);
   wallLabel(ctx.overlay,'MERIDIAN','A',v+d+2,u+242,u+490,98,26,ivory);
 }
@@ -170,15 +172,15 @@ function airBridge(ctx:PaintCtx) {
   const {u0,v0,u1,v1}=r;
   const h=76;
   box(g,u0,v0,u1-u0,v1-v0,15,blue,h-15);
-  for(const v of [v0+27,v1-35])box(g,u0+31,v,94,21,65,0x93a4a0,0);
+  for(const v of [v0+27,v1-35])box(g,u0+31,v,94,21,65,0xa6cac2,0);
   for(let v=v0+12;v<v1-9;v+=39){
-    wallQuad(g,'B',u0,v,v+35,h,h+116,0x7ba6a7,0.65);
+    wallQuad(g,'B',u0,v,v+35,h,h+116,0x78cacc,0.65);
     box(g,u0,v,u1-u0,7,8,steel,h+109);
     for(const u of [u0,u1-6])box(g,u,v,6,7,116,blue,h);
   }
   // Near glazing is held in a separate sorted pass over its supported passengers.
   ctx.structure({u0:u1-4,v0,u1:u1+4,v1},'v',(part,{from,to})=>{
-    wallQuad(part,'B',u1,from,to,h+21,h+110,0x88b0ae,.28);
+    wallQuad(part,'B',u1,from,to,h+21,h+110,0x86d1cd,.28);
     wallQuad(part,'B',u1+1,from,to,h+12,h+22,rust);
     line(part,P(u1+1,from,h+111),P(u1+1,to,h+111),steel,4);
   });
@@ -192,7 +194,7 @@ function airBridge(ctx:PaintCtx) {
 function astronaut(g:Graphics,u:number,v:number,roll:number) {
   const p=P(u,v,142);
   g.save().translateTransform(p.x,p.y).rotateTransform(roll);
-  const suit=0xe5dfc2, visor=0x6f9b9a;
+  const suit=0xf0e6b4, visor=0x6ec5c3;
   g.roundRect(-20,-6,42,39,7).fill(suit).stroke(ink);
   g.roundRect(-25,0,11,29,2).fill(gold).stroke(fine);
   g.ellipse(1,-17,17,16).fill(suit).stroke(ink);
@@ -208,7 +210,7 @@ function astronaut(g:Graphics,u:number,v:number,roll:number) {
 function exterior(ctx:PaintCtx) {
   const g=ctx.ground.addChild(new Graphics());
   support(g,service,34,steel);
-  tiledDeck(g,service,-4,0x81988f,47);
+  tiledDeck(g,service,-4,0x93c3b0,47);
   rails(g,service.u1-5,service.v0+13,service.u1-5,service.v1-5,-4,30,blue);
   for(const [u,v,c] of [[2532,1053,gold],[2632,1168,blue],[2571,1342,rust],[2702,1293,steel]]){
     box(g,u,v,61,52,37,c);
@@ -219,14 +221,14 @@ function exterior(ctx:PaintCtx) {
     drum(g,u,v,14,34,charcoal);
     drum(g,u,v,11,16,rust,34);drum(g,u,v,9,9,gold,49);
   }
-  rope(g,P(2795,1090,30),P(2868,840,126),72,0xdaba76);
-  rope(g,P(2702,1364,34),P(3023,1246,133),56,0xdaba76);
+  rope(g,P(2795,1090,30),P(2868,840,126),72,0xeab647);
+  rope(g,P(2702,1364,34),P(3023,1246,133),56,0xeab647);
   astronaut(g,2860,829,.38);
   astronaut(g,3020,1230,-.76);
   const p=P(3020,927,108);
   g.ellipse(p.x,p.y,34,17).fill(steel).stroke(ink);
   g.ellipse(p.x,p.y-5,16,11).fill(gold).stroke(fine);
-  for(const offset of [-29,29])g.ellipse(p.x+offset,p.y-2,11,6).fill(0xc9c6aa).stroke(ink);
+  for(const offset of [-29,29])g.ellipse(p.x+offset,p.y-2,11,6).fill(0xe0daa7).stroke(ink);
 }
 
 function raisedObject(ctx:PaintCtx,u:number,v:number,w:number,d:number,z:number,painter:(g:Graphics)=>void){
@@ -235,10 +237,10 @@ function raisedObject(ctx:PaintCtx,u:number,v:number,w:number,d:number,z:number,
 function upperDecor(ctx:PaintCtx){
   const {u0,v0,u1,v1}=display;
   const g=ctx.ground.addChild(new Graphics());
-  tiledDeck(g,display,upper+.5,0x729a97,47);
+  tiledDeck(g,display,upper+.5,0x75c4be,47);
   for(const [u,v] of [[u0,v0],[u1-10,v0],[u0,v1-10],[u1-10,v1-10]])raisedObject(ctx,u,v,10,10,upper,g=>box(g,u,v,10,10,145,navy));
-  wallQuad(g,'A',v0,u0,u1,upper,upper+145,0x79a6a4,.55);
-  wallQuad(g,'B',u0,v0,v1,upper,upper+145,0x7ca9a7,.56);
+  wallQuad(g,'A',v0,u0,u1,upper,upper+145,0x75cbc8,.55);
+  wallQuad(g,'B',u0,v0,v1,upper,upper+145,0x78cdc9,.56);
   // Escaped luggage inside the sealed zero-G exhibit.
   raisedObject(ctx,u0+148,v0+77,43,48,upper,g=>{
     caseBag(g,u0+148,v0+77,rust,true,101);
@@ -250,7 +252,7 @@ function upperDecor(ctx:PaintCtx){
     }
   });
   ctx.structure({u0:u1-4,v0,u1:u1+4,v1},'v',(g,{from,to})=>{
-    wallQuad(g,'B',u1,from,to,upper+20,upper+145,0x81aaa6,.38);
+    wallQuad(g,'B',u1,from,to,upper+20,upper+145,0x80cec6,.38);
     wallQuad(g,'B',u1+1,from,to,upper+11,upper+20,ivory);
     line(g,P(u1,from,upper+143),P(u1,to,upper+143),navy,3);
   });
@@ -292,14 +294,14 @@ function carousel(ctx:PaintCtx){
       const j=(i+1)%32;
       plane(g,[baseRing[i],baseRing[j],upperRing[j],upperRing[i]],i%3?steel:blue);
     }
-    plane(g,upperRing,0x5c7777);
-    plane(g,ring(145,64,z+.5),0xbdc0ab);
+    plane(g,upperRing,0x71b0b0);
+    plane(g,ring(145,64,z+.5),0xd5dab1);
     for(let i=0;i<32;i++){
       const a=Math.PI*2*i/32;
       line(g,P(u+Math.cos(a)*147,v+Math.sin(a)*66,z+1),P(upperRing[i].u,upperRing[i].v,z+1),0x384e59);
     }
     for(const [i,angle] of [0.21,.62,1.07,1.69,2.04,2.67,3.4,4.22,4.75,5.43,5.94].entries()){
-      const c=[gold,rust,blue,ivory,0x8f879a][i%5];
+      const c=[gold,rust,blue,ivory,0xad9bc4][i%5];
       caseBag(g,u+178*Math.cos(angle),v+89*Math.sin(angle),c,i%3===0,z);
     }
   });
@@ -359,14 +361,57 @@ function cast(ctx:PaintCtx){
     [1930,2300,2410,2750,5,7,0,['phone','carry','walk']],
   ]);
 }
+function dressing(ctx: PaintCtx) {
+  dress(ctx, { colors: [0xf26a4a, 0x7b5fb0, 0x2f9fc1, 0xf2b632, 0xf2577d], only: (u, v) => u > 1540 && u < 2440 && v > 1180 && v < 2760, tables: [[40, 60, 60, 92]], chats: [[42, 48, 80, 84]],
+    gags: [[60, 56, 'URANUS: NOW BOARDING'], [48, 74, 'GRAVITY NOT INCLUDED'], [66, 48, 'LIQUIDS WILL EXPLODE. SO WILL STAN.'], [40, 66, 'LOST LUGGAGE: TRY MARS']], stunts: [[56, 70, 'case'], [52, 84, 'loo']] });
+}
+
+/** Rocks big enough for a pub. Percentages of the picture, then a radius in pixels. */
+const rocks = [[8.5, 76, 285], [27, 90, 330], [71, 88, 370], [92, 73, 285], [21.5, 9, 255], [74, 8, 270]] as const;
+
+function asteroids(ctx: PaintCtx) {
+  const g = ctx.ground.addChild(new Graphics());
+  for (const [i, [px, py, r]] of rocks.entries()) {
+    const x = px * ctx.W / 100, y = py * ctx.H / 100, tone = [0xc9b48f, 0xb9a5c9, 0xa8c1a0, 0xd9a98a, 0x9fb9cc, 0xd6c27e][i];
+    const rim = Array.from({ length: 22 }, (_, k) => { const a = k / 22 * Math.PI * 2, wob = 1 + Math.sin(k * 2.7 + i) * .045; return { x: x + Math.cos(a) * r * wob, y: y + Math.sin(a) * r * .52 * wob }; });
+    const front = rim.slice(0, 12), under = front.map((p, k) => ({ x: x + (p.x - x) * (.9 - .32 * Math.sin(k / 11 * Math.PI)), y: p.y + 34 + Math.sin(k / 11 * Math.PI) * r * .34 + (k % 2) * 13 })).reverse();
+    g.poly([...front, ...under]).fill(shade(tone, .62)).stroke(ink);
+    for (let k = 1; k < 11; k += 2) g.moveTo(front[k].x, front[k].y).lineTo(under[11 - k].x, under[11 - k].y - 5).stroke({ ...fine, color: shade(tone, .45) });
+    g.poly(rim).fill(tone).stroke(ink);
+    for (let k = 0; k < 13; k++) { const a = k * 2.4, d = r * (.22 + (k * 37 % 60) / 100), w = 9 + k * 7 % 17; g.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d * .5, w, w * .46).fill(shade(tone, .84)).stroke({ ...fine, color: shade(tone, .66) }); }
+  }
+  dress(ctx, {
+    colors: [0xe2583e, 0x2f8fa8, 0x8a5cc7, 0xf2a532, 0x3f9a6a], outside: true, pitch: .5,
+    only: (u, v) => { const p = P(u, v); return rocks.some(([x, y, r]) => Math.hypot(p.x - x * ctx.W / 100, (p.y - y * ctx.H / 100) / .52) < r * .93); },
+    stunts: [[75, 87, 'tub'], [92, 71, 'loo']],
+    stalls: [[8, 74, 'LAST PUB IN SPACE', 'drinks'], [68, 85, 'MOON CHEESE £40', 'pies']],
+    gags: [[27, 92, 'NO ATMOSPHERE. LIKE STEVE.'], [92, 77, 'PARKING: 900 YEARS'], [21, 9, 'GOT ANY SIGNAL?'], [72, 95, 'URANUS JOKES: BANNED'], [9, 80, 'ALIENS DRINK HALF PRICE']],
+    tables: [[2, 68, 16, 84], [15, 5, 28, 14]], picnics: [[18, 82, 36, 99], [62, 80, 80, 98], [67, 3, 82, 14]], chats: [[1, 68, 17, 85], [18, 82, 36, 99], [60, 78, 82, 99], [84, 64, 99, 82], [15, 4, 29, 15], [67, 2, 82, 14]],
+  });
+  const pub = unproject(8 * ctx.W / 100, 76 * ctx.H / 100);
+  for (const [a, b, pose, flip] of [[-150, 40, 'gesture', false], [-110, 90, 'phone', true], [-40, 120, 'gesture', false], [20, 100, 'stand', true], [110, 60, 'gesture', true], [60, 150, 'carry', false]] as const)
+    player(ctx, pub.u + a, pub.v + b, { pose, flip, expression: 'amused' });
+  // Spacewalkers on their own schedule.
+  for (const [i, [px, py, turn]] of ([[36, 14, .4], [51, 7, -.5], [4, 34, .7], [4, 92, -.4], [42, 96, .9], [57, 95, -.8], [86, 86, .3], [97, 56, -.6], [84, 93, .5], [42, 4, -.9]] as const).entries()) {
+    const h = ctx.ground.addChild(new Graphics()); h.position.set(px * ctx.W / 100, py * ctx.H / 100); h.rotation = turn;
+    const suit = [ivory, 0xf2b45a, 0xb9dbe8][i % 3];
+    h.moveTo(0, 18).bezierCurveTo(-60, 60, 60, 80, -30, 130).stroke({ color: gold, width: 3 });
+    for (const [x0, y0, x1, y1] of [[-14, -8, -40, -26], [14, -8, 38, 6], [-8, 24, -20, 56], [9, 24, 24, 52]]) { h.moveTo(x0, y0).lineTo(x1, y1).stroke({ color: 0x26201e, width: 19, cap: 'round' }); h.moveTo(x0, y0).lineTo(x1, y1).stroke({ color: suit, width: 14, cap: 'round' }); }
+    h.roundRect(-24, -16, 48, 44, 9).fill(0x8794a0).stroke(ink).roundRect(-18, -18, 36, 48, 11).fill(suit).stroke(ink).rect(-9, 0, 18, 12).fill([rust, blue, gold][i % 3]).stroke(fine);
+    h.circle(0, -36, 23).fill(suit).stroke(ink).ellipse(2, -35, 16, 14).fill(0x9bd2e2).stroke(ink); h.circle(2, -34, 9).fill([0xe0ab84, 0x8c5a3c, 0xc98a60][i % 3]);
+    for (const x of [-2, 6]) h.circle(x, -36, 1.6).fill(navy); h.moveTo(-2, -29).quadraticCurveTo(2, i % 2 ? -33 : -26, 6, -29).stroke(fine);
+    if (i % 3 === 0) h.roundRect(40, -4, 14, 20, 3).fill(gold).stroke(fine).ellipse(47, -5, 8, 4).fill(ivory).stroke(fine);
+  }
+}
+
 export function spaceportBlueprint():SceneBlueprint{
   return {
     id:'spaceport',biome:'spaceport',environmentMode:'open',world,walkablePolygon:rectangleFootprint(terminal),
     style:{shade:{top:1,left:.85,right:.74}},floorZones:[],backdrop:sky,
     decor:ctx=>{exterior(ctx);shuttle(ctx);decks(ctx);airBridge(ctx);},
-    shadowTint:(x,y)=>unproject(x,y).v<1550?0xafbdac:deck,targetTint:0xecedd5,
-    landmarks:[],props:[upperDecor,security,cast],camouflageCount:0,crowdIntensity:0,
-    crowdConfig:{minPerSector:0,maxCharacters:193,archetypeWeights:{average:7,stocky:2,elderly:1},heldProps:['phone','carry','coffee']},
+    shadowTint:(x,y)=>unproject(x,y).v<1550?0xbcd9b6:deck,targetTint:0xf3f5c9,
+    landmarks:[],props:[asteroids,upperDecor,security,dressing,cast],camouflageCount:0,crowdIntensity:0,
+    crowdConfig:{minPerSector:0,maxCharacters:430,archetypeWeights:{average:7,stocky:2,elderly:1},heldProps:['phone','carry','coffee']},
     queues:[],rings:[],microStories:[],microStoryCount:0,clusters:{count:0,per:0},strays:0,
     ...supportedHunt('spaceport',{u:2343,v:2386,z:31},[
       {u:cafe.u+64,v:cafe.v+47,z:upper+81},
@@ -376,6 +421,6 @@ export function spaceportBlueprint():SceneBlueprint{
       {u:kiosk.u+46,v:kiosk.v+26,z:79},
       {u:1124,v:2618,z:upper+89},
       {u:aircraft.u+632,v:aircraft.v+146,z:247},
-    ],0x839e96),
+    ],0x90c7b6),
   };
 }

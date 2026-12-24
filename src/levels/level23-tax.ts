@@ -5,6 +5,7 @@ import { floorBoundary, rectangleFootprint } from '../engine/spatial';
 import type { CharacterExpression, PoseKind } from '../engine/characters/director';
 import { box, drum, fine, gold, ivory, line, navy, vehicle, vehicleSize } from './iso-fittings';
 import { carton, object, refuseBin, signBoard } from './moving-props';
+import { dress } from './venue-dressing';
 import type { PaintCtx, Rect, SceneBlueprint } from './schema';
 import { wallLabel } from './signs';
 import { streetLamp } from './moving-street';
@@ -14,8 +15,8 @@ import {
 } from './tax-office';
 
 const world={width:4096,height:2732};
-const asphalt=0x8a8f8a, concrete=0xd4c9b8, stone=0xb8b6a7;
-const aqua=0x6d9193, ochre=0xae936c, salmon=0xb98370;
+const asphalt=0x9da39d, concrete=0xe6d2b3, stone=0xd6d2b3;
+const aqua=0x72bcc0, ochre=0xd09f57, salmon=0xd67755;
 const postOffice={u0:2485,v0:336,u1:2860,v1:881};
 const streetStand={u:2068,v:1708};
 const envelopeSlot={u:2328,v:970};
@@ -51,8 +52,8 @@ function districtGround(ctx:PaintCtx){
   const g=ctx.ground.addChild(new Graphics());
   g.rect(0,0,ctx.W,ctx.H).fill(stone);
   for(const [u,v,w,d,c] of [
-    [-590,-710,1720,3300,0xc4bba9],[1143,517,1780,1790,0xcac6b2],
-    [1550,2672,1980,1040,0xc2b7a5],[3255,211,1032,2160,0xb8bcab],
+    [-590,-710,1720,3300,0xddccaa],[1143,517,1780,1790,0xe0d9b3],
+    [1550,2672,1980,1040,0xdcc7a5],[3255,211,1032,2160,0xd0d8b5],
   ]) isoFloor(g,u,v,w,d,c,.95,false);
   isoFloor(g,-740,2305,5400,370,asphalt);
   isoFloor(g,2902,-921,354,4400,asphalt);
@@ -61,33 +62,33 @@ function districtGround(ctx:PaintCtx){
     [3256,-652,120,2952],[1865,578,560,1604],[2050,2679,690,205],[280,1465,147,668]]) {
     paintPavers(g,u,v,w,d,concrete);
   }
-  paintPavers(g,2010,1057,562,904,0xd7cfb7);
-  paintPavers(g,2532,1535,283,551,0xc9cbb3);
+  paintPavers(g,2010,1057,562,904,0xe8daaf);
+  paintPavers(g,2532,1535,283,551,0xdde1b4);
   // Corner delivery yards continue the district past the two public buildings.
-  paintPavers(g,1110,2842,775,791,0xc6b9a6);
-  paintPavers(g,1301,-630,1237,417,0xbfc6b8);
+  paintPavers(g,1110,2842,775,791,0xdec6a3);
+  paintPavers(g,1301,-630,1237,417,0xcfdec1);
   for(const [u,v,w,d] of [[1290,3070,381,175],[1191,3331,248,187],[2008,-518,355,177]]) {
-    isoFloor(g,u,v,w,d,0xabb49a);
+    isoFloor(g,u,v,w,d,0xc2d4a1);
     for(let a=u+14;a<u+w-10;a+=27) for(let b=v+15;b<v+d-9;b+=31) {
-      line(g,P(a,b),P(a+12,b+5),0x879b83);
+      line(g,P(a,b),P(a+12,b+5),0x9bc593);
     }
   }
   for(const [u,v,w,d] of [[2508,1544,191,132],[2395,2083,190,124],[3370,719,286,201],[477,2925,259,188]]) {
-    isoFloor(g,u,v,w,d,0xa6b699);
+    isoFloor(g,u,v,w,d,0xb6d59d);
     for(let a=u+14;a<u+w-7;a+=24) for(let b=v+13;b<v+d-7;b+=27) {
-      line(g,P(a,b),P(a+5,b-6),0x8fa587);
-      line(g,P(a+3,b-3),P(a+10,b+1),0x8ba07e);
+      line(g,P(a,b),P(a+5,b-6),0x9fcb8f);
+      line(g,P(a+3,b-3),P(a+10,b+1),0x9ec884);
     }
   }
   for(let a=-450;a<3674;a+=145) {
-    line(g,P(a,2476),P(a+70,2476),0xe2dec8,3.4);
-    line(g,P(a+20,2332),P(a+107,2332),0xc5ac6c,2.4);
-    line(g,P(a+10,2646),P(a+123,2646),0xc9b375,2.3);
+    line(g,P(a,2476),P(a+70,2476),0xeee7bf,3.4);
+    line(g,P(a+20,2332),P(a+107,2332),0xddb346,2.4);
+    line(g,P(a+10,2646),P(a+123,2646),0xe0ba51,2.3);
   }
   for(let v=-500;v<3550;v+=156) {
-    line(g,P(3076,v),P(3076,v+57),0xe2dec8,3.6);
-    line(g,P(2928,v+12),P(2928,v+105),0xc6aa68,2.4);
-    line(g,P(3229,v+2),P(3229,v+127),0xc8b579,2.2);
+    line(g,P(3076,v),P(3076,v+57),0xeee7bf,3.6);
+    line(g,P(2928,v+12),P(2928,v+105),0xdeae3f,2.4);
+    line(g,P(3229,v+2),P(3229,v+127),0xdfbf59,2.2);
   }
   for (const a of [558,1181,2105,2770]) for(let b=2343;b<2630;b+=57) {
     isoFloor(g,a,b,44,28,ivory,.86,false);
@@ -95,11 +96,11 @@ function districtGround(ctx:PaintCtx){
   for (const v of [1050,2051]) for(let u=2937;u<3200;u+=54) isoFloor(g,u,v,28,49,ivory,.86,false);
   for (const [u,v] of [[1560,2334],[2055,2642],[2711,2331],[2922,1580],[3225,1277],[3267,2065]]) {
     isoFloor(g,u,v,35,23,0x58615c);
-    for(let i=5;i<34;i+=6) line(g,P(u+i,v+3),P(u+i,v+19),0x9ba198);
+    for(let i=5;i<34;i+=6) line(g,P(u+i,v+3),P(u+i,v+19),0xabb2a8);
   }
   for(let y=12;y<ctx.H;y+=32) for(let x=17;x<ctx.W;x+=46) {
     const a=x+ctx.r()*25,b=y+ctx.r()*26,{u,v}=unproject(a,b);
-    const col=onRoad(u,v)?0x767f79:0xb6ae9e;
+    const col=onRoad(u,v)?0x9db5a5:0xd5c5a6;
     line(g,{x:a,y:b},{x:a+3+ctx.r()*16,y:b+2},col,.9);
   }
 }
@@ -128,34 +129,34 @@ function civicBlock(ctx:PaintCtx,r:Rect,h:number,color:number,roof:number,storef
     }
     box(g,u0-6,v0-7,u1-u0+12,v1-v0+14,13,roof,h);
     for(const [u,v] of [[u0+38,v0+51],[u1-99,v1-127]]) {
-      box(g,u,v,68,88,28,0xa1a99b,h+13);
+      box(g,u,v,68,88,28,0xbccdae,h+13);
       for(let i=6;i<64;i+=8) line(g,P(u+i,v+6,h+41.5),P(u+i,v+79,h+41.5),navy);
     }
     for(let u=u0+31;u<u1-7;u+=55) line(g,P(u,v0+6,h+13.5),P(u,v1-6,h+13.5),shade(roof,.71));
     if (!storefront) return;
     const host={plane:'A' as const,at:v1+1.3};
     wallQuad(g,'A',host.at,u0+35,u1-31,0,155,navy);
-    wallQuad(g,'A',host.at+.5,u0+44,u1-40,8,139,0x9fb8b5,1,false);
+    wallQuad(g,'A',host.at+.5,u0+44,u1-40,8,139,0xa5d6d0,1,false);
     for(let a=u0+65;a<u1-46;a+=51){
       wallQuad(g,'A',host.at+.8,a,a+3,8,142,ivory,1,false);
-      line(g,P(a+6,host.at+1,19),P(a+25,host.at+1,104),0xdce6d3);
+      line(g,P(a+6,host.at+1,19),P(a+25,host.at+1,104),0xdef0cc);
     }
     box(g,u0+11,v1-4,u1-u0-20,51,13,aqua,154);
-    streetSign(ctx,g,{plane:'A',at:v1+48},u0+23,u1-u0-46,166,storefront,0x5a8290);
+    streetSign(ctx,g,{plane:'A',at:v1+48},u0+23,u1-u0-46,166,storefront,0x51a2bf);
   });
 }
 
 function surroundings(ctx:PaintCtx){
-  civicBlock(ctx,{u0:-615,v0:977,u1:-268,v1:1400},307,0xc9ac97,0x909e92);
-  civicBlock(ctx,{u0:-90,v0:1496,u1:341,v1:1980},465,0xcda08b,0x9a9d8e);
-  civicBlock(ctx,{u0:82,v0:2178,u1:524,v1:2280},351,0xc1b5a0,0x88938d);
-  civicBlock(ctx,{u0:575,v0:2780,u1:998,v1:3090},280,0xccaa8b,0x7a8883);
-  civicBlock(ctx,{u0:805,v0:12,u1:1135,v1:338},295,0xafb6a5,0x7c8d89);
-  civicBlock(ctx,postOffice,373,0xd6c7a8,0x8c9f9c,'POST OFFICE');
-  civicBlock(ctx,{u0:3375,v0:784,u1:3814,v1:1228},304,0xd1ad96,0x879994);
-  civicBlock(ctx,{u0:2299,v0:2926,u1:2720,v1:3252},223,0xc0b89b,0x7f9188,'LATE COPY');
-  civicBlock(ctx,{u0:1160,v0:3064,u1:1513,v1:3375},196,0xc8ac91,0x7d8c80,'COURIER DEPOT');
-  civicBlock(ctx,{u0:1546,v0:-427,u1:1973,v1:-62},279,0xc5ad91,0x80938c);
+  civicBlock(ctx,{u0:-615,v0:977,u1:-268,v1:1400},307,0xe0ad88,0xa7c7ac);
+  civicBlock(ctx,{u0:-90,v0:1496,u1:341,v1:1980},465,0xe29572,0xbfc6a5);
+  civicBlock(ctx,{u0:82,v0:2178,u1:524,v1:2280},351,0xdbc59e,0xa6c0b2);
+  civicBlock(ctx,{u0:575,v0:2780,u1:998,v1:3090},280,0xe1a773,0x99baae);
+  civicBlock(ctx,{u0:805,v0:12,u1:1135,v1:338},295,0xc6d5b1,0x96bdb4);
+  civicBlock(ctx,postOffice,373,0xe7cd98,0x9fc7c1,'POST OFFICE');
+  civicBlock(ctx,{u0:3375,v0:784,u1:3814,v1:1228},304,0xe4a780,0x9dc4b9);
+  civicBlock(ctx,{u0:2299,v0:2926,u1:2720,v1:3252},223,0xdacc97,0x97bfab,'LATE COPY');
+  civicBlock(ctx,{u0:1160,v0:3064,u1:1513,v1:3375},196,0xdfae7f,0x99bca0,'COURIER DEPOT');
+  civicBlock(ctx,{u0:1546,v0:-427,u1:1973,v1:-62},279,0xddb382,0x97c0b1);
   for(const [u,v] of [[1900,1082],[1901,1844],[2155,2181],[2611,2177],[2800,1427],[3269,1469],[1190,2266],[3160,2640],[1990,704],[422,2178]]) {
     streetLamp(ctx,u,v);
   }
@@ -163,17 +164,17 @@ function surroundings(ctx:PaintCtx){
 
 function vansAndCabs(ctx:PaintCtx){
   const cars=[
-    [1087,2392,'van',ivory],[1431,2551,'hatch',0xd4ad65],[1795,2380,'estate',aqua],
-    [2105,2548,'hatch',0xc48770],[2465,2388,'van',ivory],[2695,2572,'estate',0xb59e68],
-    [2958,1233,'van',ivory],[3089,1709,'hatch',0xd8ad63],[3102,2002,'estate',0x758f8f],
-    [2967,1035,'hatch',0x8c9e79],[2801,594,'van',ivory],[1806,474,'hatch',0xb8ab75],
-    [3386,1476,'estate',salmon],[185,2320,'estate',0x819a93],[603,2574,'hatch',0xc1aa6f],
-    [1469,2835,'van',ivory],[1529,3291,'estate',0x889f92],[1916,-538,'hatch',0xc39576],
+    [1087,2392,'van',ivory],[1431,2551,'hatch',0xe6a630],[1795,2380,'estate',aqua],
+    [2105,2548,'hatch',0xdd744d],[2465,2388,'van',ivory],[2695,2572,'estate',0xd4ab4b],
+    [2958,1233,'van',ivory],[3089,1709,'hatch',0xe8a32b],[3102,2002,'estate',0x86bebe],
+    [2967,1035,'hatch',0xa3c77d],[2801,594,'van',ivory],[1806,474,'hatch',0xd6bf5f],
+    [3386,1476,'estate',salmon],[185,2320,'estate',0x90c4b6],[603,2574,'hatch',0xdbb34e],
+    [1469,2835,'van',ivory],[1529,3291,'estate',0x98c7ac],[1916,-538,'hatch',0xdc8d58],
   ] as const;
   for (const [u,v,kind,c] of cars){
     const [w,d]=vehicleSize[kind];
     object(ctx,u,v,w,d,g=>{
-      isoFloor(g,u+5,v+6,w+8,d+4,0x6a7268,.46,false);
+      isoFloor(g,u+5,v+6,w+8,d+4,0x97ad92,.46,false);
       vehicle(g,u,v,kind,c,false);
       if(u===1431||u===3089) box(g,u+39,v+21,29,25,9,gold,81);
     });
@@ -194,33 +195,33 @@ function forecourt(ctx:PaintCtx){
 
   const {u,v}=envelopeSlot;
   object(ctx,u-2,v-2,36,70,g=>{
-    box(g,u,v,30,62,60,0x986758);
-    box(g,u-2,v-2,34,66,7,0xb67b66,60);
+    box(g,u,v,30,62,60,0xc36446);
+    box(g,u-2,v-2,34,66,7,0xd56c47,60);
     wallQuad(g,'B',u+30.7,v+8,v+55,40,54,navy);
     wallQuad(g,'B',u+31.5,v+15,v+48,36,39,ivory,1,false);
     paper(g,u+2,v+10,67.8,21,17);
   });
   object(ctx,streetStand.u-2,streetStand.v-2,51,55,g=>stampedForms(g,streetStand.u,streetStand.v,aqua));
   object(ctx,coffeeCart.u-8,coffeeCart.v-8,110,123,g=>counterCart(g,coffeeCart.u,coffeeCart.v,salmon));
-  object(ctx,2485,2030,93,108,g=>counterCart(g,2485,2030,0x7b968f));
-  signBoard(ctx,2115,2061,83,'QUEUE FUEL',0x70878b,ivory);
-  signBoard(ctx,2114,1258,86,'ONLINE ONLY',0x728c8c,ivory);
-  signBoard(ctx,2533,1267,87,'LAST COLLECTION',0x708690,ivory);
+  object(ctx,2485,2030,93,108,g=>counterCart(g,2485,2030,0x8ac2b3));
+  signBoard(ctx,2115,2061,83,'QUEUE FUEL',0x81b3bc,ivory);
+  signBoard(ctx,2114,1258,86,'ONLINE ONLY',0x84bcbc,ivory);
+  signBoard(ctx,2533,1267,87,'LAST COLLECTION',0x7baabf,ivory);
 
-  for(const [u,v,c] of [[2081,1137,0xa6896c],[2233,1737,salmon],[2460,1180,aqua],[2725,1660,ochre],[2148,2305,aqua],
-    [1417,2235,ochre],[1931,2132,aqua],[680,2310,salmon],[2440,2282,0xa48c73],[2696,2143,0x8a9d87],[2290,1928,ochre]]) {
+  for(const [u,v,c] of [[2081,1137,0xcb955e],[2233,1737,salmon],[2460,1180,aqua],[2725,1660,ochre],[2148,2305,aqua],
+    [1417,2235,ochre],[1931,2132,aqua],[680,2310,salmon],[2440,2282,0xca9c6d],[2696,2143,0x9ec698],[2290,1928,ochre]]) {
     object(ctx,u,v,68,71,g=>{
       carton(g,u,v,48,38,38,c);
       paperPile(g,u+4,v+4,38,3);
-      carton(g,u+38,v+40,29,30,25,0xbba278);
+      carton(g,u+38,v+40,29,30,25,0xd8ab61);
     });
   }
-  for(const [u,v,c] of [[2030,1515,0x869d91],[2103,2150,0x718e86],[2432,1141,0xa58768],[2683,845,0x819b8b],
-    [1263,2193,0x869d90],[2215,2217,0x82948f],[2650,2870,0x87998a],[1834,2750,0x9aa191]]) {
+  for(const [u,v,c] of [[2030,1515,0x96c6ad],[2103,2150,0x80bdac],[2432,1141,0xcb9258],[2683,845,0x8fc5a4],
+    [1263,2193,0x96c6ab],[2215,2217,0x99c1b6],[2650,2870,0x9dc4a3],[1834,2750,0xb9c8a6]]) {
     object(ctx,u-2,v-3,43,47,g=>refuseBin(g,u,v,c));
   }
   for(const [u,v] of [[2382,1442],[2638,1877],[630,2196],[1200,2724],[2750,1776]]) {
-    object(ctx,u,v,52,51,g=>cabinet(g,u,v,0,0x9aa799));
+    object(ctx,u,v,52,51,g=>cabinet(g,u,v,0,0xafccad));
   }
   // Office entrance is close to the sign, kiosk, and staff rather than another random group.
   outside(ctx,1984,1341,'gesture','annoyed',true);
@@ -241,15 +242,15 @@ function streetDetail(ctx:PaintCtx) {
     for(let i=0;i<17;i++){
       const u=a+r()*w,v=b+r()*d,p=P(u,v);
       if (!ctx.isWalkable(u,v)||!ctx.clear(p.x,p.y,42)) continue;
-      paper(g,u,v,0.8,11+i%5*2,11+i%4,[0xeae0ca,0xb8ad94,0xd8c7a1,0xccb385][i%4]);
+      paper(g,u,v,0.8,11+i%5*2,11+i%4,[0xf3e1bb,0xd6c193,0xe8cc8c,0xe1b769][i%4]);
     }
   }
   for(const [u,v] of [[2520,1575],[2664,1605],[2590,2045],[2418,2115],[3590,1295],[3470,1500],[1408,2925],[733,2190]]) {
     object(ctx,u-28,v-19,56,39,part=>{
-      drum(part,u,v,28,19,0xb39c7c);
-      drum(part,u,v,25,4,0x7d856c,19);
+      drum(part,u,v,28,19,0xd3a96f);
+      drum(part,u,v,25,4,0xa6b880,19);
       const p=P(u,v,29);
-      for(const [x,y,c] of [[-16,-10,0x899976],[9,-24,0x839b78],[24,-13,0x7e976f],[-4,-29,0x839b71]]) {
+      for(const [x,y,c] of [[-16,-10,0xa3c47d],[9,-24,0x95c57f],[24,-13,0x90c372],[-4,-29,0x95c572]]) {
         part.moveTo(p.x-4,p.y+7).quadraticCurveTo(p.x+x*1.39,p.y+y-13,p.x+x,p.y+y)
           .quadraticCurveTo(p.x+x*.65,p.y+y*.59,p.x-4,p.y+7).fill(c).stroke(fine);
       }
@@ -258,13 +259,13 @@ function streetDetail(ctx:PaintCtx) {
   for(const [u,v,c] of [[1600,2910,ochre],[1679,3055,salmon],[1408,3424,aqua],[2220,-341,aqua],[2092,-435,ochre]]) {
     object(ctx,u,v,97,66,g=>{
       carton(g,u,v,56,51,43,c);
-      carton(g,u+47,v+26,41,34,31,0xbca080);
+      carton(g,u+47,v+26,41,34,31,0xd8a66e);
       paperPile(g,u+8,v+8,43,4);
     });
   }
-  object(ctx,1725,2996,104,121,g=>counterCart(g,1725,2996,0x818e83));
-  signBoard(ctx,2325,2205,127,'23:59 • TODAY',0x6a8487,ivory);
-  signBoard(ctx,1534,3078,98,'COURIERS',0x778e8a,ivory);
+  object(ctx,1725,2996,104,121,g=>counterCart(g,1725,2996,0x9fbda3));
+  signBoard(ctx,2325,2205,127,'23:59 • TODAY',0x7ab3b9,ivory);
+  signBoard(ctx,1534,3078,98,'COURIERS',0x8bbdb5,ivory);
 }
 
 function streetCrowd(ctx:PaintCtx){
@@ -299,6 +300,11 @@ function streetCrowd(ctx:PaintCtx){
   }
 }
 
+function dressing(ctx: PaintCtx) {
+  dress(ctx, { colors: [0xe2583e, 0x2f8f8a, 0xf2b632, 0x5a7ac1, 0x8a5cc7], tables: [[86, 84, 99, 98], [2, 84, 20, 98]], umbrellas: true, picnics: [[60, 2, 78, 16], [84, 26, 99, 34]], chats: [[2, 74, 26, 99], [70, 78, 99, 99], [62, 14, 84, 30]],
+    gags: [[62, 62, 'RECEIPTS? WHAT RECEIPTS?'], [88, 88, 'DOG LISTED AS STAFF'], [74, 48, 'HOT TUB = HOME OFFICE'], [24, 86, 'EVASION? AVOIDANCE, DARLING'], [48, 72, 'BRIBES: CARD ONLY'], [70, 10, 'GONE TO JERSEY']], stunts: [[92, 82, 'tub'], [70, 58, 'case'], [18, 88, 'bin'], [82, 12, 'loo']], stalls: [[74, 88, 'PANIC PINTS', 'drinks'], [12, 92, 'HUMBLE PIE', 'pies']] });
+}
+
 export function taxDeadlineBlueprint():SceneBlueprint {
   const {u0,v0,u1,v1}=occludingFile;
   return {
@@ -306,11 +312,11 @@ export function taxDeadlineBlueprint():SceneBlueprint {
     style:{shade:{top:1,left:.86,right:.76}},
     walkablePolygon:floorBoundary(world.width,world.height),
     shadowTint:(x,y)=>{const {u,v}=unproject(x,y);return onRoad(u,v)?asphalt:concrete;},
-    targetTint:0xf6f1e1,floorZones:[],decor:districtGround,
+    targetTint:0xfaf1d3,floorZones:[],decor:districtGround,
     landmarks:[{id:'city-tax-office',rect:civicOffice,footprint:rectangleFootprint(civicOffice),paint:officeBuilding}],
-    props:[surroundings,vansAndCabs,workrooms,forecourt,streetDetail,streetCrowd],
+    props:[surroundings,vansAndCabs,workrooms,forecourt,streetDetail,dressing,streetCrowd],
     camouflageCount:0,crowdIntensity:0,
-    crowdConfig:{minPerSector:0,maxCharacters:258,archetypeWeights:{average:7,stocky:2,elderly:1,tall_lanky:1},
+    crowdConfig:{minPerSector:0,maxCharacters:420,archetypeWeights:{average:7,stocky:2,elderly:1,tall_lanky:1},
       heldProps:['carry','phone','coffee'],facing:{F:.45,P:.35,B:.2}},
     queues:[],rings:[],microStories:[],microStoryCount:0,strays:0,clusters:{count:0,per:0},
     targetPlacement:{primary:cover,alternateSpots:alternate,decoys:{},
@@ -318,7 +324,7 @@ export function taxDeadlineBlueprint():SceneBlueprint {
     bakedOccluder:{footprint:rectangleFootprint(occludingFile),depth:depth(u0,v1)},
     visuals:{drawDecoy(){},drawBonus(){},
       drawOccluder(g){
-        box(g,u0,v0,u1-u0,v1-v0,37,0xaf987a,frontDeck);
+        box(g,u0,v0,u1-u0,v1-v0,37,0xd1a66f,frontDeck);
         wallQuad(g,'B',u1+.5,v0+4,v1-4,frontDeck+12,frontDeck+23,ivory);
         line(g,P(u1+1,v0+8,frontDeck+16),P(u1+1,v1-8,frontDeck+16),navy);
       },

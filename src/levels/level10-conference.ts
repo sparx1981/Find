@@ -8,12 +8,13 @@ import { distributeCast, setActor, supportedHunt, tiledDeck } from './scene-deta
 import { seatGuest } from './seating';
 import { cords, drone, error, giantRobot, mauve, robotDog, screen, server, sparks, spill, steel, teal } from './conference-exhibits';
 import type { CharacterExpression, PoseKind } from '../engine/characters/director';
+import { dress } from './venue-dressing';
 import type { PaintCtx, Rect, SceneBlueprint } from './schema';
 
 const world={width:4096,height:2732};
 const walkable=([[0,0],[world.width,0],[world.width,world.height],[0,world.height]] as const).map(([x,y])=>unproject(x,y));
 const upper=169, hall=41;
-const cream=0xe4d4b9, wood=0xb59375, pale=0xb2c7ca, green=0x759480;
+const cream=0xefd4a7, wood=0xd49761, pale=0xb3dbe0, green=0x81c197;
 const moods:readonly CharacterExpression[]=['stressed','surprised','annoyed','detached','stressed','focused'];
 const arena={u0:933,v0:1070,u1:2055,v1:1800};
 const lecture={u0:452,v0:367,u1:1340,v1:862};
@@ -28,37 +29,37 @@ const stairways=[
 
 function floor(ctx:PaintCtx){
   const g=ctx.ground.addChild(new Graphics());
-  g.rect(0,0,ctx.W,ctx.H).fill(0xbbbdc4);
-  tiledDeck(g,{u0:-1410,v0:-1410,u1:4510,v1:4480},-9,0xbdbdc5,108);
+  g.rect(0,0,ctx.W,ctx.H).fill(0xc5c7cf);
+  tiledDeck(g,{u0:-1410,v0:-1410,u1:4510,v1:4480},-9,0xc7c7cf,108);
   const rooms:[Rect,number][]=[
-    [{u0:216,v0:360,u1:2845,v1:2700},0xc2c8cd],
-    [{u0:310,v0:1600,u1:924,v1:2268},0xdcc7a6],
-    [{u0:372,v0:2280,u1:1200,v1:2775},0xc8bace],
-    [{u0:950,v0:1920,u1:1695,v1:2500},0xd2d0bc],
-    [{u0:1650,v0:2220,u1:2305,v1:2680},0xaaafb8],
-    [{u0:2310,v0:1450,u1:2857,v1:2420},0xaebfc9],
-    [{u0:-620,v0:985,u1:394,v1:1740},0xb2bfca],
-    [{u0:708,v0:-522,u1:2310,v1:248},0xb2bdc5],
-    [{u0:1020,v0:2975,u1:2020,v1:3705},0xb3bec3],
-    [{u0:2940,v0:1080,u1:3850,v1:2265},0xb0b8c8],
-    [{u0:-203,v0:466,u1:510,v1:973},0xb5bac8],
-    [{u0:1550,v0:-785,u1:2187,v1:-529},0xb1bac1],
-    [{u0:2060,v0:2706,u1:2854,v1:3230},0xb4bfc1],
-    [{u0:2760,v0:699,u1:3420,v1:1075},0xb8b5c4],
+    [{u0:216,v0:360,u1:2845,v1:2700},0xcbd1d6],
+    [{u0:310,v0:1600,u1:924,v1:2268},0xebc790],
+    [{u0:372,v0:2280,u1:1200,v1:2775},0xd7bce3],
+    [{u0:950,v0:1920,u1:1695,v1:2500},0xe5e1bb],
+    [{u0:1650,v0:2220,u1:2305,v1:2680},0xb8c3d6],
+    [{u0:2310,v0:1450,u1:2857,v1:2420},0xadcde0],
+    [{u0:-620,v0:985,u1:394,v1:1740},0xb3cbe0],
+    [{u0:708,v0:-522,u1:2310,v1:248},0xb8cedd],
+    [{u0:1020,v0:2975,u1:2020,v1:3705},0xbbd2dc],
+    [{u0:2940,v0:1080,u1:3850,v1:2265},0xb2c1df],
+    [{u0:-203,v0:466,u1:510,v1:973},0xbac4df],
+    [{u0:1550,v0:-785,u1:2187,v1:-529},0xbacddb],
+    [{u0:2060,v0:2706,u1:2854,v1:3230},0xbfd7db],
+    [{u0:2760,v0:699,u1:3420,v1:1075},0xc4bedd],
   ];
   for(const [r,c] of rooms)tiledDeck(g,r,.3,c,62);
-  for(const [u,v,w,d,c] of [[494,1052,395,348,0xb8c2c9],[951,1915,1150,130,0xc4b8ad],[2235,1830,176,724,0x92a6b5],[1230,2840,760,111,0xc0bcca]]){
+  for(const [u,v,w,d,c] of [[494,1052,395,348,0xbed2e0],[951,1915,1150,130,0xddc6b1],[2235,1830,176,724,0x92b8d4],[1230,2840,760,111,0xcbc3e0]]){
     isoFloor(g,u,v,w,d,c,.51,false);
     for(let a=u+40;a<u+w;a+=66)line(g,P(a,v+4,.5),P(a+25,v+26,.5),ivory,2.5);
   }
   for(const [u,v,w,d] of [[-720,977,1610,79],[456,-685,78,1660],[833,2762,2180,92],[2847,390,76,2000]]){
-    isoFloor(g,u,v,w,d,0x91a7b4,1,false);
+    isoFloor(g,u,v,w,d,0x92bbd4,1,false);
     if(w>d){
-      for(const side of [9,d-9])line(g,P(u,v+side),P(u+w,v+side),0xd5d7c7,2);
-      for(let a=u+60;a<u+w-28;a+=164)g.poly([P(a,v+20),P(a+27,v+d/2),P(a,v+d-20),P(a+10,v+d/2)].flatMap(p=>[p.x,p.y])).fill(0xe1d4a4);
+      for(const side of [9,d-9])line(g,P(u,v+side),P(u+w,v+side),0xe4e8c8,2);
+      for(let a=u+60;a<u+w-28;a+=164)g.poly([P(a,v+20),P(a+27,v+d/2),P(a,v+d-20),P(a+10,v+d/2)].flatMap(p=>[p.x,p.y])).fill(0xeed889);
     }else{
-      for(const side of [9,w-9])line(g,P(u+side,v),P(u+side,v+d),0xd5d7c7,2);
-      for(let b=v+60;b<v+d-28;b+=164)g.poly([P(u+20,b),P(u+w/2,b+27),P(u+w-20,b),P(u+w/2,b+10)].flatMap(p=>[p.x,p.y])).fill(0xe1d4a4);
+      for(const side of [9,w-9])line(g,P(u+side,v),P(u+side,v+d),0xe4e8c8,2);
+      for(let b=v+60;b<v+d-28;b+=164)g.poly([P(u+20,b),P(u+w/2,b+27),P(u+w-20,b),P(u+w/2,b+10)].flatMap(p=>[p.x,p.y])).fill(0xeed889);
     }
   }
   for(const [i,[u,v,w,h]] of [[702,1903,137,58],[708,2084,136,43],[827,2140,102,40],[2085,1574,210,83],
@@ -69,22 +70,22 @@ function floor(ctx:PaintCtx){
     const a=316+(i*733)%2493,b=949+(i*317)%1755,p=P(a,b,1.2);
     if(a>arena.u0&&a<arena.u1&&b>arena.v0&&b<arena.v1)continue;
     if(i%3)g.rect(p.x,p.y,3+i%4,1.7).fill([steel,mauve,gold,teal,ivory][i%5]);
-    else line(g,p,{x:p.x+9,y:p.y-3},0x8f9095);
+    else line(g,p,{x:p.x+9,y:p.y-3},0xa1a2a8);
   }
-  raisedDeck(ctx,lecture,upper,0xc4bac6,38);
-  raisedDeck(ctx,demo,upper,0xaebfcb,37);
-  raisedDeck(ctx,side,upper,0xc0bdc9,24);
-  raisedDeck(ctx,arena,hall,0xc5cdd0,16);
+  raisedDeck(ctx,lecture,upper,0xdac4de,38);
+  raisedDeck(ctx,demo,upper,0xaccbe1,37);
+  raisedDeck(ctx,side,upper,0xc9c6d3,24);
+  raisedDeck(ctx,arena,hall,0xcdd5d8,16);
   for(const [u,v,w,run,z,low] of stairways)stairs(ctx,u,v,w,run,z,low,z===upper?12:5);
   for(const [v,from,to,z] of [[857,467,699,upper],[857,867,1330,upper],[928,1350,2310,upper],
     [1223,2513,2716,upper],[1796,946,1181,hall],[1796,1340,1723,hall],[1796,1880,2048,hall]]){
     balconyRail(ctx,v,from,to,z);
   }
-  facade(ctx,'A',365,449,1340,upper,175,0xd0c1ce);
-  facade(ctx,'B',452,369,835,upper,156,0xcabeca);
-  facade(ctx,'A',393,1340,2718,upper,182,0xb2c0ce);
-  facade(ctx,'B',2717,393,1205,upper,155,0xb0bac8);
-  facade(ctx,'B',2015,401,669,upper,106,0xb7c3cb);
+  facade(ctx,'A',365,449,1340,upper,175,0xe4c5e0);
+  facade(ctx,'B',452,369,835,upper,156,0xd4c7d4);
+  facade(ctx,'A',393,1340,2718,upper,182,0xafc9e3);
+  facade(ctx,'B',2717,393,1205,upper,155,0xb2c5df);
+  facade(ctx,'B',2015,401,669,upper,106,0xbad1e1);
 }
 
 function actor(ctx:PaintCtx,u:number,v:number,sheet:number,cell:number,z=0,left=false,child=false,scale=.88){
@@ -105,12 +106,12 @@ function audience(ctx:PaintCtx,u:number,v:number,w:number,d:number,z:number,colu
 
 function plant(ctx:PaintCtx,u:number,v:number,z=0,r=21){
   const draw=(g:Graphics)=>{
-    drum(g,u,v,r,27,0xa89080,z);drum(g,u,v,r*.78,2,0x635c50,z+27);
+    drum(g,u,v,r,27,0xcd9e80,z);drum(g,u,v,r*.78,2,0x635c50,z+27);
     const p=P(u,v,z+27);
     for(const [i,[x,y]] of [[-35,-46],[-30,-67],[-12,-80],[2,-92],[31,-71],[40,-48],[19,-59]].entries()){
       g.moveTo(p.x,p.y).quadraticCurveTo(p.x+x*.87,p.y+y*.51,p.x+x,p.y+y)
         .quadraticCurveTo(p.x+x*.49-7,p.y+y*.75,p.x,p.y)
-        .fill(i%2?green:0x598575).stroke(fine);
+        .fill(i%2?green:0x5ab896).stroke(fine);
       line(g,p,{x:p.x+x*.85,y:p.y+y*.87},shade(green,.76));
     }
   };
@@ -131,11 +132,11 @@ function cone(ctx:PaintCtx,u:number,v:number,z=0,tipped=false){
   const paint=(g:Graphics)=>{
     if(tipped){
       const p=P(u,v,z);
-      g.poly([p.x-9,p.y+3,p.x+5,p.y+7,p.x+22,p.y-2,p.x-7,p.y-8]).fill(0xd38e62).stroke(fine);
+      g.poly([p.x-9,p.y+3,p.x+5,p.y+7,p.x+22,p.y-2,p.x-7,p.y-8]).fill(0xe5742c).stroke(fine);
       line(g,{x:p.x+3,y:p.y-5},{x:p.x+10,y:p.y+3},ivory,3);
     }else{
       box(g,u-8,v-8,16,16,3,navy,z);
-      drum(g,u,v,7,9,0xd28b57,z+3);drum(g,u,v,5,3,ivory,z+12);drum(g,u,v,3,8,0xd28b57,z+15);
+      drum(g,u,v,7,9,0xe57929,z+3);drum(g,u,v,5,3,ivory,z+12);drum(g,u,v,3,8,0xe57929,z+15);
     }
   };
   if(z)ctx.prop(depth(u,v),paint);else object(ctx,u-10,v-10,22,21,paint);
@@ -167,7 +168,7 @@ function kiosk(ctx:PaintCtx,u:number,v:number,z:number,fault:boolean){
     box(g,u,v,42,42,10,steel,z);
     box(g,u+4,v+6,32,31,54,teal,z+10);
     box(g,u+1,v+3,42,37,25,steel,z+64);
-    wallQuad(g,'B',u+43.6,v+7,v+36,z+68,z+85,fault?0xc06d74:glass);
+    wallQuad(g,'B',u+43.6,v+7,v+36,z+68,z+85,fault?0xda4b57:glass);
     for(const h of [72,76,80])line(g,P(u+44,v+11,z+h),P(u+44,v+29,z+h),ivory,1.3);
     if(fault)sparks(g,P(u+36,v+36,z+82),.6);
   });
@@ -180,15 +181,15 @@ function keynote(ctx:PaintCtx){
   const stageTop=upper+32;
   ctx.structure({...stage,v1:stage.v0+32},'u',(g,{from,to})=>{
     plane(g,[{u:from,v:stage.v0,z:stageTop},{u:to,v:stage.v0,z:stageTop},
-      {u:to,v:stage.v1,z:stageTop},{u:from,v:stage.v1,z:stageTop}],0xb69eae,false);
-    for(let v=467;v<638;v+=22)line(g,P(from,v,stageTop+.5),P(to,v,stageTop+.5),0xa68d9f);
+      {u:to,v:stage.v1,z:stageTop},{u:from,v:stage.v1,z:stageTop}],0xd5a6c5,false);
+    for(let v=467;v<638;v+=22)line(g,P(from,v,stageTop+.5),P(to,v,stageTop+.5),0xcb99bd);
   });
   ctx.structure({...stage,v0:stage.v1-3},'u',(g,{from,to})=>{
-    wallQuad(g,'A',stage.v1,from,to,upper,stageTop,0x987e8f,1,false);
+    wallQuad(g,'A',stage.v1,from,to,upper,stageTop,0xc38db0,1,false);
     line(g,P(from,stage.v1,stageTop),P(to,stage.v1,stageTop));
   });
   ctx.structure({...stage,u0:stage.u1-3},'v',(g,{from,to})=>{
-    wallQuad(g,'B',stage.u1,from,to,upper,stageTop,0xa08798,1,false);
+    wallQuad(g,'B',stage.u1,from,to,upper,stageTop,0xc895b7,1,false);
     line(g,P(stage.u1,from,stageTop),P(stage.u1,to,stageTop));
   });
   ctx.prop(depth(1083,667),g=>{
@@ -203,7 +204,7 @@ function keynote(ctx:PaintCtx){
   });
   for(const [u,v] of [[572,585],[1135,605]]){
     object(ctx,u,v,37,36,g=>{
-      box(g,u,v,37,36,92,0x58616e,upper);
+      box(g,u,v,37,36,92,0x748bab,upper);
       for(const h of [15,46,72]){
         const p=P(u+36,v+18,upper+h);
         g.ellipse(p.x,p.y,9,10).fill(0x3f4654).stroke(fine);
@@ -256,7 +257,7 @@ function gamingAndDrones(ctx:PaintCtx){
 }
 
 function exhibition(ctx:PaintCtx){
-  facade(ctx,'A',1019,935,2054,0,127,0xbdcace);
+  facade(ctx,'A',1019,935,2054,0,127,0xc1dbe3);
   labelOnWall(ctx,'EXHIBITION HALL','A',1025,957,1219,110);
   labelOnWall(ctx,'AI & ROBOTICS','A',1025,1260,1573,110);
   labelOnWall(ctx,'FUTURE TECH','A',1025,1641,1998,110);
@@ -280,7 +281,7 @@ function exhibition(ctx:PaintCtx){
   for(const [i,points] of loose.entries()){
     const a=points[0];
     ctx.prop(depth(a[0],a[1])+235,g=>{
-      cords(g,points.map(([u,v])=>P(u,v,hall+1)),i%2?0x625777:0x4d5965,i%3?5:6.4);
+      cords(g,points.map(([u,v])=>P(u,v,hall+1)),i%2?0x8066b0:0x4d5965,i%3?5:6.4);
       const [u,v]=points[points.length-1];
       box(g,u-4,v-4,10,17,4,navy,hall);
       line(g,P(u-2,v+10,hall+1),P(u-2,v+17,hall+1),gold,1.8);
@@ -311,7 +312,7 @@ function cafe(ctx:PaintCtx){
   facade(ctx,'B',310,1635,2250,0,143,cream);
   facade(ctx,'A',1627,306,694,0,139,cream);
   labelOnWall(ctx,'CAFÉ & REFRESHMENTS','B',316,1673,2100,118);
-  podium(ctx,349,1708,171,0,0xa28b7a);
+  podium(ctx,349,1708,171,0,0xc99c7b);
   for(const [i,[u,v]] of [[492,1875],[664,1780],[705,2015],[495,2132],[795,2158],[711,2261]].entries()){
     object(ctx,u-31,v-30,62,60,g=>{
       drum(g,u,v,9,42,steel);drum(g,u,v,31,6,wood,42);
@@ -379,12 +380,12 @@ function giftAndBadges(ctx:PaintCtx){
   actor(ctx,1495,2303,3,5,0,true,false,.85);
 }
 
-const brickColors=[0xb27b76,0x927e6e,0xa2a18a];
+const brickColors=[0xd26e65,0xc09675,0xc9c798];
 
 function serverRoom(ctx:PaintCtx){
-  facade(ctx,'A',2240,1692,2285,0,155,0xaebcc6);
-  facade(ctx,'B',1692,2265,2480,0,130,0xa6b5c0);
-  facade(ctx,'B',2285,2239,2525,0,122,0xa6b5c0);
+  facade(ctx,'A',2240,1692,2285,0,155,0xb0cbde);
+  facade(ctx,'B',1692,2265,2480,0,130,0xa9c6da);
+  facade(ctx,'B',2285,2239,2525,0,122,0xa9c6da);
   labelOnWall(ctx,'STAFF ONLY · IT', 'A',2246,1733,2085,127);
   for(const [i,[u,v]] of [[1750,2286],[1849,2280],[1950,2276],[2057,2288],[2156,2284],[2136,2460],[2202,2453]].entries()){
     server(ctx,u,v,0,i%3!==1);
@@ -429,11 +430,11 @@ function outskirts(ctx:PaintCtx){
   boothDetails(ctx,3140,1540,'CHARGING LOUNGE');
   boothDetails(ctx,3292,2105,'HELP DESK');
   boothDetails(ctx,2124,3111,'LOST PROPERTY');
-  facade(ctx,'A',-299,1197,1770,0,116,0xa9bbc4);
-  facade(ctx,'A',3105,1196,1795,0,116,0xafbdc4);
+  facade(ctx,'A',-299,1197,1770,0,116,0xaaccdd);
+  facade(ctx,'A',3105,1196,1795,0,116,0xb4cfdd);
   for(const [i,[u,v]] of [[62,701],[295,827],[1702,-625],[1969,-668],[2912,755],[3252,935],[2395,2992],[2556,3083]].entries()){
     plant(ctx,u+76,v-28,0,27);
-    bench(ctx,u,v,0,i%2?0xa9a197:0x9daaad);
+    bench(ctx,u,v,0,i%2?0xcdbca7:0xadc9cf);
     if(i%3===0)kiosk(ctx,u+120,v+58,0,true);
   }
   for(const [u,v,title] of [[167,850,'TO STAIRS'],[2998,972,'EXHIBITS'],[2294,2915,'EXIT']] as const){
@@ -446,7 +447,7 @@ function outskirts(ctx:PaintCtx){
   }
   for(const [u,v] of [[-158,1595],[227,1463],[691,1533],[767,2750],[1130,3080],[1568,3400],[1935,2890],
     [2678,2470],[2888,1925],[3146,1934],[3390,1710],[1420,26],[1745,-76],[1991,-245]]){
-    bench(ctx,u,v,0,0x91a2a9);
+    bench(ctx,u,v,0,0x9dbfcd);
   }
   for(const [u,v] of [[101,1381],[591,1409],[797,2255],[1290,2680],[2920,1735],[3490,1868],[1930,32],[1465,3230]]){
     kiosk(ctx,u,v,0,u%2===0);
@@ -496,18 +497,23 @@ function guests(ctx:PaintCtx){
   }
 }
 
+function dressing(ctx: PaintCtx) {
+  dress(ctx, { colors: [0xf2577d, 0x7b5fb0, 0x2f9fc1, 0xf2a532, 0x2fa58a], tables: [[2, 66, 26, 92], [66, 72, 98, 96], [70, 0, 98, 20], [4, 20, 24, 28]], chats: [[36, 74, 62, 96], [2, 8, 40, 24]], plants: [[24, 84, 60, 98]],
+    gags: [[46, 78, 'PASSWORD IS PASSWORD'], [10, 74, 'AI WROTE THIS SINE'], [82, 78, 'FREE HUGS (BETA)'], [16, 18, 'HAVE YOU TRIED CRYING?'], [84, 12, 'BLOCKCHAIN TOILETS'], [60, 66, 'MY OTHER ROBOT IS SOBER']], stunts: [[30, 90, 'bin'], [90, 84, 'loo'], [70, 90, 'case']], stalls: [[92, 90, 'NERD FUEL', 'drinks'], [12, 88, 'CRYPTO PIES', 'pies']] });
+}
+
 export function conferenceBlueprint():SceneBlueprint{
   return {
     id:'tech-party',biome:'tech-party',environmentMode:'open',world,walkablePolygon:walkable,
     style:{},floorZones:[],decor:floor,landmarks:[],
-    props:[exhibition,keynote,gamingAndDrones,cafe,giftAndBadges,serverRoom,school,outskirts,guests],
-    shadowTint:()=>0x939daa,targetTint:0xd0c8ca,camouflageCount:36,crowdIntensity:0,
-    crowdConfig:{minPerSector:0,maxCharacters:495,spacingScale:.80,archetypeWeights:{average:7,stocky:3,elderly:2},heldProps:['carry','phone','coffee']},
+    props:[exhibition,keynote,gamingAndDrones,cafe,giftAndBadges,serverRoom,school,outskirts,dressing,guests],
+    shadowTint:()=>0x9fb3ce,targetTint:0xd8d0d2,camouflageCount:36,crowdIntensity:0,
+    crowdConfig:{minPerSector:0,maxCharacters:660,spacingScale:.80,archetypeWeights:{average:7,stocky:3,elderly:2},heldProps:['carry','phone','coffee']},
     queues:[],rings:[],microStories:[],microStoryCount:0,clusters:{count:0,per:0},strays:0,
     ...supportedHunt('tech-party',{u:1581,v:1900,z:31},[
       {u:1124,v:2036,z:90},{u:2222,v:492,z:upper+37},{u:1832,v:1395,z:hall+89},
     ],[
       {u:945,v:2459,z:79},{u:2068,v:2318,z:199},{u:2600,v:1787,z:26},
-    ],0x8d929f),
+    ],0xa1abc7),
   };
 }
