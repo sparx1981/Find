@@ -92,6 +92,8 @@ export interface PaintCtx {
   clear(x: number, y: number, pad?: number): boolean;
   /** Add a y-sorted detail with no independent floor contact, such as a shadow or a tabletop item. */
   prop(k: number, draw: (g: Graphics) => void): void;
+  /** Mount lettering or other display objects at a depth inside the sorted scene. */
+  mounted(k: number, mount: (parent: Container) => void): void;
   /** Register and sort an authored fixture at the front edge of its floor footprint. */
   fixture(shape: Rect | Footprint, draw: (g: Graphics) => void): void;
   /** Place a procedural fixture only when its entire footprint clears existing fixtures. */

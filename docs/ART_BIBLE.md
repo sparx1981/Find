@@ -11,7 +11,7 @@ Reference photos: `docs/style-reference/`. Look: hand-inked *Where's the Poo? / 
 - Blueprint knobs: `camouflageCount` (default 40; 0 if the level paints its own), `densityWall` (margin where the density pass starts; lower for side rooms).
 
 ## 2. Hard invariants (enforced in `src/engine/worldRenderer.ts`)
-1. **Seeded sprite baking.** Give each character a unique seed and bake the scene into 4×3 mipmapped 1024×1024 tiles. Cycle through the combined eligible packs evenly. Keep repeat silhouettes at least 260 px apart, or 160 px apart with opposite mirroring when no silhouette clears 260 px. Dark ink and skin are preserved during clothing recolouring.
+1. **Seeded sprite baking.** Give each character a unique seed and bake the scene into 4×3 mipmapped 1024×1024 tiles. Cycle through the combined eligible packs evenly. Keep repeat silhouettes at least 260 px apart, or 160 px apart with opposite mirroring when no silhouette clears 260 px. Dark ink and skin are preserved during clothing recolouring. Each biome has its own tops and bottoms in `WARDROBES` (`spriteVariants.ts`), so garments take separate theme colours; uniforms opt out with `preservePalette`.
 2. **256×256 crowd coverage.** Walkable sectors have optional crowd targets after set dressing. A typical campaign venue targets two indoors or three outdoors. Busy venues may use a higher crowd budget than a room at home. The Office targets two per sector and caps its cast at 360. Use staging, clear aisles and prop clusters to control the rhythm of the scene.
 3. **No blank surface > 40px.** Large primitives use `inkLineTo` / `inkPath` (#26201E, 2.2px outer, 1.25px inner); `isoBox` adds inset panel + seam lines automatically on faces > 40px.
 4. **Camouflage echoes.** 35-45 biome props/outfits in #FFFFFF / #E63946 / #FFD166 with a rounded-wing silhouette (`engine/camouflage.ts` plus crowd camo outfits).
@@ -61,3 +61,7 @@ The [search-and-find study](SEARCH_DESIGN_RESEARCH.md) sets campaign benchmarks 
 - [ ] Characters come from a biome sprite pack or everyday fallback. Verify ink and skin survive recolouring, with floor anchors and authored seats aligned.
 - [ ] Crowd density fits the setting, props tell the story of each activity, and clear walkways connect them.
 - [ ] `tsc`, `vite build`, and a playthrough pass.
+
+## Cutaway venue kit
+
+Build rooms, seating, counters, stalls and streets from `venue-kit.ts` and `venue-props.ts`. Full-height walls go on the two back planes, `lowWall` on the near sides. Mount lettering with `plaque` or `ctx.mounted` so it sorts with its host. Dress every room, then the ground outside the building to the edge of the map.

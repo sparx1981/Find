@@ -9,14 +9,14 @@ The previous campaign often had one large landmark per area and the same little 
 | 1. Office | Existing desk and meeting-room furniture supplies much of the detail. Fill spare bays with compact work and packing stations, and put paperwork, writing supplies and mugs on actual desktops. |
 | 2. IKEA | Warehouse shelves already form strong lanes. Keep those lanes and add compact stock and packing groups on free approaches. Give the showroom table and café tables usable surfaces with magazines, dishware and condiments. |
 | 3. Portaloo Festival | The stage and toilet queues already organize the busiest pockets. Dress the campsite, food area and equipment approaches with cloth bundles, trays, crates and supplies. |
-| 4. Boarding Gate | Rows of seats gave the terminal structure. Group baggage, carts and waiting equipment around them and dress the counters with tablets and loose travel documents. |
+| 4. Boarding Gate | Rebuilt as a cutaway terminal: aircraft on stand, three gates, duty free, food court, lounge, security, check-in, baggage reclaim and a kerbside drop-off. |
 | 5. Black Friday | The isolated video displays and return counters needed a shop floor around them. Group sale shelving, demo stock and returns carts around the main fixtures. |
-| 6. Christmas Dinner | The dinner table and gift piles already carry the theme. Add table-side chairs, meal props and gift-opening areas, and spread crackers around the long dinner table. |
-| 7. Sunday Brunch | Give the bar and queue their own approaches. Add individually dressed café tables with chairs, condiments, napkins and coffee service. |
-| 8. Panto | Extend stage wings into costume and quick-change areas with robes, costume cases, cloth and equipment. |
-| 9. A&E Waiting Room | Separate reception from observation and equipment bays. Group trolley, linen, and chair props near their corresponding treatment or waiting station. |
+| 6. Christmas Dinner | Rebuilt as a family house in the snow: kitchen, dining room, living room and games room, with a garden, frozen pond and carol singers. |
+| 7. Sunday Brunch | Rebuilt as a corner café: open kitchen, coffee bar, booths, shared tables and loos, with a pavement terrace, market stalls and picnics. |
+| 8. Panto | Rebuilt as a theatre: stage and backcloth, orchestra pit, stalls, dressing room, props store, green room, scene dock, foyer and street queue. |
+| 9. A&E Waiting Room | Rebuilt as a hospital floor: X-ray, plaster room, ward, pharmacy, waiting area and treatment bays, with ambulances and a car park outside. |
 | 10. Tech Conference | Organize secondary displays into demo points with cables, screens and papers at work height. Keep tables and bar clutter in the social spaces. |
-| 11. Launderette | Break up the repeated appliance runs with folding stations. Nearby baskets, laundry carts and folded piles belong to the same activity. |
+| 11. Launderette | Rebuilt as a parade of three shops: dry cleaner, launderette and kebab shop, with washing lines behind and a canal beside the street. |
 | 12. Aquarium | Make the tank glass a searchable surface with rockwork, fish, rays, octopuses and plants. Add side exhibits and viewing barriers, with gatherings on the dry side. |
 | 13. Wedding | Extend the table plan with dressed table groups, chairs and service trays. Keep the dance floor and cake approach readable. |
 | 14. Supermarket | Give the aisles continuous stock displays. Group product families on shelf tiers, add distinct lids and labels, and connect displays to carts and crates. |
