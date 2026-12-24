@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import type { LevelSchema } from '../types/level';
+import { audio } from '../services/audio';
 import { brag, type ShareResult } from '../services/share';
 
 export function starRating(found: number, total: number, time: number, par: number) {
@@ -40,13 +41,13 @@ export default function VictoryModal({ level, hasNext, onNext, onReplay, onKeepS
           {shared === 'copied' ? 'Copied to clipboard. Go annoy someone.' : shared === 'shared' ? 'Shared!' : shared === 'failed' ? "Couldn't copy. Screenshot it like a peasant." : ''}
         </p>
         {s.bonusFound.length < level.bonus.length ? (
-          <button className={`${b} mt-2 w-full bg-yellow-300`} onClick={onKeepSearching}>Keep searching</button>
+          <button className={`${b} mt-2 w-full bg-yellow-300`} onClick={() => { audio.play('click'); onKeepSearching(); }}>Keep searching</button>
         ) : null}
         <div className="mt-2 flex gap-2">
-          <button className={`${b} bg-white`} onClick={onReplay}>Replay</button>
-          {hasNext ? <button className={`${b} bg-yellow-300`} onClick={onNext}>Next level →</button> : null}
+          <button className={`${b} bg-white`} onClick={() => { audio.play('click'); onReplay(); }}>Replay</button>
+          {hasNext ? <button className={`${b} bg-yellow-300`} onClick={() => { audio.play('click'); onNext(); }}>Next level →</button> : null}
         </div>
-        <button className="mt-2 w-full rounded-full px-4 py-2 text-sm font-bold text-neutral-500 active:scale-95" onClick={s.quit}>Level select</button>
+        <button className="mt-2 w-full rounded-full px-4 py-2 text-sm font-bold text-neutral-500 active:scale-95" onClick={() => { audio.play('click'); s.quit(); }}>Level select</button>
       </div>
     </div>
   );

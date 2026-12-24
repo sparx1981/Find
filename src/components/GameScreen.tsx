@@ -28,6 +28,15 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
   }, [authoredLevel, round]);
   const [showResults, setShowResults] = useState(true);
 
+  useEffect(() => { audio.scene(level.theme); }, [level.theme]);
+  // Quieten the scene under the pause screen and the win jingle.
+  useEffect(() => useGameStore.subscribe((s, p) => {
+    if (s.status === p.status) return;
+    if (s.status === 'playing' && p.status !== 'paused') audio.say('start');
+    if (s.status === 'won') audio.play('win');
+    audio.duck(s.status === 'paused' || s.status === 'won' ? 0.35 : s.status === 'celebrating' ? 0.6 : 1);
+  }), []);
+
   // Quitting from pause / victory returns to the level select.
   useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') onExit(); }), [onExit]);
 
@@ -76,12 +85,14 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
     if (st.status === 'playing' && hit(level.primary.id)) {
       setShowResults(true);
       st.beginCelebration();
-      audio.play('found'); haptics.heavy();
+      audio.play('found'); audio.play('flap'); setTimeout(() => audio.say('found'), 700); haptics.heavy();
       st.showToast('FOUND IT! Smug little fuck.');
       void scene.celebrate().then(() => {
         const s = useGameStore.getState();
         if (sceneRef.current === scene && s.status === 'celebrating') {
-          st.finish(starRating(s.bonusFound.length, level.bonus.length, s.finalTime, level.parSeconds));
+          const stars = starRating(s.bonusFound.length, level.bonus.length, s.finalTime, level.parSeconds);
+          st.finish(stars);
+          if (stars === 3) audio.say('win');
         }
       });
       return;
@@ -94,14 +105,14 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
         st.finish(starRating(found, level.bonus.length, st.finalTime, level.parSeconds));
         if (found === level.bonus.length) setShowResults(true);
       }
-      audio.play('bonus'); haptics.light();
+      audio.play('bonus'); if (!audio.say('bonus', 0.5)) audio.play('coo'); haptics.light();
       st.showToast(`Bonus found: ${bonus.name}`);
       return;
     }
     if (st.status === 'won') return;
     st.addMiss(sx, sy);
     scene.ripple(x, y); scene.shake();
-    audio.play('miss'); haptics.light();
+    audio.play('miss'); if (!audio.say('miss', 0.4)) audio.play('huff'); haptics.light();
     st.showToast(roast(x, y));
   }, [level]);
 
@@ -115,7 +126,7 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
     const radius = Math.sqrt((areaFraction * level.world.width * level.world.height) / Math.PI);
     scene.radar(radius);
     st.useRadar();
-    audio.play('radar');
+    audio.play('radar'); audio.say('radar', 0.6);
     st.showToast(`Radar ping: it's somewhere in there (${Math.round(areaFraction * 100)}% of the map).`);
   };
 
@@ -126,7 +137,7 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
       <RoastToast />
       {showResults ? (
         <VictoryModal key={`results-${level.id}-${round}`} level={level} hasNext={hasNext}
-          onNext={onNext} onReplay={() => setRound((r) => r + 1)} onKeepSearching={() => setShowResults(false)} />
+          onNext={onNext} onReplay={() => setRound((r) => r + 1)} onKeepSearching={() => { audio.duck(1); setShowResults(false); }} />
       ) : null}
     </div>
   );

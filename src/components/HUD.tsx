@@ -3,7 +3,7 @@ import { elapsedSeconds, radarUnlocked, useGameStore } from '../store/useGameSto
 import type { LevelSchema } from '../types/level';
 import { bonusArtworkUrl } from '../levels/bonusArtwork';
 import { mascotUrl } from '../levels/mascot';
-import { audio } from '../services/audio';
+import { audio, useAudioSettings } from '../services/audio';
 
 function fmt(s: number) {
   const m = Math.floor(s / 60);
@@ -15,7 +15,7 @@ interface Props { level: LevelSchema; onRadar: () => void; onResults?: () => voi
 export default function HUD({ level, onRadar, onResults }: Props) {
   const s = useGameStore();
   const [now, setNow] = useState(Date.now());
-  const [muted, setMuted] = useState(audio.muted);
+  const { muted, music, toggleMuted, toggleMusic } = useAudioSettings();
   const [preview, setPreview] = useState<{ name: string; src: string } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const previewImage = useRef<HTMLImageElement>(null);
@@ -81,8 +81,8 @@ export default function HUD({ level, onRadar, onResults }: Props) {
           </div>
         </div>
         <div className="flex gap-2">
-          <button className={btn} onClick={() => { audio.setMuted(!muted); setMuted(!muted); }} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? '🔇' : '🔊'}</button>
-          <button className={btn} onClick={() => (playing ? s.pause() : s.resume())} aria-label={playing ? 'Pause' : 'Resume'} disabled={s.status !== 'playing' && s.status !== 'paused'}>{playing ? '⏸' : '▶'}</button>
+          <button className={btn} onClick={toggleMuted} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? '🔇' : '🔊'}</button>
+          <button className={btn} onClick={() => { audio.play('click'); if (playing) s.pause(); else s.resume(); }} aria-label={playing ? 'Pause' : 'Resume'} disabled={s.status !== 'playing' && s.status !== 'paused'}>{playing ? '⏸' : '▶'}</button>
         </div>
       </div>
 
@@ -117,8 +117,9 @@ export default function HUD({ level, onRadar, onResults }: Props) {
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-black/70 text-white">
           <div className="text-3xl font-black">Paused</div>
           <p className="text-sm text-neutral-300">The F*ck is waiting. Smugly.</p>
-          <button className={btn} onClick={s.resume}>▶ Resume</button>
-          <button className={btn} onClick={s.quit}>Quit to level select</button>
+          <button className={btn} onClick={() => { audio.play('click'); s.resume(); }}>▶ Resume</button>
+          <button className={btn} disabled={muted} onClick={() => { audio.play('click'); toggleMusic(); }}>{music ? '🎵 Music on' : '🎵 Music off'}</button>
+          <button className={btn} onClick={() => { audio.play('click'); s.quit(); }}>Quit to level select</button>
         </div>
       ) : null}
     </>
