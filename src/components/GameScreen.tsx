@@ -32,10 +32,10 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
   // Quieten the scene under the pause screen and the win jingle.
   useEffect(() => useGameStore.subscribe((s, p) => {
     if (s.status === p.status) return;
-    if (s.status === 'playing' && p.status !== 'paused') audio.say('start');
+    if (s.status === 'playing' && p.status !== 'paused') audio.intro(level.theme);
     if (s.status === 'won') audio.play('win');
     audio.duck(s.status === 'paused' || s.status === 'won' ? 0.35 : s.status === 'celebrating' ? 0.6 : 1);
-  }), []);
+  }), [level.theme]);
 
   // Quitting from pause / victory returns to the level select.
   useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') onExit(); }), [onExit]);

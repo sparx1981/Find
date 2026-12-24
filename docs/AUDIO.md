@@ -7,6 +7,7 @@
 - `music/<theme>.mp3` and `ambience/<theme>.mp3`: one per level theme, plus `music/menu.mp3`.
 - `sfx/<name>-<take>.mp3`: `found`, `bonus`, `miss`, `radar`, `click`, `coo`, `huff`, `flap`, and `win`. The same take never plays twice running.
 - `voice/<moment>-<take>.mp3`: `start`, `miss`, `bonus`, `radar`, `found`, `win`. `win` plays for three stars only.
+- `voice/level-<theme>.mp3`: the pigeon's opening line for that level. It plays the first time the level is opened on a device, then joins the `start` lines at random.
 
 Lines for a wrong tap must not hint at where the bird is: no "warmer", "colder" or "close".
 
@@ -124,3 +125,53 @@ Voice: Grimblewood Thornwhisker (`ouL9IsyrSnUkCmfnD02u`), model `eleven_v4`, one
 | `voice-found-5` | Piss off, I was comfy. | `QN8mEsAknAidFSXZRVEP` |
 | `voice-found-6` | Well done, Sherlock. Want a fucking medal? | `johRtSPxjYCmDyqjWmze` |
 | `voice-win-1` | Three stars? Alright, show-off. | `H3DXbjzDO1HrHksvuDAV` |
+| `voice-level-office` | Monday morning. No wonder I'm hiding. | `TbH9URtLgGyi9HBoIvAv` |
+| `voice-level-ikea` | You'll find me before you find the fucking exit. | `mewfFJPW8UAgGgL9X7V2` |
+| `voice-level-festival` | Three days of mud, and you still chose to smell like that. | `Cm9o1FuanoYn0oIrIfhn` |
+| `voice-level-airport` | Delayed four hours? I've got wings, you mug. | `cgQ52VSPXfaPFw1tDpKo` |
+| `voice-level-black-friday` | Half-price tellies, and not a scrap of fucking dignity. | `1mau76isW2UG1VOQG9kZ` |
+| `voice-level-christmas` | Touch my stuffing and I'll peck your baubles off. | `vhLFUqoAqoU9WC8bmxp2` |
+| `voice-level-brunch` | Fourteen quid for eggs? And they call me cuckoo. | `VBjELYTH7DhGopECI3za` |
+| `voice-level-panto` | You'll find me? Oh no you fucking won't! | `22s24iyNssXdcJfwFXd5` |
+| `voice-level-waiting-room` | Friday night in A and E. Which idiot stuck what up where? | `cppSYVESs1bOh8kW0ApH` |
+| `voice-level-tech-party` | Free beer, and they're still talking about their fucking app. | `7gAmaZKANjS5C1n7U7MI` |
+| `voice-level-launderette` | Go on, rummage through strangers' pants. Weirdo. | `5iW4KG6XAcV1ohaMMeLj` |
+| `voice-level-aquarium` | All these fish, and not one fucking chip. | `9pOmgrNvyv0j1xIRiRf8` |
+| `voice-level-wedding` | Table nine. That's where they put the bastards nobody likes. | `XNsn5Rg69o7xivYVnk16` |
+| `voice-level-supermarket` | Midnight, and you're buying one cucumber. No judgement. | `y3HpoyYatYfV7oaxPXjU` |
+| `voice-level-rail` | This pigeon is delayed, due to not giving a fuck. | `MaXf9Kais7n6mfqYFWse` |
+| `voice-level-gallery` | I shat on a canvas once. It sold for two million. | `QtReW7ufztEOnZJV124B` |
+| `voice-level-gym` | Look at you, finally visiting a gym. | `5Nvam2Y67lKPgB86DisH` |
+| `voice-level-car-boot` | Pissing down, and you're here for a second-hand kettle. | `oHkflO1Gj65lMuZty9kU` |
+| `voice-level-tattoo` | That's not Chinese for strength. It says soup. | `4RGnGI78OtCEuZsVNEDc` |
+| `voice-level-spaceport` | In space, no one can hear you fuck up. | `agi1PBMturFUonWjUFjZ` |
+| `voice-level-bedtime` | Is everyone asleep? No? For fuck's sake. | `MMGwvc7P220CzSL0KOa9` |
+| `voice-level-driving-test` | Mirror, signal, bollocks. You've failed already. | `zu2IRwTZkvvl8ZLHidsS` |
+| `voice-level-tax-deadline` | One minute to midnight. You had all fucking year. | `swiN8NBhz4DuVCiFqRta` |
+| `voice-level-moving-day` | Third floor, no lift. Good luck with the sofa, dickhead. | `54G0PwXWFFTNTvfbBCmE` |
+| `voice-level-ferry-fiasco` | No ferry. Just you, me and a soggy fucking sandwich. | `5RAAieosmq1SKBla25ES` |
+| `voice-start-4` | Oh good. It's you again. | `LHAMOtYmYvNIzHP6sWf3` |
+| `voice-start-5` | Right, let's watch you balls this up. | `eDyTRzwtDL3rWZvPKd74` |
+| `voice-start-6` | I'm hiding. You're squinting. Let's go. | `T3belaZA77W14RVSMVqz` |
+| `voice-start-7` | Nothing better to do? Me neither. | `4XaPkxm8E3l6EBzAettk` |
+| `voice-start-8` | Take your time. I'm not fucking helping. | `J2syAJfI7xYz3Z1K1l9X` |
+| `voice-miss-9` | That's a stranger. Say sorry. | `G6W6foWuBjUT8L4OsmRT` |
+| `voice-miss-10` | Swing and a miss, bellend. | `DpaH8dz7eeovDHQ8Jz9g` |
+| `voice-miss-11` | Is this your first day with fingers? | `joXI0ag6Oh0GcS8ia5TM` |
+| `voice-miss-12` | My nan's got better aim, and she's a pie. | `ZCah72j6E4VToKawroQi` |
+| `voice-miss-13` | Absolutely not, you plum. | `YejdDa798xJKkJ6yuDjF` |
+| `voice-miss-14` | Bloody hell, that was embarrassing. | `zEcuK6GLJ9APWfc9ryao` |
+| `voice-radar-3` | Need a grown-up to help, do you? | `7uPzCvemNAFF2KTBZsQx` |
+| `voice-radar-4` | Oh, the radar. How brave of you. | `bDTDL2sLfSI2FnFeJE7j` |
+| `voice-radar-5` | That radar's a fucking grass. | `J9BEWmGWVvtMZrXtkF5U` |
+| `voice-radar-6` | Technology. The last resort of a numpty. | `N723dPcl28e73lW18XO5` |
+| `voice-bonus-3` | That was my mate, you absolute bastard. | `NlEhFK3D4r1GW0HKV9qo` |
+| `voice-bonus-4` | He owed me a chip anyway. | `PLFq1aOOhhJawyDNZI34` |
+| `voice-bonus-5` | Fine, keep him. He snores. | `ibDGmaIR29bDps9Zdv5V` |
+| `voice-bonus-6` | Put him down, you don't know where he's been. | `To7yrbTo2nTQm22OqPNa` |
+| `voice-bonus-7` | Shit. They've got one of the lads. | `BvCWCEnz0HRouCS5M25k` |
+| `voice-win-2` | Perfect score. Nobody likes a swot. | `HJhVeBpdf3EXHL3FUpdb` |
+| `voice-win-3` | Three stars. Now go outside, for fuck's sake. | `xrBFIYOGPBYFlksOMCV4` |
+| `voice-win-4` | Alright, clever arse. Do it again. | `3CLP9rq1BeG3rg9Ktnt8` |
+| `voice-win-5` | Three stars, and still no life. | `uEpvAofEMOHa3D9v2447` |
+| `voice-win-6` | Bloody hell. You're actually good at this. | `GtPBwJySUyGzyDUvuvNL` |

@@ -6,10 +6,11 @@ import { create } from 'zustand';
  *
  * Every mp3 in `src/assets/audio/<music|ambience|sfx|voice>/` is picked up at build time.
  * Takes share a name and end in a number (`sfx/coo-1.mp3`, `sfx/coo-2.mp3`).
+ * `voice/level-<theme>.mp3` is the pigeon's opening line for one level.
  * A game sound with no file, or one that fails to load, falls back to the built-in beeps.
  */
 type Sfx = 'found' | 'bonus' | 'miss' | 'radar' | 'click' | 'win' | 'coo' | 'huff' | 'flap';
-type Line = 'found' | 'bonus' | 'miss' | 'radar' | 'start' | 'win';
+type Line = 'found' | 'bonus' | 'miss' | 'radar' | 'win';
 
 const FILES = Object.fromEntries(Object.entries(
   import.meta.glob<string>('../assets/audio/*/*.mp3', { eager: true, query: '?url', import: 'default' }),
@@ -19,7 +20,8 @@ const MUSIC_VOLUME = 0.42, AMBIENCE_VOLUME = 0.3, SFX_VOLUME = 0.7, VOICE_VOLUME
 const FADE = 700;
 
 const read = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
-const write = (key: string, on: boolean) => { try { localStorage.setItem(key, on ? '1' : '0'); } catch { /* ignore */ } };
+const save = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* ignore */ } };
+const write = (key: string, on: boolean) => save(key, on ? '1' : '0');
 
 interface Settings { muted: boolean; music: boolean; toggleMuted: () => void; toggleMusic: () => void }
 export const useAudioSettings = create<Settings>()((set, get) => ({
@@ -107,8 +109,7 @@ function load(key: string, volume: number) {
 }
 
 /** Plays a take other than the previous one. False when there is nothing usable to play. */
-function shot(name: string, volume: number) {
-  const all = takes(name);
+function shot(name: string, volume: number, all = takes(name)) {
   const fresh = all.length > 1 ? all.filter(key => key !== lastTake.get(name)) : all;
   if (!fresh.length) return false;
   const key = fresh[Math.floor(Math.random() * fresh.length)];
@@ -121,6 +122,16 @@ function shot(name: string, volume: number) {
 }
 
 let speaking: Howl | null = null;
+
+function speak(line: string, all?: string[]) {
+  if (settings().muted || speaking?.playing()) return false;
+  if (!shot(`voice/${line}`, VOICE_VOLUME, all)) return false;
+  speaking = howls.get(lastTake.get(`voice/${line}`)!) ?? null;
+  return true;
+}
+
+/** Themes whose opening line has already been heard on this device. */
+const heard = new Set((read('wff-openers') ?? '').split(',').filter(Boolean));
 const endJingle = () => howls.get('sfx/win')?.stop();
 
 export const audio = {
@@ -131,7 +142,7 @@ export const audio = {
     if (!settings().muted) {
       for (const key of Object.keys(FILES)) {
         if (key.startsWith('sfx/')) load(key, SFX_VOLUME);
-        else if (key.startsWith('voice/')) load(key, VOICE_VOLUME);
+        else if (key === `voice/level-${name}` || (key.startsWith('voice/') && !key.startsWith('voice/level-'))) load(key, VOICE_VOLUME);
       }
     }
     music.duck(1);
@@ -151,10 +162,16 @@ export const audio = {
   },
   /** Lets the pigeon speak. `chance` keeps the common lines from wearing thin. */
   say(line: Line, chance = 1) {
-    if (settings().muted || speaking?.playing() || Math.random() > chance) return false;
-    if (!shot(`voice/${line}`, VOICE_VOLUME)) return false;
-    speaking = howls.get(lastTake.get(`voice/${line}`)!) ?? null;
-    return true;
+    return Math.random() <= chance && speak(line);
+  },
+  /** Opens a level: its own line the first time, then any opening line. */
+  intro(theme: string) {
+    const own = takes(`voice/level-${theme}`);
+    const first = own.length > 0 && !heard.has(theme);
+    if (speak('start', first ? own : [...own, ...takes('voice/start')]) && first) {
+      heard.add(theme);
+      save('wff-openers', [...heard].join(','));
+    }
   },
 };
 
