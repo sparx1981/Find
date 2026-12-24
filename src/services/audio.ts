@@ -121,10 +121,12 @@ function shot(name: string, volume: number) {
 }
 
 let speaking: Howl | null = null;
+const endJingle = () => howls.get('sfx/win')?.stop();
 
 export const audio = {
   /** `menu`, or a level's theme. Swaps the music and the background noise. */
   scene(name: string) {
+    endJingle();
     // Fetch the short sounds early so the first tap isn't silent while its file loads.
     if (!settings().muted) for (const key of Object.keys(FILES)) if (key.startsWith('sfx/')) load(key, SFX_VOLUME);
     music.duck(1);
@@ -132,7 +134,12 @@ export const audio = {
     music.set(name);
     ambience.set(name);
   },
-  duck(level: number) { music.duck(level); ambience.duck(level); },
+  /** 1 is normal play, which also cuts the win jingle short. */
+  duck(level: number) {
+    if (level === 1) endJingle();
+    music.duck(level);
+    ambience.duck(level);
+  },
   play(name: Sfx) {
     if (settings().muted || shot(`sfx/${name}`, SFX_VOLUME)) return;
     beep(name);

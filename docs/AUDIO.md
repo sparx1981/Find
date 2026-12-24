@@ -13,8 +13,9 @@ Lines for a wrong tap must not hint at where the bird is: no "warmer", "colder" 
 ## Adding or replacing sounds
 
 1. Save the raw files in one folder as `<kind>-<name>.mp3`, for example `music-office.mp3` or `sfx-coo-1.mp3`.
-2. Run `node scripts/prepare-audio.mjs <folder>`. It evens out the volume, compresses the files and joins each music track end to start on a whole bar. A new track needs its tempo added to the list in that script.
-3. Listen to the join in each music loop. It relies on the track keeping its written tempo.
+2. For music, add the tempo to `scripts/music-loops.json` as `"theme": {"bpm": 120}`, then run `python3 scripts/find-music-loops.py <folder>`. It looks for two matching points a whole number of bars apart and saves where the track should loop.
+3. Run `node scripts/prepare-audio.mjs <folder>`. It evens out the volume, compresses the files and joins each loop end to start.
+4. Listen to the join in each loop, and check for long silences inside a track.
 
 ## Where the sounds came from
 
@@ -63,7 +64,7 @@ Generated with ElevenLabs. Each file maps to a generation ID in the project's au
 | `music-launderette` | `doykXJnsIaTGQO6Nf3gb` |
 | `music-menu` | `Bjd6xboNu8dGyDuYuuA9` |
 | `music-moving-day` | `6htdMUMJv0VvUrBH8auI` |
-| `music-office` | `pSKhlI6pRPePAxXG7F5S` |
+| `music-office` | `GnufPWJKdtpELOS3cRcH` |
 | `music-panto` | `B4aCJRTUsOrLevSL0wi6` |
 | `music-rail` | `nYdIrs7IkHDwUGXW76fA` |
 | `music-spaceport` | `wxAfuu88rPCJ79WUN5vU` |

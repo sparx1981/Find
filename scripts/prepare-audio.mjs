@@ -4,12 +4,12 @@
  *   node scripts/prepare-audio.mjs <folder of raw files>
  *
  * Raw files are named `<kind>-<name>.mp3`: music-office, ambience-office, sfx-coo-1, voice-miss-3.
- * - music: cut to whole bars and joined end to start on the beat, so it loops without a gap
- * - ambience: generated as a loop already, so only levelled and made mono
+ * - music: cut to the loop in music-loops.json and joined end to start on the beat
+ * - ambience: joined end to start the same way, levelled and made mono
  * - sfx, voice: leading silence trimmed, peak levelled
  */
 import { execFile } from 'node:child_process';
-import { mkdir, readdir } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -17,39 +17,42 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const OUT = path.resolve(import.meta.dirname, '../src/assets/audio');
 
-/** Beats per minute each track was written at. The win jingle plays once, so it lives in sfx. */
-const BPM = {
-  menu: 112, office: 104, ikea: 116, festival: 120, airport: 100, 'black-friday': 150, christmas: 118, brunch: 108,
-  panto: 126, 'waiting-room': 92, 'tech-party': 112, launderette: 104, aquarium: 92, wedding: 118, supermarket: 116,
-  rail: 126, gallery: 100, gym: 128, 'car-boot': 114, tattoo: 132, spaceport: 108, bedtime: 88,
-  'driving-test': 124, 'tax-deadline': 110, 'moving-day': 106, 'ferry-fiasco': 96,
-};
+/** Where each track loops, found by find-music-loops.py. The win jingle plays once, so it lives in sfx. */
+const LOOPS = JSON.parse(await readFile(path.resolve(import.meta.dirname, 'music-loops.json'), 'utf8'));
 const JOIN = 1.5; // seconds of overlap where a track meets its own start
 
 const ffmpeg = args => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args]);
-const seconds = async file => Number((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file])).stdout);
-async function peak(file) {
+async function measure(file) {
   const { stderr } = await run('ffmpeg', ['-hide_banner', '-i', file, '-af', 'volumedetect', '-f', 'null', '-']);
-  return Number(/max_volume: (-?[\d.]+) dB/.exec(stderr)[1]);
+  const read = label => Number(new RegExp(`${label}_volume: (-?[\\d.]+) dB`).exec(stderr)[1]);
+  const [, h, m, sec] = /Duration: (\d+):(\d+):([\d.]+)/.exec(stderr);
+  return { mean: read('mean'), max: read('max'), seconds: h * 3600 + m * 60 + Number(sec) };
 }
+
+/** Loops `[start, start + length]`, blending what follows the end into the start. */
+const joined = (level, start, length, limit) => {
+  const end = start + length;
+  return `[0]${level},aresample=44100,asplit=3[a][b][c];`
+    + `[a]atrim=${end}:${end + JOIN},asetpts=PTS-STARTPTS,afade=t=out:d=${JOIN}:curve=qsin[tail];`
+    + `[b]atrim=${start}:${start + JOIN},asetpts=PTS-STARTPTS,afade=t=in:d=${JOIN}:curve=qsin[head];`
+    + `[c]atrim=${start + JOIN}:${end},asetpts=PTS-STARTPTS[body];`
+    + `[tail][head]amix=inputs=2:normalize=0[join];[join][body]concat=n=2:v=0:a=1,${limit}[out]`;
+};
 
 async function convert(raw, kind, name) {
   const out = path.join(OUT, kind, `${name}.mp3`);
   if (kind === 'music') {
-    if (!BPM[name]) throw new Error(`no tempo listed for ${name}`);
-    const bar = 240 / BPM[name];
-    const loop = Math.floor((await seconds(raw) - JOIN) / bar) * bar;
-    const filter = `[0]loudnorm=I=-18:TP=-2:LRA=9,aresample=44100,asplit=3[a][b][c];`
-      + `[a]atrim=${loop}:${loop + JOIN},asetpts=PTS-STARTPTS,afade=t=out:d=${JOIN}:curve=qsin[tail];`
-      + `[b]atrim=0:${JOIN},asetpts=PTS-STARTPTS,afade=t=in:d=${JOIN}:curve=qsin[head];`
-      + `[c]atrim=${JOIN}:${loop},asetpts=PTS-STARTPTS[body];`
-      + `[tail][head]amix=inputs=2:normalize=0[join];[join][body]concat=n=2:v=0:a=1,alimiter=limit=0.9[out]`;
+    const { start, length } = LOOPS[name] ?? {};
+    if (!length) throw new Error(`no loop found for ${name}; run find-music-loops.py`);
+    const filter = joined('loudnorm=I=-18:TP=-2:LRA=9', start, length, 'alimiter=limit=0.9:level=0:latency=1');
     await ffmpeg(['-i', raw, '-filter_complex', filter, '-map', '[out]', '-map_metadata', '-1', '-b:a', '96k', out]);
   } else if (kind === 'ambience') {
-    const gain = -4 - await peak(raw);
-    await ffmpeg(['-i', raw, '-af', `volume=${gain}dB`, '-ac', '1', '-ar', '44100', '-map_metadata', '-1', '-b:a', '64k', out]);
+    // One steady gain, so the start still matches the end. The limiter softens coughs, bangs and whistles.
+    const { mean, seconds } = await measure(raw);
+    const filter = joined(`volume=${-24 - mean}dB`, 0, seconds - JOIN, 'alimiter=limit=0.35:release=200:level=0:latency=1');
+    await ffmpeg(['-i', raw, '-filter_complex', filter, '-map', '[out]', '-ac', '1', '-map_metadata', '-1', '-b:a', '64k', out]);
   } else {
-    const gain = -2 - await peak(raw);
+    const gain = -2 - (await measure(raw)).max;
     await ffmpeg(['-i', raw, '-af', `silenceremove=start_periods=1:start_threshold=-45dB,volume=${gain}dB`,
       '-ac', '1', '-ar', '44100', '-map_metadata', '-1', '-b:a', '96k', out]);
   }
