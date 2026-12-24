@@ -1,0 +1,8 @@
+[
+  {"mode": "F", "pose": "gesture", "expression": "detached"},
+  {"mode": "F", "pose": "carry", "expression": "stressed"},
+  {"mode": "F", "pose": "carry", "expression": "detached"},
+  {"mode": "F", "pose": "carry", "expression": "detached"},
+  {"mode": "B", "pose": "walkAway", "facing": "right"},
+  {"mode": "F", "pose": "stand", "expression": "annoyed"}
+]

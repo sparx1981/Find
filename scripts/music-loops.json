@@ -24,5 +24,15 @@
   "driving-test": {"bpm": 124, "start": 16.452, "length": 38.71},
   "tax-deadline": {"bpm": 110, "start": 19.091, "length": 34.909},
   "moving-day": {"bpm": 106, "start": 18.113, "length": 36.232},
-  "ferry-fiasco": {"bpm": 96, "start": 1.25, "length": 50.006}
+  "ferry-fiasco": {"bpm": 96, "start": 1.25, "length": 50.006},
+  "pub-quiz": {"bpm": 112, "start": 9.107, "length": 34.28},
+  "hen-do": {"bpm": 122, "start": 6.885, "length": 47.213},
+  "kebab": {"bpm": 92, "start": 11.739, "length": 41.739},
+  "speed-dating": {"bpm": 116, "start": 6.207, "length": 49.655},
+  "club-toilets": {"bpm": 124, "start": 0.484, "length": 54.194},
+  "karaoke": {"bpm": 118, "start": 4.068, "length": 48.814},
+  "casino": {"bpm": 126, "start": 5.714, "length": 45.708},
+  "halloween": {"bpm": 114, "start": 2.105, "length": 50.526},
+  "bingo": {"bpm": 132, "start": 0.909, "length": 50.909},
+  "walk-of-shame": {"bpm": 88, "start": 1.364, "length": 43.636}
 }

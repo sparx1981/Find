@@ -6,6 +6,7 @@ import GameCanvas from './GameCanvas';
 import HUD from './HUD';
 import RoastToast from './RoastToast';
 import VictoryModal, { starRating } from './VictoryModal';
+import { useImpatience } from './useImpatience';
 import { buildScene, type GameScene } from '../engine/scene';
 import { getBlueprint, resolveLevel } from '../levels';
 import { radarUnlocked, useGameStore } from '../store/useGameStore';
@@ -18,7 +19,7 @@ interface Props { level: LevelSchema; hasNext: boolean; onNext: () => void; onEx
 
 export default function GameScreen({ level: authoredLevel, hasNext, onNext, onExit }: Props) {
   const sceneRef = useRef<GameScene | null>(null);
-  const lastRoast = useRef('');
+  const recentRoasts = useRef<string[]>([]);
   const [round, setRound] = useState(0);
   const { level, bp } = useMemo(() => {
     const level = structuredClone(authoredLevel);
@@ -27,6 +28,7 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
     return { level, bp };
   }, [authoredLevel, round]);
   const [showResults, setShowResults] = useState(true);
+  useImpatience(level);
 
   useEffect(() => { audio.scene(level.theme); }, [level.theme]);
   // Quieten the scene under the pause screen and the win jingle.
@@ -69,10 +71,13 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
   const roast = (x: number, y: number) => {
     const { roastZones = [], roasts } = level;
     const zone = roastZones.find((z) => Math.hypot(z.x - x, z.y - y) < z.radius);
-    const pool = zone && Math.random() < 0.6 ? zone.messages : [...roasts, ...FALLBACK_ROASTS];
-    let text = pool[Math.floor(Math.random() * pool.length)];
-    if (text === lastRoast.current && pool.length > 1) text = pool[(pool.indexOf(text) + 1) % pool.length];
-    lastRoast.current = text;
+    // Half the time a wrong tap gets one of the level's own jokes, however many general ones there are.
+    const pool = zone && Math.random() < 0.6 ? zone.messages : Math.random() < 0.5 ? roasts : FALLBACK_ROASTS;
+    const recent = recentRoasts.current;
+    const fresh = pool.filter((line) => !recent.includes(line));
+    const choices = fresh.length ? fresh : FALLBACK_ROASTS.filter((line) => !recent.includes(line));
+    const text = choices[Math.floor(Math.random() * choices.length)];
+    recentRoasts.current = [...recent, text].slice(-30);
     return text;
   };
 

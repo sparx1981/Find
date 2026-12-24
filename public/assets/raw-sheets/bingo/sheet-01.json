@@ -1,0 +1,8 @@
+[
+  {"mode": "F", "pose": "gesture", "expression": "detached", "archetype": "stocky"},
+  {"mode": "F", "pose": "gesture", "expression": "annoyed", "archetype": "elderly"},
+  {"mode": "F", "pose": "gesture", "expression": "stressed", "archetype": "elderly"},
+  {"mode": "F", "pose": "gesture", "expression": "annoyed", "archetype": "elderly"},
+  {"mode": "B", "pose": "walkAway", "facing": "right"},
+  {"mode": "F", "pose": "gesture", "expression": "stressed"}
+]

@@ -45,6 +45,16 @@ const WARDROBES: Readonly<Record<string, Wardrobe>> = {
   'tax-deadline': { tops: [0xa8c8e6, 0xe25a50, 0xf3cb5a, 0x69a886, 0xe79fb4, 0x5877b0, 0x9683c0, 0xf0a060], bottoms: [NAVY, CHARCOAL, 0x8690a4, 0x5f7499, STONE] },
   'moving-day': { tops: [0xf28a30, 0x3f8ec6, 0xf6cb48, 0xdf5348, 0x5fae78, 0xe58cae, 0x7a70bc, 0x4fb3b8], bottoms: [DENIM, 0x7fa3cf, STONE, CHARCOAL, 0x6f8b5c] },
   'ferry-fiasco': { tops: [0xffcf33, 0xe8443e, 0x2f79bd, 0xf4f3ec, 0x35ac9f, 0xf58a42, 0xef8caa, 0x6f8fd8], bottoms: [NAVY, DENIM, STONE, 0x7fb0d6, CHARCOAL] },
+  'pub-quiz': { tops: [0x2f7d57, 0xc9433c, 0xf0b63c, 0x3d6fa8, 0xefe6d2, 0x8f5aa0, 0xe88a4a, 0x5aa3a0], bottoms: [DENIM, 0x6b4a34, CHARCOAL, 0x7f8f5a, NAVY] },
+  'hen-do': { tops: [0xff5fa2, 0xffd84a, 0x38bfc4, 0xff8a5c, 0xf6f2f4, 0xb06ad4, 0x4a9de8, 0xf53f6b], bottoms: [0x8ab6dd, 0xf6f2f4, 0xff9cc4, 0x3aa5a8, DENIM] },
+  kebab: { tops: [0xf0562f, 0xffc533, 0x3f86c6, 0xe8e2d4, 0x5fae62, 0xd8447c, 0x7c68bd, 0x35a7a0], bottoms: [DENIM, CHARCOAL, 0x7f9cc4, 0x6d5a48, NAVY] },
+  'speed-dating': { tops: [0xd93a5e, 0xf4a3b8, 0x35508f, 0xf3e3cf, 0x7e3f78, 0x4f9c94, 0xe9b44c, 0x9fb7dd], bottoms: [NAVY, CHARCOAL, 0x8a5a72, STONE, 0x4f6a92] },
+  'club-toilets': { tops: [0xf03fa0, 0x3fd0d8, 0xb8e04a, 0x8f5cf0, 0xff8a3f, 0xf2f0f6, 0x3f86f0, 0xffd23f], bottoms: [0x3b4050, DENIM, 0x6b4fa0, 0xd84f96, 0x7f8797] },
+  karaoke: { tops: [0xe93f8a, 0x7d4fd0, 0xf5c23c, 0x2fb5c4, 0xf07a3a, 0xf0ecf4, 0x4f7fe8, 0x5fc07a], bottoms: [0x40445a, DENIM, 0x7a3f78, 0x4f6fae, CHARCOAL] },
+  casino: { tops: [0xb92f3c, 0x23744f, 0xe5b23a, 0xf1e9da, 0x3f4f8f, 0x8f3f78, 0xe27a46, 0x5f9fa8], bottoms: [CHARCOAL, NAVY, 0x6f3b3f, 0x5b6470, 0x8a7a55] },
+  halloween: { tops: [0xf5822a, 0x7b4fb8, 0x6cbf4a, 0xf1ecdf, 0xd6383f, 0x3f4a63, 0xf4c63a, 0x46a9a6], bottoms: [0x3b3f50, 0x5f4a8a, 0x7a5a3f, 0x4f7a4a, DENIM] },
+  bingo: { tops: [0xbfa0e6, 0x35bfc0, 0xff7f70, 0xf8dc63, 0x4f6fb8, 0xf39cc0, 0x79c48a, 0xf5efe4], bottoms: [NAVY, 0x8fa5c4, 0xb58fae, STONE, 0x5f7f78] },
+  'walk-of-shame': { tops: [0xc9ced8, 0x8c4f8c, 0x86c0ec, 0xe8b23c, 0xf4f1ea, 0xe56a5c, 0x5f9f78, 0x5470a8], bottoms: [DENIM, CHARCOAL, 0x93a6bf, 0x7a6a58, NAVY] },
 };
 const OUTFITS = 10;
 const ECHOES = ['#E63946', '#FFD166', '#FFFFFF'] as const;
@@ -172,7 +182,8 @@ export function findClothing(data: Uint8ClampedArray, width: number, height: num
   const spare: Region[] = [];
   for (const region of regions.sort((a, b) => b.area - a.area)) {
     const size = share(region), warm = skinTone(region);
-    if (region.start < 0.1 || region.middle < (warm ? 0.27 : 0.2) || region.middle > 0.91) continue;
+    // A one-piece costume starts at its hood, so only its size tells it from hair.
+    if ((region.start < 0.1 && (size < 0.5 || warm)) || region.middle < (warm ? 0.27 : 0.2) || region.middle > 0.91) continue;
     // Bare limbs repeat the face tone almost exactly, whatever their size.
     if (warm && (region.start < 0.16 || (skin && gap(skin, region) < 0.035))) continue;
     const match = groups.filter(({ lead }) => (lead.middle < 0.54) === (region.middle < 0.54)

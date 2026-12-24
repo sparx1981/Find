@@ -1,6 +1,25 @@
 # Next campaign levels
 
-Level 6 is playable. Build the remaining levels in order. Each level needs a distinct Grumpy Pigeon pose, three bonus birds unique to that level, and at least three hand-placed background jokes. Follow the [Art Bible](ART_BIBLE.md#3-background-comedy) and [Mascot Design Bible](MASCOT_DESIGN_BIBLE.md). Bird names here are working concepts.
+## Nights out: levels 26 to 35
+
+All ten are playable. They share the props in `src/levels/venue-nightlife.ts` and their text lives in `NIGHTS_OUT` in `src/levels/campaign-data.ts`.
+
+| Slot | Level | Grumpy Pigeon | Bonus birds |
+| --- | --- | --- | --- |
+| 26 | Pub Quiz Night | **Final Answer.** He leans in with one wing cupped round his beak, whispering the wrong answer. | Quizmaster Tawny, Last Orders Woodpecker, Phone-a-Friend Partridge |
+| 27 | Hen Do on the Pier | **Bride’s Maid of Dishonour.** He braces against the sea breeze, scarf flapping, wings folded in disgust. | Boa Gull, Chip-Thief Turnstone, Jilted Oystercatcher |
+| 28 | Kebab Shop at 3am | **Extra Chilli.** He hunches low with his beak open, guarding a chip nobody offered him. | Doner Kite, Chilli Quail, Takeaway Heron |
+| 29 | Speed Dating Disaster | **Not My Type.** He has turned his back and is peering over one shoulder, unimpressed. | Playing-Hard-to-Get Lovebird, Desperate Mandarin, Time’s-Up Swan |
+| 30 | Nightclub Toilets | **Cubicle Four.** He strains with eyes screwed half shut and both feet planted. | Mascara Gallinule, Not-Tonight Crow, Loo-Roll Cockatiel |
+| 31 | Karaoke Night | **Encore, My Arse.** He throws his head back and belts out a note only dogs deserve. | Warm-Up Nightingale, Power-Ballad Cockatoo, Make-It-Stop Nightjar |
+| 32 | Casino on Payday | **Poker Face.** He sits dead still with eyes narrowed and one wing covering his cards. | High-Roller Pheasant, Dealer Barn Owl, Broke Ostrich |
+| 33 | Halloween House Party | **Boo, Arseholes.** He rears up with both wings spread like the world’s worst ghost. | Wicked Raven, Unwrapped Vulture, Pumpkin Budgie |
+| 34 | Bingo Hall Riot | **Two Fat Pigeons.** He puffs himself up as wide as he goes, daring anyone to call his number. | Dabber Hen, Full-House Duck, False-Call Turkey |
+| 35 | Walk of Shame, Sunday 8am | **Never Again.** He slumps sideways with half-shut eyes and his scarf on backwards. | Hungover Skylark, One-Heel Flamingo, Tutting Dove |
+
+## Original briefs, slots 6 to 8
+
+These are built. Later levels follow the same rules. Each level needs a distinct Grumpy Pigeon pose, three bonus birds unique to that level, and at least three hand-placed background jokes. Follow the [Art Bible](ART_BIBLE.md#3-background-comedy) and [Mascot Design Bible](MASCOT_DESIGN_BIBLE.md). Bird names here are working concepts.
 
 | Slot | Level | Search areas | Grumpy Pigeon | Bonus birds |
 | --- | --- | --- | --- | --- |

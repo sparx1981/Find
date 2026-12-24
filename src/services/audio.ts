@@ -1,5 +1,6 @@
 import { Howl } from 'howler';
 import { create } from 'zustand';
+import type { Impatience } from '../data/roasts';
 
 /**
  * Music, background noise, effects and the pigeon.
@@ -10,7 +11,7 @@ import { create } from 'zustand';
  * A game sound with no file, or one that fails to load, falls back to the built-in beeps.
  */
 type Sfx = 'found' | 'bonus' | 'miss' | 'radar' | 'click' | 'win' | 'coo' | 'huff' | 'flap';
-type Line = 'found' | 'bonus' | 'miss' | 'radar' | 'win';
+type Line = 'found' | 'bonus' | 'miss' | 'radar' | 'win' | `hurry-${Impatience}`;
 
 const FILES = Object.fromEntries(Object.entries(
   import.meta.glob<string>('../assets/audio/*/*.mp3', { eager: true, query: '?url', import: 'default' }),
@@ -160,9 +161,9 @@ export const audio = {
     if (settings().muted || shot(`sfx/${name}`, SFX_VOLUME)) return;
     beep(name);
   },
-  /** Lets the pigeon speak. `chance` keeps the common lines from wearing thin. */
-  say(line: Line, chance = 1) {
-    return Math.random() <= chance && speak(line);
+  /** Lets the pigeon speak. `chance` keeps the common lines from wearing thin, `take` asks for one recording. */
+  say(line: Line, chance = 1, take?: number) {
+    return Math.random() <= chance && speak(line, take ? takes(`voice/${line}-${take}`) : undefined);
   },
   /** Opens a level: its own line the first time, then any opening line. */
   intro(theme: string) {

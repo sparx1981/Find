@@ -32,6 +32,16 @@ The Flying F*ck is a city pigeon with a red neckerchief and very little patience
 | 18 | Car Boot Sale in the Rain | Cash Only | He angles his beak down as if weighing a very poor offer. | `pigeon-car-boot.svg` |
 | 19 | Tattoo Convention Regrets | No Regerts | He reads the stencil sideways, drawing one wing back. | `pigeon-tattoo.svg` |
 | 20 | Orbital Departures | Ground Control | He banks forward with his scarf streaming and a last, unimpressed glance. | `pigeon-spaceport.svg` |
+| 26 | Pub Quiz Night | Final Answer | He leans in with one wing cupped round his beak, whispering the wrong answer. | `pigeon-pub-quiz.svg` |
+| 27 | Hen Do on the Pier | Bride’s Maid of Dishonour | He braces against the sea breeze, scarf flapping, wings folded in disgust. | `pigeon-hen-do.svg` |
+| 28 | Kebab Shop at 3am | Extra Chilli | He hunches low with his beak open, guarding a chip nobody offered him. | `pigeon-kebab.svg` |
+| 29 | Speed Dating Disaster | Not My Type | He has turned his back and is peering over one shoulder, unimpressed. | `pigeon-speed-dating.svg` |
+| 30 | Nightclub Toilets | Cubicle Four | He strains with eyes screwed half shut and both feet planted. | `pigeon-club-toilets.svg` |
+| 31 | Karaoke Night | Encore, My Arse | He throws his head back and belts out a note only dogs deserve. | `pigeon-karaoke.svg` |
+| 32 | Casino on Payday | Poker Face | He sits dead still with eyes narrowed and one wing covering his cards. | `pigeon-casino.svg` |
+| 33 | Halloween House Party | Boo, Arseholes | He rears up with both wings spread like the world’s worst ghost. | `pigeon-halloween.svg` |
+| 34 | Bingo Hall Riot | Two Fat Pigeons | He puffs himself up as wide as he goes, daring anyone to call his number. | `pigeon-bingo.svg` |
+| 35 | Walk of Shame, Sunday 8am | Never Again | He slumps sideways with half-shut eyes and his scarf on backwards. | `pigeon-walk-of-shame.svg` |
 
 ## Adding a level
 

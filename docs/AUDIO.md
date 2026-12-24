@@ -7,9 +7,10 @@
 - `music/<theme>.mp3` and `ambience/<theme>.mp3`: one per level theme, plus `music/menu.mp3`.
 - `sfx/<name>-<take>.mp3`: `found`, `bonus`, `miss`, `radar`, `click`, `coo`, `huff`, `flap`, and `win`. The same take never plays twice running.
 - `voice/<moment>-<take>.mp3`: `start`, `miss`, `bonus`, `radar`, `found`, `win`. `win` plays for three stars only.
+- `voice/hurry-<mood>-<take>.mp3`: `mild`, `cross` or `furious`. The take number matches the line's place in `HURRY_LINES` in `src/data/roasts.ts`, so the voice and the caption say the same thing. Recorded lines come first in each list, and `SPOKEN_HURRIES` says how many there are.
 - `voice/level-<theme>.mp3`: the pigeon's opening line for that level. It plays the first time the level is opened on a device, then joins the `start` lines at random.
 
-Lines for a wrong tap must not hint at where the bird is: no "warmer", "colder" or "close".
+Lines for a wrong tap or a slow player must not hint at where the bird is: no "warmer", "colder" or "close".
 
 ## Adding or replacing sounds
 
@@ -33,6 +34,16 @@ Generated with ElevenLabs. Each file maps to a generation ID in the project's au
 | `ambience-christmas` | `vZJXA6b6ZVFCB1GoD3k8` |
 | `ambience-driving-test` | `SKWj1U4kSfb4qaTuKdYN` |
 | `ambience-ferry-fiasco` | `kcuJoePfaF1hAkoukD0J` |
+| `ambience-pub-quiz` | `jOmUZ4J94C7Oq15OnWkq` |
+| `ambience-hen-do` | `IHI1fNQzPBg98PoSQ0i0` |
+| `ambience-kebab` | `gLkHV3sOE16hecwkrCgz` |
+| `ambience-speed-dating` | `KSHH2cVqoEZinNgpNS4P` |
+| `ambience-club-toilets` | `v8rUGVzqIBCEayD8lvL6` |
+| `ambience-karaoke` | `n6RXF6HCfxl0a72aE6UQ` |
+| `ambience-casino` | `DZyrkmk9l4rXtI1pJjt3` |
+| `ambience-halloween` | `huzi45mwcK6url5wz6Ty` |
+| `ambience-bingo` | `Nxl3GCAD2FCyaJmSRHz1` |
+| `ambience-walk-of-shame` | `xELWPl2FlpGUHBRibprk` |
 | `ambience-festival` | `G3FlXPqGIx4NRwaWYUyS` |
 | `ambience-gallery` | `N4mYVz3cyEZ54E68uE7o` |
 | `ambience-gym` | `IxFuSbTLtBZR22wEUJWc` |
@@ -58,6 +69,16 @@ Generated with ElevenLabs. Each file maps to a generation ID in the project's au
 | `music-christmas` | `t4GSfzK6FCUJtHp48ukr` |
 | `music-driving-test` | `RzHqbr3jBoV2h0w4cDXZ` |
 | `music-ferry-fiasco` | `r3BxkOA2nLK3HUSJsfFM` |
+| `music-pub-quiz` | `yhiCYEcM68xA6hrf0Fv2` |
+| `music-hen-do` | `NXOyEfPHBqRbhsKpC8uf` |
+| `music-kebab` | `2glMX0JqRWss2uVCKrJ0` |
+| `music-speed-dating` | `dMwPs2PFsIUo6zffGdZb` |
+| `music-club-toilets` | `ck64OfLyqLqrBGwHHPLY` |
+| `music-karaoke` | `5YwH7nw5RqiG2IhnRUmR` |
+| `music-casino` | `giuvTSYb1c84kN1ynF2I` |
+| `music-halloween` | `on02RLPVveQd3arm2Obb` |
+| `music-bingo` | `76dK4QXb4OlnHxiA5TDK` |
+| `music-walk-of-shame` | `gB6b1Bhc6rDukhnaNRVc` |
 | `music-festival` | `LhGz2ILoE0RcDUi3mY9Q` |
 | `music-gallery` | `LRLIxK37UP1TMHiOI1tK` |
 | `music-gym` | `kEAiKMRC4FZ8T8r0ASIl` |
@@ -175,3 +196,78 @@ Voice: Grimblewood Thornwhisker (`ouL9IsyrSnUkCmfnD02u`), model `eleven_v4`, one
 | `voice-win-4` | Alright, clever arse. Do it again. | `3CLP9rq1BeG3rg9Ktnt8` |
 | `voice-win-5` | Three stars, and still no life. | `uEpvAofEMOHa3D9v2447` |
 | `voice-win-6` | Bloody hell. You're actually good at this. | `GtPBwJySUyGzyDUvuvNL` |
+| `voice-level-pub-quiz` | Team name? Quiz in my pants. Every fucking week. | `NlBWb7RalpSFkJDgNAaX` |
+| `voice-level-hen-do` | Eleven L-plates, one inflatable knob, and not a single sober bridesmaid. | `j3zOyQbTFkc0453OzwGy` |
+| `voice-level-kebab` | Three in the morning, and that meat's older than you are. | `Xk0qwH54LK7rawNpQfOc` |
+| `voice-level-speed-dating` | Three minutes each? That's two more than you usually manage. | `6BqNMEV9ALtC3OCxgKbp` |
+| `voice-level-club-toilets` | Bring a quid for the lollipops. And leave your dignity at the door. | `m2nyuMAMBCRybkjwAdqy` |
+| `voice-level-karaoke` | One more power ballad, and I'm shitting in the speaker. | `rN117U5ywnD5hjHLJcNK` |
+| `voice-level-casino` | The house always wins. You, on the other hand, are fucked. | `KUPpVNtJZXTJLfYCq4eW` |
+| `voice-level-halloween` | Nice costume. Oh. That's just your face. | `WgrE2yXj3wHwlEj6l2Xi` |
+| `voice-level-bingo` | Never get between a nan and a full house. She'll fucking end you. | `HCQDKi556nB7DJ2hdyGB` |
+| `voice-level-walk-of-shame` | Morning, sunshine. Are those even your pants? | `zYOdW0FqTOqiOL88OWOl` |
+| `voice-miss-15` | Wrong. Tragically, spectacularly wrong. | `Q9BIuYkRN0o1SN5ALeXi` |
+| `voice-miss-16` | That's not a pigeon, that's a cry for help. | `qR9w6fShy4givtwVy6xV` |
+| `voice-miss-17` | Was that a tap, or a sneeze? | `uaLSNrk7GU8dbiRr3Qam` |
+| `voice-miss-18` | You couldn't find your own arse with a map and a torch. | `VeB54G45tvQ6G4lJisJv` |
+| `voice-miss-19` | Nope. Thanks for joining in, though. | `b1LQSNw9KVzTQrp5Kvyr` |
+| `voice-miss-20` | Ten out of ten for effort. Fuck all for accuracy. | `ybT7M1gObonV1n8ajGUu` |
+| `voice-miss-21` | That finger needs supervision. | `9SxbgVKpi8NfpqVHc3QC` |
+| `voice-miss-22` | That was somebody's nan. | `fzVAOaEoeLTsN8z9KMVQ` |
+| `voice-miss-23` | They'd like you to stop touching them. | `wTUHa665GbDMqGHYfLEd` |
+| `voice-miss-24` | Oh, for fuck's sake. | `p2WvAuafJFwQf5142Rpv` |
+| `voice-miss-25` | I've seen better aim at a pub urinal. | `qltqh6Aec0JdUKJUwKr1` |
+| `voice-miss-26` | Bold. Stupid, but bold. | `W6bd0NYFJ8h2IpPdCTV9` |
+| `voice-miss-27` | Is this your first time using eyes? | `NvVzaSEyprSwBDnPJwAp` |
+| `voice-miss-28` | I can't watch. | `U5meSVwCNlMkTYBVeDiU` |
+| `voice-miss-29` | Absolutely fucking not. | `SEybemYY5Av0NC304aQY` |
+| `voice-miss-30` | You'd get lost in a lift. | `xpMysQZBh5TKMzPu5L2M` |
+| `voice-miss-31` | Your mum would've found me by now. | `upGo1cpq53eebv0C2jGm` |
+| `voice-miss-32` | You look for things like a man looks in a fridge. | `Nwc2z32dvac8hN2vso6x` |
+| `voice-miss-33` | That was about as useful as a chocolate dildo. | `2e4c9Ku8uUuzigYB0Nl9` |
+| `voice-miss-34` | I've had more accurate shits. | `1kBndr9Fkkf1WFKmJylb` |
+| `voice-miss-35` | Typical. Poked about, and missed the spot. | `kDkpubNvnAlSKyoefUCp` |
+| `voice-miss-36` | Nah. Next. | `PuWFdYg3OEh2wl7mCYfY` |
+| `voice-miss-37` | Outwitted by a bird that eats chips off the floor. | `vvQv0BwHQlmBJ4kOWtZK` |
+| `voice-miss-38` | Do you need a sit-down? A biscuit, maybe? | `A9lf0AGnaKjz3mC5XoJV` |
+| `voice-miss-39` | Stop guessing, you melt. | `KKQWrbgo1E7j33wgB3GK` |
+| `voice-miss-40` | Honestly. The fucking state of that. | `3GUdKKdiwOCBDZrnwxK5` |
+| `voice-miss-41` | You push doors marked pull, don't you? | `3AF1GxP1BLMdNdGUe5yQ` |
+| `voice-miss-42` | Is that your final answer? Because it's shit. | `xafKloZ9U90yvo7KSJjh` |
+| `voice-miss-43` | All thumbs, and no idea what to do with them. | `OFSGoUdqC46iGxJ8TRBe` |
+| `voice-miss-44` | Embarrassing. For both of us. | `UExMzla59B5GXnBcgOui` |
+| `voice-miss-45` | What did that poor sod ever do to you? | `TNCkubRBlbQ7Mj9Loloc` |
+| `voice-miss-46` | Put the phone down, and think about what you've done. | `3TxBWUw5aPyJIIhBsR46` |
+| `voice-miss-47` | And the crowd goes mild. | `NhrR5Y4AVpN9fdKYdfP2` |
+| `voice-miss-48` | No. And you know it's no. | `tATQQ3uWugjK27v7SIcI` |
+| `voice-miss-49` | You've got the instincts of a boiled egg. | `DogKOBbT0JDSfGj4O73U` |
+| `voice-miss-50` | I'd clap, but I've got wings. | `glh2h0tshBpj4mG7sKXW` |
+| `voice-miss-51` | Wrong again, champ. | `LbmvB1Y3DilXpQVr33r0` |
+| `voice-miss-52` | Buy them a drink before you prod them like that. | `aDecPAXJotkP1l9hpPVW` |
+| `voice-miss-53` | You tapped that on purpose? With your actual finger? | `JoJ9nMVbsLV1iCV9brGA` |
+| `voice-miss-54` | Ooh. No. God, no. | `VnN4ZWzNyByyRAi3y3sr` |
+| `voice-hurry-mild-1` | Any time you like. | `qWIUgReCnVumb6oqsDnI` |
+| `voice-hurry-mild-2` | Are you looking, or just enjoying the view? | `Zpg1BieUBGEAuhYSGOTU` |
+| `voice-hurry-mild-3` | Tick tock, sweetheart. | `0xkb08ZwjKOMn2fhmjgN` |
+| `voice-hurry-mild-4` | Hello? Is this thing on? | `DxKLBx2X3i3wGDbTJq4O` |
+| `voice-hurry-mild-5` | Have you nodded off? | `9APrHBXKw2AU079iBjSJ` |
+| `voice-hurry-mild-6` | I had plans today, you know. | `lE79YbFiPVwclNwfhwmu` |
+| `voice-hurry-mild-7` | No rush. Well, a bit of a rush. | `c5RYAUC9YYstPUoTucOT` |
+| `voice-hurry-mild-8` | Shall I put the kettle on? | `ucDh5L3MwYkAer8IpKr8` |
+| `voice-hurry-cross-1` | Get a bloody move on. | `6CTAWETRL7BL0oIILDrL` |
+| `voice-hurry-cross-2` | Hurry up. My arse has gone numb. | `0OXit8xshFMi6St3z2Ja` |
+| `voice-hurry-cross-3` | I could have flown to Spain by now. | `vGNSswNfY230pG8HDACT` |
+| `voice-hurry-cross-4` | Glaciers are overtaking you. | `0jPx2hnj8R3RBtaoV7J0` |
+| `voice-hurry-cross-5` | Less gawping, more finding. | `Qc1FZyvMsrGYGRhuCeM9` |
+| `voice-hurry-cross-6` | I’ve grown a new feather since you started. | `1mhbuFdVMd666XgSmThP` |
+| `voice-hurry-cross-7` | Is there someone else there I can speak to? | `I1htkOPHzN2XiT5vaOvt` |
+| `voice-hurry-cross-8` | Oh, come on. It’s a pigeon, not a tax return. | `w63nYQinsuToFkSKQHrY` |
+| `voice-hurry-furious-1` | FOR FUCK’S SAKE, HURRY UP. | `yFKKwfHQfXUvbcfbrnN0` |
+| `voice-hurry-furious-2` | I will die of old age in this fucking picture. | `HlN8F2Pz9bPL1u8qb7jK` |
+| `voice-hurry-furious-3` | Archaeologists will find me before you do. | `8QvoYBTdPos2JnETiBYA` |
+| `voice-hurry-furious-4` | Move your arse. I’ve got statues to shit on. | `x3RfXIP5ChmarhjcSE3I` |
+| `voice-hurry-furious-5` | Right, that’s it. I’m billing you by the hour. | `AXgDs1N6cwkwA9xDPRTx` |
+| `voice-hurry-furious-6` | You’re holding up the entire fucking flock. | `O5RXpJE5FgIdMMHFWXBF` |
+| `voice-hurry-furious-7` | Find me, or put me out of my fucking misery. | `kyfWbzqD0f6jWtiztOsQ` |
+| `voice-hurry-furious-8` | Are you doing this with your eyes shut? | `4IGe9oUSp8J0M4krGtGH` |
+| `voice-hurry-furious-9` | If you go any slower, you’ll be going backwards. | `lAPhcjZYsyl7krHWENMf` |
