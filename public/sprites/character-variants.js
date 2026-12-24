@@ -37,7 +37,17 @@ const WARDROBES = {
   "driving-test": { tops: [15220792, 16237871, 4164812, 5810010, 15763770, 15173542, 8088764, 15659248], bottoms: [DENIM, CHARCOAL, STONE, 8363204, NAVY] },
   "tax-deadline": { tops: [11061478, 14834256, 15977306, 6924422, 15179700, 5797808, 9864128, 15769696], bottoms: [NAVY, CHARCOAL, 8818852, 6255769, STONE] },
   "moving-day": { tops: [15895088, 4165318, 16173896, 14635848, 6270584, 15043758, 8024252, 5223352], bottoms: [DENIM, 8365007, STONE, CHARCOAL, 7310172] },
-  "ferry-fiasco": { tops: [16764723, 15221822, 3111357, 16053228, 3517599, 16091714, 15699114, 7311320], bottoms: [NAVY, DENIM, STONE, 8368342, CHARCOAL] }
+  "ferry-fiasco": { tops: [16764723, 15221822, 3111357, 16053228, 3517599, 16091714, 15699114, 7311320], bottoms: [NAVY, DENIM, STONE, 8368342, CHARCOAL] },
+  "pub-quiz": { tops: [3112279, 13189948, 15775292, 4026280, 15722194, 9394848, 15239754, 5940128], bottoms: [DENIM, 7031348, CHARCOAL, 8359770, NAVY] },
+  "hen-do": { tops: [16736162, 16767050, 3719108, 16747100, 16184052, 11561684, 4890088, 16072555], bottoms: [9090781, 16184052, 16751812, 3843496, DENIM] },
+  kebab: { tops: [15750703, 16762163, 4163270, 15262420, 6270562, 14173308, 8153277, 3516320], bottoms: [DENIM, CHARCOAL, 8363204, 7166536, NAVY] },
+  "speed-dating": { tops: [14236254, 16032696, 3494031, 15983567, 8273784, 5217428, 15316044, 10467293], bottoms: [NAVY, CHARCOAL, 9067122, STONE, 5204626] },
+  "club-toilets": { tops: [15744928, 4182232, 12116042, 9395440, 16747071, 15921398, 4163312, 16765503], bottoms: [3883088, DENIM, 7032736, 14176150, 8357783] },
+  karaoke: { tops: [15286154, 8212432, 16106044, 3126724, 15759930, 15789300, 5210088, 6275194], bottoms: [4211802, DENIM, 8011640, 5205934, CHARCOAL] },
+  casino: { tops: [12136252, 2323535, 15053370, 15854042, 4149135, 9387896, 14842438, 6266792], bottoms: [CHARCOAL, NAVY, 7289663, 5989488, 9075285] },
+  halloween: { tops: [16089642, 8081336, 7126858, 15854815, 14039103, 4147811, 16041530, 4630950], bottoms: [3882832, 6245002, 8018495, 5208650, DENIM] },
+  bingo: { tops: [12558566, 3522496, 16744304, 16309347, 5205944, 15965376, 7980170, 16117732], bottoms: [NAVY, 9414084, 11898798, STONE, 6258552] },
+  "walk-of-shame": { tops: [13225688, 9195404, 8831212, 15249980, 16052714, 15034972, 6266744, 5533864], bottoms: [DENIM, CHARCOAL, 9676479, 8022616, NAVY] }
 };
 const OUTFITS = 10;
 const ECHOES = ["#E63946", "#FFD166", "#FFFFFF"];
@@ -143,7 +153,7 @@ function findClothing(data, width, height) {
   const spare = [];
   for (const region of regions.sort((a, b) => b.area - a.area)) {
     const size = share(region), warm = skinTone(region);
-    if (region.start < 0.1 || region.middle < (warm ? 0.27 : 0.2) || region.middle > 0.91) continue;
+    if (region.start < 0.1 && (size < 0.5 || warm) || region.middle < (warm ? 0.27 : 0.2) || region.middle > 0.91) continue;
     if (warm && (region.start < 0.16 || skin && gap(skin, region) < 0.035)) continue;
     const match = groups.filter(({ lead }) => lead.middle < 0.54 === region.middle < 0.54 && alike(lead, region, 0.05, 0.16)).sort((a, b) => gap(a.lead, region) - gap(b.lead, region))[0];
     if (warm && size < 0.085) {

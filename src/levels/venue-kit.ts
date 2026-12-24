@@ -1,7 +1,7 @@
 import { Graphics } from 'pixi.js';
 import type { Archetype, CharacterExpression, PoseKind } from '../engine/characters/director';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
-import { ellipseFootprint, rectangleFootprint } from '../engine/spatial';
+import { ellipseFootprint, rectangleFootprint, structureSections } from '../engine/spatial';
 import { box, drum, fine, glass, gold, ink, ivory, line, navy, plane, red } from './iso-fittings';
 import { object } from './moving-props';
 import { setActor, supportedHunt } from './scene-details';
@@ -21,10 +21,14 @@ const onWall = (axis: Axis, at: number) => (a: number, z: number, out = 0) =>
   axis === 'A' ? P(a, at + out, z) : P(at + out, a, z);
 
 /** A full-height back wall that sorts with the people in front of and behind it. */
+/** Walls already built in each scene, so pictures can clear every wall section they cross. */
+const builtWalls = new WeakMap<object, { axis: Axis; at: number; from: number; to: number }[]>();
+
 export function venueWall(ctx: PaintCtx, axis: Axis, at: number, from: number, to: number, h: number,
   face: number, trim: number, pattern: WallPattern = 'brick', z = 0) {
   const rect = axis === 'A' ? { u0: from, v0: at - 10, u1: to, v1: at } : { u0: at - 10, v0: from, u1: at, v1: to };
   const p = onWall(axis, at);
+  builtWalls.set(ctx, [...builtWalls.get(ctx) ?? [], { axis, at, from, to }]);
   ctx.structure(rect, axis === 'A' ? 'u' : 'v', (g, s) => {
     wallQuad(g, axis, at, s.from, s.to, z, z + h, face, 1, false);
     if (pattern === 'stripe') {
@@ -105,7 +109,11 @@ export type Decoration = 'window' | 'poster' | 'mirror' | 'menu' | 'clock' | 'sh
 export function hang(ctx: PaintCtx, axis: Axis, at: number, start: number, width: number, z: number, h: number,
   kind: Decoration, color: number, second = ivory) {
   const mid = start + width / 2, p = onWall(axis, at + 1);
-  const order = axis === 'A' ? depth(mid, at) + 50 : depth(at, mid) + 50;
+  let order = depth(mid, at) + 50;
+  // Anything hung above head height sits over the last wall section behind it.
+  if (z >= 80) for (const wall of builtWalls.get(ctx) ?? []) if (wall.axis === axis && wall.at === at)
+    for (const section of structureSections({ u0: wall.from, v0: at - 10, u1: wall.to, v1: at }, 'u'))
+      if (section.from < start + width && section.to > start) order = Math.max(order, section.depth + 1);
   const quad = (g: Graphics, a: number, b: number, z0: number, z1: number, fill: number, outlined = true) =>
     wallQuad(g, axis, at + 1, start + a, start + b, z + z0, z + z1, fill, 1, outlined);
   ctx.prop(order, g => {

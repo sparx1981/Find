@@ -28,6 +28,16 @@ import { drivingBlueprint } from './level22-driving';
 import { taxDeadlineBlueprint } from './level23-tax';
 import { movingDayBlueprint } from './level24-moving';
 import { ferryBlueprint } from './level25-ferry';
+import { pubQuizBlueprint } from './level26-pub-quiz';
+import { henDoBlueprint } from './level27-hen-do';
+import { kebabBlueprint } from './level28-kebab';
+import { speedDatingBlueprint } from './level29-speed-dating';
+import { clubToiletsBlueprint } from './level30-club-toilets';
+import { karaokeBlueprint } from './level31-karaoke';
+import { casinoBlueprint } from './level32-casino';
+import { halloweenBlueprint } from './level33-halloween';
+import { bingoBlueprint } from './level34-bingo';
+import { walkOfShameBlueprint } from './level35-walk-of-shame';
 import { officeBlueprint } from './level1-office';
 import { festivalBlueprint } from './level3-festival';
 import { ikeaBlueprint } from './level2-ikea';
@@ -66,11 +76,23 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   'tax-deadline': taxDeadlineBlueprint,
   'moving-day': movingDayBlueprint,
   'ferry-fiasco': ferryBlueprint,
+  'pub-quiz': pubQuizBlueprint,
+  'hen-do': henDoBlueprint,
+  'kebab': kebabBlueprint,
+  'speed-dating': speedDatingBlueprint,
+  'club-toilets': clubToiletsBlueprint,
+  karaoke: karaokeBlueprint,
+  casino: casinoBlueprint,
+  halloween: halloweenBlueprint,
+  bingo: bingoBlueprint,
+  'walk-of-shame': walkOfShameBlueprint,
 };
 
+const nightsOut = ['pub-quiz', 'hen-do', 'kebab', 'speed-dating', 'club-toilets', 'karaoke', 'casino', 'halloween', 'bingo', 'walk-of-shame'];
 /** These scenes stage every activity themselves. */
 const hasOwnCast = new Set(['office', 'ikea', 'festival', 'christmas', 'airport', 'black-friday', 'brunch', 'panto', 'waiting-room', 'tech-party', 'launderette',
-  'aquarium', 'wedding', 'supermarket', 'rail', 'gallery', 'gym', 'car-boot', 'tattoo']);
+  'aquarium', 'wedding', 'supermarket', 'rail', 'gallery', 'gym', 'car-boot', 'tattoo',
+  ...nightsOut]);
 
 export const getBlueprint = (level: LevelSchema): SceneBlueprint => {
   const blueprint = blueprints[level.theme]();
@@ -78,7 +100,7 @@ export const getBlueprint = (level: LevelSchema): SceneBlueprint => {
   return {
     ...blueprint,
     activityAreas: hasOwnCast.has(level.theme) ? undefined : activitiesFor(level.theme),
-    pigeonWidth: hunt.width ?? (level.theme === 'bedtime' ? 67 : undefined),
+    pigeonWidth: hunt.width ?? (level.theme === 'bedtime' || nightsOut.includes(level.theme) ? 67 : undefined),
     targetPlacement: {
       ...blueprint.targetPlacement,
       alternateSpots: blueprint.targetPlacement.alternateSpots ?? hunt.alternateSpots,

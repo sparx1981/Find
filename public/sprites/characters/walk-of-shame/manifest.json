@@ -1,0 +1,85 @@
+{
+  "referenceHeight": 256,
+  "sheets": [
+    {
+      "file": "sheet-01.png",
+      "sprites": 6
+    }
+  ],
+  "sprites": [
+    {
+      "mode": "F",
+      "pose": "carry",
+      "expression": "stressed",
+      "filename": "sheet-01-1.webp",
+      "width": 118,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "stand",
+      "expression": "stressed",
+      "filename": "sheet-01-2.webp",
+      "width": 123,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "stand",
+      "expression": "annoyed",
+      "archetype": "elderly",
+      "filename": "sheet-01-3.webp",
+      "width": 99,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "P",
+      "pose": "walk",
+      "facing": "left",
+      "expression": "focused",
+      "filename": "sheet-01-4.webp",
+      "width": 122,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "B",
+      "pose": "walkAway",
+      "facing": "right",
+      "filename": "sheet-01-5.webp",
+      "width": 122,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    },
+    {
+      "mode": "F",
+      "pose": "carry",
+      "expression": "annoyed",
+      "filename": "sheet-01-6.webp",
+      "width": 182,
+      "height": 267,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      }
+    }
+  ]
+}
