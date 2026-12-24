@@ -9,6 +9,10 @@ import christmas from './data/level-christmas.json';
 import { christmasBlueprint } from './level6-christmas';
 import { airportBlueprint } from './level4-airport';
 import { blackFridayBlueprint } from './level5-black-friday';
+import { brunchBlueprint } from './level7-brunch';
+import { pantoBlueprint } from './level8-panto';
+import { waitingRoomBlueprint } from './level9-waiting-room';
+import { launderetteBlueprint } from './level11-launderette';
 import { conferenceBlueprint } from './level10-conference';
 import { aquariumBlueprint } from './level12-aquarium';
 import { weddingBlueprint } from './level13-wedding';
@@ -42,6 +46,10 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   christmas: christmasBlueprint,
   airport: airportBlueprint,
   ...Object.fromEntries(VENUES.map(venue => [venue.key, () => campaignBlueprint(venue)])),
+  brunch: brunchBlueprint,
+  panto: pantoBlueprint,
+  'waiting-room': waitingRoomBlueprint,
+  launderette: launderetteBlueprint,
   'tech-party': conferenceBlueprint,
   'black-friday': blackFridayBlueprint,
   aquarium: aquariumBlueprint,
@@ -60,12 +68,16 @@ const blueprints: Record<string, () => SceneBlueprint> = {
   'ferry-fiasco': ferryBlueprint,
 };
 
+/** These scenes stage every activity themselves. */
+const hasOwnCast = new Set(['office', 'ikea', 'festival', 'christmas', 'airport', 'black-friday', 'brunch', 'panto', 'waiting-room', 'tech-party', 'launderette',
+  'aquarium', 'wedding', 'supermarket', 'rail', 'gallery', 'gym', 'car-boot', 'tattoo']);
+
 export const getBlueprint = (level: LevelSchema): SceneBlueprint => {
   const blueprint = blueprints[level.theme]();
   const hunt = searchLayout(level.theme);
   return {
     ...blueprint,
-    activityAreas: (level.theme === 'tattoo' || level.theme === 'gym' || level.theme === 'gallery' || level.theme === 'rail' || level.theme === 'supermarket' || level.theme === 'wedding' || level.theme === 'car-boot' || level.theme === 'aquarium' || level.theme === 'tech-party' || level.theme === 'black-friday') ? undefined : activitiesFor(level.theme),
+    activityAreas: hasOwnCast.has(level.theme) ? undefined : activitiesFor(level.theme),
     pigeonWidth: hunt.width ?? (level.theme === 'bedtime' ? 67 : undefined),
     targetPlacement: {
       ...blueprint.targetPlacement,

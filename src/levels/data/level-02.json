@@ -63,71 +63,7 @@
       "artWidth": 73
     }
   ],
-  "decoys": [
-    {
-      "id": "hotdog",
-      "hitbox": {
-        "x": 3700,
-        "y": 2330,
-        "radius": 80
-      },
-      "animation": "burst",
-      "fxColor": "#dc2626",
-      "sfx": "boing",
-      "message": "Ketchup everywhere. Somehow it's still only 50p."
-    },
-    {
-      "id": "couple",
-      "hitbox": {
-        "x": 1000,
-        "y": 1810,
-        "radius": 100
-      },
-      "animation": "shake",
-      "fxColor": "#fca5a5",
-      "fxText": "WE ARE NOT BUYING IT",
-      "sfx": "squawk",
-      "message": "They've been arguing about the sofa since 2019."
-    },
-    {
-      "id": "bed",
-      "hitbox": {
-        "x": 3180,
-        "y": 650,
-        "radius": 110
-      },
-      "animation": "burst",
-      "fxColor": "#ffffff",
-      "fxText": "BOING",
-      "sfx": "boing",
-      "message": "A child is bouncing on the display bed. Security is not coming."
-    },
-    {
-      "id": "shelf",
-      "hitbox": {
-        "x": 2200,
-        "y": 1130,
-        "radius": 90
-      },
-      "animation": "spray",
-      "fxColor": "#d97706",
-      "sfx": "crash",
-      "message": "Shelf collapsed. Assembly instructions were, of course, pictographic."
-    },
-    {
-      "id": "lamp",
-      "hitbox": {
-        "x": 1500,
-        "y": 620,
-        "radius": 90
-      },
-      "animation": "flash",
-      "fxColor": "#ca8a04",
-      "fxText": "LIGHT BULB MOMENT",
-      "sfx": "boing",
-      "message": "A light bulb moment. Not yours, sadly."
-    }
-  ],
+  "decoys": [],
   "roastZones": [],
   "roasts": [
     "That's a flat-pack. It's all flat-packs.",

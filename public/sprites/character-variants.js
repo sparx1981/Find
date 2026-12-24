@@ -5,7 +5,41 @@ const crowdScale = (roll) => 0.95 + 0.1 * roll;
 function characterScale(spriteHeight, referenceHeight) {
   return CHARACTER_HEIGHT / (referenceHeight ?? spriteHeight * FOOT_ANCHOR.y);
 }
-const PALETTE = [3887723, 12077625, 9067131, 14263348, 4094584, 6122314, 15590352].map((rgb) => hsl((rgb >> 16) / 255, (rgb >> 8 & 255) / 255, (rgb & 255) / 255));
+const DENIM = 4878240, CHARCOAL = 4936032, STONE = 13482904, NAVY = 3360367;
+const EVERYDAY = {
+  tops: [14833484, 4034500, 15908157, 5219434, 15043248, 8022200, 15764028, 4830126],
+  bottoms: [DENIM, CHARCOAL, STONE, 8100804, 7179355]
+};
+const WARDROBES = {
+  everyday: EVERYDAY,
+  office: { tops: [9418974, 15790834, 14243434, 5930933, 15976026, 7845274, 12032726, 15768186], bottoms: [NAVY, CHARCOAL, 8160662, 6057878, STONE] },
+  ikea: { tops: [16240444, 3110850, 15329247, 15231324, 7321561, 5875836, 15769768, 3972512], bottoms: [DENIM, 8694225, CHARCOAL, STONE, 3103894] },
+  festival: { tops: [15749772, 16762161, 3520688, 9067719, 16744255, 9161034, 4103136, 15221055], bottoms: [DENIM, 8827356, 14248616, 6003811, 15771196] },
+  portaloo: { tops: [15749772, 16762161, 3520688, 9067719, 16744255, 9161034, 4103136, 15221055], bottoms: [DENIM, 8827356, 14248616, 6003811, 15771196] },
+  airport: { tops: [16748378, 3647945, 16240730, 15161466, 5998284, 8175754, 16117988, 10779852], bottoms: [STONE, DENIM, 8827356, CHARCOAL, 15192996] },
+  "black-friday": { tops: [14892349, 3503544, 16170802, 3514492, 15232926, 8216501, 15893558, 6075862], bottoms: [DENIM, CHARCOAL, 8361917, NAVY, STONE] },
+  christmas: { tops: [13907004, 3116886, 15985884, 15316026, 3112335, 12073066, 7977063, 15296858], bottoms: [NAVY, 3108428, CHARCOAL, 10892868, DENIM] },
+  brunch: { tops: [15900812, 9683866, 16175210, 8763864, 14909341, 11968728, 16117986, 5153178], bottoms: [DENIM, STONE, 9416914, 8362859, CHARCOAL] },
+  panto: { tops: [14037130, 8142768, 16105519, 2073498, 14826299, 4161488, 16747066, 7323467], bottoms: [5979535, 3108776, 12728924, CHARCOAL, 2919028] },
+  "waiting-room": { tops: [5223856, 7251677, 15777866, 15235210, 10408116, 5930944, 15768156, 11047634], bottoms: [4889499, 5999556, 9082022, DENIM, STONE] },
+  "tech-party": { tops: [16735370, 2536393, 16763194, 7166928, 15891002, 5620871, 15922165, 4161504], bottoms: [CHARCOAL, DENIM, 5919880, 8885419, NAVY] },
+  launderette: { tops: [15896494, 7652578, 16307292, 8376232, 15691610, 10127062, 16052714, 4166840], bottoms: [DENIM, 9417692, 14723005, 7440799, STONE] },
+  aquarium: { tops: [16744287, 16765007, 3121104, 15690650, 3981488, 16053486, 9269967, 10473564], bottoms: [STONE, DENIM, 8369884, NAVY, 3116696] },
+  wedding: { tops: [15770552, 12165852, 9422552, 16109436, 10801062, 15231103, 6256568, 16167052], bottoms: [NAVY, 8095396, 13208230, CHARCOAL, 9087439] },
+  supermarket: { tops: [5744719, 15223359, 16237108, 4165584, 15764654, 15895093, 8349629, 4436134], bottoms: [DENIM, STONE, CHARCOAL, 8299471, 8019862] },
+  rail: { tops: [3106480, 14894655, 16171835, 5217658, 15698506, 9268152, 7320788, 15239842], bottoms: [NAVY, CHARCOAL, DENIM, STONE, 7898784] },
+  gallery: { tops: [15286847, 2381478, 16171551, 15987178, 3882828, 15038116, 3121043, 15761199], bottoms: [4146258, NAVY, 14209730, 12730186, 4879024] },
+  gym: { tops: [16733296, 3129544, 13951034, 8019936, 16747315, 4165616, 16053492, 5230204], bottoms: [4146262, 5984160, 3112863, 14176134, 8357783] },
+  "car-boot": { tops: [14900037, 5087184, 16042058, 6794075, 15110312, 9073852, 15767114, 5616804], bottoms: [DENIM, 8693452, STONE, 8099171, CHARCOAL] },
+  tattoo: { tops: [3948882, 14168650, 3120282, 15775023, 8081320, 15231642, 4158392, 15789798], bottoms: [3883088, DENIM, 8142680, 6253440, 5209962] },
+  spaceport: { tops: [16053494, 16744250, 3519446, 10118108, 16765503, 5033884, 15751308, 4880608], bottoms: [14015206, 5793960, 4632252, 15768138, 8352696] },
+  bedtime: { tops: [10467564, 16099773, 16309382, 10934456, 12822248, 7311316, 16102794, 16052726], bottoms: [10467564, 15178424, 9084880, 10275760, 12032731] },
+  "driving-test": { tops: [15220792, 16237871, 4164812, 5810010, 15763770, 15173542, 8088764, 15659248], bottoms: [DENIM, CHARCOAL, STONE, 8363204, NAVY] },
+  "tax-deadline": { tops: [11061478, 14834256, 15977306, 6924422, 15179700, 5797808, 9864128, 15769696], bottoms: [NAVY, CHARCOAL, 8818852, 6255769, STONE] },
+  "moving-day": { tops: [15895088, 4165318, 16173896, 14635848, 6270584, 15043758, 8024252, 5223352], bottoms: [DENIM, 8365007, STONE, CHARCOAL, 7310172] },
+  "ferry-fiasco": { tops: [16764723, 15221822, 3111357, 16053228, 3517599, 16091714, 15699114, 7311320], bottoms: [NAVY, DENIM, STONE, 8368342, CHARCOAL] }
+};
+const OUTFITS = 10;
 const ECHOES = ["#E63946", "#FFD166", "#FFFFFF"];
 function seedRoll(seed, salt) {
   let value = (seed ^ salt) >>> 0;
@@ -14,7 +48,7 @@ function seedRoll(seed, salt) {
   return ((value ^ value >>> 16) >>> 0) / 4294967296;
 }
 function variantForSeed(seed) {
-  const palette = Math.floor(seedRoll(seed, 3039394381) * PALETTE.length);
+  const palette = Math.floor(seedRoll(seed, 3039394381) * OUTFITS);
   const camouflage = seedRoll(seed, 430169671) < 0.05 ? ECHOES[Math.floor(seedRoll(seed, 3238646690) * ECHOES.length)] : void 0;
   return { palette, camouflage, flip: seedRoll(seed, 1103515245) < 0.5 };
 }
@@ -42,39 +76,147 @@ function channel(hue, saturation, light, offset) {
   const amplitude = saturation * Math.min(light, 1 - light);
   return 255 * (light - amplitude * Math.max(-1, Math.min(phase - 3, 9 - phase, 1)));
 }
-function shiftClothing(data, width, height, variant) {
-  const echo = variant.camouflage;
-  const editorial = PALETTE[variant.palette];
-  const [hueTarget, saturationTarget, lightTarget] = echo === "#E63946" ? [356, 0.73, 0.56] : echo === "#FFD166" ? [42, 0.91, 0.7] : echo === "#FFFFFF" ? [47, 0.12, 0.94] : editorial;
-  for (let i = 0; i < data.length; i += 4) {
-    if (!data[i + 3]) continue;
-    const y = Math.floor(i / 4 / width) / height;
-    if (y < 0.24 || y > 0.92) continue;
-    const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
-    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    if (luminance < 0.22) continue;
-    const [hue, saturation, light] = hsl(r, g, b);
-    if (saturation < 0.095 || light > 0.91) continue;
-    const mustard = hue >= 38 && hue <= 58 && saturation > 0.45;
-    const y601 = 0.299 * r + 0.587 * g + 0.114 * b;
-    const cb = (b - y601) / 1.772;
-    const cr = (r - y601) / 1.402;
-    const skinSaturation = saturation <= 0.85 || hue >= 13 && hue < 38 && light >= 0.56;
-    if (!mustard && (hue <= 57 || hue >= 352) && skinSaturation && cb >= -0.28 && cb < 0.012 && cr >= 8e-3 && cr <= 0.36) continue;
-    const nextSaturation = saturationTarget * 0.9 + saturation * 0.1;
-    const nextLight = Math.min(0.97, Math.max(0.18, lightTarget + (light - 0.5) * 0.66));
-    data[i] = channel(hueTarget, nextSaturation, nextLight, 0);
-    data[i + 1] = channel(hueTarget, nextSaturation, nextLight, 8);
-    data[i + 2] = channel(hueTarget, nextSaturation, nextLight, 4);
+const swatch = (rgb) => hsl((rgb >> 16) / 255, (rgb >> 8 & 255) / 255, (rgb & 255) / 255);
+const clothingCache = /* @__PURE__ */ new WeakMap();
+function tintDistance(a, r, g, b) {
+  const m = a.r + a.g + a.b, n = r + g + b;
+  return Math.hypot(a.r / m - r / n, a.g / m - g / n, a.b / m - b / n);
+}
+const alike = (a, b, tint, light) => Math.abs(a.light - b.light) < light && tintDistance(a, b.r, b.g, b.b) < tint;
+function skinTone({ r, g, b }) {
+  const [hue, saturation] = hsl(r, g, b);
+  return hue >= 8 && hue <= 42 && saturation > 0.18 && r > g && g > b;
+}
+function paintedRegions(data, width, height) {
+  const seen = new Uint8Array(width * height);
+  const paint = (i) => data[i * 4 + 3] > 40 && 0.2126 * data[i * 4] + 0.7152 * data[i * 4 + 1] + 0.0722 * data[i * 4 + 2] > 41;
+  const regions = [];
+  for (let start = 0; start < seen.length; start++) {
+    if (seen[start] || !paint(start)) continue;
+    const region = { pixels: [start], r: 0, g: 0, b: 0, light: 0, area: 0, middle: 0, start: height };
+    let red = 0, green = 0, blue = 0, rows = 0;
+    seen[start] = 1;
+    for (let head = 0; head < region.pixels.length; head++) {
+      const at = region.pixels[head], x = at % width, y = (at - x) / width;
+      red += data[at * 4];
+      green += data[at * 4 + 1];
+      blue += data[at * 4 + 2];
+      rows += y;
+      region.r = red / (head + 1) / 255;
+      region.g = green / (head + 1) / 255;
+      region.b = blue / (head + 1) / 255;
+      region.light = (Math.max(region.r, region.g, region.b) + Math.min(region.r, region.g, region.b)) / 2;
+      region.start = Math.min(region.start, y);
+      for (const next of [x ? at - 1 : -1, x < width - 1 ? at + 1 : -1, at - width, at + width]) {
+        if (next < 0 || next >= seen.length || seen[next] || !paint(next)) continue;
+        const r = data[next * 4] / 255, g = data[next * 4 + 1] / 255, b = data[next * 4 + 2] / 255;
+        const light = (Math.max(r, g, b) + Math.min(r, g, b)) / 2;
+        if (tintDistance(region, r, g, b) > 0.055 || light - region.light > 0.16 || region.light - light > 0.24) continue;
+        seen[next] = 1;
+        region.pixels.push(next);
+      }
+    }
+    region.area = region.pixels.length;
+    region.middle = rows / region.area / height;
+    region.start /= height;
+    regions.push(region);
+  }
+  return regions;
+}
+function findClothing(data, width, height) {
+  const regions = paintedRegions(data, width, height);
+  const total = regions.reduce((sum, region) => sum + region.area, 0);
+  const share = (region) => region.area / total;
+  const flesh = regions.filter((region) => skinTone(region) && share(region) > 15e-4 && region.middle < 0.8);
+  let skin, high = 0;
+  for (const face of flesh) {
+    if (face.middle > 0.25) continue;
+    const hands = flesh.reduce((sum, other) => sum + (other.middle > 0.28 && share(other) < 0.05 && alike(face, other, 0.045, 0.12) ? share(other) : 0), 0);
+    const score = share(face) + hands * 4 + face.light * 0.02;
+    if (score > high) {
+      skin = face;
+      high = score;
+    }
+  }
+  const gap = (a, b) => tintDistance(a, b.r, b.g, b.b) + Math.abs(a.light - b.light) * 0.35;
+  const groups = [];
+  const spare = [];
+  for (const region of regions.sort((a, b) => b.area - a.area)) {
+    const size = share(region), warm = skinTone(region);
+    if (region.start < 0.1 || region.middle < (warm ? 0.27 : 0.2) || region.middle > 0.91) continue;
+    if (warm && (region.start < 0.16 || skin && gap(skin, region) < 0.035)) continue;
+    const match = groups.filter(({ lead }) => lead.middle < 0.54 === region.middle < 0.54 && alike(lead, region, 0.05, 0.16)).sort((a, b) => gap(a.lead, region) - gap(b.lead, region))[0];
+    if (warm && size < 0.085) {
+      const cloth = match ? gap(match.lead, region) : Infinity;
+      const body = skin ? gap(skin, region) : 0.05;
+      const upper = region.middle < 0.54 && (size < 0.035 || region.start < 0.19);
+      if (upper || body <= cloth * 1.7 && (body < 0.14 || size < 0.035)) continue;
+    }
+    if (match) {
+      match.regions.push(region);
+      match.area += region.area;
+    } else if (size > 0.012) groups.push({ regions: [region], lead: region, area: region.area });
+    else spare.push(region);
+  }
+  const chosen = groups.filter((group) => group.area / total > 0.04).slice(0, 6);
+  const labels = new Uint8Array(width * height);
+  chosen.forEach((group, i) => {
+    for (const region of group.regions) for (const at of region.pixels) labels[at] = i + 1;
+  });
+  for (const region of spare) {
+    if (share(region) > 4e-3 || skinTone(region) && skin && gap(skin, region) < 0.09) continue;
+    const host = chosen.findIndex(({ lead }) => alike(lead, region, 0.09, 0.3));
+    if (host >= 0) for (const at of region.pixels) labels[at] = host + 1;
+  }
+  return {
+    labels,
+    garments: chosen.map(({ lead, regions: parts, area }) => ({
+      light: parts.reduce((sum, part) => sum + part.light * part.area, 0) / area,
+      top: parts.reduce((sum, part) => sum + part.middle * part.area, 0) / area < 0.54,
+      pale: lead.light > 0.74 && Math.max(lead.r, lead.g, lead.b) - Math.min(lead.r, lead.g, lead.b) < 0.24,
+      area
+    }))
+  };
+}
+function shiftClothing(data, { labels, garments }, variant, wardrobe) {
+  let tops = 0, bottoms = 0;
+  const outfit = garments.map(({ top, pale }) => {
+    if (top) {
+      const layer2 = tops++;
+      if (!layer2 && variant.camouflage) return swatch(parseInt(variant.camouflage.slice(1), 16));
+      if (pale) {
+        tops--;
+        return void 0;
+      }
+      return swatch(wardrobe.tops[(variant.palette + layer2 * 3) % wardrobe.tops.length]);
+    }
+    const layer = bottoms++;
+    return swatch(wardrobe.bottoms[(variant.palette * 3 + layer * 2) % wardrobe.bottoms.length]);
+  });
+  for (let at = 0; at < labels.length; at++) {
+    const label = labels[at], target = label ? outfit[label - 1] : void 0;
+    if (!target) continue;
+    const i = at * 4;
+    const light = (Math.max(data[i], data[i + 1], data[i + 2]) + Math.min(data[i], data[i + 1], data[i + 2])) / 510;
+    const [hue, saturation, base] = target;
+    const nextLight = Math.min(0.97, Math.max(0.12, base + (light - garments[label - 1].light) * 0.95));
+    data[i] = channel(hue, saturation, nextLight, 0);
+    data[i + 1] = channel(hue, saturation, nextLight, 8);
+    data[i + 2] = channel(hue, saturation, nextLight, 4);
   }
 }
-function makeVariant(image, variant, submergedRatio = 0) {
+function makeVariant(image, variant, submergedRatio = 0, biome) {
   const canvas = makeCanvas(image.width, image.height);
   const ctx = context(canvas);
   ctx.drawImage(image, 0, 0);
   if (variant) {
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    shiftClothing(pixels.data, canvas.width, canvas.height, variant);
+    let clothing = clothingCache.get(image);
+    if (!clothing) {
+      clothing = findClothing(pixels.data, canvas.width, canvas.height);
+      clothingCache.set(image, clothing);
+    }
+    shiftClothing(pixels.data, clothing, variant, WARDROBES[biome ?? "everyday"] ?? EVERYDAY);
     ctx.putImageData(pixels, 0, 0);
   }
   if (submergedRatio > 0) {
@@ -95,6 +237,7 @@ export {
   FOOT_ANCHOR,
   characterScale,
   crowdScale,
+  findClothing,
   makeVariant,
   seedRoll,
   shiftClothing,

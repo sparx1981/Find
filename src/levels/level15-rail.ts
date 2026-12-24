@@ -7,13 +7,14 @@ import { distributeCast, panelWall, setActor, supportedHunt, tiledDeck } from '.
 import { seatGuest } from './seating';
 import { wallLabel } from './signs';
 import { counterCart, paper, paperPile, queueBelts } from './tax-office';
+import { dress } from './venue-dressing';
 import type { PaintCtx, SceneBlueprint } from './schema';
 
 const world = { width: 4096, height: 2732 };
 const walkable = ([[0, 0], [world.width, 0], [world.width, world.height], [0, world.height]] as const)
   .map(([x, y]) => unproject(x, y));
-const teal = 0x527d85, rust = 0xb46450, cream = 0xe4dbc8, slate = 0x81959e;
-const steel = 0x6f797a, midnight = 0x364653, wood = 0xb38f6f, plum = 0x875f73;
+const teal = 0x4ca7b8, rust = 0xd44926, cream = 0xefdfbe, slate = 0x8cb4c7;
+const steel = 0x95afb2, midnight = 0x364653, wood = 0xd39258, plum = 0xb9648f;
 type Axis = 'A' | 'B';
 
 function partition(ctx: PaintCtx, axis: Axis, at: number, from: number, to: number, color: number, height = 118) {
@@ -25,32 +26,32 @@ function partition(ctx: PaintCtx, axis: Axis, at: number, from: number, to: numb
 
 function stationFloor(ctx: PaintCtx) {
   const g = ctx.ground.addChild(new Graphics());
-  g.rect(0, 0, ctx.W, ctx.H).fill(0xc3bfab);
-  tiledDeck(g, { u0: -1120, v0: -1120, u1: 4160, v1: 4160 }, -10, 0xc5bfaf, 108);
-  tiledDeck(g, { u0: 270, v0: 1020, u1: 2890, v1: 2560 }, -4, 0xb2b5aa, 77);
-  tiledDeck(g, { u0: 365, v0: 1050, u1: 2600, v1: 2490 }, 0, 0xd9cdb3, 72);
-  tiledDeck(g, { u0: 365, v0: 1220, u1: 1040, v1: 1770 }, .3, 0xb5c9c8, 64);
-  tiledDeck(g, { u0: 365, v0: 1830, u1: 1025, v1: 2460 }, .3, 0xc9a991, 55);
-  tiledDeck(g, { u0: 1100, v0: 2090, u1: 1810, v1: 2490 }, .3, 0xc0b28f, 57);
-  tiledDeck(g, { u0: 2120, v0: 1470, u1: 2600, v1: 1940 }, .3, 0xb3c0bc, 54);
-  tiledDeck(g, { u0: 2040, v0: 2050, u1: 2600, v1: 2490 }, .3, 0xb9c6ca, 53);
-  tiledDeck(g, { u0: 210, v0: 2720, u1: 3990, v1: 3090 }, -6, 0x858687, 117);
-  tiledDeck(g, { u0: 3020, v0: -90, u1: 3370, v1: 3650 }, -6, 0x858687, 117);
+  g.rect(0, 0, ctx.W, ctx.H).fill(0xdcd5ae);
+  tiledDeck(g, { u0: -1120, v0: -1120, u1: 4160, v1: 4160 }, -10, 0xddd2b3, 108);
+  tiledDeck(g, { u0: 270, v0: 1020, u1: 2890, v1: 2560 }, -4, 0xcdd4bb, 77);
+  tiledDeck(g, { u0: 365, v0: 1050, u1: 2600, v1: 2490 }, 0, 0xe9d4a7, 72);
+  tiledDeck(g, { u0: 365, v0: 1220, u1: 1040, v1: 1770 }, .3, 0xb9e0de, 64);
+  tiledDeck(g, { u0: 365, v0: 1830, u1: 1025, v1: 2460 }, .3, 0xe0a87f, 55);
+  tiledDeck(g, { u0: 1100, v0: 2090, u1: 1810, v1: 2490 }, .3, 0xdac183, 57);
+  tiledDeck(g, { u0: 2120, v0: 1470, u1: 2600, v1: 1940 }, .3, 0xbedad2, 54);
+  tiledDeck(g, { u0: 2040, v0: 2050, u1: 2600, v1: 2490 }, .3, 0xbed8e0, 53);
+  tiledDeck(g, { u0: 210, v0: 2720, u1: 3990, v1: 3090 }, -6, 0x9a9b9d, 117);
+  tiledDeck(g, { u0: 3020, v0: -90, u1: 3370, v1: 3650 }, -6, 0x9a9b9d, 117);
   for (let u = 365; u < 2880; u += 155) line(g, P(u, 2920, -5), P(u + 61, 2920, -5), ivory, 3);
   for (let v = 550; v < 2575; v += 155) line(g, P(3200, v, -5), P(3200, v + 61, -5), ivory, 3);
   for (let u = 1890; u <= 2110; u += 29) line(g, P(u, 2739, -4), P(u, 3055, -4), ivory, 8);
   for (const v of [2688, 3115]) line(g, P(390, v, -3), P(2910, v, -3), cream, 3);
 
-  partition(ctx, 'A', 1210, 365, 948, 0x8eafb3, 145);
-  partition(ctx, 'B', 1040, 1255, 1510, 0xc4d1ca);
-  partition(ctx, 'A', 1770, 365, 848, 0xd4c3a6, 130);
-  partition(ctx, 'B', 1025, 1908, 2240, 0xd4c3a6);
-  partition(ctx, 'A', 2085, 1180, 1495, 0xd7c49d);
-  partition(ctx, 'B', 1810, 2165, 2480, 0xd7c49d, 78);
+  partition(ctx, 'A', 1210, 365, 948, 0x8dcbd3, 145);
+  partition(ctx, 'B', 1040, 1255, 1510, 0xc9e4d6);
+  partition(ctx, 'A', 1770, 365, 848, 0xe6c997, 130);
+  partition(ctx, 'B', 1025, 1908, 2240, 0xe6c997);
+  partition(ctx, 'A', 2085, 1180, 1495, 0xe8c886);
+  partition(ctx, 'B', 1810, 2165, 2480, 0xe8c886, 78);
   partition(ctx, 'A', 1470, 2260, 2600, slate);
   partition(ctx, 'B', 2120, 1645, 1930, slate);
-  partition(ctx, 'A', 2050, 2250, 2600, 0xa2b5b9, 124);
-  partition(ctx, 'B', 2040, 2208, 2490, 0xa2b5b9);
+  partition(ctx, 'A', 2050, 2250, 2600, 0xa9cfd6, 124);
+  partition(ctx, 'B', 2040, 2208, 2490, 0xa9cfd6);
   partition(ctx, 'B', 2600, 1450, 1730, cream, 47);
   partition(ctx, 'B', 2600, 2070, 2490, cream, 48);
 }
@@ -62,23 +63,23 @@ function railway(ctx: PaintCtx) {
   const crossingStart = 3020, crossingEnd = 3370;
   for (const v of [490, 840]) {
     const track = { u0: trackStart, v0: v, u1: trackEnd, v1: v + 164 };
-    tiledDeck(g, track, -5, 0x979789, 76);
+    tiledDeck(g, track, -5, 0xc3c3a3, 76);
     ctx.obstacle(rectangleFootprint(track));
     for (let u = trackStart + 6; u < trackEnd - 9; u += 28) {
       if (u + 8 >= crossingStart && u <= crossingEnd) continue;
       plane(g, [
         { u, v: v + 24, z: -1 }, { u: u + 8, v: v + 24, z: -1 },
         { u: u + 8, v: v + 138, z: -1 }, { u, v: v + 138, z: -1 },
-      ], 0x6f5e55, false);
+      ], 0xab826c, false);
     }
-    tiledDeck(g, { u0: crossingStart, v0: v, u1: crossingEnd, v1: v + 164 }, -.5, 0x838383, 89);
+    tiledDeck(g, { u0: crossingStart, v0: v, u1: crossingEnd, v1: v + 164 }, -.5, 0x999999, 89);
     for (const b of [v + 47, v + 118]) {
       line(g, P(trackStart, b, 1), P(trackEnd, b, 1), midnight, 6);
       line(g, P(trackStart, b + 1, 2), P(trackEnd, b + 1, 2), slate, 1.7);
     }
   }
   for (const [v0, v1] of [[285, 479], [658, 830], [1008, 1134]]) {
-    tiledDeck(g, { u0: 245, v0, u1: 2915, v1 }, 0, 0xc4c8bb, 69);
+    tiledDeck(g, { u0: 245, v0, u1: 2915, v1 }, 0, 0xd7dfc3, 69);
     for (const v of [v0 + 5, v1 - 5]) line(g, P(247, v, 1), P(2910, v, 1), gold, 6);
   }
   for (const [i, u] of [512, 962, 1412, 1862, 2312].entries()) {
@@ -109,10 +110,10 @@ function carriage(ctx: PaintCtx, u: number, v: number, cab: boolean, color: numb
       g.ellipse(p.x + 2, p.y, 5, 7).fill(steel);
     }
     box(g, u + 6, v + 8, length - 12, 104, 18, midnight, 14);
-    box(g, u, v, length, width, 99, 0xbfc8c7, 25);
-    box(g, u + 12, v + 8, length - 24, width - 16, 15, 0xd5d9d4, 124);
+    box(g, u, v, length, width, 99, 0xc8d2d1, 25);
+    box(g, u + 12, v + 8, length - 24, width - 16, 15, 0xdce0db, 124);
     for (const b of [v + 19, v + 34, v + 82, v + 96]) {
-      line(g, P(u + 16, b, 140), P(u + length - 18, b, 140), 0x859296, 1.7);
+      line(g, P(u + 16, b, 140), P(u + length - 18, b, 140), 0x9cb9c2, 1.7);
     }
     wallQuad(g, 'A', edge + .5, u + 2, u + length - 2, 36, 54, color, 1, false);
     for (const a of [u + 76, u + 344]) {
@@ -196,7 +197,7 @@ function footbridge(ctx: PaintCtx) {
     const a = start + span * i, b = start + span * (i + 1);
     ctx.prop(crossingOrder + i * .04, g => {
       plane(g, [{ u, v: a, z: deck }, { u: front, v: a, z: deck },
-        { u: front, v: b, z: deck }, { u, v: b, z: deck }], 0xc0c9c9, false);
+        { u: front, v: b, z: deck }, { u, v: b, z: deck }], 0xc9d3d3, false);
       wallQuad(g, 'B', front, a, b, deck - 15, deck, steel, 1, false);
       line(g, P(front, a, deck - 15), P(front, b, deck - 15), midnight, 2.2);
       if (i >= 2) {
@@ -276,7 +277,7 @@ function departureBoard(ctx: PaintCtx) {
   });
   for (const [text, z, size, color] of [
     ['LIVE DEPARTURES', 239, 20, ivory], ['ALL TRAINS DELAYED', 212, 27, gold],
-    ['14:21  ·  CANCELLED', 186, 19, 0xd8a16b], ['14:37  ·  PLATFORM TBC', 159, 18, gold],
+    ['14:21  ·  CANCELLED', 186, 19, 0xe88f37], ['14:37  ·  PLATFORM TBC', 159, 18, gold],
   ] as const) wallLabel(ctx.overlay, text, 'A', v + 13, u + 16, u + w - 16, z, size, color);
   actor(ctx, 4, 1580, 1400);
   actor(ctx, 2, 1450, 1619);
@@ -289,7 +290,7 @@ function cafeRestaurant(ctx: PaintCtx) {
   signBoard(ctx, 451, 1855, 142, 'TAKEAWAY CAFÉ', rust, ivory);
   ctx.fixture({ u0: 462, u1: 572, v0: 2055, v1: 2180 }, g => counterCart(g, 471, 2064, teal));
   signBoard(ctx, 1136, 2122, 155, 'STATION RESTAURANT', plum, ivory);
-  rug(ctx.ground.addChild(new Graphics()), 1175, 2210, 568, 212, 0xb3a386);
+  rug(ctx.ground.addChild(new Graphics()), 1175, 2210, 568, 212, 0xd3b580);
   for (const [i, u, v] of [[0, 719, 1945], [1, 662, 2320], [2, 940, 2250], [3, 1285, 2294], [4, 1555, 2280]]) {
     object(ctx, u - 33, v - 34, 66, 68, g => {
       drum(g, u, v, 9, 40, navy);
@@ -359,10 +360,10 @@ function street(ctx: PaintCtx) {
   signBoard(ctx, 1761, 2615, 116, 'TAXI QUEUE', teal, ivory);
   for (const [u, v, kind, color] of [
     [503, 2826, 'hatch', plum], [825, 2830, 'hatch', slate], [1160, 2970, 'estate', rust],
-    [1050, 2792, 'hatch', 0xc7a25f], [1275, 2785, 'estate', teal], [1500, 2790, 'van', ivory],
-    [1450, 2988, 'hatch', 0xa0a582], [1686, 2958, 'estate', plum], [2548, 2968, 'hatch', cream],
-    [2195, 2910, 'bus', 0xbca267], [2350, 2770, 'hatch', 0xc7a25f], [2680, 2580, 'hatch', plum],
-    [3180, 1150, 'hatch', cream], [3050, 1325, 'estate', teal], [3076, 1580, 'bus', slate], [3028, 1910, 'hatch', gold], [3105, 2100, 'van', rust], [990, -360, 'estate', plum], [1635, -303, 'hatch', 0xc7a25f],
+    [1050, 2792, 'hatch', 0xdfa02f], [1275, 2785, 'estate', teal], [1500, 2790, 'van', ivory],
+    [1450, 2988, 'hatch', 0xc1cb86], [1686, 2958, 'estate', plum], [2548, 2968, 'hatch', cream],
+    [2195, 2910, 'bus', 0xd8ab44], [2350, 2770, 'hatch', 0xdfa02f], [2680, 2580, 'hatch', plum],
+    [3180, 1150, 'hatch', cream], [3050, 1325, 'estate', teal], [3076, 1580, 'bus', slate], [3028, 1910, 'hatch', gold], [3105, 2100, 'van', rust], [990, -360, 'estate', plum], [1635, -303, 'hatch', 0xdfa02f],
   ] as const) {
     const [w, d] = vehicleSize[kind];
     object(ctx, u, v, w, d, g => vehicle(g, u, v, kind, color));
@@ -385,7 +386,7 @@ function street(ctx: PaintCtx) {
       drum(g, u, v, 22, 18, rust);
       const p = P(u, v, 37);
       for (const [x, y, r] of [[-9, 0, 17], [9, -4, 18], [0, -14, 17]]) {
-        g.ellipse(p.x + x, p.y + y, r, r * .76).fill(0x82966e).stroke(fine);
+        g.ellipse(p.x + x, p.y + y, r, r * .76).fill(0x9ac271).stroke(fine);
       }
     });
   }
@@ -414,18 +415,23 @@ function cast(ctx: PaintCtx) {
   ]);
 }
 
+function dressing(ctx: PaintCtx) {
+  dress(ctx, { colors: [0xe2583e, 0x2f7fa8, 0xf2b632, 0x6a9a4a, 0x8a5cc7], tables: [[2, 20, 20, 42], [82, 2, 99, 34], [22, 66, 42, 74], [14, 42, 32, 56]], umbrellas: true, picnics: [[66, 2, 82, 14], [2, 84, 22, 99]], chats: [[20, 14, 42, 28], [40, 38, 62, 60], [70, 80, 99, 99], [4, 60, 24, 70]], plants: [[34, 56, 62, 72]],
+    gags: [[50, 52, 'DELAYED: LEAVES. IN MAY.'], [12, 30, 'RAIL REPLACEMENT DONKEY'], [88, 16, 'QUIET CARRIAGE? HA.'], [40, 48, 'FIRST CLASS: SAME, BUT SMUG'], [58, 90, 'LOST PROPERTY: ONE HUSBAND'], [10, 90, 'TAXI: £90 OR WALK'], [92, 90, 'MIND THE GAPING']], stunts: [[26, 22, 'loo'], [76, 6, 'bin'], [46, 60, 'case'], [94, 28, 'tub']], stalls: [[10, 24, 'PASTY OF UNKNOWN AGE', 'pies'], [92, 8, 'TINNIES FOR THE 17:04', 'drinks'], [16, 94, 'WARM SANDWICH £11', 'boxes']] });
+}
+
 export function railBlueprint(): SceneBlueprint {
   return {
     id: 'rail', biome: 'rail', environmentMode: 'open', world,
     walkablePolygon: walkable, style: {}, floorZones: [], decor: stationFloor, landmarks: [],
-    props: [railway, footbridge, ticketOffice, departureBoard, cafeRestaurant, serviceRooms, street, cast],
-    shadowTint: () => 0xa7aa9e, targetTint: 0xe4ddcd, crowdIntensity: 0, camouflageCount: 0,
-    crowdConfig: { minPerSector: 0, maxCharacters: 268, archetypeWeights: { average: 7, elderly: 2, stocky: 2 }, heldProps: ['carry', 'coffee', 'phone'] },
+    props: [railway, footbridge, ticketOffice, departureBoard, cafeRestaurant, serviceRooms, street,dressing,cast],
+    shadowTint: () => 0xc7ceb2, targetTint: 0xefe2c5, crowdIntensity: 0, camouflageCount: 0,
+    crowdConfig: { minPerSector: 0, maxCharacters:560, archetypeWeights: { average: 7, elderly: 2, stocky: 2 }, heldProps: ['carry', 'coffee', 'phone'] },
     queues: [], rings: [], microStories: [], microStoryCount: 0, clusters: { count: 0, per: 0 }, strays: 0,
     ...supportedHunt('rail', { u: 1881, v: 1518, z: 31 }, [
       { u: 650, v: 1400, z: 85 }, { u: 1322, v: 701, z: 52 }, { u: 2338, v: 2242, z: 77 },
     ], [
       { u: 724, v: 1944, z: 63 }, { u: 1937, v: 934, z: 155 }, { u: 985, v: 745, z: 31 },
-    ], 0x85938c),
+    ], 0xa0c0b0),
   };
 }

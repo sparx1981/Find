@@ -13,7 +13,8 @@
   },
   {
     "mode": "B",
-    "pose": "walkAway"
+    "pose": "walkAway",
+    "preservePalette": true
   },
   {
     "mode": "B",

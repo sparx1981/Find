@@ -60,6 +60,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     nearWalkway: (x, y, d) => !!spline && spline.some((q) => Math.hypot(q.x - x, q.y - y) < d),
     clear,
     prop: (k, draw) => { items.push({ k, draw }); },
+    mounted: (k, mount) => { items.push({ k, mount }); },
     floorProp: (shape, draw) => {
       const polygon = asFootprint(shape);
       if (!floor.canPlace(polygon) || !reservations.canPlace(polygon)) return false;

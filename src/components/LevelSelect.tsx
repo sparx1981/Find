@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { LEVELS } from '../levels';
 import { bonusArtworkUrl } from '../levels/bonusArtwork';
 import { useGameStore } from '../store/useGameStore';
+import { audio } from '../services/audio';
 
 export function isUnlocked(index: number, stars: Record<string, number>) {
   if (index === 0) return true;
@@ -11,6 +13,7 @@ export function isUnlocked(index: number, stars: Record<string, number>) {
 
 export default function LevelSelect({ playtest, onPick, onBack }: { playtest: boolean; onPick: (levelId: string) => void; onBack: () => void }) {
   const stars = useGameStore((s) => s.stars);
+  useEffect(() => { audio.scene('menu'); }, []);
   const best = useGameStore((s) => s.bestTimes);
   const collected = useGameStore((s) => s.collectedBonuses);
   const total = LEVELS.reduce((sum, level) => sum + (stars[level.id] ?? 0), 0);
@@ -19,7 +22,7 @@ export default function LevelSelect({ playtest, onPick, onBack }: { playtest: bo
       style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))', paddingLeft: 'max(1rem, env(safe-area-inset-left))', paddingRight: 'max(1rem, env(safe-area-inset-right))' }}>
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 pb-4">
-          <button type="button" onClick={onBack} className="rounded-full border border-white/40 px-4 py-2 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">Menu</button>
+          <button type="button" onClick={() => { audio.play('click'); onBack(); }} className="rounded-full border border-white/40 px-4 py-2 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">Menu</button>
           <p className="text-sm font-bold tabular-nums text-yellow-200">{total} / {LEVELS.length * 3} stars</p>
         </header>
         <h2 className="mb-5 mt-2 text-3xl font-black tracking-tight">{playtest ? 'Playtest' : 'Campaign'}</h2>
@@ -34,7 +37,7 @@ export default function LevelSelect({ playtest, onPick, onBack }: { playtest: bo
             const labelId = `${level.id}-name`;
             return (
               <button key={level.id} type="button" disabled={!open} data-level={level.id} aria-labelledby={labelId} aria-describedby={`${level.id}-bonuses`}
-                onClick={() => onPick(level.id)}
+                onClick={() => { audio.play('click'); onPick(level.id); }}
                 className={`overflow-hidden rounded-2xl border-2 bg-neutral-800 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 ${open ? 'border-yellow-300/70 hover:border-yellow-100 hover:bg-neutral-700' : 'border-neutral-600'}`}>
                 <span className="relative block aspect-[16/9] overflow-hidden bg-neutral-700">
                   <img className={`h-full w-full object-cover ${open ? '' : 'brightness-[0.67]'}`}

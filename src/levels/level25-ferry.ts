@@ -6,16 +6,17 @@ import type { CharacterExpression, PoseKind } from '../engine/characters/directo
 import { box, caseBag, drum, fine, glass, glassPane, gold, ink, ivory, lamp, lifebuoy, line, navy,
   pallet, plane, red, rope, rust, vehicle, vehicleSize, type Vehicle } from './iso-fittings';
 import { cargoPier, channelFerry, dockBoundary, harbourEdge, harbourGround, laneGrey, quayStone } from './ferry-harbour';
+import { dress } from './venue-dressing';
 import type { PaintCtx, SceneBlueprint } from './schema';
 import { seatGuest } from './seating';
 import { wallLabel } from './signs';
 
 const world = { width:4096, height:2732 };
 const terminal = { u0:310, v0:1195, u1:1295, v1:1885 };
-const roomGreen = 0xa7b69b;
-const aqua = 0x668b8a;
-const cedar = 0xbc9461;
-const colors = [0x7a9997,0xb76555,0xddae58,0x89789e,0xa1a16c,0xc9c2a7,0x547b8c,0xb07c61];
+const roomGreen = 0xb8d5a1;
+const aqua = 0x6ebcba;
+const cedar = 0xd8933a;
+const colors = [0x84c4c0,0xd54529,0xeba72a,0x9d7bc7,0xc8c863,0xe0d3a2,0x4999bc,0xd17343];
 
 const cover = { u:2555, v:1438, z:31 };
 const coverCase = { u0:2545,v0:1459,u1:2588,v1:1479 };
@@ -74,29 +75,29 @@ function caféTable(ctx: PaintCtx, u: number, v: number, ring: number) {
 
 function backWall(ctx: PaintCtx, g: Graphics) {
   const {u0,v0,u1,v1}=terminal;
-  for(const [at,start,end,color] of [[v0,u0,u1,0xe6dcc2]]) {
+  for(const [at,start,end,color] of [[v0,u0,u1,0xf0dfb3]]) {
     wallQuad(g,'A',at,start,end,0,196,color);
-    wallQuad(g,'A',at+0.4,start,end,0,48,0x6f8c86);
+    wallQuad(g,'A',at+0.4,start,end,0,48,0x7ebcaf);
     for(let u=start+30;u<end-100;u+=129) glassPane(g,u,at+0.8,100,74,98);
-    for(let u=start+13;u<end-25;u+=62) line(g,P(u,at+1,8),P(u,at+1,43),0xa6aa94);
-    box(g,start,at-11,end-start,19,12,0xf0e4ca,196);
+    for(let u=start+13;u<end-25;u+=62) line(g,P(u,at+1,8),P(u,at+1,43),0xc6cea1);
+    box(g,start,at-11,end-start,19,12,0xf6e2b6,196);
   }
-  wallQuad(g,'B',u0,v0,v1,0,192,0xdbcba9);
-  wallQuad(g,'B',u0+0.6,v0,v1,0,48,0x6e837a);
+  wallQuad(g,'B',u0,v0,v1,0,192,0xeacf96);
+  wallQuad(g,'B',u0+0.6,v0,v1,0,48,0x87b7a2);
   for(let v=v0+34;v<v1-91;v+=119) {
     wallQuad(g,'B',u0+0.8,v,v+86,73,161,navy);
     wallQuad(g,'B',u0+1.3,v+4,v+82,77,157,glass,1,false);
     line(g,P(u0+1.8,v+12,77),P(u0+1.8,v+27,156),ivory);
     line(g,P(u0+1.8,v+39,77),P(u0+1.8,v+56,156),ivory);
   }
-  box(g,u0-11,v0,19,v1-v0,12,0xf0e4ca,192);
+  box(g,u0-11,v0,19,v1-v0,12,0xf6e2b6,192);
   ctx.obstacle(rectangleFootprint({u0:u0-11,v0,u1:u0+13,v1}));
   ctx.obstacle(rectangleFootprint({u0,v0:v0-11,u1,v1:v0+13}));
 }
 
 function terminalRooms(ctx: PaintCtx) {
   const g=ctx.ground.addChild(new Graphics());
-  for(const [a,b,color] of [[310,690,roomGreen],[690,990,0xc6bd98],[990,1295,0xddc6a0]]) {
+  for(const [a,b,color] of [[310,690,roomGreen],[690,990,0xdece8d],[990,1295,0xebc586]]) {
     isoFloor(g,a,1195,b-a,690,color);
     for(let u=a+13;u<b-13;u+=37) {
       line(g,P(u,1206),P(u,1878),shade(color,.77));
@@ -106,24 +107,24 @@ function terminalRooms(ctx: PaintCtx) {
   backWall(ctx,g);
   for(const u of [690,990]) {
     ctx.structure({u0:u-4,v0:1195,u1:u+10,v1:1455},'v',(part,{from,to})=>{
-      box(part,u-4,from,14,to-from,35,0xdbcbab);
+      box(part,u-4,from,14,to-from,35,0xeacf99);
       box(part,u-3,from,12,to-from,4,aqua,35);
     });
   }
   for(const u of [337,666,984,1268]) {
     ctx.fixture({u0:u,v0:1862,u1:u+23,v1:1885},part=>{
-      box(part,u,1862,23,23,168,0xadab8b);
+      box(part,u,1862,23,23,168,0xcfcc8e);
       box(part,u-5,1857,33,33,12,navy,164);
-      box(part,u-3,1859,29,29,14,0x9c9b89);
+      box(part,u-3,1859,29,29,14,0xc6c39d);
     });
   }
   for(const [u,v,visitors] of [[420,1370,[30,122]],[420,1498,[25]],[444,1630,[26,116]],[430,1741,[118]]] as const) {
-    bench(ctx,u,v,0x639198,visitors);
+    bench(ctx,u,v,0x5bb5c3,visitors);
   }
   // Luggage on the empty middle seat belongs to the passenger at the aisle.
   ctx.fixture({u0:495,v0:1498,u1:544,v1:1530},part=>caseBag(part,498,1501,gold,false,36));
   ctx.fixture({u0:375,v0:1798,u1:417,v1:1845},part=>{
-    box(part,375,1798,42,47,91,0x718b80);
+    box(part,375,1798,42,47,91,0x83bca4);
     glassPane(part,379,1845.5,32,44,37);
     for(const du of [7,15,23,31]) drum(part,375+du,1838,3,5,gold,57);
   });
@@ -142,13 +143,13 @@ function terminalRooms(ctx: PaintCtx) {
     for(const at of [u+6,u+w-14]) box(g,at,v-3,8,12,147,aqua);
     wallLabel(ctx.overlay,label,'A',v+10,u+3,u+w-3,174,23,ivory);
   };
-  counter(735,1240,211,'TICKETS & REFUNDS',0x9d9a7b);
-  counter(1030,1247,231,'THE LAST CUP',0x926957);
+  counter(735,1240,211,'TICKETS & REFUNDS',0xc6c082);
+  counter(1030,1247,231,'THE LAST CUP',0xc06e4a);
   ctx.fixture({u0:1111,v0:1335,u1:1225,v1:1405},part=>{
-    box(part,1111,1335,114,70,49,0xb88a67);
+    box(part,1111,1335,114,70,49,0xd68547);
     for(const a of [1119,1152,1181]) {
       drum(part,a,1382,10,6,ivory,49);
-      drum(part,a,1382,6,8,0xa57248,55);
+      drum(part,a,1382,6,8,0xcb7025,55);
     }
     wallQuad(part,'A',1405.6,1121,1215,19,36,glass);
   });
@@ -192,14 +193,14 @@ function baggageScenes(ctx: PaintCtx) {
   wallLabel(ctx.overlay,'LOST PROPERTY','A',v+62,u+4,u+119,33,13,ivory);
 
   ctx.fixture({u0:utility.u,v0:utility.v,u1:utility.u+55,v1:utility.v+43},g=>{
-    box(g,utility.u,utility.v,55,43,48,0x889687);
-    box(g,utility.u-2,utility.v-2,59,47,6,0xcaab75,48);
+    box(g,utility.u,utility.v,55,43,48,0xa2c2a0);
+    box(g,utility.u-2,utility.v-2,59,47,6,0xe0ac51,48);
     wallQuad(g,'A',utility.v+43.5,utility.u+10,utility.u+43,10,32,navy);
     for(let a=13;a<42;a+=4) line(g,P(utility.u+a,utility.v+44,14),P(utility.u+a,utility.v+44,28),ivory);
   });
 
-  for(const [u,v,w,color] of [[1580,1370,99,0x60817a],[2060,1510,123,rust],[2630,1408,95,0x788a81],
-    [2140,1710,109,0xaf8957],[1415,1690,98,0x7d9991]]) {
+  for(const [u,v,w,color] of [[1580,1370,99,0x6db6a6],[2060,1510,123,rust],[2630,1408,95,0x92bba7],
+    [2140,1710,109,0xd18c32],[1415,1690,98,0x8ac4b3]]) {
     ctx.fixture({u0:u,v0:v,u1:u+w,v1:v+64},g=>{
       box(g,u,v,w,64,8,navy,10);
       for(const a of [u+9,u+w-15]) for(const b of [v+7,v+54]) drum(g,a,b,6,11,navy);
@@ -218,7 +219,7 @@ function departureBoard(ctx: PaintCtx, u: number, v: number) {
       box(g,a-7,v,27,41,16,aqua);
       box(g,a,v+12,12,16,194,navy,16);
     }
-    box(g,u,v+9,238,22,127,0xa6a48a,111);
+    box(g,u,v+9,238,22,127,0xcbc794,111);
     const at=v+31.5;
     for(const [lo,hi,c] of [[119,228,navy],[194,229,0x244656],[171,190,0x543f35]]) {
       wallQuad(g,'A',at,u+8,u+229,lo,hi,c,1,false);
@@ -232,7 +233,7 @@ function departureBoard(ctx: PaintCtx, u: number, v: number) {
     line(g,p,{x:p.x+14,y:p.y+9},navy,2.8);
     line(g,p,{x:p.x-1,y:p.y-17},rust,2.8);
   });
-  wallLabel(ctx.overlay,'DELAYED','A',v+32,u+10,u+228,210,31,0xff8466);
+  wallLabel(ctx.overlay,'DELAYED','A',v+32,u+10,u+228,210,31,0xff572e);
   wallLabel(ctx.overlay,'NEXT UPDATE','A',v+32,u+10,u+228,181,18,gold);
   wallLabel(ctx.overlay,'IN FIVE MINUTES','A',v+32,u+10,u+228,149,22,ivory);
 }
@@ -273,7 +274,7 @@ function vehicleHolding(ctx: PaintCtx) {
       u+=length+58+(i%3)*23;
     }
   }
-  fitVehicle(ctx,2172,loadingV,'estate',0x7b9095,true);
+  fitVehicle(ctx,2172,loadingV,'estate',0x8bb7c2,true);
   for(const u of [1180,1870,2590,3290,3700]) {
     ctx.fixture({u0:u,v0:3062,u1:u+28,v1:3090},g=>lamp(g,u+14,3077,183));
   }
@@ -294,7 +295,7 @@ function fitVehicle(ctx: PaintCtx, u: number, v: number, kind: Vehicle, color: n
   const p=P(u+w/2,v+d/2);
   if(p.x<-180 || p.x>ctx.W+180 || p.y>ctx.H+120) return;
   ctx.fixture({u0:u,v0:v,u1:u+w,v1:v+d},g=>{
-    isoFloor(g,u+8,v+7,w,d,0x646e6d,0.48,false);
+    isoFloor(g,u+8,v+7,w,d,0x8faba8,0.48,false);
     vehicle(g,u,v,kind,color,load);
   });
 }
@@ -318,16 +319,16 @@ function overnight(ctx: PaintCtx) {
   const {u,v}=picnic;
   const floor=ctx.ground.addChild(new Graphics());
   for(const [x,y,w,d] of [[2744,1499,474,310],[2790,1818,200,64]]) {
-    isoFloor(floor,x,y,w,d,0xb9b89a,0.83);
+    isoFloor(floor,x,y,w,d,0xd6d59c,0.83);
     for(let a=x+16;a<x+w-7;a+=37) for(let b=y+20;b<y+d-10;b+=39) {
-      line(floor,P(a,b),P(a+11,b+3),0x959b80);
-      line(floor,P(a+4,b),P(a+6,b-6),0x959b80);
+      line(floor,P(a,b),P(a+11,b+3),0xb9c58d);
+      line(floor,P(a+4,b),P(a+6,b-6),0xb9c58d);
     }
   }
-  tent(ctx,2770,1520,115,102,0xa08e52);
+  tent(ctx,2770,1520,115,102,0xc8a635);
   tent(ctx,2968,1511,158,113,red);
   tent(ctx,3076,1690,112,104,aqua);
-  tent(ctx,2615,1637,108,100,0x808c66);
+  tent(ctx,2615,1637,108,100,0xa3bc6d);
   caféTable(ctx,u,v,2);
   bench(ctx,2830,1740,cedar,[77]);
   for(const [a,b,c] of [[2801,1662,gold],[3020,1668,ivory],[3006,1856,rust],[2676,1789,aqua]]) {
@@ -353,8 +354,8 @@ function overnight(ctx: PaintCtx) {
 function snackHut(ctx: PaintCtx) {
   const u=1590,v=3185,w=202,d=103,h=126;
   ctx.structure({u0:u,v0:v,u1:u+w,v1:v+d},'u',(g,{from,to})=>{
-    box(g,from,v,to-from,d,h,0xcb9b5f);
-    box(g,from,v-5,to-from,d+11,10,0xbfc4ad,h);
+    box(g,from,v,to-from,d,h,0xe1912d);
+    box(g,from,v-5,to-from,d+11,10,0xd3ddb1,h);
     box(g,from,v+d-7,to-from,22,10,navy,49);
   });
   ctx.prop(depth(u+w,v+d)+1,g=>{
@@ -372,29 +373,29 @@ function snackHut(ctx: PaintCtx) {
 function serviceYard(ctx: PaintCtx) {
   const ground=ctx.ground.addChild(new Graphics());
   const u=-455,v=1175,w=393,d=172,roof=164;
-  isoFloor(ground,-770,1114,1011,630,0xc3bda5);
-  isoFloor(ground,-729,1148,982,330,0xc9b98f);
+  isoFloor(ground,-770,1114,1011,630,0xdcd1a4);
+  isoFloor(ground,-729,1148,982,330,0xe0c47b);
   for(const b of [1515,1645,1750]) for(let a=-765;a<191;a+=95) {
-    line(ground,P(a,b),P(a+81,b),0xa29982);
-    line(ground,P(a,b-28),P(a-7,b+22),0x9e967d);
+    line(ground,P(a,b),P(a+81,b),0xc9b789);
+    line(ground,P(a,b-28),P(a-7,b+22),0xc7b785);
   }
   ctx.structure({u0:u,v0:v,u1:u+w,v1:v+d},'u',(g,{from,to})=>{
-    box(g,from,v,to-from,d,roof,0xafa281);
-    box(g,from,v-9,to-from,d+17,14,0x73908c,roof);
-    for(let b=v+8;b<v+d;b+=18) line(g,P(from,b,roof+14.5),P(to,b,roof+14.5),0x556f6b);
+    box(g,from,v,to-from,d,roof,0xd1b87b);
+    box(g,from,v-9,to-from,d+17,14,0x81bfb6,roof);
+    for(let b=v+8;b<v+d;b+=18) line(g,P(from,b,roof+14.5),P(to,b,roof+14.5),0x6caba2);
   });
   ctx.prop(depth(u+w,v+d)+1,g=>{
     for(const [from,to] of [[u+21,u+155],[u+176,u+300]]) {
-      wallQuad(g,'A',v+d+1,from,to,4,113,0x756e5e);
+      wallQuad(g,'A',v+d+1,from,to,4,113,0xaf9e78);
       for(let i=11;i<112;i+=11) line(g,P(from+3,v+d+2,i),P(to-3,v+d+2,i),ivory);
     }
     wallQuad(g,'A',v+d+1,u+31,u+284,124,146,ivory);
     glassPane(g,u+319,v+d+0.8,52,65,47);
   });
   wallLabel(ctx.overlay,'HARBOUR WORKSHOP','A',v+d+1.5,u+31,u+284,135,20,navy);
-  fitVehicle(ctx,-384,1484,'van',0xbb644b,false);
-  fitVehicle(ctx,-112,1676,'estate',0xa59c66,false);
-  for(const [a,b,c] of [[-547,1405,0x99a27a],[-528,1537,red],[-105,1477,red],[16,1418,0x769a8d],[53,1260,gold],[125,1498,0xb68664],[208,1623,0x97a187]]) {
+  fitVehicle(ctx,-384,1484,'van',0xd84e27,false);
+  fitVehicle(ctx,-112,1676,'estate',0xcbba54,false);
+  for(const [a,b,c] of [[-547,1405,0xb8c97b],[-528,1537,red],[-105,1477,red],[16,1418,0x7cc4aa],[53,1260,gold],[125,1498,0xd58043],[208,1623,0xb4c894]]) {
     ctx.fixture({u0:a,v0:b,u1:a+68,v1:b+58},g=>pallet(g,a,b,c));
   }
   for(const a of [-545,-55,230]) ctx.fixture({u0:a-7,v0:1706,u1:a+7,v1:1720},g=>lamp(g,a,1713,175));
@@ -403,28 +404,28 @@ function serviceYard(ctx: PaintCtx) {
 function roadsideWaiting(ctx: PaintCtx) {
   const g=ctx.ground.addChild(new Graphics());
   for(const [u,v,w,d] of [[951,3448,750,321],[1975,3502,470,245],[2500,3240,654,234]]) {
-    isoFloor(g,u,v,w,d,0xbcc0a5);
+    isoFloor(g,u,v,w,d,0xd3daa7);
     for(let a=u+21;a<u+w-12;a+=43) for(let b=v+19;b<v+d-13;b+=43) {
-      line(g,P(a,b),P(a+11,b+2),0x979e84);
-      line(g,P(a+2,b+3),P(a+5,b-6),0x979e84);
+      line(g,P(a,b),P(a+11,b+2),0xb8c791);
+      line(g,P(a+2,b+3),P(a+5,b-6),0xb8c791);
     }
   }
   for(const [u,v] of [[1110,3550],[1440,3490],[2140,3590],[2610,3320],[2920,3278]]) {
     ctx.fixture({u0:u-17,v0:v-15,u1:u+18,v1:v+15},g=>{
-      drum(g,u,v,18,21,0x947d5d);
+      drum(g,u,v,18,21,0xc19353);
       drum(g,u,v,16,2,0x655844,21);
       const p=P(u,v,29);
-      for(const [dx,dy,col] of [[-13,-13,0x7e9276],[9,-28,0x819a75],[25,-16,0x698773],[4,-7,0x76906f]]) {
+      for(const [dx,dy,col] of [[-13,-13,0x96c085],[9,-28,0x92c47a],[25,-16,0x78b98e],[4,-7,0x88bf7a]]) {
         g.moveTo(p.x,p.y+6).quadraticCurveTo(p.x+dx*1.7,p.y+dy+8,p.x+dx,p.y+dy)
           .quadraticCurveTo(p.x+dx*.5,p.y+dy*.75,p.x,p.y+6).fill(col).stroke(fine);
       }
     });
   }
-  for(const [u,v] of [[1320,3595],[1630,3506],[2310,3580],[2805,3335],[3380,1795],[3600,1638]]) bench(ctx,u,v,0x7d9390,[74]);
+  for(const [u,v] of [[1320,3595],[1630,3506],[2310,3580],[2805,3335],[3380,1795],[3600,1638]]) bench(ctx,u,v,0x91c0ba,[74]);
   for(const [u,v] of [[3370,1580],[3518,1744]]) {
     ctx.fixture({u0:u,v0:v,u1:u+88,v1:v+51},g=>{
-      box(g,u,v,88,51,38,0x969678);
-      box(g,u-2,v-2,92,55,7,0xc4ad7e,38);
+      box(g,u,v,88,51,38,0xc2c284);
+      box(g,u-2,v-2,92,55,7,0xddb564,38);
       caseBag(g,u+8,v+8,red,false,45);
       caseBag(g,u+44,v+15,ivory,false,45);
       for(const a of [u+5,u+61]) wallQuad(g,'A',v+51.5,a,a+18,19,28,navy);
@@ -432,7 +433,7 @@ function roadsideWaiting(ctx: PaintCtx) {
   }
   for(const [u,v] of [[1440,3656],[2095,3720],[2720,3390],[3130,3275]]) {
     ctx.fixture({u0:u-12,v0:v-10,u1:u+12,v1:v+10},g=>{
-      drum(g,u,v,13,37,0x6f8a7e);
+      drum(g,u,v,13,37,0x80bba1);
       drum(g,u,v,14,4,gold,37);
       drum(g,u,v,9,1,navy,41);
     });
@@ -448,7 +449,7 @@ function backgroundJokes(ctx: PaintCtx) {
   // The ferry is stuck at the dock. Its first seasick passenger is on the quay.
   const u=1904,v=1110;
   ctx.fixture({u0:u-12,v0:v-12,u1:u+12,v1:v+13},g=>{
-    drum(g,u,v,12,18,0xa47859,0);
+    drum(g,u,v,12,18,0xca783e,0);
     drum(g,u,v,10,1,navy,18);
     const p=P(u,v,6);
     g.moveTo(p.x - 13,p.y).arc(p.x,p.y,13,Math.PI,Math.PI*2).stroke(fine);
@@ -499,6 +500,11 @@ function stageActors(ctx: PaintCtx) {
 }
 
 // Support positions are part of the level layout so all artwork shares the same vetted hunt geometry.
+function dressing(ctx: PaintCtx) {
+  dress(ctx, { colors: [0xe2583e, 0x2f8fa8, 0xf2b632, 0x6a9a4a, 0x8a5cc7], tables: [[2, 12, 24, 20], [44, 36, 56, 46], [80, 84, 98, 92]], umbrellas: true, picnics: [[56, 58, 94, 82], [2, 82, 34, 99]], chats: [[40, 40, 96, 84]],
+    gags: [[54, 48, 'SAILING: EVENTUALLY'], [66, 62, 'SEASICK? AIM LEFT'], [16, 90, 'CAR DECK: KISS YOUR KEYS BYE'], [82, 76, 'SEAGULL TOOK MY WIFE’S CHIPS'], [46, 42, 'DUTY FREE, SHAME EXTRA']], stunts: [[74, 72, 'tub'], [60, 56, 'bin'], [48, 50, 'case'], [90, 82, 'loo']], stalls: [[62, 68, 'RUM. JUST RUM.', 'drinks'], [88, 88, 'CHIPS (GULL TAX 40%)', 'fish']] });
+}
+
 export function ferryBlueprint(): SceneBlueprint {
   const rect=coverCase;
   return {
@@ -508,20 +514,20 @@ export function ferryBlueprint(): SceneBlueprint {
       const {u,v}=unproject(x,y);
       if (v>=2024 && v<=3036) return laneGrey;
       if (u>=terminal.u0 && u<=terminal.u1 && v>=terminal.v0 && v<=terminal.v1) {
-        return u<690?roomGreen:u<990?0xc6bd98:0xddc6a0;
+        return u<690?roomGreen:u<990?0xdece8d:0xebc586;
       }
       return quayStone;
     },
-    targetTint:0xfff1db,
+    targetTint:0xffe8c3,
     floorZones:[],decor:ctx=>{harbourGround(ctx);channelFerry(ctx);},
     landmarks:[
       {id:'terminal',rect:terminal,footprint:rectangleFootprint({u0:terminal.u0,v0:terminal.v0-11,u1:terminal.u1,v1:terminal.v0+13}),paint:terminalRooms},
     ],
     props:[cargoPier,harbourEdge,serviceYard,baggageScenes,ctx=>departureBoard(ctx,2014,1245),queueBelts,
-      vehicleHolding,overnight,snackHut,roadsideWaiting,backgroundJokes,stageActors],
+      vehicleHolding,overnight,snackHut,roadsideWaiting,backgroundJokes,dressing,stageActors],
     // Safety equipment and luggage already provide the three camouflage colours throughout the port.
     camouflageCount:0,crowdIntensity:0,queues:[],rings:[],microStories:[],microStoryCount:0,clusters:{count:0,per:0},strays:0,
-    crowdConfig:{minPerSector:0,maxCharacters:260,archetypeWeights:{average:6,stocky:2,elderly:1,tall_lanky:1},
+    crowdConfig:{minPerSector:0,maxCharacters:430,archetypeWeights:{average:6,stocky:2,elderly:1,tall_lanky:1},
       heldProps:['phone','carry','coffee'],facing:{F:.4,B:.27,P:.33}},
     targetPlacement:{
       primary:cover,alternateSpots:alternate,decoys:{},
@@ -532,7 +538,7 @@ export function ferryBlueprint(): SceneBlueprint {
       drawDecoy(){},drawBonus(){},
       drawOccluder(g){
         // The live mask and its depth-sorted copy use the identical case artwork.
-        caseBag(g,rect.u0,rect.v0,0xb18157,true);
+        caseBag(g,rect.u0,rect.v0,0xd27c31,true);
         lifebuoy(g,rect.u0+10,rect.v1,18,7);
       },
     },

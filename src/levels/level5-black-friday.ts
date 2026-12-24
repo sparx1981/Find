@@ -10,14 +10,15 @@ import { seatGuest } from './seating';
 import { spill } from './conference-exhibits';
 import { basketCart, bear, brass, cherry, escalator, looseDog, mallBlue, mallRailing, mallSign,
   queueRails, shoppingBag, steel, television, tumblingCarton, washer, type Escalator } from './black-friday-props';
+import { dress } from './venue-dressing';
 import type { PaintCtx, Rect, SceneBlueprint } from './schema';
 
 const world = { width: 4096, height: 2732 };
 const walkable = ([[0, 0], [world.width, 0], [world.width, world.height], [0, world.height]] as const)
   .map(([x, y]) => unproject(x, y));
 const upper = 198;
-const warm = 0xe0cbac, ivoryWall = 0xd7c7ae, tiledBlue = 0xc9d6d8, blueWall = 0xa9c1c9;
-const rose = 0xc3849b, leather = 0xa87c70, sage = 0x8a9979, wood = 0xb59571;
+const warm = 0xedca96, ivoryWall = 0xe8cca1, tiledBlue = 0xcae4e8, blueWall = 0xa5d1e0;
+const rose = 0xdc6e97, leather = 0xcd7a64, sage = 0xa5c483, wood = 0xd49b5a;
 const checkout = { u0: 366, v0: 711, u1: 983, v1: 1516 };
 const bridge = { u0: 983, v0: 710, u1: 1470, v1: 925 };
 const overlook = { u0: 1470, v0: 398, u1: 2823, v1: 925 };
@@ -32,41 +33,41 @@ const moods: readonly CharacterExpression[] = ['stressed', 'annoyed', 'detached'
 
 function mallFloor(ctx: PaintCtx) {
   const g = ctx.ground.addChild(new Graphics());
-  g.rect(0, 0, ctx.W, ctx.H).fill(0xb4b1a5);
-  tiledDeck(g, {u0:-1150,v0:-1100,u1:4545,v1:4480}, -4, 0xbab7ac, 106);
+  g.rect(0, 0, ctx.W, ctx.H).fill(0xd4cdb4);
+  tiledDeck(g, {u0:-1150,v0:-1100,u1:4545,v1:4480}, -4, 0xd7d1b9, 106);
   const floors: [Rect, number, number][] = [
-    [{u0:275,v0:370,u1:3095,v1:2460}, 0xcbd0c5, 75],
-    [{u0:329,v0:1525,u1:869,v1:2294}, 0xd9bd98, 57],
+    [{u0:275,v0:370,u1:3095,v1:2460}, 0xd3d8cd, 75],
+    [{u0:329,v0:1525,u1:869,v1:2294}, 0xe9ba7d, 57],
     [{u0:1085,v0:970,u1:2490,v1:1825}, tiledBlue, 55],
-    [{u0:1270,v0:1893,u1:2315,v1:2480}, 0xd3b7b3, 57],
-    [{u0:2800,v0:1180,u1:3520,v1:2300}, 0xc5c0ce, 60],
-    [{u0:913,v0:1290,u1:1155,v1:2320}, 0xd6c8a9, 63],
-    [{u0:1020,v0:2240,u1:1270,v1:2635}, 0xd3c9b4, 54],
-    [{u0:100,v0:2295,u1:3420,v1:2542}, 0xbabcb5, 62],
-    [{u0:430,v0:2550,u1:3430,v1:3360}, 0x8c8f8e, 100],
-    [{u0:-725,v0:776,u1:360,v1:1870}, 0x91928a, 97],
-    [{u0:1035,v0:-572,u1:2500,v1:285}, 0x95958c, 108],
-    [{u0:3300,v0:730,u1:3760,v1:2470}, 0x91948f, 100],
-    [{u0:266,v0:247,u1:1180,v1:698}, 0xb2bdb7, 61],
-    [{u0:2808,v0:625,u1:3320,v1:1150}, 0xaeb9b2, 63],
-    [{u0:805,v0:3375,u1:2440,v1:3535}, 0xaab2a2, 74],
+    [{u0:1270,v0:1893,u1:2315,v1:2480}, 0xe5b3ac, 57],
+    [{u0:2800,v0:1180,u1:3520,v1:2300}, 0xd0c5e3, 60],
+    [{u0:913,v0:1290,u1:1155,v1:2320}, 0xe7cf9a, 63],
+    [{u0:1020,v0:2240,u1:1270,v1:2635}, 0xe5d3ae, 54],
+    [{u0:100,v0:2295,u1:3420,v1:2542}, 0xc6c8c1, 62],
+    [{u0:430,v0:2550,u1:3430,v1:3360}, 0xa0a3a2, 100],
+    [{u0:-725,v0:776,u1:360,v1:1870}, 0xa4a69d, 97],
+    [{u0:1035,v0:-572,u1:2500,v1:285}, 0xc2c2ab, 108],
+    [{u0:3300,v0:730,u1:3760,v1:2470}, 0xa4a7a2, 100],
+    [{u0:266,v0:247,u1:1180,v1:698}, 0xbdc9c3, 61],
+    [{u0:2808,v0:625,u1:3320,v1:1150}, 0xbac6be, 63],
+    [{u0:805,v0:3375,u1:2440,v1:3535}, 0xc1d2b1, 74],
   ];
   for (const [r, color, tile] of floors) tiledDeck(g,r,.3,color,tile);
   for (const [u,v,w,d] of [[865,1690,178,630],[1080,1822,1520,66],[2388,995,85,1130],[2825,952,84,1075]]) {
-    isoFloor(g,u,v,w,d,0x8babae,1,false);
+    isoFloor(g,u,v,w,d,0x8dcad0,1,false);
     if (w > d) for(const offset of [8,d-8]) line(g,P(u,v+offset,1),P(u+w,v+offset,1),ivory,2.2);
     else for(const offset of [8,w-8]) line(g,P(u+offset,v,1),P(u+offset,v+d,1),ivory,2.2);
   }
   for (let u=520; u<3170; u+=156) {
     line(g,P(u,2915,2),P(u+64,2915,2),ivory,4);
-    line(g,P(u,2570,2),P(u,2800,2),0xd7d3bf,3);
-    line(g,P(u+62,3095,2),P(u+62,3330,2),0xd7d3bf,3);
+    line(g,P(u,2570,2),P(u,2800,2),0xe8e0bb,3);
+    line(g,P(u+62,3095,2),P(u+62,3330,2),0xe8e0bb,3);
   }
   for (let u=953;u<1140;u+=26) line(g,P(u,2555,2),P(u,2765,2),ivory,9);
   for (let v=745;v<1800;v+=115) line(g,P(-590,v,2),P(-272,v,2),ivory,3);
   for (let u=1140;u<2400;u+=170) line(g,P(u,-540,2),P(u,-315,2),ivory,3);
 
-  for (const [r,c] of [[checkout,0xd5bdab],[bridge,0xd1cfbc],[overlook,0xc3cacf],[rightWing,0xc5cdd2]] as const)
+  for (const [r,c] of [[checkout,0xe7bd9e],[bridge,0xe4e0bc],[overlook,0xcbd2d8],[rightWing,0xc9dae5]] as const)
     raisedDeck(ctx,r,upper,c,35);
   for (const gate of escalators) escalator(ctx,gate);
   for (const [v,start,end] of [[1511,375,832],[1511,953,978],[921,989,1525],[921,1645,2486],[1724,2496,2518],
@@ -80,8 +81,8 @@ function mallFloor(ctx: PaintCtx) {
     [0,blueWall,'A',1058,1102,1512,133],[0,blueWall,'A',1058,1650,2399,133],
     [0,ivoryWall,'A',1894,1310,1740,121],[0,ivoryWall,'A',1894,1840,2290,121],
     [0,ivoryWall,'B',2301,1900,2180,123],
-    [0,0xc1b0c1,'A',1260,2840,3450,130],[0,0xc1b0c1,'B',3350,1260,1650,126],
-    [0,0xc1b0c1,'A',2250,2905,3400,115],
+    [0,0xdbb8db,'A',1260,2840,3450,130],[0,0xdbb8db,'B',3350,1260,1650,126],
+    [0,0xdbb8db,'A',2250,2905,3400,115],
   ] as const) facade(ctx,axis,at,from,to,z,h,c);
 
   for(const [at,from,to] of [[1517,377,823],[926,988,1515],[926,1668,2476],[1730,2500,2514],[1730,2779,2808]]){
@@ -142,7 +143,7 @@ function counter(ctx: PaintCtx, u: number, v: number, length: number, axis: 'u'|
   ctx.structure({u0:u,v0:v,u1:u+width,v1:v+run},axis,(g,{from,to})=>{
     const x=axis==='u'?from:u, y=axis==='v'?from:v;
     const w=axis==='u'?to-from:width,d=axis==='v'?to-from:run;
-    const face=coffee?0xae896d:mallBlue;
+    const face=coffee?0xd08c59:mallBlue;
     box(g,x,y,w,d,58,face,z);
     box(g,x-1,y-1,w+2,d+2,8,ivory,z+58);
     const count=Math.floor((to-from)/39), at=(from+to)/2;
@@ -156,7 +157,7 @@ function counter(ctx: PaintCtx, u: number, v: number, length: number, axis: 'u'|
         box(g,a,b,28,33,4,wood,z+66);
         for(const dx of [6,18]) for(const dy of [8,19]) drum(g,a+dx,b+dy,5,4,brass,z+70);
       }else{
-        box(g,a,b,21,19,18,0x566872,z+66);
+        box(g,a,b,21,19,18,0x6a95ad,z+66);
         wallQuad(g,'A',b+19.5,a+3,a+18,z+70,z+81,glass);
         box(g,a+6,b+28,21,14,2,navy,z+66);
       }
@@ -167,7 +168,7 @@ function counter(ctx: PaintCtx, u: number, v: number, length: number, axis: 'u'|
 
 function cafe(ctx: PaintCtx) {
   mallSign(ctx,'MALL CAFE','A',1529,375,719,114,0x5e5147,gold,44);
-  for(const u of [438,557,676]) mallSign(ctx,'COFFEE','A',1530,u,u+93,72,0x6e6054,ivory,20);
+  for(const u of [438,557,676]) mallSign(ctx,'COFFEE','A',1530,u,u+93,72,0xab896b,ivory,20);
   for(const v of [2040,2162]) ctx.structure({u0:330,v0:v,u1:337,v1:v+92},'v',(g,s)=>{
     wallQuad(g,'B',333,s.from,s.to,10,105,warm);
     wallQuad(g,'B',334,s.from+5,s.to-5,31,96,glass);
@@ -220,7 +221,7 @@ function shelf(ctx: PaintCtx, u: number, v: number, width: number, model: 'tech'
     box(g,from,v,to-from,53,12,wood,z);
     box(g,from,v+3,to-from,9,106,model==='tech'?steel:leather,z+10);
     for(const height of [14,51,86]){
-      box(g,from,v+7,to-from,45,5,model==='tech'?0xbcc7c6:warm,z+height);
+      box(g,from,v+7,to-from,45,5,model==='tech'?0xc6d1d0:warm,z+height);
       for(let a=from+7,i=0;a+19<to;a+=26,i++){
         if((i+Math.floor(from/90)+height)%5===0)continue;
         const color=[cherry,mallBlue,rose,sage,brass][(i+height+Math.floor(from/110))%5];
@@ -246,7 +247,7 @@ function electronics(ctx: PaintCtx) {
       if(i%3===1) washer(g,u,v,58);
       else {
         box(g,u,v,84,58,51,steel);
-        television(g,u+7,v+15,67,43,51,i%2?0x8a9eb5:0x88aca8);
+        television(g,u+7,v+15,67,43,51,i%2?0x85aad4:0x8acfc7);
         box(g,u+17,v+42,35,10,5,navy,51);
       }
     });
@@ -276,7 +277,7 @@ function electronics(ctx: PaintCtx) {
   }
   actor(ctx,1459,1421,0,{pose:'gesture',cell:1,scale:.96});
   actor(ctx,1561,1410,0,{pose:'gesture',cell:2,scale:.95});
-  ctx.prop(depth(1517,1415)+5,g=>television(g,1478,1410,84,49,36,0x869fa9));
+  ctx.prop(depth(1517,1415)+5,g=>television(g,1478,1410,84,49,36,0x89bacd));
   actor(ctx,2028,1670,0,{pose:'gesture',scale:.93,flip:true});
   actor(ctx,2217,1640,0,{pose:'lean',flip:true});
   actor(ctx,1865,1678,0,{pose:'gesture',cell:4,flip:true});
@@ -293,7 +294,7 @@ function toys(ctx: PaintCtx) {
   shelf(ctx,1780,1940,425,'toy');
   ctx.fixture(ellipseFootprint(1511,2000,54,43),g=>{
     drum(g,1511,2000,43,17,leather);
-    bear(g,1511,2000,17,1.63,0xc77e9d);
+    bear(g,1511,2000,17,1.63,0xdf6197);
   });
   for(const [i,[u,v]] of [[1638,2093],[2035,2134],[2153,2217]].entries()){
     object(ctx,u,v,91,57,g=>{
@@ -358,8 +359,8 @@ function planter(ctx: PaintCtx, u: number, v: number, z = 0) {
     const p=P(u,v,z+29);
     for(const [i,[x,y]] of [[-32,-48],[-27,-73],[-8,-78],[8,-89],[31,-70],[36,-51],[17,-60]].entries()){
       g.moveTo(p.x,p.y).quadraticCurveTo(p.x+x*.94,p.y+y*.39,p.x+x,p.y+y)
-        .quadraticCurveTo(p.x+x*.45-5,p.y+y*.72,p.x,p.y).fill(i%2?0x6d9076:sage).stroke(fine);
-      line(g,p,{x:p.x+x*.87,y:p.y+y*.85},0x56735e);
+        .quadraticCurveTo(p.x+x*.45-5,p.y+y*.72,p.x,p.y).fill(i%2?0x76bf88:sage).stroke(fine);
+      line(g,p,{x:p.x+x*.87,y:p.y+y*.85},0x69ae7c);
     }
   });
 }
@@ -438,7 +439,7 @@ function entrance(ctx: PaintCtx) {
 function parking(ctx: PaintCtx) {
   const rows=[[520,2670,10,232],[648,2950,11,222],[929,3150,10,220],[1240,3500,5,220],[-250,1080,3,230],
     [-490,1450,3,227],[1170,-477,5,238],[1330,-730,4,219],[3352,973,2,235],[3480,1349,2,222],[3455,1848,3,210]];
-  const color=[0x8c4e4c,0x608b9d,0x758564,0xc1964e,0xb0a9a0,0x897488,0xa26b55,0xd7cfb9];
+  const color=[0xbc3e3a,0x51a3c6,0x95b870,0xdb9827,0xd1c2af,0xbb8bb8,0xc96238,0xe8d9b2];
   for(const [row,[start,v,count,step]] of rows.entries()){
     for(let j=0;j<count;j++){
       const u=start+j*step+(j*39+row*13)%55;
@@ -499,12 +500,17 @@ function patrons(ctx: PaintCtx) {
   ],moods);
 }
 
+function dressing(ctx: PaintCtx) {
+  dress(ctx, { colors: [0xe24b4b, 0x2f7fc1, 0xf2b632, 0x8a5cc7, 0x2fa58a], tables: [[74, 0, 90, 8]], umbrellas: true, plants: [[70, 60, 100, 80]],
+    gags: [[70, 22, 'NO BITING IN THE QUEUE'], [45, 66, 'FOUGHT FOR A TOASTER'], [22, 12, '10% OFF DIGNITY'], [84, 78, 'HUSBAND CRÈCHE'], [14, 44, 'I ONLY CAME FOR SOCKS']], stunts: [[62, 56, 'bin'], [78, 26, 'case']], stalls: [[84, 13, 'REGRET REFUNDS', 'boxes']] });
+}
+
 export function blackFridayBlueprint(): SceneBlueprint {
   return {
     id:'black-friday',biome:'black-friday',environmentMode:'open',world,walkablePolygon:walkable,
-    style:{},floorZones:[],decor:mallFloor,landmarks:[],props:[cafe,checkouts,electronics,toys,upperStores,sideShops,entrance,parking,pickupAndTrolleys,patrons],
-    shadowTint:()=>0x9da4a2,targetTint:0xd7cac0,camouflageCount:39,crowdIntensity:0,
-    crowdConfig:{minPerSector:0,maxCharacters:610,spacingScale:1,archetypeWeights:{average:7,stocky:3,elderly:1,tall_lanky:1},
+    style:{},floorZones:[],decor:mallFloor,landmarks:[],props:[cafe,checkouts,electronics,toys,upperStores,sideShops,entrance,parking,pickupAndTrolleys,dressing,patrons],
+    shadowTint:()=>0xadb4b2,targetTint:0xe8d0bd,camouflageCount:39,crowdIntensity:0,
+    crowdConfig:{minPerSector:0,maxCharacters:760,spacingScale:1,archetypeWeights:{average:7,stocky:3,elderly:1,tall_lanky:1},
       heldProps:['carry','phone','coffee']},
     queues:[],rings:[],microStories:[],microStoryCount:0,clusters:{count:0,per:0},strays:0,
     ...supportedHunt('black-friday',{u:1780,v:1791,z:31},[

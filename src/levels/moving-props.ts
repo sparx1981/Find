@@ -176,7 +176,7 @@ export function signBoard(ctx:PaintCtx,u:number,v:number,w:number,text:string,pl
     for(const at of [v+7,v+w-12]) box(g,u,at,7,6,69,walnut);
     box(g,u+4,v,7,w,31,plate,54);
   });
-  wallLabel(ctx.overlay,text,'B',u+11.5,v+3,v+w-3,70,16,color);
+  ctx.mounted(u+v+w+16,parent=>wallLabel(parent,text,'B',u+11.5,v+3,v+w-3,70,16,color));
 }
 
 function tyre(g:Graphics,u:number,v:number,z:number,r:number) {

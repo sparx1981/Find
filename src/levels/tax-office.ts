@@ -9,11 +9,11 @@ import { seatGuest } from './seating';
 
 export const civicOffice = {u0:448,v0:655,u1:1850,v1:2128};
 export const frontDeck=238, backDeck=319, upperEdge=1058;
-const glassDark=0x586f76;
+const glassDark=0x6a9fb0;
 const officeInk=0x405059;
-const brown=0xb4976d;
-const white=0xebdfc6;
-const filer=0x90989a;
+const brown=0xd49f54;
+const white=0xf3dfb5;
+const filer=0xacc0c4;
 
 export const desks = {
   help:{u:1488,v:975,z:frontDeck},
@@ -39,7 +39,7 @@ export function glazed(g:Graphics,host:Host,start:number,end:number,z:number,h:n
   hostQuad(g,host,start,end,z,h,glassDark);
   hostQuad(g,host,start+4,end-4,z+4,h-8,glass,false);
   for(let a=start+8;a<end-13;a+=27){
-    line(g,point(host,a,z+11),point(host,a+15,z+h-9),0xcce1d8,1.5);
+    line(g,point(host,a,z+11),point(host,a+15,z+h-9),0xc6eedd,1.5);
   }
   const mid=(start+end)/2;
   hostQuad(g,host,mid-1.5,mid+1.5,z+4,h-8,white,false);
@@ -62,9 +62,9 @@ function panel(ctx:PaintCtx,g:Graphics,host:Host,a:number,w:number,z:number,kind
   const h=kind==='clock'?41:kind==='chart'?85:69;
   hostQuad(g,host,a,a+w,z,h,0x516368);
   hostQuad(g,host,a+4,a+w-4,z+4,h-8,dark?0x263e45:ivory,false);
-  const inkColor=dark?0xe6a279:kind==='deadline'?0x895446:officeInk;
+  const inkColor=dark?0xf08544:kind==='deadline'?0xbb4d31:officeInk;
   if(kind==='chart'){
-    const bars=[0xb66a50,0x849a75,0xd2a44f,0x678f9d];
+    const bars=[0xd55326,0x98c47a,0xe5a329,0x5dabc6];
     for(let i=0;i<4;i++){
       const b=a+13+i*(w-28)/4, tall=17+(i*13)%30;
       hostQuad(g,host,b,b+10,z+12,tall,bars[i],false);
@@ -72,12 +72,12 @@ function panel(ctx:PaintCtx,g:Graphics,host:Host,a:number,w:number,z:number,kind
     line(g,point(host,a+10,z+10),point(host,a+w-10,z+10),officeInk);
   }else if(kind==='notices'){
     for(let b=a+12;b<a+w-16;b+=28){
-      hostQuad(g,host,b,b+21,z+12,31,0xd3be9b);
-      for(let y=z+17;y<z+39;y+=6) line(g,point(host,b+4,y),point(host,b+18,y),0x88786a);
+      hostQuad(g,host,b,b+21,z+12,31,0xe5c286);
+      for(let y=z+17;y<z+39;y+=6) line(g,point(host,b+4,y),point(host,b+18,y),0xba9779);
     }
   }else if(kind==='deadline'||kind==='error'||kind==='queue'){
-    hostQuad(g,host,a+11,a+w-11,z+10,8,0x9f9380,false);
-    const c=kind==='error'?0xbb6251:kind==='deadline'?0xc58151:0x8d9b78;
+    hostQuad(g,host,a+11,a+w-11,z+10,8,0xc7af89,false);
+    const c=kind==='error'?0xd84327:kind==='deadline'?0xdd7328:0xa9c57f;
     hostQuad(g,host,a+11,a+w*.68,z+10,8,c,false);
   }
   hostLabel(ctx,host,a+8,a+w-8,z+(kind==='clock'?20:h-17),kind==='clock'?21:19,text,inkColor);
@@ -110,13 +110,13 @@ function windowsAndEntrance(ctx:PaintCtx,g:Graphics){
         }));
       }
     }
-    for(const z of [14,26,189,207]) hostQuad(g,host,start+1,end-1,z,5,z<40?0xc4beaa:white,false);
+    for(const z of [14,26,189,207]) hostQuad(g,host,start+1,end-1,z,5,z<40?0xddd1ac:white,false);
   }
   const near={plane:'B' as const,at:o.u1+1};
   hostQuad(g,near,1278,1481,3,164,officeInk);
-  hostQuad(g,{...near,at:near.at+.5},1285,1472,9,151,0x99b0ad,false);
+  hostQuad(g,{...near,at:near.at+.5},1285,1472,9,151,0xa3d1cb,false);
   for(const a of [1311,1374,1436]) hostQuad(g,near,a,a+5,9,152,white);
-  box(g,o.u1+1,1246,73,269,18,0x718b8e,173);
+  box(g,o.u1+1,1246,73,269,18,0x80b7bd,173);
   box(g,o.u1+65,1246,7,269,48,navy,170);
   const lintel={plane:'B' as const,at:o.u1+73};
   hostLabel(ctx,lintel,1253,1508,195,29,'CITY TAX OFFICE',ivory);
@@ -126,55 +126,55 @@ function windowsAndEntrance(ctx:PaintCtx,g:Graphics){
 export function officeBuilding(ctx:PaintCtx) {
   const g=ctx.ground.addChild(new Graphics());
   const {u0,v0,u1,v1}=civicOffice;
-  box(g,u0,v0,u1-u0,v1-v0,frontDeck,0xc5c8b3);
+  box(g,u0,v0,u1-u0,v1-v0,frontDeck,0xd9dfb6);
   windowsAndEntrance(ctx,g);
 
   const bays = [
-    [{u0,v0,u1:upperEdge,v1:1128},backDeck,0xc4cbb2],
-    [{u0,v0:1128,u1:upperEdge,v1:1521},backDeck,0xb7c5bc],
-    [{u0,v0:1521,u1:upperEdge,v1},backDeck,0xcbd0b7],
-    [{u0:upperEdge,v0,u1,v1:1163},frontDeck,0xd8c7a4],
-    [{u0:upperEdge,v0:1163,u1,v1:1543},frontDeck,0xb9c7ba],
-    [{u0:upperEdge,v0:1543,u1,v1},frontDeck,0xc8c6a8],
+    [{u0,v0,u1:upperEdge,v1:1128},backDeck,0xd4e1b2],
+    [{u0,v0:1128,u1:upperEdge,v1:1521},backDeck,0xc0ddca],
+    [{u0,v0:1521,u1:upperEdge,v1},backDeck,0xdae4b5],
+    [{u0:upperEdge,v0,u1,v1:1163},frontDeck,0xe8cc90],
+    [{u0:upperEdge,v0:1163,u1,v1:1543},frontDeck,0xc1dfc3],
+    [{u0:upperEdge,v0:1543,u1,v1},frontDeck,0xdfdba5],
   ] as const;
   for(const [r,z,c] of bays) floorPanel(g,r,z,c);
-  box(g,upperEdge-12,v0,12,v1-v0,backDeck-frontDeck,0x9ca8a0,frontDeck);
+  box(g,upperEdge-12,v0,12,v1-v0,backDeck-frontDeck,0xb1cdba,frontDeck);
   for(const z of [frontDeck+12,frontDeck+66])
     line(g,P(upperEdge+1,v0,z),P(upperEdge+1,v1,z),white,3);
   for(const v of [1056,1442,1990]){
-    for(let i=0;i<9;i++) box(g,upperEdge+i*12,v,12,107,81-i*9,0xb0aca0,frontDeck);
+    for(let i=0;i<9;i++) box(g,upperEdge+i*12,v,12,107,81-i*9,0xd1c9af,frontDeck);
     for(const b of [v+4,v+103]) line(g,P(upperEdge+4,b,backDeck+45),P(upperEdge+109,b,frontDeck+46),navy,4);
   }
 
   // Rear and side walls. Most section divisions have a clear doorway.
-  box(g,u0-13,v0,18,v1-v0,174,0xe2d6ad,backDeck);
-  box(g,u0,v0-13,upperEdge-u0,18,173,0xd8d3ae,backDeck);
-  box(g,upperEdge,v0-13,u1-upperEdge,18,173,0xe2d4a9,frontDeck);
+  box(g,u0-13,v0,18,v1-v0,174,0xeeda96,backDeck);
+  box(g,u0,v0-13,upperEdge-u0,18,173,0xe8e0a0,backDeck);
+  box(g,upperEdge,v0-13,u1-upperEdge,18,173,0xeed790,frontDeck);
   for(const [host,a,b,z] of [
     [{plane:'B',at:u0+6},v0,v1,backDeck],
     [{plane:'A',at:v0+6},u0,upperEdge,backDeck],
     [{plane:'A',at:v0+6},upperEdge,u1,frontDeck],
   ] as const){
-    hostQuad(g,host,a+2,b-2,z+4,37,0x7a988c,false);
+    hostQuad(g,host,a+2,b-2,z+4,37,0x86c3ab,false);
     for(let x=a+21;x<b-64;x+=112) {
-      line(g,point(host,x,z+8),point(host,x,z+37),0x547476);
+      line(g,point(host,x,z+8),point(host,x,z+37),0x61abb0);
       glazed(g,host,x+22,x+83,z+57,95);
     }
   }
 
-  for(const [v,a,b,z,c] of [[1129,u0+5,931,backDeck,0x839f95],[1523,u0+6,927,backDeck,0x7b9398],
-    [1159,1188,1680,frontDeck,0x9d9c85],[1541,1163,1604,frontDeck,0x839c8f]]) {
+  for(const [v,a,b,z,c] of [[1129,u0+5,931,backDeck,0x8ec7b3],[1523,u0+6,927,backDeck,0x87b9c3],
+    [1159,1188,1680,frontDeck,0xc6c494],[1541,1163,1604,frontDeck,0x92c6ab]]) {
     partition(ctx,{u0:a,v0:v,u1:b,v1:v+13},z,c,59);
   }
 
   // Cutaway terrace edges sorted locally so they can mask shoes only at the edge of the floor.
   ctx.structure({u0:u1-8,v0,v1,u1:u1+8},'v',(part,{from,to})=>{
-    box(part,u1-4,from,12,to-from,23,0xc7cdbb,frontDeck);
-    rails(part,u1+3,from,u1+3,to,frontDeck+21,23,0x7c9292);
+    box(part,u1-4,from,12,to-from,23,0xd6e2be,frontDeck);
+    rails(part,u1+3,from,u1+3,to,frontDeck+21,23,0x90c0c0);
   });
   ctx.structure({u0,v0:v1-8,u1,v1:v1+8},'u',(part,{from,to})=>{
     const z=deckAt((from+to)/2);
-    box(part,from,v1-4,to-from,12,20,0xc9cab5,z);
+    box(part,from,v1-4,to-from,12,20,0xdee0b8,z);
   });
 
   const back={plane:'B' as const,at:u0+6.6};
@@ -194,14 +194,14 @@ export function officeBuilding(ctx:PaintCtx) {
 
 export function paper(g:Graphics,u:number,v:number,z:number,w=32,d=24,color=ivory) {
   plane(g,[{u,v,z},{u:u+w,v:v+2,z},{u:u+w-3,v:v+d,z},{u:u+1,v:v+d-3,z}],color);
-  for (const k of [5,9,13]) line(g,P(u+5,v+k,z+.5),P(u+w-5,v+k+1,z+.5),0x88877b,.95);
+  for (const k of [5,9,13]) line(g,P(u+5,v+k,z+.5),P(u+w-5,v+k+1,z+.5),0xbab89b,.95);
 }
 
 export function paperPile(g:Graphics,u:number,v:number,z:number,levels:number,color=ivory) {
   for(let i=0;i<levels;i++){
     const off=(i*3)%7;
-    box(g,u+off,v+(i*2)%5,35,27,4,i%4===0?0xc4b08e:color,z+i*4);
-    for(let b=9;b<26;b+=6) line(g,P(u+off+35.6,v+b,z+i*4+2),P(u+off+35.6,v+b+3,z+i*4+2),0x7e7c71);
+    box(g,u+off,v+(i*2)%5,35,27,4,i%4===0?0xddba7e:color,z+i*4);
+    for(let b=9;b<26;b+=6) line(g,P(u+off+35.6,v+b,z+i*4+2),P(u+off+35.6,v+b+3,z+i*4+2),0xb4af94);
   }
   paper(g,u+2,v+3,z+levels*4+.6);
 }
@@ -210,9 +210,9 @@ function monitor(g:Graphics,u:number,v:number,z:number,err:boolean) {
   box(g,u+13,v+12,22,16,4,officeInk,z);
   box(g,u+23,v+18,7,6,28,officeInk,z+4);
   box(g,u+6,v+2,39,8,33,officeInk,z+25);
-  hostQuad(g,{plane:'A',at:v+10.6},u+10,u+41,z+29,25,err?0xd7947e:0xadd0c4,false);
+  hostQuad(g,{plane:'A',at:v+10.6},u+10,u+41,z+29,25,err?0xe87a56:0xa5e4ce,false);
   for(let j=0;j<3;j++) line(g,P(u+14,v+11,z+35+j*5),P(u+36-j*3,v+11,z+35+j*5),officeInk);
-  box(g,u+10,v+25,41,15,4,0xbab6a2,z);
+  box(g,u+10,v+25,41,15,4,0xd7cfa8,z);
   for(let c=u+13;c<u+46;c+=5) line(g,P(c,v+26,z+4.5),P(c,v+36,z+4.5),officeInk);
   drum(g,u+58,v+31,4,3,officeInk,z);
 }
@@ -238,7 +238,7 @@ function deskChair(ctx:PaintCtx,u:number,v:number,z:number,c:number) {
 
 export function officeDesk(ctx:PaintCtx,u:number,v:number,z:number,kind:number,occupied=true){
   const width=132,length=69,height=63;
-  const color=[brown,0xb29a7b,0xb09c76,0x999a81,0xae876c][kind%5];
+  const color=[brown,0xd2a66e,0xd1ad67,0xc2c490,0xd08957][kind%5];
   ctx.prop(depth(u+width,v+length),g=>{
     box(g,u+5,v+2,34,length-4,58,color,z);
     box(g,u+width-14,v+5,9,length-10,58,shade(color,.85),z);
@@ -250,25 +250,25 @@ export function officeDesk(ctx:PaintCtx,u:number,v:number,z:number,kind:number,o
     if (kind%5!==3) monitor(g,u+30,v+5,z+height,kind%5===1);
     if (kind%5===3) {
       paper(g,u+38,v+7,z+height+.6,42,28);
-      box(g,u+42,v+39,45,18,4,0x849184,z+height);
+      box(g,u+42,v+39,45,18,4,0xa1bfa1,z+height);
       for(let a=u+46;a<u+80;a+=6) line(g,P(a,v+42,z+height+4.5),P(a,v+53,z+height+4.5),officeInk);
     }
     if (kind%5!==4) paperPile(g,u+91,v+9,z+height,kind%3+2);
-    else carton(g,u+85,v+12,35,29,22,0xc4a07b,z+height);
+    else carton(g,u+85,v+12,35,29,22,0xdd9f5f,z+height);
     paper(g,u+7,v+34,z+height+.5);
-    mug(g,u+32,v+50,z+height,[red,gold,0x728a85][kind%3]);
-    if ((kind%3)===0) box(g,u+99,v+51,24,12,6,0x829687,z+height);
+    mug(g,u+32,v+50,z+height,[red,gold,0x86bbb0][kind%3]);
+    if ((kind%3)===0) box(g,u+99,v+51,24,12,6,0x97c2a2,z+height);
   });
-  if(occupied) deskChair(ctx,u+56,v+83,z,kind%2?0x899b91:0x778f94);
+  if(occupied) deskChair(ctx,u+56,v+83,z,kind%2?0x9ec5af:0x84b6c1);
 }
 
 function copier(g:Graphics,u:number,v:number,z:number,c:number,trail=false){
   box(g,u,v,79,65,80,c,z);
-  box(g,u-3,v-4,86,73,13,0xb9b8aa,z+79);
-  box(g,u+13,v+8,51,44,7,0x919d98,z+92);
+  box(g,u-3,v-4,86,73,13,0xd6d4b7,z+79);
+  box(g,u+13,v+8,51,44,7,0xaac6bb,z+92);
   hostQuad(g,{plane:'A',at:v+65.6},u+11,u+62,z+63,8,officeInk);
   for(const y of [13,33,56]){
-    hostQuad(g,{plane:'B',at:u+79.5},v+7,v+58,z+y,12,0xa8aa98);
+    hostQuad(g,{plane:'B',at:u+79.5},v+7,v+58,z+y,12,0xcacea8);
     line(g,P(u+80,v+24,z+y+6),P(u+80,v+41,z+y+6),officeInk,2.5);
   }
   drum(g,u+70,v+47,4,3,red,z+92);
@@ -308,7 +308,7 @@ export function workrooms(ctx:PaintCtx) {
     });
   }
   for(const [u,v,trail] of [[493,1573,false],[640,1610,true],[863,1991,false],[1212,1370,false],[1630,1842,false]] as const){
-    ctx.prop(depth(u+79,v+65),g=>copier(g,u,v,deckAt(u),0x9fa8a2,trail));
+    ctx.prop(depth(u+79,v+65),g=>copier(g,u,v,deckAt(u),0xaeb8b1,trail));
   }
 
   // Case review station. A long low table interrupts the rows of screens.
@@ -317,8 +317,8 @@ export function workrooms(ctx:PaintCtx) {
     const z=frontDeck;
     for(const a of [sortU+8,sortU+145]) for(const b of [sortV+6,sortV+44])
       box(g,a,b,7,7,57,brown,z);
-    box(g,sortU,sortV,162,57,7,0xa98866,z+57);
-    for(const [a,b,c] of [[12,3,0x9baf91],[59,17,0xc59179],[104,7,0x91a7a0]]) {
+    box(g,sortU,sortV,162,57,7,0xcd9051,z+57);
+    for(const [a,b,c] of [[12,3,0xaad196],[59,17,0xdd845b],[104,7,0x9fccbe]]) {
       box(g,sortU+a,sortV+b,32,34,10,c,z+64);
       paper(g,sortU+a+3,sortV+b+7,z+74.5,22,18);
     }
@@ -328,10 +328,10 @@ export function workrooms(ctx:PaintCtx) {
   // Archive shelves, bundled forms and steel frames distinguish this room.
   for(const [u,v] of [[533,1793],[470,1957],[716,2040]]) {
     ctx.prop(depth(u+42,v+94),g=>{
-      for(const a of [v,v+88]) box(g,u,a,42,6,118,0x7f9b92,backDeck);
+      for(const a of [v,v+88]) box(g,u,a,42,6,118,0x8bc5b3,backDeck);
       for(const z of [7,47,87]){
-        box(g,u,v,42,94,5,0x88988b,backDeck+z);
-        for(const b of [v+12,v+49]) carton(g,u+5,b,32,31,23,0xbba07a,backDeck+z+5);
+        box(g,u,v,42,94,5,0xa0c3a6,backDeck+z);
+        for(const b of [v+12,v+49]) carton(g,u+5,b,32,31,23,0xd8a864,backDeck+z+5);
       }
       paperPile(g,u+5,v+9,backDeck+118,3);
     });
@@ -344,7 +344,7 @@ export function workrooms(ctx:PaintCtx) {
       const u=a+11+(i*97)%278,v=b+10+(i*59)%d;
       const p=P(u,v,deckAt(u));
       if(!ctx.clear(p.x,p.y,43))continue;
-      paper(floor,u,v,deckAt(u)+1,14+(i%3)*4,11+(i%2)*5,i%4?ivory:0xd1bc9b);
+      paper(floor,u,v,deckAt(u)+1,14+(i%3)*4,11+(i%2)*5,i%4?ivory:0xe4c088);
     }
   }
   // Paperless printer gag. The ribbon comes from the copier and curls around a waste basket.
@@ -357,7 +357,7 @@ export function workrooms(ctx:PaintCtx) {
   ctx.prop(depth(652,1690)+.5,g=>{ribbon(g,officeInk,11);ribbon(g,ivory,7);});
   for(const [u,v] of [[698,1723],[1292,1744],[1704,1076],[620,1110]]) {
     ctx.prop(depth(u+12,v+12),g=>{
-      drum(g,u,v,12,25,0x83978d,deckAt(u));
+      drum(g,u,v,12,25,0x97c3ad,deckAt(u));
       drum(g,u,v,9,1,officeInk,deckAt(u)+25);
       paper(g,u-7,v-7,deckAt(u)+27,12,10);
     });
@@ -382,19 +382,19 @@ export function streetSign(ctx:PaintCtx,g:Graphics,host:Host,a:number,w:number,z
 
 export function counterCart(g:Graphics,u:number,v:number,color:number) {
   for(const a of [u+5,u+79]) for(const b of [v+5,v+93]) drum(g,a,b,7,7,officeInk);
-  box(g,u,v,93,105,42,0xc2b694,8);
+  box(g,u,v,93,105,42,0xdcc68a,8);
   box(g,u-3,v-3,99,111,5,ivory,50);
-  for(const a of [u+3,u+83]) for(const b of [v+3,v+94]) box(g,a,b,7,7,93,0x6b7d79,55);
+  for(const a of [u+3,u+83]) for(const b of [v+3,v+94]) box(g,a,b,7,7,93,0x89b4aa,55);
   box(g,u-8,v-8,108,120,8,color,144);
   for(let b=v-5;b<v+111;b+=20) box(g,u-7,b,105,10,2,white,151);
-  for(const [a,b,c] of [[u+17,v+21,red],[u+48,v+43,gold],[u+69,v+81,ivory],[u+27,v+64,0x849e93]]) mug(g,a,b,55,c);
-  box(g,u+43,v+14,36,18,11,0x94a7a0,55);
+  for(const [a,b,c] of [[u+17,v+21,red],[u+48,v+43,gold],[u+69,v+81,ivory],[u+27,v+64,0x91c7b0]]) mug(g,a,b,55,c);
+  box(g,u+43,v+14,36,18,11,0xa4ccbd,55);
 }
 
 export function queueBelts(ctx:PaintCtx, u:number, a:number,b:number){
   ctx.structure({u0:u-5,v0:a,u1:u+5,v1:b},'v',(g,{from,to})=>{
     const p=P(u,from,49),q=P(u,to,49);
-    g.poly([p.x,p.y-1.8,q.x,q.y-1.8,q.x,q.y+1.8,p.x,p.y+1.8]).fill(0xa86b57);
+    g.poly([p.x,p.y-1.8,q.x,q.y-1.8,q.x,q.y+1.8,p.x,p.y+1.8]).fill(0xcd5c37);
     const rail=Math.ceil(from/94)*94;
     if(rail<to){
       drum(g,u,rail,8,6,navy);

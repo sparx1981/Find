@@ -1,7 +1,8 @@
 [
   {
     "mode": "F",
-    "pose": "gesture"
+    "pose": "gesture",
+    "preservePalette": true
   },
   {
     "mode": "F",

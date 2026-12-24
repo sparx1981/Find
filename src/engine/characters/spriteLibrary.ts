@@ -40,8 +40,9 @@ async function loadImage(url: string) {
   return image;
 }
 
-function loadPack(pack: string) {
-  let pending = packs.get(pack);
+function loadPack(pack: string, sittersOnly = false) {
+  const cacheKey = sittersOnly ? pack + ':sitters' : pack;
+  let pending = packs.get(cacheKey);
   if (!pending) {
     pending = (async () => {
       const url = `${basePath}/${pack}`;
@@ -50,7 +51,7 @@ function loadPack(pack: string) {
         if (!response.ok || response.headers.get('content-type')?.includes('text/html')) return [];
         const { sprites, referenceHeight } = await response.json() as { sprites?: Entry[]; referenceHeight?: number };
         if (!Array.isArray(sprites)) return [];
-        const results = await Promise.allSettled(sprites.map(async (entry): Promise<CharacterArt> => {
+        const results = await Promise.allSettled(sprites.filter(entry => !sittersOnly || (entry.seat && !entry.authoredOnly && !entry.backgroundGag)).map(async (entry): Promise<CharacterArt> => {
           const image = await loadImage(`${url}/${entry.filename}`);
           const supportedImage = entry.supportedFilename
             ? await loadImage(`${url}/${entry.supportedFilename}`).catch(() => undefined) : undefined;
@@ -62,14 +63,18 @@ function loadPack(pack: string) {
         return [];
       }
     })();
-    packs.set(pack, pending);
+    packs.set(cacheKey, pending);
   }
   return pending;
 }
 
+/** Sitters are rare in most packs, so every venue borrows the full set of plainly dressed ones. */
+const SITTERS = ['tattoo', 'wedding', 'office'];
+
 export async function loadCharacterLibrary(biome?: string) {
-  const [everyday, themed] = await Promise.all([loadPack('everyday'), biome && biome !== 'everyday' ? loadPack(biome) : []]);
-  return [...themed, ...everyday];
+  const [everyday, themed, ...lenders] = await Promise.all([loadPack('everyday'), biome && biome !== 'everyday' ? loadPack(biome) : [],
+    ...SITTERS.filter(pack => pack !== biome).map(pack => loadPack(pack, true))]);
+  return [...themed, ...everyday, ...lenders.flat()];
 }
 
 type Library = Awaited<ReturnType<typeof loadCharacterLibrary>>;
@@ -130,6 +135,11 @@ export function createSpriteBake(library: Library, biome?: string) {
   const adults = bag.filter(art => art.pose !== 'seated' && art.archetype !== 'child');
   const children = bag.filter(art => art.pose !== 'seated' && art.archetype === 'child');
   const seated = bag.filter(art => art.pose === 'seated' && art.supportedImage && art.seat);
+  // A themed wardrobe is smaller than the everyday one, so its members may return sooner.
+  const locals = adults.filter(art => art.pack === biome).length;
+  const themedShare = locals ? Math.min(2.6, Math.max(1, (adults.length - locals) / locals * 0.8)) : 1;
+  const wear = (art: CharacterArt) => (usage.get(art) ?? 0)
+    / (art.pack === biome && !art.preservePalette && art.pose !== 'seated' ? themedShare : 1);
   const cellSize = 260;
   const mirroredDistance = 160;
   let mirroredRepeats = 0, repeatFallbacks = 0;
@@ -166,9 +176,9 @@ export function createSpriteBake(library: Library, biome?: string) {
       const opposite = closest?.[flipped ? 0 : 1] ?? Infinity;
       const distance = Math.min(same, opposite);
       const tier = !closest ? 0 : same >= cellSize ** 2 && opposite >= mirroredDistance ** 2 ? 1 : 2;
-      const count = usage.get(art) ?? 0;
+      const count = wear(art);
       const fitness = poseFitness(art, spec);
-      const mood = spec.expression ? Number(art.expression === spec.expression)
+      const mood = spec.expression ? Number(art.expression === spec.expression || (art.pack === biome && !art.expression))
         : spec.supported || spec.archetype === 'child' ? 0 : Number(isReaction(art) === wantsReaction);
       if (selected) {
         if (tier > selected.tier) continue;
@@ -216,7 +226,7 @@ export function createSpriteBake(library: Library, biome?: string) {
       const key = `${art.pack}/${art.filename}:${!!supported}:${palette ? palette.camouflage ?? palette.palette : 'original'}:${spec.submerge ?? 0}:${spec.weathering ?? ''}`;
       let texture = textures.get(key);
       if (!texture) {
-        const canvas = makeVariant(supported || art.image, palette, spec.submerge);
+        const canvas = makeVariant(supported || art.image, palette, spec.submerge, biome);
         if (spec.weathering) dressForWeather(canvas, spec.weathering);
         texture = Texture.from(canvas, true);
         textures.set(key, texture);
