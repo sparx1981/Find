@@ -66,72 +66,21 @@
       "artWidth": 50
     }
   ],
-  "decoys": [
-    {
-      "id": "coffee",
-      "hitbox": {
-        "x": 2698,
-        "y": 241,
-        "radius": 80
-      },
-      "animation": "burst",
-      "sfx": "boing",
-      "message": "The coffee machine erupts. It has seen things.",
-      "fxColor": "#ffffff"
-    },
-    {
-      "id": "laptop-guy",
-      "hitbox": {
-        "x": 2048,
-        "y": 1706,
-        "radius": 70
-      },
-      "animation": "shake",
-      "sfx": "crash",
-      "message": "Dave just dropped his laptop. Q3 numbers: lost.",
-      "fxColor": "#cbd5e1",
-      "fxText": "CRASH"
-    },
-    {
-      "id": "printer",
-      "hitbox": {
-        "x": 3174,
-        "y": 1356,
-        "radius": 90
-      },
-      "animation": "spray",
-      "sfx": "boing",
-      "message": "PC LOAD LETTER. Nobody knows what that means.",
-      "fxColor": "#ffffff"
-    },
-    {
-      "id": "tv",
-      "hitbox": {
-        "x": 3685,
-        "y": 581,
-        "radius": 120
-      },
-      "animation": "flash",
-      "sfx": "crash",
-      "message": "The dashboard crashed. Nobody noticed any difference.",
-      "fxColor": "#1d4ed8",
-      "fxText": ":( A PROBLEM HAS BEEN DETECTED"
-    }
-  ],
+  "decoys": [],
   "roastZones": [
     {
-      "x": 2698,
-      "y": 241,
-      "radius": 520,
+      "x": 2620,
+      "y": 756,
+      "radius": 300,
       "messages": [
         "The kitchen? Seriously? There's nothing here but passive-aggressive sticky notes.",
         "Not a fuck in the kitchen. Just someone's stolen yoghurt."
       ]
     },
     {
-      "x": 1199,
-      "y": 806,
-      "radius": 650,
+      "x": 2065,
+      "y": 436,
+      "radius": 320,
       "messages": [
         "The meeting room could have been an email. So could this guess."
       ]

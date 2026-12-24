@@ -6,7 +6,7 @@ import { object } from './moving-props';
 import type { PaintCtx, Pt, Rect } from './schema';
 import { seatGuest } from './seating';
 import { wallLabel } from './signs';
-import { oak, slate, steel, sky, tomato, walnut } from './venue-kit';
+import { chat, longTable, oak, picnic, roundTable, slate, steel, sky, tomato, walnut } from './venue-kit';
 
 /** Outdoor ground, seating blocks and one-off fittings for the cutaway venues. */
 export function roadway(g: Graphics, r: Rect, color = 0x8f9698, kerb = 0xeae0cd) {
@@ -291,4 +291,23 @@ export function suitcase(g: Graphics, u: number, v: number, z: number, color: nu
   for (const t of [.28, .72]) wallQuad(g, 'A', v + d / 2 + .5, u - w / 2 + w * t - 2, u - w / 2 + w * t + 2, z + 1, z + h - 1, shade(color, .72), 1, false);
   const p = P(u, v, z + h); g.roundRect(p.x - 7, p.y - 7, 14, 8, 3).stroke(ink);
   if (tall) wallQuad(g, 'A', v + d / 2 + .8, u - 5, u + 6, z + 14, z + 25, ivory);
+}
+
+/** Life on the ground behind the building: parking, picnics and small gossiping groups. */
+export function backlot(ctx: PaintCtx, kind: 'cars' | 'park' | 'field', colors: readonly number[]) {
+  const spots = [[620, -230], [860, -420], [1130, -250], [1120, -640], [1400, -420], [1330, -860], [1640, -620], [1690, -330], [1930, -390], [1560, -900], [1930, -640], [2150, -260]] as const;
+  const g = ctx.ground.addChild(new Graphics());
+  for (const [i, [a, b]] of spots.entries()) for (const left of [false, true]) {
+    const u = left ? b : a, v = left ? a : b;
+    if (left && v > 1480 && kind === 'field') continue;
+    if (!ctx.isWalkable(u, v) || !ctx.isWalkable(u + 130, v + 180)) continue;
+    const color = colors[(i + (left ? 1 : 0)) % colors.length], turn = (i + (left ? 1 : 0)) % 3;
+    if (kind === 'cars') {
+      for (const e of [-18, 128]) isoFloor(g, u + e, v - 20, 6, 230, ivory, 1, false);
+      if (turn !== 2) parked(ctx, [[u, v, (['hatch', 'estate', 'van'] as const)[i % 3], color]]);
+    } else if (turn === 0) picnic(ctx, u + 40, v + 50, color, i);
+    else if (turn === 1) roundTable(ctx, u + 40, v + 50, { umbrella: color, laid: 'drinks', seed: i });
+    else longTable(ctx, u, v, 170, 'u', { laid: 'brunch', bench: color });
+    chat(ctx, u + 60, v + 280, 3); chat(ctx, u - 90, v + 110, 2);
+  }
 }

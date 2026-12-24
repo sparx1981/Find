@@ -69,7 +69,7 @@ const blueprints: Record<string, () => SceneBlueprint> = {
 };
 
 /** These scenes stage every activity themselves. */
-const hasOwnCast = new Set(['christmas', 'airport', 'black-friday', 'brunch', 'panto', 'waiting-room', 'tech-party', 'launderette',
+const hasOwnCast = new Set(['office', 'ikea', 'festival', 'christmas', 'airport', 'black-friday', 'brunch', 'panto', 'waiting-room', 'tech-party', 'launderette',
   'aquarium', 'wedding', 'supermarket', 'rail', 'gallery', 'gym', 'car-boot', 'tattoo']);
 
 export const getBlueprint = (level: LevelSchema): SceneBlueprint => {

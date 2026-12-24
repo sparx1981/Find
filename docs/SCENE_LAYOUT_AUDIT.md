@@ -6,9 +6,9 @@ The previous campaign often had one large landmark per area and the same little 
 
 | Level | Layout review and changes |
 | --- | --- |
-| 1. Office | Existing desk and meeting-room furniture supplies much of the detail. Fill spare bays with compact work and packing stations, and put paperwork, writing supplies and mugs on actual desktops. |
-| 2. IKEA | Warehouse shelves already form strong lanes. Keep those lanes and add compact stock and packing groups on free approaches. Give the showroom table and café tables usable surfaces with magazines, dishware and condiments. |
-| 3. Portaloo Festival | The stage and toilet queues already organize the busiest pockets. Dress the campsite, food area and equipment approaches with cloth bundles, trays, crates and supplies. |
+| 1. Office | Rebuilt as a full office floor: boardroom, kitchen, boss’s office, loos, desk banks, copy room, HR, games lounge, stationery store and lobby, with a street outside. |
+| 2. IKEA | Rebuilt as a furniture store: five room sets, crèche ball pit, market hall, restaurant, racked warehouse and tills, inside a working car park. |
+| 3. Portaloo Festival | Rebuilt as a festival site: main stage and pit, toilet row, dance tent, food strip, campsite, mud spa, glamping and gate. |
 | 4. Boarding Gate | Rebuilt as a cutaway terminal: aircraft on stand, three gates, duty free, food court, lounge, security, check-in, baggage reclaim and a kerbside drop-off. |
 | 5. Black Friday | The isolated video displays and return counters needed a shop floor around them. Group sale shelving, demo stock and returns carts around the main fixtures. |
 | 6. Christmas Dinner | Rebuilt as a family house in the snow: kitchen, dining room, living room and games room, with a garden, frozen pond and carol singers. |

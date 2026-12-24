@@ -452,7 +452,7 @@ export function chat(ctx: PaintCtx, u: number, v: number, n: 2 | 3 | 4 = 3, mood
   for (const [i, [a, b, flip]] of ([[-34, 12, false], [36, -14, true], [8, 44, true], [-6, -42, false]] as const).slice(0, n).entries()) {
     const p = P(u + a, v + b);
     if (!ctx.isWalkable(u + a, v + b) || !ctx.clear(p.x, p.y - 44, 24)) continue;
-    ctx.crowdChar(p.x, p.y, { poses: [(['gesture', 'stand', 'phone', 'lean'] as const)[(i + Math.round(u)) % 4]], modes: ['F', 'P'], flip, expression: mood ?? moods[(i * 2 + Math.round(v)) % moods.length] });
+    ctx.crowdChar(p.x, p.y, { poses: [(['gesture', 'stand', 'phone', 'lean'] as const)[(i + Math.abs(Math.round(u))) % 4]], modes: ['F', 'P'], flip, expression: mood ?? moods[(i * 2 + Math.abs(Math.round(v))) % moods.length] });
   }
 }
 
