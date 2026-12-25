@@ -466,5 +466,124 @@
     "paint": 2
    }
   ]
+ },
+ {
+  "file": "art/props-raw/misc.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "dog",
+    "box": [
+     -40,
+     -54,
+     80,
+     56
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "robot-dog",
+    "box": [
+     -36,
+     -54,
+     74,
+     58
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "robot",
+    "box": [
+     -105,
+     -300,
+     220,
+     322
+    ],
+    "paint": 188
+   },
+   {
+    "name": "helter-skelter",
+    "box": [
+     -145,
+     -440,
+     290,
+     490
+    ]
+   },
+   {
+    "name": "head-woman",
+    "box": [
+     -21,
+     -22,
+     42,
+     38
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "head-man",
+    "box": [
+     -19,
+     -20,
+     38,
+     37
+    ],
+    "grow": 1.2
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/transport.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "lorry",
+    "ref": [
+     1.23311,
+     369.195,
+     207.6
+    ],
+    "paint": 3
+   },
+   {
+    "name": "lorry-open",
+    "ref": [
+     1.23311,
+     881.195,
+     207.6
+    ],
+    "paint": 3
+   },
+   {
+    "name": "facedown",
+    "ref": [
+     2.671738,
+     1168.941,
+     193.214
+    ],
+    "paint": 3
+   },
+   {
+    "name": "carriage",
+    "ref": [
+     1.001902,
+     124.118,
+     706.884
+    ],
+    "paint": 4
+   },
+   {
+    "name": "carriage-cab",
+    "ref": [
+     1.001902,
+     636.118,
+     706.884
+    ],
+    "paint": 4
+   }
+  ]
  }
 ]

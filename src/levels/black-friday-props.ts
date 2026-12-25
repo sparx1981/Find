@@ -150,18 +150,5 @@ export function bear(g: Graphics, u: number, v: number, z: number, s: number, co
 }
 
 export function looseDog(ctx: PaintCtx, u: number, v: number) {
-  ctx.fixture(ellipseFootprint(u, v, 19, 14), g => {
-    const p = P(u, v);
-    const tone = 0xbe946a;
-    g.moveTo(p.x - 15, p.y - 20).quadraticCurveTo(p.x - 26, p.y - 19, p.x - 32, p.y - 34).stroke({ ...ink, width: 4 });
-    for (const [x, lean] of [[-13, -5], [-7, 4], [8, -3], [14, 7]])
-      line(g, {x: p.x + x, y: p.y - 16}, {x: p.x + x + lean, y: p.y - 2}, shade(tone, .67), 4);
-    g.ellipse(p.x - 2, p.y - 18, 20, 9).fill(tone).stroke(ink);
-    g.ellipse(p.x + 18, p.y - 26, 10, 10).fill(tone).stroke(fine);
-    g.ellipse(p.x + 14, p.y - 30, 4.8, 8).fill(0x86654d).stroke(fine);
-    g.ellipse(p.x + 26, p.y - 24, 6, 4).fill(0xcdab82).stroke(fine);
-    g.circle(p.x + 30, p.y - 25, 2.5).fill(navy);
-    g.circle(p.x + 20, p.y - 28, 1.8).fill(navy);
-    line(g, {x:p.x + 12,y:p.y - 23}, {x:p.x + 20,y:p.y - 17}, cherry, 2.8);
-  });
+  ctx.fixture(ellipseFootprint(u, v, 19, 14), g => drawProp(g, 'dog', P(u, v)));
 }

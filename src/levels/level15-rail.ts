@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, unproject, wallQuad } from '../engine/iso';
 import { rectangleFootprint } from '../engine/spatial';
@@ -102,41 +103,7 @@ function railway(ctx: PaintCtx) {
 
 function carriage(ctx: PaintCtx, u: number, v: number, cab: boolean, color: number) {
   const length = 424, width = 120;
-  object(ctx, u, v, length, width, g => {
-    const edge = v + width;
-    for (const axle of [u + 53, u + length - 55]) {
-      const p = P(axle, edge + .4, 16);
-      g.ellipse(p.x, p.y, 13, 15).fill(midnight).stroke(fine);
-      g.ellipse(p.x + 2, p.y, 5, 7).fill(steel);
-    }
-    box(g, u + 6, v + 8, length - 12, 104, 18, midnight, 14);
-    box(g, u, v, length, width, 99, 0xc8d2d1, 25);
-    box(g, u + 12, v + 8, length - 24, width - 16, 15, 0xdce0db, 124);
-    for (const b of [v + 19, v + 34, v + 82, v + 96]) {
-      line(g, P(u + 16, b, 140), P(u + length - 18, b, 140), 0x9cb9c2, 1.7);
-    }
-    wallQuad(g, 'A', edge + .5, u + 2, u + length - 2, 36, 54, color, 1, false);
-    for (const a of [u + 76, u + 344]) {
-      wallQuad(g, 'A', edge + 1, a, a + 34, 28, 113, slate);
-      wallQuad(g, 'A', edge + 1.5, a + 5, a + 29, 73, 104, glass);
-      line(g, P(a + 18, edge + 2, 32), P(a + 18, edge + 2, 109), steel);
-    }
-    for (const a of [u + 14, u + 122, u + 179, u + 236, u + 293, u + 386]) {
-      const w = a > u + 380 ? 24 : 42;
-      wallQuad(g, 'A', edge + 1, a, a + w, 72, 105, midnight);
-      wallQuad(g, 'A', edge + 1.5, a + 4, a + w - 4, 77, 101, glass);
-      line(g, P(a + 6, edge + 2, 78), P(a + 18, edge + 2, 99), ivory, 1.2);
-    }
-    wallQuad(g, 'A', edge + 2.5, u + 171, u + 258, 81, 102, midnight);
-    for (const b of [v + 14, v + 92]) {
-      const a = u + length + 1;
-      wallQuad(g, 'B', a, b, b + 15, 52, 64, cab ? gold : rust);
-    }
-    if (cab) {
-      wallQuad(g, 'B', u + length + 1, v + 17, v + 103, 72, 115, midnight);
-      wallQuad(g, 'B', u + length + 2, v + 24, v + 96, 79, 107, glass);
-    }
-  });
+  object(ctx, u, v, length, width, g => drawProp(g, cab ? 'carriage-cab' : 'carriage', P(u, v), { paint: color }));
   wallLabel(ctx.overlay, 'DELAYED', 'A', v + width + 3, u + 171, u + 258, 91, 12, gold);
 }
 

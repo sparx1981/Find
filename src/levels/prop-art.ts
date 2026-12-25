@@ -88,5 +88,7 @@ export function drawProp(g: Graphics, name: PropArtName, at: Pt, style: PropStyl
   const { x, y, w, h } = art[name];
   const scale = style.scale ?? 1;
   const left = style.mirror ? -(x + w) : x;
+  // Pixi paints a texture with the last fill's alpha, so a soft shadow drawn first would ghost the sprite.
+  g.setFillStyle({ color: 0xffffff, alpha: 1 });
   g.texture(textureFor(name, style), style.tint ?? 0xffffff, at.x + left * scale, at.y + y * scale, w * scale, h * scale);
 }

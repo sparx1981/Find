@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import type { Graphics } from 'pixi.js';
 import { label } from '../engine/common';
 import { P, depth, shade, wallQuad } from '../engine/iso';
@@ -104,76 +105,23 @@ export function drone(ctx:PaintCtx,u:number,v:number,z:number,color=steel,broken
 
 export function robotDog(ctx:PaintCtx,u:number,v:number,z=0,left=false,sliding=false){
   const draw=(g:Graphics)=>{
-    const p=P(u,v,z), s=left?-1:1, b=sliding?.65:1;
+    const p=P(u,v,z);
     g.ellipse(p.x+4,p.y+3,27,6).fill({color:navy,alpha:.19});
-    for(const [i,[a,d]] of [[-16,-5],[15,-6],[-21,1],[22,3]].entries()){
-      const knee={x:p.x+(a+(i%2?5:-3))*s,y:p.y-(12-i%2*3)*b+d};
-      const foot={x:p.x+(a+(i%2?9:-8))*s,y:p.y+d};
-      line(g,{x:p.x+a*s,y:p.y-25*b+d},knee,navy,7);
-      line(g,knee,foot,navy,6);
-      line(g,knee,foot,i%2?0x9eb0ad:steel,3);
-      g.circle(knee.x,knee.y,3).fill(gold).stroke(fine);
-    }
-    g.ellipse(p.x,p.y-25*b,25,12*b).fill(steel).stroke(ink);
-    g.ellipse(p.x-2*s,p.y-28*b,16,6*b).fill(0xc2d0cc).stroke(fine);
-    g.ellipse(p.x+23*s,p.y-29*b,12,8).fill(mauve).stroke(fine);
-    g.ellipse(p.x+26*s,p.y-29*b,4,3.5).fill(navy);
-    g.circle(p.x+27*s,p.y-29*b,1.7).fill(error);
-    line(g,{x:p.x-21*s,y:p.y-29*b},{x:p.x-32*s,y:p.y-41*b},navy,3);
+    // A dog caught mid-slide is drawn a little smaller, low on its haunches.
+    drawProp(g,'robot-dog',p,{mirror:left,scale:sliding?.88:1});
   };
   if(z>0)ctx.prop(depth(u,v)+2,draw);
   else ctx.fixture(ellipseFootprint(u,v,25,15),draw);
 }
 
 export function giantRobot(ctx:PaintCtx,u:number,v:number,z:number,variant:number){
-  const sign=variant?-1:1,body=variant?0x889b93:0xa3afb1, trim=variant?mauve:teal;
+  const sign=variant?-1:1;
   ctx.fixture(ellipseFootprint(u,v,60,51),g=>{
     const p=P(u,v,z);
-    const at=(x:number,y:number)=>({x:p.x+x*sign,y:p.y+y});
-    const segment=(a:Pt,b:Pt,width:number,c:number)=>{
-      line(g,a,b,navy,width+3);line(g,a,b,c,width);
-      g.circle(b.x,b.y,width*.36).fill(shade(c,.80)).stroke(ink);
-      g.circle(b.x,b.y,width*.15).fill(ivory);
-    };
-    g.ellipse(p.x+28,p.y+9,86,21).fill({color:navy,alpha:.19});
-    for(const [i,[a,b]] of [[-37,-7],[37,16]].entries()){
-      const foot=at(a,b),knee=at(a+12-i*26,b-77),hip=at(a*.5+6,-123);
-      segment(hip,knee,30,shade(body,.88+i*.06));
-      segment(knee,foot,24,body);
-      g.ellipse(foot.x+9*sign,foot.y,30,11).fill(steel).stroke(ink);
-      line(g,{x:foot.x-6,y:foot.y+4},{x:foot.x+22,y:foot.y+4},navy,2.6);
-    }
-    const torso=at(5,-149);
-    const far=at(-53,-180),farElbow=at(-91,-201),farHand=at(-118,-171);
-    segment(far,farElbow,27,shade(body,.80));
-    segment(farElbow,farHand,21,body);
-    g.ellipse(farHand.x,farHand.y,15,9).fill(trim).stroke(ink);
-    g.poly([at(-46,-199),at(42,-210),at(63,-152),at(27,-108),at(-48,-119)]
-      .flatMap(q=>[q.x,q.y])).fill(body).stroke(ink);
-    g.ellipse(torso.x,torso.y,38,24).fill(shade(body,.83)).stroke(ink);
-    g.ellipse(torso.x,torso.y,26,16).fill(trim).stroke(fine);
-    for(const [i,x] of [-13,0,13].entries())g.circle(torso.x+x,torso.y,3.8).fill(i===1?electric:error).stroke(fine);
-    const neck=at(13,-214);
-    g.ellipse(neck.x,neck.y,15,17).fill(steel).stroke(ink);
-    const head=at(21,-242);
-    g.ellipse(head.x,head.y,46,34).fill(body).stroke(ink);
-    g.ellipse(head.x+7*sign,head.y-3,34,18).fill(navy).stroke(fine);
-    for(const a of [-9,18]){
-      g.circle(head.x+a*sign,head.y-4,6).fill(electric);
-      g.circle(head.x+a*sign,head.y-4,2.7).fill(error);
-    }
-    segment(at(51,-189),at(96,-154),31,body);
-    segment(at(96,-154),at(138,-180),24,shade(body,.94));
-    const hand=at(143,-179);
-    g.ellipse(hand.x,hand.y,18,11).fill(trim).stroke(ink);
-    for(const d of [-10,-4,3])line(g,hand,at(158,-179+d),navy,4);
-    for(const [x,y] of [[146,-221],[157,-211],[166,-201]]) {
-      const where=at(x,y);
-      g.moveTo(where.x,where.y).quadraticCurveTo(where.x+sign*8,where.y+9,where.x+sign*12,where.y+22)
-        .stroke({ ...fine,color:teal,width:2.3 });
-    }
-    sparks(g,at(86,-178),.9);
-    sparks(g,at(55,-253),.73);
+    g.ellipse(p.x+8,p.y+12,86,21).fill({color:navy,alpha:.19});
+    drawProp(g,'robot',p,{mirror:variant>0,paint:variant?mauve:teal});
+    sparks(g,{x:p.x+86*sign,y:p.y-178},.9);
+    sparks(g,{x:p.x+50*sign,y:p.y-266},.73);
   });
 }
 

@@ -227,11 +227,9 @@ export function inkBooth(ctx: PaintCtx, u: number, v: number, color: number, tit
 /** Someone lying down, fully dressed apart from the area under negotiation. */
 export function faceDown(ctx: PaintCtx, u: number, v: number, color: number) {
   ctx.fixture({ u0: u, v0: v, u1: u + 150, v1: v + 54 }, g => {
-    for (const [a, b] of [[8, 8], [136, 8], [8, 42], [136, 42]]) box(g, u + a, v + b, 7, 7, 34, steel); box(g, u, v, 150, 54, 10, navy, 34);
-    const p = P(u + 40, v + 26, 52), q = P(u + 84, v + 26, 52), r = P(u + 138, v + 26, 48);
-    for (const [c, w, a, b] of [[fur, 23, q, r], [0x4d6fa8, 18, q, r], [fur, 33, p, q], [color, 28, p, q]] as const) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: c, width: w, cap: 'round' });
-    g.circle(p.x - 21, p.y - 13, 13).fill(0xe7b48d).stroke(ink).ellipse(p.x - 26, p.y - 22, 13, 8).fill(walnut).stroke(fine); g.ellipse(q.x + 3, q.y - 4, 18, 14).fill(0x4d6fa8).stroke(ink);
-    g.moveTo(q.x + 4, q.y + 3).bezierCurveTo(q.x - 9, q.y - 6, q.x - 4, q.y - 15, q.x + 4, q.y - 8).bezierCurveTo(q.x + 12, q.y - 15, q.x + 17, q.y - 6, q.x + 4, q.y + 3).fill(tomato).stroke(fine);
+    const p = P(u, v); drawProp(g, 'facedown', p, { paint: color });
+    const x = p.x + 60, y = p.y - 8;
+    g.moveTo(x, y + 4).bezierCurveTo(x - 11, y - 4, x - 6, y - 12, x, y - 6).bezierCurveTo(x + 6, y - 12, x + 11, y - 4, x, y + 4).fill(tomato).stroke(fine);
   });
 }
 
