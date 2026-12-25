@@ -11,23 +11,32 @@ interface Visit { guest: Guest; text: string; file: string; poked: boolean }
 const PIGEON: Guest = { id: 'pigeon', name: 'The Flying Fuck', src: `${import.meta.env.BASE_URL}assets/mascots/pigeon-zero-fucks.svg`, voice: 'pigeon' };
 const LAND_MS = 850, HOP_MS = 400;
 
-/** Kept between visits to the screen, so the same bird or line doesn't come straight back. */
-const recentGuests: string[] = [], recentLines: string[] = [];
+const STORE = 'wff-greetings';
+/** Who and what came up lately, oldest first. Saved, so reopening the game doesn't bring the same lines back. */
+const recent: Record<string, string[]> = (() => {
+  try { return JSON.parse(localStorage.getItem(STORE) ?? '{}') ?? {}; } catch { return {}; }
+})();
 
-function pickFresh<T>(all: T[], key: (item: T) => string, recent: string[], memory: number) {
-  const seen = recent.slice(-Math.min(memory, all.length - 1) || recent.length);
-  const fresh = all.filter(item => !seen.includes(key(item)));
-  const choice = (fresh.length ? fresh : all)[Math.floor(Math.random() * (fresh.length || all.length))];
-  recent.push(key(choice));
-  if (recent.length > 40) recent.shift();
+/** A random item that isn't among the last `memory` picks from `list`. */
+function pickFresh<T>(list: string, all: T[], key: (item: T) => string, memory: number) {
+  const past = recent[list] ?? [];
+  const fresh = all.filter(item => !past.slice(-memory).includes(key(item)));
+  const from = fresh.length ? fresh : all;
+  const choice = from[Math.floor(Math.random() * from.length)];
+  recent[list] = [...past, key(choice)].slice(-memory);
+  try { localStorage.setItem(STORE, JSON.stringify(recent)); } catch { /* storage blocked: the order is just less varied next time */ }
   return choice;
 }
 
 function nextVisit(guests: Guest[], newcomer: boolean, poked: boolean): Visit {
-  const guest = pickFresh(guests, g => g.id, recentGuests, 6);
+  // The pigeon is the star, so he drops in about one visit in four however many others have joined.
+  const pigeonDue = !(recent.guests ?? []).slice(-2).includes(PIGEON.id) && Math.random() < 0.5;
+  const guest = pickFresh('guests', pigeonDue ? [PIGEON] : guests, g => g.id, Math.max(1, Math.min(12, guests.length - 2)));
   const lines = GREETINGS[guest.voice].map((text, i) => ({ text, file: `hello-${guest.voice}-${i + 1}` }));
   const all = guest.voice === 'pigeon' ? [...lines, ...PIGEON_OPENERS] : lines;
-  const line = pickFresh(newcomer ? all.filter(l => !NEEDS_HISTORY.includes(l.file)) : all, l => l.file, recentLines, 6);
+  const pool = newcomer ? all.filter(l => !NEEDS_HISTORY.includes(l.file)) : all;
+  // All but four of a voice's lines have to pass before one can come round again.
+  const line = pickFresh(guest.voice, pool, l => l.file, pool.length - 4);
   return { guest, ...line, poked };
 }
 
@@ -72,19 +81,19 @@ export default function TalkingBird({ ready, newcomer, found }: { ready: boolean
   );
   const motion = phase === 'arriving' ? (visit.poked ? 'wff-hop' : 'wff-land') : phase === 'talking' ? 'wff-yap' : '';
   return (
-    <div className="flex h-36 items-end gap-3" data-testid="talking-bird" data-phase={phase}>
+    <div className="flex h-36 items-end gap-3 slim:gap-2.5" data-testid="talking-bird" data-phase={phase}>
       <button type="button" aria-label="Poke the bird" disabled={phase !== 'resting' && phase !== 'talking'}
-        onClick={() => setVisit(nextVisit(guests, newcomer, true))}
-        className={`wff-guest relative h-32 w-32 shrink-0 rounded-3xl ${motion} ${phase === 'away' ? 'invisible' : ''}`}>
+        onClick={() => { setPhase('arriving'); setVisit(nextVisit(guests, newcomer, true)); }}
+        className={`wff-guest relative h-32 w-32 shrink-0 rounded-3xl slim:h-24 slim:w-24 ${motion} ${phase === 'away' ? 'invisible' : ''}`}>
         {drawnWing(58, 56, 0.95)}
         <img src={visit.guest.src} alt="" draggable={false} className="relative h-full w-full object-contain object-bottom"
           onLoad={e => setWing(visit.guest === PIGEON ? '#ffffff' : wingColour(e.currentTarget))} />
         {drawnWing(46, 60, 1.1)}
       </button>
-      <div aria-live="polite" className="min-w-0 flex-1 pb-9">
+      <div aria-live="polite" className="min-w-0 flex-1 pb-9 slim:pb-5">
         {phase === 'talking' || phase === 'resting' ? (
-          <p key={visit.file} className="wff-say relative max-w-sm rounded-[20px] border-[3px] border-ink bg-white px-3.5 py-2.5 text-base font-extrabold leading-tight">
-            <span className="mb-0.5 block text-[13px] font-bold text-[#b02332]">{visit.guest.name}</span>
+          <p key={visit.file} className="wff-say relative max-w-sm rounded-[20px] border-[3px] border-ink bg-white px-3.5 py-2.5 text-base font-extrabold leading-tight slim:px-3 slim:py-2 slim:text-[15px]">
+            <span className="mb-0.5 block truncate text-[13px] font-bold text-[#b02332]">{visit.guest.name}</span>
             <span className="sr-only">{visit.text}</span>
             <span aria-hidden="true">{words.map((word, i) => <span key={i} className={i < spoken ? '' : 'opacity-0'}>{word} </span>)}</span>
           </p>
