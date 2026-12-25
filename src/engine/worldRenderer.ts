@@ -18,6 +18,7 @@ import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } f
 import { asFootprint, createWalkability, rectangleFootprint, silhouetteSections, structureSections } from './spatial';
 import { maskedPanel } from './planes';
 import type { CharSpec } from './characters/director';
+import { loadPropArt, releasePropArt } from '../levels/prop-art';
 
 interface SceneItem { k: number; mount?: (parent: Container) => void; draw?: (g: Graphics) => void; char?: { spec: CharSpec; x: number; y: number; floor?: true } }
 const SIDESTEPS = [40, 70, 100].flatMap(n => [[0, -n], [0, n], [n, 0], [-n, 0]] as const);
@@ -33,7 +34,7 @@ const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
  */
 export async function renderWorld(app: Application, level: LevelSchema, bp: SceneBlueprint, o: { r: Rnd; clear: PaintCtx['clear']; onProgress?: (p: number) => void; canonicalCover: Pt; searchSites: readonly Pt[] }): Promise<{ tiles: Container }> {
   const { r, clear, onProgress, canonicalCover, searchSites } = o;
-  const library = await loadCharacterLibrary(bp.biome);
+  const [library] = await Promise.all([loadCharacterLibrary(bp.biome), loadPropArt()]);
   const W = level.world.width, H = level.world.height;
   applyStyle({ ...DEFAULT_STYLE, ...bp.style });
   setShadowTint(bp.shadowTint);
@@ -267,5 +268,6 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     if (!overlay.destroyed) overlay.destroy({ children: true });
     for (const art of sharedGraphics) art.destroy({ context: true });
     spriteBake.dispose();
+    releasePropArt();
   }
 }

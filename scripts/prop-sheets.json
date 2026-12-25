@@ -1,0 +1,58 @@
+[
+ {
+  "file": "art/props-raw/vehicles.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "vehicle-hatch",
+    "ref": [
+     2.360563,
+     172.186,
+     217.051
+    ]
+   },
+   {
+    "name": "vehicle-estate",
+    "ref": [
+     2.083935,
+     679.57,
+     215.884
+    ]
+   },
+   {
+    "name": "vehicle-camper",
+    "ref": [
+     1.682925,
+     1175.795,
+     234.963
+    ]
+   },
+   {
+    "name": "vehicle-van",
+    "ref": [
+     1.917012,
+     165.523,
+     763.207
+    ]
+   },
+   {
+    "name": "vehicle-bus",
+    "ref": [
+     1.38929,
+     648.891,
+     739.867
+    ]
+   },
+   {
+    "name": "vehicle-estate-loaded",
+    "ref": [
+     2.083935,
+     1191.57,
+     741.169
+    ]
+   }
+  ]
+ }
+]
