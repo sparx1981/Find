@@ -12,13 +12,15 @@ import { clusters, densityGate, queue, ring, scatter, stories, walkers } from '.
 import { createCrowdSpacing } from './crowdSpacing';
 import { paintActivityAreas, paintSearchDetails } from '../levels/activity-areas';
 import { injectCamouflage } from './camouflage';
-import { depth, unproject } from './iso';
+import { P, depth, unproject } from './iso';
+import { createSightlines } from './sightlines';
 import { drawFloorZones, drawOpenZones, drawWalkway, drawWalls, splinePoints } from './zones';
 import { asFootprint, createWalkability, rectangleFootprint, silhouetteSections, structureSections } from './spatial';
 import { maskedPanel } from './planes';
 import type { CharSpec } from './characters/director';
 
 interface SceneItem { k: number; mount?: (parent: Container) => void; draw?: (g: Graphics) => void; char?: { spec: CharSpec; x: number; y: number; floor?: true } }
+const SIDESTEPS = [40, 70, 100].flatMap(n => [[0, -n], [0, n], [n, 0], [-n, 0]] as const);
 const nextTick = () => new Promise<void>((res) => setTimeout(res, 0));
 
 /**
@@ -44,6 +46,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const floor = createWalkability(bp.walkablePolygon);
   const reservations = createWalkability(bp.walkablePolygon);
   const spacing = createCrowdSpacing(bp.crowdConfig.spacingScale);
+  const sightlines = createSightlines();
   const spline = bp.walkwaySpline ? splinePoints(bp.walkwaySpline) : null;
   const mode = bp.environmentMode ?? 'walled';
   const director = new CrowdDirector(bp.crowdConfig, r);
@@ -54,7 +57,11 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
   const ctx: PaintCtx = {
     W, H, r, backdrop, ground, overlay, director, census,
     canPlaceCrowd: (x, y) => hasCrowdSpace() && spacing.allows(x, y),
-    isWalkable: (u, v, pad) => floor.isWalkable(u, v, pad) && reservations.isWalkable(u, v, pad),
+    isWalkable: (u, v, pad) => {
+      const feet = P(u, v);
+      return floor.isWalkable(u, v, pad) && reservations.isWalkable(u, v, pad) && !sightlines.blocks(feet.x, feet.y);
+    },
+    keepInView: sightlines.keep,
     obstacle: floor.register,
     reserveCrowdSpace: reservations.register,
     nearWalkway: (x, y, d) => !!spline && spline.some((q) => Math.hypot(q.x - x, q.y - y) < d),
@@ -96,6 +103,17 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     },
     supportedChar: (x, y, spec, k) => {
       if (!hasCrowdSpace()) return;
+      // A standing, floor-level actor authored across a sign steps to the nearest clear spot.
+      if (!spec.supported && !spec.noShadow && sightlines.blocks(x, y)) {
+        const from = unproject(x, y);
+        for (const [du, dv] of SIDESTEPS) {
+          const u = from.u + du, v = from.v + dv, to = P(u, v);
+          if (!floor.isWalkable(u, v) || sightlines.blocks(to.x, to.y)) continue;
+          ({ x, y } = to);
+          k += du + dv;
+          break;
+        }
+      }
       if (mode === 'floating') spec = { ...spec, noShadow: true };
       items.push({ k, char: { spec, x, y } });
       census.push({ x, y });
@@ -103,7 +121,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
     char: (x, y, spec, k) => {
       if (!hasCrowdSpace()) return;
       const q = unproject(x, y);
-      if (!floor.isWalkable(q.u, q.v) || !spacing.allows(x, y, spec.flip !== undefined)) return;
+      if (!floor.isWalkable(q.u, q.v) || sightlines.blocks(x, y) || !spacing.allows(x, y, spec.flip !== undefined)) return;
       if (mode === 'floating') spec = { ...spec, noShadow: true };
       items.push({ k: k ?? depth(q.u, q.v), char: { spec, x, y, floor: true } });
       census.push({ x, y });
@@ -129,7 +147,7 @@ export async function renderWorld(app: Application, level: LevelSchema, bp: Scen
       const actor = items[i].char;
       if (!actor?.floor) continue;
       const { u, v } = unproject(actor.x, actor.y);
-      if (!floor.isWalkable(u, v)) items.splice(i, 1);
+      if (!floor.isWalkable(u, v) || sightlines.blocks(actor.x, actor.y)) items.splice(i, 1);
     }
     census.length = 0;
     spacing.clear();
