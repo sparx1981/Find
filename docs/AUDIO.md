@@ -8,6 +8,7 @@
 - `sfx/<name>-<take>.mp3`: `found`, `bonus`, `miss`, `radar`, `click`, `coo`, `huff`, `flap`, and `win`. The same take never plays twice running.
 - `voice/<moment>-<take>.mp3`: `start`, `miss`, `bonus`, `radar`, `found`, `win`. `win` plays for three stars only.
 - `voice/hurry-<mood>-<take>.mp3`: `mild`, `cross` or `furious`. The take number matches the line's place in `HURRY_LINES` in `src/data/roasts.ts`, so the voice and the caption say the same thing. Recorded lines come first in each list, and `SPOKEN_HURRIES` says how many there are.
+- `voice/hello-<voice>-<take>.mp3`: what the birds say on the level select screen. The take number matches the line's place in `GREETINGS` in `src/data/greetings.ts`, which also says which bird has which voice. A line with no recording shows in the bubble with a coo.
 - `voice/level-<theme>.mp3`: the pigeon's opening line for that level. It plays the first time the level is opened on a device, then joins the `start` lines at random.
 
 Lines for a wrong tap or a slow player must not hint at where the bird is: no "warmer", "colder" or "close".
