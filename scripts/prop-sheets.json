@@ -1,0 +1,827 @@
+[
+ {
+  "file": "art/props-raw/vehicles.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "vehicle-hatch",
+    "ref": [
+     2.360563,
+     172.186,
+     217.051
+    ],
+    "paint": 6
+   },
+   {
+    "name": "vehicle-estate",
+    "ref": [
+     2.083935,
+     679.57,
+     215.884
+    ],
+    "paint": 6
+   },
+   {
+    "name": "vehicle-camper",
+    "ref": [
+     1.682925,
+     1175.795,
+     234.963
+    ],
+    "paint": 6
+   },
+   {
+    "name": "vehicle-van",
+    "ref": [
+     1.917012,
+     165.523,
+     763.207
+    ],
+    "paint": 6
+   },
+   {
+    "name": "vehicle-bus",
+    "ref": [
+     1.38929,
+     648.891,
+     739.867
+    ],
+    "paint": 6
+   },
+   {
+    "name": "vehicle-estate-loaded",
+    "ref": [
+     2.083935,
+     1191.57,
+     741.169
+    ],
+    "paint": 6
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/gags.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "sofa",
+    "ref": [
+     2.385012,
+     336.551,
+     232.746
+    ],
+    "paint": 6
+   },
+   {
+    "name": "wardrobe-man",
+    "ref": [
+     1.804082,
+     744.565,
+     305.612
+    ]
+   },
+   {
+    "name": "bag-legs",
+    "ref": [
+     1.649958,
+     1244.278,
+     270.755
+    ]
+   },
+   {
+    "name": "teddy",
+    "ref": [
+     4.752688,
+     251.247,
+     974.742
+    ],
+    "paint": 6,
+    "grow": 1.7
+   },
+   {
+    "name": "wedding-cake",
+    "ref": [
+     1.567265,
+     761.827,
+     920.009
+    ]
+   },
+   {
+    "name": "bouncy-castle",
+    "ref": [
+     0.930526,
+     1267.912,
+     761.021
+    ],
+    "paint": 6
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/nature.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "tree-a",
+    "box": [
+     -80,
+     -175,
+     160,
+     182
+    ],
+    "paint": 95,
+    "grow": 1.6
+   },
+   {
+    "name": "tree-b",
+    "box": [
+     -80,
+     -175,
+     160,
+     182
+    ],
+    "paint": 95,
+    "grow": 1.6
+   },
+   {
+    "name": "fir",
+    "box": [
+     -72,
+     -215,
+     144,
+     222
+    ]
+   },
+   {
+    "name": "fir-xmas",
+    "box": [
+     -72,
+     -215,
+     144,
+     222
+    ]
+   },
+   {
+    "name": "shrub",
+    "box": [
+     -110,
+     -118,
+     220,
+     128
+    ],
+    "paint": 95,
+    "grow": 0.5
+   },
+   {
+    "name": "snowman",
+    "box": [
+     -52,
+     -152,
+     104,
+     160
+    ],
+    "paint": 6,
+    "grow": 1.2
+   },
+   {
+    "name": "fir-snow",
+    "cell": 2,
+    "box": [
+     -72,
+     -215,
+     144,
+     222
+    ],
+    "snow": true
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/figures.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "swimmer",
+    "box": [
+     -36,
+     -46,
+     72,
+     52
+    ],
+    "paint": 212
+   },
+   {
+    "name": "swimmer-ring",
+    "box": [
+     -36,
+     -46,
+     72,
+     54
+    ],
+    "paint": 212
+   },
+   {
+    "name": "swimmer-duck",
+    "box": [
+     -38,
+     -50,
+     76,
+     58
+    ],
+    "paint": 212,
+    "trim": 0.09
+   },
+   {
+    "name": "ghost",
+    "box": [
+     -54,
+     -122,
+     108,
+     126
+    ],
+    "grow": 1.1
+   },
+   {
+    "name": "astronaut",
+    "box": [
+     -42,
+     -38,
+     84,
+     84
+    ]
+   },
+   {
+    "name": "cow",
+    "box": [
+     -66,
+     -84,
+     146,
+     88
+    ]
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/sea.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "shark",
+    "box": [
+     -88,
+     -46,
+     170,
+     78
+    ],
+    "grow": 1.9
+   },
+   {
+    "name": "fish",
+    "box": [
+     -32,
+     -24,
+     60,
+     44
+    ],
+    "paint": 8,
+    "grow": 1.9
+   },
+   {
+    "name": "ray",
+    "box": [
+     -64,
+     -40,
+     126,
+     76
+    ],
+    "grow": 1.9
+   },
+   {
+    "name": "jelly",
+    "box": [
+     -28,
+     -28,
+     56,
+     72
+    ],
+    "paint": 8,
+    "grow": 1.9
+   },
+   {
+    "name": "whale",
+    "box": [
+     -92,
+     -42,
+     176,
+     80
+    ],
+    "grow": 1.9
+   },
+   {
+    "name": "flamingo",
+    "box": [
+     -62,
+     -118,
+     116,
+     132
+    ],
+    "paint": 345
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/sculptures.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "statue-nude",
+    "box": [
+     -46,
+     -150,
+     92,
+     152
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "statue-finger",
+    "box": [
+     -42,
+     -122,
+     84,
+     126
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "statue-balloon",
+    "box": [
+     -48,
+     -98,
+     96,
+     100
+    ],
+    "paint": 3,
+    "grow": 1.2
+   },
+   {
+    "name": "statue-bean",
+    "box": [
+     -50,
+     -74,
+     100,
+     78
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "statue-bin",
+    "box": [
+     -32,
+     -84,
+     64,
+     92
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "statue-bust",
+    "box": [
+     -32,
+     -86,
+     64,
+     88
+    ],
+    "grow": 1.2
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/water.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "boat-motor",
+    "ref": [
+     2.642734,
+     151.296,
+     -12.502
+    ],
+    "paint": 2,
+    "grow": 1.7
+   },
+   {
+    "name": "boat-sail",
+    "ref": [
+     2.642734,
+     663.296,
+     51.895
+    ],
+    "paint": 2,
+    "grow": 1.7
+   },
+   {
+    "name": "banana",
+    "ref": [
+     1.295946,
+     1107.782,
+     185.695
+    ]
+   },
+   {
+    "name": "pedalo",
+    "ref": [
+     2.83663,
+     226.522,
+     714.104
+    ],
+    "paint": 2
+   },
+   {
+    "name": "sleeper",
+    "ref": [
+     2.63606,
+     651.576,
+     732.413
+    ],
+    "paint": 2
+   },
+   {
+    "name": "ring",
+    "ref": [
+     4.708333,
+     1280.0,
+     824.5
+    ],
+    "paint": 2
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/misc.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "dog",
+    "box": [
+     -40,
+     -54,
+     80,
+     56
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "robot-dog",
+    "box": [
+     -36,
+     -54,
+     74,
+     58
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "robot",
+    "box": [
+     -105,
+     -300,
+     220,
+     322
+    ],
+    "paint": 188
+   },
+   {
+    "name": "helter-skelter",
+    "box": [
+     -145,
+     -440,
+     290,
+     490
+    ]
+   },
+   {
+    "name": "head-woman",
+    "box": [
+     -21,
+     -22,
+     42,
+     38
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "head-man",
+    "box": [
+     -19,
+     -20,
+     38,
+     37
+    ],
+    "grow": 1.2
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/transport.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "lorry",
+    "ref": [
+     1.23311,
+     369.195,
+     207.6
+    ],
+    "paint": 3
+   },
+   {
+    "name": "lorry-open",
+    "ref": [
+     1.23311,
+     881.195,
+     207.6
+    ],
+    "paint": 3
+   },
+   {
+    "name": "facedown",
+    "ref": [
+     2.671738,
+     1168.941,
+     193.214
+    ],
+    "paint": 3
+   },
+   {
+    "name": "carriage",
+    "ref": [
+     1.001902,
+     124.118,
+     706.884
+    ],
+    "paint": 4
+   },
+   {
+    "name": "carriage-cab",
+    "ref": [
+     1.001902,
+     636.118,
+     706.884
+    ],
+    "paint": 4
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/windows.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "window-sash",
+    "face": true
+   },
+   {
+    "name": "window-curtain",
+    "face": true,
+    "paint": 2
+   },
+   {
+    "name": "window-awning",
+    "face": true,
+    "paint": 2
+   },
+   {
+    "name": "door-front",
+    "face": true,
+    "paint": 2
+   },
+   {
+    "name": "window-shutter",
+    "face": true,
+    "paint": 125
+   },
+   null
+  ]
+ },
+ {
+  "file": "art/props-raw/gym-air.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "airliner",
+    "ref": [
+     1.064963,
+     477.585,
+     225.953
+    ],
+    "crop": [
+     0,
+     0,
+     1536,
+     560
+    ],
+    "paint": 3,
+    "grow": 1
+   },
+   {
+    "name": "benchpress",
+    "ref": [
+     2.433735,
+     298.272,
+     782.265
+    ],
+    "crop": [
+     0,
+     560,
+     512,
+     1024
+    ],
+    "paint": 3
+   },
+   {
+    "name": "fallen",
+    "ref": [
+     3.503876,
+     976.593,
+     835.798
+    ],
+    "crop": [
+     512,
+     560,
+     1180,
+     1024
+    ]
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/oddities.webp",
+  "cols": 4,
+  "rows": 3,
+  "items": [
+   {
+    "name": "cucumber",
+    "box": [
+     -36,
+     -138,
+     72,
+     146
+    ]
+   },
+   {
+    "name": "dame",
+    "box": [
+     -74,
+     -176,
+     148,
+     190
+    ],
+    "grow": 1.2
+   },
+   null,
+   null,
+   {
+    "name": "turkey",
+    "box": [
+     -50,
+     -66,
+     100,
+     72
+    ]
+   },
+   {
+    "name": "smoke",
+    "box": [
+     -60,
+     -190,
+     120,
+     190
+    ]
+   },
+   {
+    "name": "foam",
+    "box": [
+     -40,
+     -50,
+     80,
+     58
+    ],
+    "grow": 2
+   },
+   {
+    "name": "life-model",
+    "box": [
+     -60,
+     -106,
+     120,
+     110
+    ]
+   },
+   {
+    "name": "escapee",
+    "box": [
+     -52,
+     -12,
+     104,
+     154
+    ]
+   },
+   {
+    "name": "beanstalk",
+    "box": [
+     -104,
+     -290,
+     208,
+     314
+    ]
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/ship-pram.webp",
+  "cols": 1,
+  "rows": 1,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "spaceship",
+    "ref": [
+     0.815259,
+     510.464,
+     111.682
+    ],
+    "crop": [
+     0,
+     0,
+     1536,
+     720
+    ]
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/ship-pram.webp",
+  "cols": 1,
+  "rows": 1,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "pram",
+    "ref": [
+     2.80663,
+     179.206,
+     893.751
+    ],
+    "crop": [
+     0,
+     720,
+     420,
+     1024
+    ],
+    "paint": 3
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/cow-halves.webp",
+  "cols": 2,
+  "rows": 1,
+  "items": [
+   {
+    "name": "cow-front",
+    "box": [
+     -64,
+     -156,
+     128,
+     160
+    ]
+   },
+   {
+    "name": "cow-rear",
+    "box": [
+     -64,
+     -136,
+     128,
+     140
+    ]
+   }
+  ]
+ }
+]

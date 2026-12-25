@@ -69,3 +69,12 @@ Build rooms, seating, counters, stalls and streets from `venue-kit.ts` and `venu
 ### Dressing quiet areas
 
 `dress` in `src/levels/venue-dressing.ts` fills the gaps of an existing scene with tables, picnics, stalls, joke signs and small stunts. Positions are percentages of the picture. It only places a group where the whole group fits on walkable floor and clear of every hiding spot. Use `only` to stay on one storey, and `outside` with `keep` for ground beyond the walkable polygon. Readers stand at the ends of a sign, never in front of it.
+
+## Painted scenery (no flat stand-ins)
+
+Vehicles, furniture, creatures, people-like gags, trees, windows, doors and other things a player reads as an object are painted sprites, in the same inked style as the characters. Plain vector drawing is for architecture, floors, counters, signs and tiny details.
+
+- Add the picture to a sheet in `art/props-raw/`, register it in `scripts/prop-sheets.json`, and run `python3 -I scripts/slice-props.py`.
+- Draw it with `drawProp`, or `drawFacing` for flat windows and doors on a wall.
+- Iso-aligned objects are painted over a blocked-out reference sheet so their angle and footprint match the scene.
+- Check each new sprite at search zoom, including that it does not cover sign lettering.

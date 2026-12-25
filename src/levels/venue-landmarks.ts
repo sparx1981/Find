@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
 import { ellipseFootprint } from '../engine/spatial';
@@ -52,17 +53,7 @@ export function bigTop(ctx: PaintCtx, u: number, v: number, w: number, d: number
 }
 
 export function helterSkelter(ctx: PaintCtx, u: number, v: number) {
-  ctx.fixture(ellipseFootprint(u, v, 92, 92), g => {
-    drum(g, u, v, 92, 12, walnut);
-    const p = P(u, v, 12);
-    const slide = (front: boolean) => { for (let i = 0; i < 90; i++) { const t = i / 90, a = t * Math.PI * 5 + .6, next = a + Math.PI * 5 / 90 + .02, r = 104 - t * 46; if ((Math.sin(a) >= 0) !== front) continue; const y = p.y - 24 - t * 250; g.poly([p.x + Math.cos(a) * r, y + Math.sin(a) * r * .5, p.x + Math.cos(next) * r, y - 3 + Math.sin(next) * r * .5, p.x + Math.cos(next) * (r - 26), y - 3 + Math.sin(next) * (r - 26) * .5, p.x + Math.cos(a) * (r - 26), y + Math.sin(a) * (r - 26) * .5]).fill(gold); for (const e of [r, r - 26]) g.moveTo(p.x + Math.cos(a) * e, y + Math.sin(a) * e * .5).lineTo(p.x + Math.cos(next) * e, y - 3 + Math.sin(next) * e * .5).stroke(ink); } };
-    slide(false);
-    for (let i = 0; i < 9; i++) { const a = 66 - i * 3.4, b = a - 3.4, y = p.y - i * 33; g.poly([p.x - a, y, p.x + a, y, p.x + b, y - 33, p.x - b, y - 33]).fill(i % 2 ? ivory : tomato); g.ellipse(p.x, y, a, a * .42).fill(i % 2 ? ivory : tomato); line(g, { x: p.x - a, y }, { x: p.x - b, y: y - 33 }, undefined, 2.2); line(g, { x: p.x + a, y }, { x: p.x + b, y: y - 33 }, undefined, 2.2); }
-    slide(true);
-    const y = p.y - 297; g.ellipse(p.x, y, 42, 17).fill(walnut).stroke(ink); for (const x of [-34, 34]) line(g, { x: p.x + x, y }, { x: p.x + x, y: y - 40 }, undefined, 4);
-    for (let i = 0; i < 6; i++) g.poly([p.x, y - 96, p.x - 48 + i * 16, y - 38, p.x - 32 + i * 16, y - 38]).fill(i % 2 ? ivory : tomato).stroke(fine);
-    line(g, { x: p.x, y: y - 96 }, { x: p.x, y: y - 122 }, undefined, 3); g.poly([p.x, y - 122, p.x + 30, y - 113, p.x, y - 104]).fill(gold).stroke(fine);
-  });
+  ctx.fixture(ellipseFootprint(u, v, 92, 92), g => drawProp(g, 'helter-skelter', P(u, v)));
 }
 
 /** Double bed for a bedroom set, optionally with two pairs of feet at the end. */
@@ -70,7 +61,7 @@ export function doubleBed(ctx: PaintCtx, u: number, v: number, cover: number, sl
   ctx.fixture({ u0: u, v0: v, u1: u + 132, v1: v + 176 }, g => {
     box(g, u, v, 132, 176, 22, oak); box(g, u + 3, v + 5, 126, 168, 16, 0xf6f2e8, 22); box(g, u - 3, v - 6, 138, 9, 78, walnut);
     for (const a of [12, 72]) box(g, u + a, v + 14, 48, 32, 10, ivory, 38);
-    for (let i = 0; i < sleepers; i++) { const p = P(u + 36 + i * 60, v + 34, 52); g.ellipse(p.x, p.y, 16, 13).fill([0x5a3d2d, 0xb98447][i]).stroke(fine).ellipse(p.x - 1, p.y + 4, 12, 9).fill([0xe7b48d, 0x9a6545][i]).stroke(fine); line(g, { x: p.x - 6, y: p.y + 4 }, { x: p.x - 2, y: p.y + 5 }); line(g, { x: p.x + 2, y: p.y + 5 }, { x: p.x + 6, y: p.y + 4 }); }
+    for (let i = 0; i < sleepers; i++) drawProp(g, i ? 'head-man' : 'head-woman', P(u + 36 + i * 60, v + 34, 52));
     plane(g, [{ u: u + 1, v: v + 64, z: 42 }, { u: u + 131, v: v + 64, z: 42 }, { u: u + 131, v: v + 174, z: 42 }, { u: u + 1, v: v + 174, z: 42 }], cover);
     wallQuad(g, 'A', v + 174.6, u + 1, u + 131, 14, 42, shade(cover, .86)); wallQuad(g, 'B', u + 131.6, v + 64, v + 174, 14, 42, shade(cover, .78));
     for (let i = 0; i < 9; i++) { const p = P(u + 18 + (i % 3) * 44, v + 84 + Math.floor(i / 3) * 34, 42.5); g.star(p.x, p.y, 4, 7, 3).fill(shade(cover, 1.25)); }

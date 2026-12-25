@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
 import type { Graphics } from 'pixi.js';
 import { ellipseFootprint } from '../engine/spatial';
@@ -47,23 +48,7 @@ export function trolley(g:Graphics,u:number,v:number,color:number) {
 
 export const sofaSize = {w:68,d:146};
 export function sofa(g:Graphics,u:number,v:number,color:number,z=0) {
-  const {w,d}=sofaSize;
-  for(const a of [u+8,u+w-13]) for(const b of [v+8,v+d-12]) box(g,a,b,6,7,10,walnut,z);
-  box(g,u,v,w,d,20,shade(color,.89),z+10);
-  box(g,u+1,v,20,d,58,shade(color,.94),z+24);
-  for(const b of [v,v+d-19]) box(g,u+1,b,w-1,19,32,color,z+26);
-  for(const b of [v+23,v+76]) {
-    box(g,u+19,b,44,47,8,color,z+29);
-    box(g,u+19,b,5,47,23,shade(color,1.11),z+37);
-    line(g,P(u+62,b+4,z+38),P(u+62,b+42,z+38),shade(color,.70));
-    line(g,P(u+24,b+6,z+55),P(u+24,b+41,z+55),shade(color,.70));
-  }
-  for(const [a,b,c] of [[u+34,v+31,0xd8b079],[u+27,v+105,ivory]]) {
-    const z1=z+40;
-    plane(g,[{u:a,v:b,z:z1},{u:a+25,v:b+3,z:z1+2},
-      {u:a+25,v:b+24,z:z1},{u:a+3,v:b+25,z:z1+3}],c);
-    line(g,P(a+6,b+7,z1+2),P(a+18,b+17,z1+2),shade(c,.77));
-  }
+  drawProp(g,'sofa',P(u,v,z),{paint:color});
 }
 
 export function chair(g:Graphics,u:number,v:number,color:number,z=0) {
@@ -176,56 +161,18 @@ export function signBoard(ctx:PaintCtx,u:number,v:number,w:number,text:string,pl
     for(const at of [v+7,v+w-12]) box(g,u,at,7,6,69,walnut);
     box(g,u+4,v,7,w,31,plate,54);
   });
+  ctx.keepInView([P(u+11,v,85),P(u+11,v+w,85),P(u+11,v+w,54),P(u+11,v,54)]);
   ctx.mounted(u+v+w+16,parent=>wallLabel(parent,text,'B',u+11.5,v+3,v+w-3,70,16,color));
 }
 
-function tyre(g:Graphics,u:number,v:number,z:number,r:number) {
-  const on=P(u,v,z);
-  g.ellipse(on.x,on.y,r*.81,r).fill(rubber).stroke(ink);
-  g.ellipse(on.x,on.y,r*.45,r*.53).fill(0xa9a090).stroke(fine);
-  g.circle(on.x,on.y,r*.19).fill(navy);
-}
 
 const truckSize = {w:114,d:323};
 export function truck(ctx:PaintCtx,u:number,v:number,c:number,open:boolean,caption?:string) {
   const {w,d}=truckSize;
   const front=v+78, end=v+d, at=u+w;
   ctx.fixture({u0:u,v0:v,u1:at,v1:end},g=>{
-    const edge=end-9;
     isoFloor(g,u-3,v+8,w+19,d+11,0x4b5956,.40,false);
-    box(g,u+2,v+12,w-1,d-16,18,rubber,13);
-    box(g,u+10,v,w-20,88,86,c,22);
-    box(g,u+13,v+3,w-26,57,10,shade(c,1.07),108);
-    wallQuad(g,'B',at-9.2,v+10,v+52,69,102,navy);
-    wallQuad(g,'B',at-8.6,v+15,v+48,73,97,glass,1,false);
-    line(g,P(at-8,v+17,75),P(at-8,v+32,96),ivory);
-    line(g,P(at-8,v+53,35),P(at-8,v+53,103),navy);
-    line(g,P(at-8,v+62,57),P(at-8,v+74,57),navy,3);
-    box(g,at-9,v+9,19,11,12,navy,68);
-    box(g,u,front,w,end-front,126,ivory,29);
-    box(g,u-1,front-2,w+2,end-front+5,8,0xf2edda,155);
-    wallQuad(g,'B',at+.5,front+7,end-7,45,63,c,1,false);
-    for(const b of [front+8,end-8]) line(g,P(at+.7,b,40),P(at+.7,b,149),0x918b76,2);
-    for(let b=front+28;b<end-8;b+=26) line(g,P(u+11,b,163.5),P(at-11,b,163.5),0xc0b8a2);
-    if(open){
-      // Visible cargo floor and the open roller shutter.
-      wallQuad(g,'A',end+1,u+8,at-8,32,147,0x4c554c);
-      wallQuad(g,'A',end+2,u+12,at-12,38,128,0x786d5b,1,false);
-      for(let z=132;z<146;z+=4) line(g,P(u+8,end+3,z),P(at-8,end+3,z),0x9b9d8a,1.7);
-      carton(g,u+12,end-12,31,21,32,cardboard,37);
-      carton(g,u+20,end-12,27,17,30,0xb28e64,69);
-      carton(g,u+56,end-12,31,20,38,0xd0af77,37);
-      rolledRug(g,u+94,end-76,0xb87564,37);
-      for(const a of [u+4,at-5]) line(g,P(a,end+3,33),P(a,end+3,153),navy,3.8);
-      box(g,u+4,edge,w-8,12,9,0x7d8071,27);
-    }else{
-      wallQuad(g,'A',end+.5,u+5,at-5,34,147,0xd3c9ae);
-      for(let z=40;z<147;z+=9) line(g,P(u+8,end+1,z),P(at-8,end+1,z),0xa1a08b);
-      line(g,P(u+40,end+2,56),P(u+69,end+2,56),navy,4);
-    }
-    for(const b of [v+40,end-51,end-89]) tyre(g,at+.8,b,15,15);
-    for(const a of [u+4,at-17]) wallQuad(g,'A',end+3,a,a+14,25,34,red);
-    box(g,u+w*.39,end+1,25,4,7,0xe7c586,20);
+    drawProp(g,open?'lorry-open':'lorry',P(u,v),{paint:c});
   });
   if(caption) wallLabel(ctx.overlay,caption,'B',at+1,front+15,end-14,107,30,shade(c,.73));
   if(!open)return;

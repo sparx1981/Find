@@ -90,6 +90,8 @@ export interface PaintCtx {
   nearWalkway(x: number, y: number, d: number): boolean;
   /** True when a screen point is far enough from every target and decoy. */
   clear(x: number, y: number, pad?: number): boolean;
+  /** Keep floor-standing people from covering, or hiding behind, a sign face (screen coordinates). */
+  keepInView(board: readonly Pt[]): void;
   /** Add a y-sorted detail with no independent floor contact, such as a shadow or a tabletop item. */
   prop(k: number, draw: (g: Graphics) => void): void;
   /** Mount lettering or other display objects at a depth inside the sorted scene. */

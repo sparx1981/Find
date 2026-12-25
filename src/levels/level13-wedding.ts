@@ -49,7 +49,7 @@ function reception(ctx: PaintCtx) {
   // Round tables, one of them cursed
   for (const [i, [u, v]] of [[900, 1040], [1130, 940], [1360, 860], [900, 1290], [1140, 1190], [1370, 1110], [900, 1540], [1140, 1450], [1380, 1370], [900, 1800], [1150, 1720], [1400, 1640], [1640, 1520], [920, 2060], [1660, 1780], [1890, 1660], [2130, 1560], [1910, 1910], [2150, 1810], [2370, 1700]].entries()) roundTable(ctx, u, v, { top: ivory, seat: [blush, sage, gold][i % 3], laid: i % 3 === 2 ? 'cards' : i % 2 ? 'drinks' : 'brunch', seed: i });
   signBoard(ctx, 1330, 1000, 120, 'TABLE 9: SORRY', plum, ivory); for (const [u, v, w] of [[1250, 720, 1040], [2060, 2100, 1700]] as const) bunting(ctx, P(u, v, 170), P(u + 360, w === 1040 ? 640 : 2020, 170), petals, 36);
-  weddingCake(ctx, 1190, 2060, true); player(ctx, 1090, 2070, { pose: 'gesture', flip: false, expression: 'surprised' }); player(ctx, 1290, 2140, { pose: 'gesture', flip: true, expression: 'surprised' }); player(ctx, 1230, 2190, { pose: 'phone', flip: true, expression: 'amused' }); signBoard(ctx, 1310, 2000, 120, 'DO NOT LEAN', tomato, ivory);
+  weddingCake(ctx, 1190, 2060); player(ctx, 1090, 2070, { pose: 'gesture', flip: false, expression: 'surprised' }); player(ctx, 1290, 2140, { pose: 'gesture', flip: true, expression: 'surprised' }); player(ctx, 1230, 2190, { pose: 'phone', flip: true, expression: 'amused' }); signBoard(ctx, 1310, 2000, 120, 'DO NOT LEAN', tomato, ivory);
 }
 function party(ctx: PaintCtx) {
   // Band, dance floor and the uncle everyone warned you about
@@ -75,7 +75,7 @@ function sideRooms(ctx: PaintCtx) {
 }
 function garden(ctx: PaintCtx) {
   townEdge(ctx, { colors: [blush, sage, plum, gold, 0x6f8fc0, pink], back: 'field', right: 'bare' });
-  bouncyCastle(ctx, 3000, 1500, pink, 0x7fc6d6); for (const [u, v] of [[3070, 1600], [3150, 1650]] as const) player(ctx, u, v, { pose: 'gesture', flip: u > 3100, expression: 'amused' }, 36); signBoard(ctx, 2990, 1790, 130, 'GROOM: OFF. NOW.', tomato, ivory);
+  bouncyCastle(ctx, 3000, 1500, 0x7fc6d6); for (const [u, v] of [[3070, 1600], [3150, 1650]] as const) player(ctx, u, v, { pose: 'gesture', flip: u > 3100, expression: 'amused' }, 36); signBoard(ctx, 2990, 1790, 130, 'GROOM: OFF. NOW.', tomato, ivory);
   bigTop(ctx, 3000, 560, 420, 380, blush); for (const [i, [u, v]] of [[3120, 690], [3310, 700], [3130, 860], [3320, 860]].entries()) roundTable(ctx, u, v, { top: ivory, seat: [pink, sage][i % 2], laid: 'drinks', seed: i }); signBoard(ctx, 3010, 970, 130, 'QUIET TENT. IT WASN’T.', plum, ivory);
   // The car, already regretting it
   parked(ctx, [[1010, 2560, 'hatch', ivory]]); ctx.prop(depth(1250, 2660), g => { for (let i = 0; i < 5; i++) { const a = P(1000, 2580 + i * 13, 12), b = P(930 - i * 12, 2570 + i * 22, 5); rope(g, a, b, 9); drum(g, 926 - i * 12, 2570 + i * 22, 7, 14, i % 2 ? tomato : steel); } }); signBoard(ctx, 1100, 2700, 140, 'HONEYMOON (BUDGET)', plum, ivory);

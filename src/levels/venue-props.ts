@@ -1,7 +1,8 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
 import { structureSections } from '../engine/spatial';
-import { box, drum, fine, gold, ink, ivory, line, navy, plane, red, vehicle, vehicleSize, type Vehicle } from './iso-fittings';
+import { box, drum, fine, gold, ink, ivory, line, plane, red, vehicle, vehicleSize, type Vehicle } from './iso-fittings';
 import { object } from './moving-props';
 import type { PaintCtx, Pt, Rect } from './schema';
 import { seatGuest } from './seating';
@@ -157,13 +158,10 @@ export function washerBank(ctx: PaintCtx, u: number, v: number, count: number, o
 
 /** Overlapping suds with an inked rim. */
 export function foam(g: Graphics, points: readonly (readonly [number, number, number])[], z = 0) {
-  for (const pass of [0, 1]) for (const [u, v, r] of points) {
+  // Far heaps first, so nearer ones sit on top.
+  for (const [u, v, r] of [...points].sort((a, b) => a[0] + a[1] - b[0] - b[1])) {
     const p = P(u, v, z);
-    if (!pass) g.ellipse(p.x, p.y, r + 2, r * .66 + 2).fill(0x5f8590);
-    else {
-      g.ellipse(p.x, p.y, r, r * .66).fill(0xf6fbf8);
-      for (const [x, y, s] of [[-.4, -.1, .22], [.25, .2, .17], [.1, -.3, .14]]) g.circle(p.x + x * r, p.y + y * r, r * s).stroke({ color: 0x9cc7cf, width: 1.4 });
-    }
+    drawProp(g, 'foam', { x: p.x, y: p.y + r * .5 }, { scale: r / 31, mirror: (u + v) % 2 === 0 });
   }
 }
 
@@ -206,17 +204,8 @@ export function garmentRail(ctx: PaintCtx, u: number, v: number, length: number,
   });
 }
 
-export function snowman(ctx: PaintCtx, u: number, v: number, s: number, hat: number, scarf: number) {
-  object(ctx, u - 24 * s, v - 24 * s, 48 * s, 48 * s, g => {
-    const p = P(u, v);
-    for (const [y, r] of [[26, 34], [71, 26], [109, 19]]) g.ellipse(p.x, p.y - y * s, r * s, r * .92 * s).fill(0xfafcf9).stroke(ink);
-    for (const y of [60, 72, 83]) g.circle(p.x + 2, p.y - y * s, 2.6 * s).fill(navy);
-    for (const x of [-7, 7]) g.circle(p.x + x * s, p.y - 113 * s, 2.4 * s).fill(navy);
-    g.poly([p.x, p.y - 109 * s, p.x + 19 * s, p.y - 104 * s, p.x, p.y - 103 * s]).fill(0xe8893d).stroke(fine);
-    g.ellipse(p.x, p.y - 92 * s, 21 * s, 7 * s).fill(scarf).stroke(fine); g.rect(p.x + 8 * s, p.y - 91 * s, 9 * s, 26 * s).fill(scarf).stroke(fine);
-    line(g, { x: p.x - 23 * s, y: p.y - 74 * s }, { x: p.x - 47 * s, y: p.y - 95 * s }, walnut, 3.6); line(g, { x: p.x + 23 * s, y: p.y - 74 * s }, { x: p.x + 46 * s, y: p.y - 90 * s }, walnut, 3.6);
-    g.ellipse(p.x, p.y - 125 * s, 23 * s, 6 * s).fill(hat).stroke(fine).rect(p.x - 14 * s, p.y - 149 * s, 28 * s, 24 * s).fill(hat).stroke(fine);
-  });
+export function snowman(ctx: PaintCtx, u: number, v: number, s: number, scarf: number) {
+  object(ctx, u - 24 * s, v - 24 * s, 48 * s, 48 * s, g => drawProp(g, 'snowman', P(u, v), { scale: s, paint: scarf }));
 }
 
 /** Continuous wall artwork, cut to the same sections as the wall behind it. */
@@ -236,37 +225,13 @@ export function firTree(ctx: PaintCtx, u: number, v: number, s: number, o: { bau
   ctx.fixture({ u0: u - r, v0: v - r, u1: u + r, v1: v + r }, g => {
     const p = P(u, v);
     g.ellipse(p.x, p.y, 58 * s, 22 * s).fill({ color: 0x5f7a74, alpha: .28 });
-    box(g, u - 9 * s, v - 9 * s, 18 * s, 18 * s, 34 * s, walnut);
-    for (let i = 0; i < 4; i++) {
-      const y = p.y - (24 + i * 36) * s, w = (68 - i * 14) * s, c = [0x477a55, 0x558b60][i % 2];
-      g.moveTo(p.x, y - 66 * s).quadraticCurveTo(p.x + w * .4, y - 26 * s, p.x + w, y).quadraticCurveTo(p.x + w * .72, y + 9 * s, p.x + w * .5, y + 3 * s)
-        .quadraticCurveTo(p.x + w * .25, y + 15 * s, p.x, y + 7 * s).quadraticCurveTo(p.x - w * .25, y + 15 * s, p.x - w * .5, y + 3 * s).quadraticCurveTo(p.x - w * .72, y + 9 * s, p.x - w, y)
-        .quadraticCurveTo(p.x - w * .4, y - 26 * s, p.x, y - 66 * s).fill(c).stroke(ink);
-      if (o.snow) g.moveTo(p.x, y - 64 * s).quadraticCurveTo(p.x + w * .3, y - 32 * s, p.x + w * .55, y - 20 * s).quadraticCurveTo(p.x + w * .2, y - 18 * s, p.x, y - 30 * s).quadraticCurveTo(p.x - w * .2, y - 18 * s, p.x - w * .55, y - 20 * s).quadraticCurveTo(p.x - w * .3, y - 32 * s, p.x, y - 64 * s).fill(0xf8fbfa).stroke({ ...fine, width: 1 });
-      if (o.baubles) for (let n = -2; n <= 2; n++) g.circle(p.x + n * w * .32, y - (8 + (2 - Math.abs(n)) * 9) * s, 5 * s).fill([tomato, gold, sky, 0xe58aa4, ivory][(n + 2 + i * 2) % 5]).stroke(fine);
-    }
-    if (o.baubles) g.star(p.x, p.y - 200 * s, 5, 15 * s, 7 * s).fill(gold).stroke(ink);
+    drawProp(g, o.baubles ? 'fir-xmas' : o.snow ? 'fir-snow' : 'fir', p, { scale: s });
   });
 }
 
 /** Airliner on its stand, nose pointing down-right. */
 export function airliner(ctx: PaintCtx, u: number, v: number, length: number, livery: number, name: string) {
-  ctx.fixture({ u0: u, v0: v - 42, u1: u + length, v1: v + 42 }, g => {
-    const tail = P(u + 40, v, 62), nose = P(u + length - 40, v, 62), dx = nose.x - tail.x, dy = nose.y - tail.y;
-    plane(g, [{ u: u + length * .42, v: v - 40, z: 58 }, { u: u + length * .56, v: v - 40, z: 58 }, { u: u + length * .36, v: v - 250, z: 74 }, { u: u + length * .28, v: v - 250, z: 74 }], 0xd9dfe0);
-    for (const a of [.36, .84]) { const w = P(u + length * a, v + 18, 9); line(g, w, { x: w.x, y: w.y - 34 }, slate, 7); g.ellipse(w.x, w.y, 9, 11).fill(slate).stroke(ink); }
-    g.moveTo(tail.x, tail.y).lineTo(nose.x, nose.y).stroke({ color: 0x26201e, width: 88, cap: 'round' });
-    g.moveTo(tail.x, tail.y).lineTo(nose.x, nose.y).stroke({ color: 0xf4f3ec, width: 83, cap: 'round' });
-    g.moveTo(tail.x + 4, tail.y + 24).lineTo(nose.x - 6, nose.y + 24).stroke({ color: 0xd3d9da, width: 26, cap: 'round' });
-    g.moveTo(tail.x, tail.y + 13).lineTo(nose.x, nose.y + 13).stroke({ color: livery, width: 9, cap: 'round' });
-    const n = Math.floor(length / 34);
-    for (let i = 2; i < n - 1; i++) { const x = tail.x + dx * i / n, y = tail.y + dy * i / n - 7; g.roundRect(x - 4, y - 6, 8, 12, 3).fill(0x7db4c6).stroke({ ...fine, width: 1 }); }
-    g.poly([nose.x + 12, nose.y - 22, nose.x + 31, nose.y - 10, nose.x + 32, nose.y + 3, nose.x + 9, nose.y - 8]).fill(0x5b93a8).stroke(fine);
-    g.poly([tail.x - 34, tail.y - 24, tail.x - 60, tail.y - 142, tail.x - 24, tail.y - 126, tail.x + 34, tail.y - 24]).fill(livery).stroke(ink);
-    g.circle(tail.x - 26, tail.y - 82, 13).fill(ivory).stroke(fine);
-    plane(g, [{ u: u + length * .42, v: v + 34, z: 50 }, { u: u + length * .58, v: v + 34, z: 50 }, { u: u + length * .4, v: v + 235, z: 66 }, { u: u + length * .32, v: v + 235, z: 66 }], 0xe3e8e7);
-    const e = P(u + length * .48, v + 112, 38); g.ellipse(e.x, e.y, 28, 19).fill(livery).stroke(ink).ellipse(e.x + 12, e.y + 5, 13, 14).fill(slate).stroke(fine);
-  });
+  ctx.fixture({ u0: u, v0: v - 42, u1: u + length, v1: v + 42 }, g => drawProp(g, 'airliner', P(u, v), { scale: length / 650, paint: livery }));
   ctx.mounted(depth(u + length, v + 44) + 2, parent => wallLabel(parent, name, 'A', v + 42, u + length * .6, u + length * .86, 76, 24, livery));
 }
 

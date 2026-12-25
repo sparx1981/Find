@@ -1,9 +1,10 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, shade, unproject, wallQuad } from '../engine/iso';
 import type { Footprint } from '../engine/spatial';
 import { wallLabel } from './signs';
 import {
-  box, caseBag, drum, fine, freight, glass, glassPane, gold, ink, ivory, lifebuoy, line,
+  box, caseBag, drum, fine, freight, glass, glassPane, gold, ivory, lifebuoy, line,
   navy, pallet, pennant, plane, rails, red, rope, rust, vehicle,
 } from './iso-fittings';
 import type { FloorPt, PaintCtx, Rect } from './schema';
@@ -135,24 +136,8 @@ function boat(g: Graphics, u: number, v: number, size: number, color: number, sa
       .bezierCurveTo(waterline.x+54*size,waterline.y-4,waterline.x+80*size,waterline.y+a*31*size,waterline.x+149*size,waterline.y+a*33*size)
       .stroke({...fine,color:0xe3f1df,width:3});
   }
-  const deck=-63+size*15;
-  layeredHull(g,u,v,w,d,deck,ivory,color,-65);
-  box(g,u+w*.29,v+d*.18,w*.44,d*.66,22*size,color,deck);
-  for(const x of [.10,.8,.9]) line(g,P(u+w*x,v+d*.25,deck+.4),P(u+w*x,v+d*.74,deck+.4),ivory);
-  if (sail) {
-    const mast = P(u+w*.5,v+d*.51,deck+103*size);
-    const foot = P(u+w*.5,v+d*.51,deck+14*size);
-    const clew = P(u+w*.87,v+d*.51,deck+24*size);
-    line(g,mast,foot,navy,3);
-    g.moveTo(mast.x,mast.y).quadraticCurveTo(mast.x+6*size,mast.y+41*size,clew.x,clew.y)
-      .lineTo(foot.x,foot.y-12*size).closePath().fill(ivory).stroke(ink);
-  } else {
-    const at=v+d*.79;
-    glassPane(g,u+w*.35,at,w*.23,deck+5*size,12*size);
-    drum(g,u+w*.63,v+d*.52,3*size,28*size,navy,deck+22*size);
-    rails(g,u+w*.73,at,u+w*.96,at,deck,15*size);
-    lifebuoy(g,u+w*.68,at,deck+11*size,6*size);
-  }
+  // The painting's hull bottom sits 65 below its anchor, so scaled boats stay on the waterline.
+  drawProp(g, sail ? 'boat-sail' : 'boat-motor', P(u,v,-65+65*size), { scale: size, paint: color });
 }
 
 export function channelFerry(ctx: PaintCtx) {

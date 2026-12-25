@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
 import { ellipseFootprint, rectangleFootprint } from '../engine/spatial';
@@ -10,7 +11,6 @@ import { seatGuest } from './seating';
 import { butter, chat, leaf, longTable, lowWall, mint, oak, pink, plaque, player, roundTable, sky, slate, steel, tomato, walnut } from './venue-kit';
 import { backlot, crossing, parked, roadway } from './venue-props';
 
-const fur = 0x26201e;
 const brights = [tomato, sky, gold, mint, pink, 0x7d66a8, leaf];
 
 /* ---------- the neighbourhood around a cutaway building ---------- */
@@ -65,21 +65,12 @@ export function flowerArch(ctx: PaintCtx, u: number, v: number, w: number, tint:
   ctx.prop(depth(u + w, v) + 16, g => { for (let i = 0; i <= 30; i++) { const t = i / 30 * Math.PI, p = P(u + 7 + w / 2 - Math.cos(t) * w / 2, v + 10, 118 + Math.sin(t) * 62); g.circle(p.x + (i * 7) % 9 - 4, p.y + (i * 5) % 9 - 4, 11 + i % 4).fill(i % 3 ? tint[i % tint.length] : leaf).stroke({ ...fine, width: 1 }); } });
 }
 
-export function weddingCake(ctx: PaintCtx, u: number, v: number, wonky = false) {
-  ctx.fixture(ellipseFootprint(u, v, 62, 62), g => {
-    drum(g, u, v, 62, 42, 0xf6eef0); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; if (Math.sin(a) > -.2) { const p = P(u, v, 38); g.ellipse(p.x + Math.cos(a) * 74, p.y + Math.sin(a) * 36 + 7, 11, 8).fill(pink).stroke({ ...fine, width: 1 }); } }
-    for (let i = 0; i < 6; i++) { const r = 47 - i * 7, z = 42 + i * 27, lean = wonky ? i * i * 1.5 : 0; drum(g, u + lean, v - lean, r, 27, i % 2 ? 0xf7cfd9 : ivory, z); const p = P(u + lean, v - lean, z + 4); for (let k = 0; k < 9; k++) { const a = .1 + k / 8 * (Math.PI - .2); g.circle(p.x + Math.cos(a) * r * 1.22, p.y + Math.sin(a) * r * .6, 4).fill(k % 2 ? tomato : ivory).stroke({ ...fine, width: .9 }); } }
-    const p = P(u + (wonky ? 38 : 0), v - (wonky ? 38 : 0), 206); g.poly([p.x - 13, p.y, p.x - 6, p.y - 24, p.x, p.y]).fill(ivory).stroke(fine).rect(p.x + 3, p.y - 23, 8, 23).fill(navy).stroke(fine); for (const x of [-6, 7]) g.circle(p.x + x, p.y - 27, 5).fill(0xe7b48d).stroke(fine);
-  });
+export function weddingCake(ctx: PaintCtx, u: number, v: number) {
+  ctx.fixture(ellipseFootprint(u, v, 62, 62), g => drawProp(g, 'wedding-cake', P(u, v)));
 }
 
-export function bouncyCastle(ctx: PaintCtx, u: number, v: number, a: number, b: number) {
-  const w = 260, d = 230;
-  ctx.fixture({ u0: u, v0: v, u1: u + w, v1: v + d }, g => {
-    box(g, u, v, w, d, 34, a); for (let i = 1; i < 7; i++) line(g, P(u + i * w / 7, v + 20, 34.5), P(u + i * w / 7, v + d, 34.5), shade(a, .75), 2);
-    box(g, u, v, w, 26, 118, b, 34); box(g, u, v, 26, d, 86, b, 34); box(g, u + w - 26, v, 26, d, 60, b, 34);
-    for (const [x, y] of [[u + 16, v + 16], [u + w - 16, v + 16], [u + 16, v + d - 16], [u + w - 16, v + d - 16]]) { drum(g, x, y, 24, 150, a, 34); const p = P(x, y, 184); g.poly([p.x - 35, p.y, p.x, p.y - 62, p.x + 35, p.y]).fill(tomato).stroke(ink); }
-  });
+export function bouncyCastle(ctx: PaintCtx, u: number, v: number, walls: number) {
+  ctx.fixture({ u0: u, v0: v, u1: u + 260, v1: v + 230 }, g => drawProp(g, 'bouncy-castle', P(u, v), { paint: walls }));
 }
 
 /* ---------- supermarket ---------- */
@@ -148,14 +139,10 @@ export function painting(ctx: PaintCtx, axis: 'A' | 'B', at: number, start: numb
 
 export function sculpture(ctx: PaintCtx, u: number, v: number, kind: 'nude' | 'finger' | 'balloon' | 'bean' | 'bin' | 'bust', color = 0xe9e6dc) {
   ctx.fixture({ u0: u - 36, v0: v - 36, u1: u + 36, v1: v + 36 }, g => {
-    const h = kind === 'bin' || kind === 'bust' ? 62 : 38; box(g, u - 36, v - 36, 72, 72, h, 0xf0eee6); const p = P(u, v, h), marble = { width: 2.2, color: fur } as const;
-    const limb = (pts: readonly number[], w: number) => { for (const [c, k] of [[fur, w + 5], [color, w]] as const) { g.moveTo(p.x + pts[0], p.y + pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(p.x + pts[i], p.y + pts[i + 1]); g.stroke({ color: c, width: k, cap: 'round', join: 'round' }); } };
-    if (kind === 'nude') { limb([-9, -2, -11, -34, -7, -62], 13); limb([12, -2, 9, -36, 6, -62], 13); g.poly([p.x - 17, p.y - 58, p.x - 24, p.y - 108, p.x + 22, p.y - 108, p.x + 15, p.y - 58]).fill(color).stroke(marble); limb([-24, -102, -38, -78, -22, -62], 9); limb([22, -102, 36, -122, 20, -140], 9); g.ellipse(p.x, p.y - 126, 13, 16).fill(color).stroke(marble); g.ellipse(p.x, p.y - 139, 14, 7).fill(shade(color, .9)).stroke(fine); for (const x of [-7, 0, 7]) g.ellipse(p.x + x, p.y - 57 + Math.abs(x) * .4, 6, 11).fill(leaf).stroke(fine); line(g, { x: p.x - 9, y: p.y - 92 }, { x: p.x + 8, y: p.y - 92 }, shade(color, .7)); }
-    else if (kind === 'finger') { g.roundRect(p.x - 25, p.y - 46, 50, 50, 11).fill(color).stroke(marble); g.roundRect(p.x - 9, p.y - 112, 19, 74, 9).fill(color).stroke(marble); for (const x of [-26, 9]) g.roundRect(p.x + x, p.y - 64, 18, 34, 8).fill(color).stroke(marble); g.roundRect(p.x + 19, p.y - 50, 16, 34, 7).fill(color).stroke(marble); limb([-24, -22, 4, -29], 13); g.roundRect(p.x - 5, p.y - 109, 11, 15, 4).fill(shade(color, 1.08)).stroke(fine); }
-    else if (kind === 'balloon') { const o = (x: number, y: number, a: number, b: number) => g.ellipse(p.x + x, p.y + y, a, b).fill(color).stroke(marble); o(-25, -14, 10, 17); o(-9, -10, 10, 17); o(18, -14, 10, 17); o(33, -10, 10, 17); o(4, -38, 33, 12); o(33, -58, 10, 17); o(27, -84, 9, 16); o(41, -84, 9, 16); o(46, -66, 16, 9); o(-32, -56, 7, 18); g.ellipse(p.x - 4, p.y - 43, 12, 3).fill(shade(color, 1.35)); }
-    else if (kind === 'bean') { g.ellipse(p.x, p.y - 34, 46, 34).fill(steel).stroke(marble).ellipse(p.x - 12, p.y - 45, 23, 12).fill(0xe3edf0).ellipse(p.x + 10, p.y - 18, 25, 9).fill(shade(steel, .8)); }
-    else if (kind === 'bin') { drum(g, u, v, 21, 46, slate, h); for (const [x, y, c] of [[-12, -47, ivory], [6, -51, gold], [14, -45, tomato], [-2, -54, sky]] as const) g.poly([p.x + x - 8, p.y + y + 5, p.x + x, p.y + y - 9, p.x + x + 10, p.y + y + 6]).fill(c).stroke(fine); }
-    else { g.poly([p.x - 27, p.y, p.x - 21, p.y - 25, p.x - 7, p.y - 35, p.x + 7, p.y - 35, p.x + 21, p.y - 25, p.x + 27, p.y]).fill(color).stroke(marble).ellipse(p.x, p.y - 52, 17, 22).fill(color).stroke(marble).ellipse(p.x, p.y - 68, 19, 10).fill(shade(color, .9)).stroke(fine); line(g, { x: p.x - 9, y: p.y - 55 }, { x: p.x - 3, y: p.y - 53 }); line(g, { x: p.x + 3, y: p.y - 53 }, { x: p.x + 9, y: p.y - 55 }); line(g, { x: p.x - 5, y: p.y - 41 }, { x: p.x + 5, y: p.y - 41 }); }
+    const h = kind === 'bin' || kind === 'bust' ? 62 : 38; box(g, u - 36, v - 36, 72, 72, h, 0xf0eee6);
+    // Coloured marble is the white painting multiplied by the colour; balloons are repainted.
+    const tint = kind === 'nude' || kind === 'finger' || kind === 'bust' ? color : 0xffffff;
+    drawProp(g, `statue-${kind}`, P(u, v, h), { paint: color, tint: tint === 0xe9e6dc ? 0xffffff : tint });
   });
 }
 
@@ -166,7 +153,7 @@ export function treadmill(ctx: PaintCtx, u: number, v: number, color: number, us
   ctx.obstacle(rectangleFootprint({ u0: u, v0: v, u1: u + 132, v1: v + 56 }));
   ctx.prop(depth(u, v) + 8, g => { box(g, u, v, 118, 56, 12, slate); plane(g, [{ u: u + 6, v: v + 8, z: 12.5 }, { u: u + 110, v: v + 8, z: 12.5 }, { u: u + 110, v: v + 48, z: 12.5 }, { u: u + 6, v: v + 48, z: 12.5 }], 0x3f464b); for (let a = 20; a < 108; a += 16) line(g, P(u + a, v + 9, 12.8), P(u + a, v + 47, 12.8), 0x68747a); });
   if (use === true) player(ctx, u + 54, v + 28, { pose: runners[Math.round(u / 7) % 3], flip: false, expression: 'stressed' }, 13);
-  if (use === 'fallen') ctx.prop(depth(u - 10, v + 40) + 20, g => { const p = P(u - 24, v + 28, 8); for (const [c, w] of [[fur, 27], [pink, 22]] as const) g.moveTo(p.x, p.y).lineTo(p.x - 44, p.y - 20).stroke({ color: c, width: w, cap: 'round' }); for (const y of [0, 12]) for (const [c, w] of [[fur, 14], [navy, 9]] as const) g.moveTo(p.x + 6, p.y + y - 4).lineTo(p.x + 44, p.y + y + 10).stroke({ color: c, width: w, cap: 'round' }); g.circle(p.x - 62, p.y - 25, 13).fill(0xe0ab84).stroke(ink).ellipse(p.x - 66, p.y - 34, 13, 7).fill(walnut).stroke(fine); });
+  if (use === 'fallen') ctx.prop(depth(u - 10, v + 40) + 20, g => drawProp(g, 'fallen', P(u, v)));
   ctx.prop(depth(u + 122, v + 56), g => { for (const b of [4, 46]) box(g, u + 112, v + b, 8, 8, 74, steel); box(g, u + 106, v, 18, 56, 18, color, 72); });
 }
 
@@ -178,8 +165,8 @@ export function spinBike(ctx: PaintCtx, u: number, v: number, color: number, use
 
 export function benchPress(ctx: PaintCtx, u: number, v: number, color: number, load: number, lifter = true) {
   ctx.fixture({ u0: u, v0: v, u1: u + 74, v1: v + 128 }, g => {
+    if (lifter) return drawProp(g, 'benchpress', P(u, v), { paint: brights[load % 7] });
     box(g, u + 22, v + 14, 30, 108, 22, slate); box(g, u + 19, v + 10, 36, 114, 8, color, 22);
-    if (lifter) { const a = P(u + 37, v + 34, 32), b = P(u + 37, v + 84, 32), c = P(u + 34, v + 122, 6); for (const [t, w, q, r] of [[fur, 31, a, b], [brights[load % 7], 26, a, b], [fur, 18, b, c], [navy, 13, b, c]] as const) g.moveTo(q.x, q.y).lineTo(r.x, r.y).stroke({ color: t, width: w, cap: 'round' }); g.circle(a.x + 16, a.y - 13, 12).fill([0xe0ab84, 0x8c5b3e][load % 2]).stroke(ink); for (const s of [-14, 14]) { line(g, P(u + 37 + s, v + 42, 34), P(u + 37 + s, v + 36, 66), fur, 11); line(g, P(u + 37 + s, v + 42, 34), P(u + 37 + s, v + 36, 66), [0xe0ab84, 0x8c5b3e][load % 2], 7); } }
     for (const a of [2, 64]) box(g, u + a, v + 20, 8, 8, 72, steel); line(g, P(u - 24, v + 36, 70), P(u + 98, v + 36, 70), slate, 5);
     for (const a of [-16, -8, 82, 90]) { const p = P(u + a, v + 36, 70); g.ellipse(p.x, p.y, 8, 19).fill([tomato, navy][a > 0 ? 0 : 1]).stroke(ink); }
   });
@@ -203,7 +190,13 @@ export function pool(ctx: PaintCtx, r: Rect, lanes: number) {
 }
 
 export function swimmer(ctx: PaintCtx, u: number, v: number, cap: number, prop?: 'ring' | 'duck') {
-  ctx.prop(depth(u, v), g => { const p = P(u, v), skin = [0xe7b48d, 0x8c5b3e, 0xf1cda9][Math.abs(Math.round(u + v)) % 3]; g.ellipse(p.x, p.y + 3, 30, 11).stroke({ color: ivory, width: 2.5 }); if (prop) g.ellipse(p.x, p.y, 27, 13).fill(prop === 'duck' ? gold : tomato).stroke(ink); for (const s of [-1, 1]) { line(g, { x: p.x + s * 8, y: p.y - 6 }, { x: p.x + s * 25, y: p.y - 9 }, fur, 11); line(g, { x: p.x + s * 8, y: p.y - 6 }, { x: p.x + s * 25, y: p.y - 9 }, skin, 7); } g.ellipse(p.x, p.y - 4, 13, 9).fill(skin).stroke(fine).circle(p.x, p.y - 19, 12).fill(skin).stroke(ink).moveTo(p.x - 13, p.y - 20).arc(p.x, p.y - 21, 13, Math.PI, 0).closePath().fill(cap).stroke(ink); for (const x of [-5, 5]) g.circle(p.x + x, p.y - 17, 2.6).fill(navy); if (prop === 'duck') { g.circle(p.x + 27, p.y - 17, 9).fill(gold).stroke(ink).poly([p.x + 34, p.y - 19, p.x + 45, p.y - 15, p.x + 34, p.y - 12]).fill(0xf39a3a).stroke(fine); } });
+  ctx.prop(depth(u, v), g => {
+    const p = P(u, v);
+    g.ellipse(p.x, p.y + 3, 34, 12).stroke({ color: ivory, width: 2.5 });
+    drawProp(g, prop ? `swimmer-${prop}` : 'swimmer', p, { paint: cap, mirror: Math.round((u + v) / 20) % 2 === 0 });
+    // A lip of water hides where the body stops.
+    if (!prop) g.ellipse(p.x, p.y + 5, 22, 5).fill({ color: 0x8fd4e4, alpha: .85 }).stroke({ color: ivory, width: 1.6 });
+  });
 }
 
 export function lockers(ctx: PaintCtx, u: number, v: number, length: number, axis: 'u' | 'v', tint: readonly number[], h = 128) {
@@ -233,11 +226,9 @@ export function inkBooth(ctx: PaintCtx, u: number, v: number, color: number, tit
 /** Someone lying down, fully dressed apart from the area under negotiation. */
 export function faceDown(ctx: PaintCtx, u: number, v: number, color: number) {
   ctx.fixture({ u0: u, v0: v, u1: u + 150, v1: v + 54 }, g => {
-    for (const [a, b] of [[8, 8], [136, 8], [8, 42], [136, 42]]) box(g, u + a, v + b, 7, 7, 34, steel); box(g, u, v, 150, 54, 10, navy, 34);
-    const p = P(u + 40, v + 26, 52), q = P(u + 84, v + 26, 52), r = P(u + 138, v + 26, 48);
-    for (const [c, w, a, b] of [[fur, 23, q, r], [0x4d6fa8, 18, q, r], [fur, 33, p, q], [color, 28, p, q]] as const) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: c, width: w, cap: 'round' });
-    g.circle(p.x - 21, p.y - 13, 13).fill(0xe7b48d).stroke(ink).ellipse(p.x - 26, p.y - 22, 13, 8).fill(walnut).stroke(fine); g.ellipse(q.x + 3, q.y - 4, 18, 14).fill(0x4d6fa8).stroke(ink);
-    g.moveTo(q.x + 4, q.y + 3).bezierCurveTo(q.x - 9, q.y - 6, q.x - 4, q.y - 15, q.x + 4, q.y - 8).bezierCurveTo(q.x + 12, q.y - 15, q.x + 17, q.y - 6, q.x + 4, q.y + 3).fill(tomato).stroke(fine);
+    const p = P(u, v); drawProp(g, 'facedown', p, { paint: color });
+    const x = p.x + 60, y = p.y - 8;
+    g.moveTo(x, y + 4).bezierCurveTo(x - 11, y - 4, x - 6, y - 12, x, y - 6).bezierCurveTo(x + 6, y - 12, x + 11, y - 4, x, y + 4).fill(tomato).stroke(fine);
   });
 }
 

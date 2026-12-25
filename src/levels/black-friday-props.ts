@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, wallQuad } from '../engine/iso';
 import { ellipseFootprint, rectangleFootprint } from '../engine/spatial';
@@ -145,38 +146,9 @@ export function basketCart(ctx: PaintCtx, u: number, v: number, z: number, load:
 }
 
 export function bear(g: Graphics, u: number, v: number, z: number, s: number, color: number) {
-  const p = P(u, v, z);
-  const ellipse = (x: number, y: number, rx: number, ry: number, tint: number) =>
-    g.ellipse(p.x + x * s, p.y + y * s, rx * s, ry * s).fill(tint).stroke(s > .7 ? ink : fine);
-  ellipse(-22, -78, 11, 12, color);
-  ellipse(24, -76, 11, 12, color);
-  ellipse(-29, -39, 12, 18, shade(color, .92));
-  ellipse(31, -34, 12, 18, color);
-  ellipse(0, -38, 29, 35, color);
-  ellipse(-22, -11, 17, 14, shade(color, 1.08));
-  ellipse(23, -11, 17, 14, shade(color, 1.07));
-  ellipse(0, -61, 30, 27, shade(color, 1.05));
-  ellipse(0, -51, 15, 11, 0xe3b6a6);
-  ellipse(0, -56, 5, 3.5, 0x4f3640);
-  for (const x of [-11, 11]) g.circle(p.x + x * s, p.y - 67 * s, 2.3 * s).fill(0x392e31);
-  g.poly([p.x - 16 * s, p.y - 38 * s, p.x + 15 * s, p.y - 25 * s, p.x + 17 * s, p.y - 39 * s,
-    p.x - 13 * s, p.y - 24 * s]).fill(mallBlue).stroke(fine);
-  g.circle(p.x, p.y - 32 * s, 4.3 * s).fill(shade(mallBlue, 1.15)).stroke(fine);
+  drawProp(g, 'teddy', P(u, v, z), { scale: s, paint: color });
 }
 
 export function looseDog(ctx: PaintCtx, u: number, v: number) {
-  ctx.fixture(ellipseFootprint(u, v, 19, 14), g => {
-    const p = P(u, v);
-    const tone = 0xbe946a;
-    g.moveTo(p.x - 15, p.y - 20).quadraticCurveTo(p.x - 26, p.y - 19, p.x - 32, p.y - 34).stroke({ ...ink, width: 4 });
-    for (const [x, lean] of [[-13, -5], [-7, 4], [8, -3], [14, 7]])
-      line(g, {x: p.x + x, y: p.y - 16}, {x: p.x + x + lean, y: p.y - 2}, shade(tone, .67), 4);
-    g.ellipse(p.x - 2, p.y - 18, 20, 9).fill(tone).stroke(ink);
-    g.ellipse(p.x + 18, p.y - 26, 10, 10).fill(tone).stroke(fine);
-    g.ellipse(p.x + 14, p.y - 30, 4.8, 8).fill(0x86654d).stroke(fine);
-    g.ellipse(p.x + 26, p.y - 24, 6, 4).fill(0xcdab82).stroke(fine);
-    g.circle(p.x + 30, p.y - 25, 2.5).fill(navy);
-    g.circle(p.x + 20, p.y - 28, 1.8).fill(navy);
-    line(g, {x:p.x + 12,y:p.y - 23}, {x:p.x + 20,y:p.y - 17}, cherry, 2.8);
-  });
+  ctx.fixture(ellipseFootprint(u, v, 19, 14), g => drawProp(g, 'dog', P(u, v)));
 }

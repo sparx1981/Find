@@ -92,7 +92,7 @@ export function dress(ctx: PaintCtx, d: Dressing) {
     const p = nearest([x, y], width + 96, 104);
     if (!p) continue;
     signBoard(ctx, p.u - width / 2, p.v - 30, width, text, tint(i), ivory);
-    for (const [a, b, flip] of [[-width / 2 - 34, 6, false], [width / 2 + 34, -14, true]] as const) player(ctx, p.u + a, p.v + b, { pose: flip === (i % 2 === 0) ? 'gesture' : 'phone', flip, expression: (['amused', 'surprised', 'annoyed'] as const)[(i + (flip ? 1 : 0)) % 3], archetype: i % 4 === 1 && flip ? 'elderly' : undefined });
+    for (const [a, b, flip] of [[-width / 2 + 40, -74, false], [-width / 2 - 22, width + 4, true]] as const) player(ctx, p.u + a, p.v + b, { pose: flip === (i % 2 === 0) ? 'gesture' : 'phone', flip, expression: (['amused', 'surprised', 'annoyed'] as const)[(i + (flip ? 1 : 0)) % 3], archetype: i % 4 === 1 && flip ? 'elderly' : undefined });
   }
   scatter(d.tables, 150, 250, (u, v, i) => roundTable(ctx, u, v, { laid: i % 3 ? 'drinks' : 'brunch', seat: tint(i), top: i % 2 ? ivory : butter, seed: i, umbrella: d.umbrellas && i % 2 === 0 ? tint(i + 1) : undefined }));
   scatter(d.picnics, 140, 250, (u, v, i) => picnic(ctx, u, v, tint(i), i));

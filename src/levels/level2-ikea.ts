@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, unproject, wallQuad } from '../engine/iso';
 import { ellipseFootprint, floorBoundary } from '../engine/spatial';
@@ -92,7 +93,7 @@ function market(ctx: PaintCtx) {
   for (let i = 0; i < 7; i++) object(ctx, 960 + i * 34, 1440, 28, 90, g => rolledRug(g, 962 + i * 34, 1440, [tomato, sky, gold, pink, mint, 0x7d66a8, oak][i]));
   signBoard(ctx, 1220, 1430, 120, 'MEATBALL CANDLE £3', tomato, ivory);
   // Giant bag swallowing a shopper
-  ctx.fixture({ u0: 1380, v0: 1680, u1: 1530, v1: 1780 }, g => { box(g, 1380, 1680, 150, 100, 122, blue); wallQuad(g, 'A', 1780.6, 1392, 1518, 48, 82, yellow); for (const v of [1690, 1772]) { const a = P(1415, v, 122), b = P(1495, v, 122); g.moveTo(a.x, a.y).bezierCurveTo(a.x + 2, a.y - 70, b.x - 2, b.y - 76, b.x, b.y).stroke({ color: 0x26201e, width: 12 }).moveTo(a.x, a.y).bezierCurveTo(a.x + 2, a.y - 70, b.x - 2, b.y - 76, b.x, b.y).stroke({ color: yellow, width: 8 }); } const p = P(1455, 1735, 122); for (const x of [-12, 9]) { g.poly([p.x + x - 6, p.y, p.x + x - 5, p.y - 44, p.x + x + 7, p.y - 44, p.x + x + 6, p.y]).fill(0x4d6fa8).stroke(fine); g.ellipse(p.x + x * 1.4, p.y - 49, 12, 7).fill(tomato).stroke(fine); } });
+  ctx.fixture({ u0: 1380, v0: 1680, u1: 1530, v1: 1780 }, g => drawProp(g, 'bag-legs', P(1380, 1680)));
   signBoard(ctx, 1570, 1730, 130, 'BÅG FOR LIFE', blue, yellow); player(ctx, 1340, 1830, { pose: 'gesture', expression: 'surprised', flip: false });
 }
 
@@ -111,7 +112,7 @@ function warehouse(ctx: PaintCtx) {
   for (const [i, t] of ['AISLE 46: LOST', 'AISLE 47: CRYING', 'AISLE 48: DIVORCE'].entries()) plaque(ctx, t, 'A', 1157 + i * 230, 2110, 2420, 206, yellow, blue, 28);
   for (const [i, [u, v]] of [[2140, 1200], [2420, 1210], [2660, 1430], [2280, 1450], [2010, 1660], [2510, 1690], [2760, 1720], [2060, 1850]].entries()) { flatTrolley(ctx, u, v, 2 + i % 4, card); player(ctx, u - 30, v + 30, { pose: i % 2 ? 'gesture' : 'walk', flip: false, expression: 'stressed' }); }
   // Joke: assembled it, with him inside
-  object(ctx, 2360, 1780, 110, 80, g => { box(g, 2360, 1780, 110, 80, 150, oak); for (const a of [2366, 2417]) { wallQuad(g, 'A', 1860.6, a, a + 47, 6, 144, shade(oak, 1.14)); } const p = P(2414, 1862, 92); g.ellipse(p.x, p.y, 19, 15).fill(0x443832).stroke(ink).ellipse(p.x, p.y, 14, 11).fill(0xe7b48d).stroke(fine); for (const x of [-5, 5]) g.circle(p.x + x, p.y - 2, 2).fill(navy); g.ellipse(p.x, p.y + 5, 4, 2).fill(0x7a3d35); });
+  object(ctx, 2360, 1780, 110, 80, g => drawProp(g, 'wardrobe-man', P(2360, 1780)));
   signBoard(ctx, 2500, 1830, 130, 'HELP (NO ALLEN KEY)', tomato, ivory); for (const [u, v, f] of [[2310, 1920, false], [2430, 1930, true], [2510, 1950, true]] as const) player(ctx, u, v, { pose: u > 2500 ? 'phone' : 'gesture', expression: 'amused', flip: f });
   // One screw left over
   for (let i = 0; i < 12; i++) object(ctx, 2610 + (i % 4) * 52, 1890 + Math.floor(i / 4) * 42, 34, 28, g => { carton(g, 2610 + (i % 4) * 52, 1890 + Math.floor(i / 4) * 42, 34, 28, 18 + (i * 7) % 20, card[i % 4]); });
@@ -131,7 +132,10 @@ function carpark(ctx: PaintCtx) {
   for (let i = 0; i < 12; i++) if (i % 4 !== 3) { const v = 10 + i * 146 * 1.0 + 146 * 0; parked(ctx, [[3165, v + 14, kinds[i % 5], paint[i % 7]]]); if (i % 2 === 0) ctx.prop(depth(3400, v + 110) + 10, g => { carton(g, 3190, v + 26, 130, 60, 18, card[i % 4], 104); carton(g, 3200, v + 30, 100, 50, 16, card[(i + 1) % 4], 122); }); }
   parked(ctx, [[-140, 2560, 'hatch', paint[3]], [320, 2570, 'estate', paint[0]], [700, 2560, 'van', yellow], [1740, 2560, 'hatch', paint[4]], [2160, 2570, 'estate', paint[5]], [2620, 2560, 'van', blue], [-100, 3240, 'hatch', gold], [420, 3240, 'estate', paint[6]], [900, 3240, 'hatch', tomato], [1420, 3240, 'van', ivory], [1960, 3240, 'hatch', paint[3]], [2440, 3240, 'estate', paint[5]]]);
   // Joke: a sofa, a Mini and determination
-  ctx.prop(depth(480, 2680) + 50, g => { const p = P(390, 2620, 124); g.roundRect(p.x - 78, p.y - 38, 150, 58, 12).fill(pink).stroke(ink).roundRect(p.x - 88, p.y - 16, 32, 44, 9).fill(shade(pink, .9)).stroke(ink).roundRect(p.x + 52, p.y - 16, 32, 44, 9).fill(shade(pink, .9)).stroke(ink); line(g, { x: p.x - 40, y: p.y - 38 }, { x: p.x - 30, y: p.y + 74 }, undefined, 3); line(g, { x: p.x + 36, y: p.y - 38 }, { x: p.x + 30, y: p.y + 74 }, undefined, 3); });
+  ctx.prop(depth(480, 2680) + 50, g => {
+    drawProp(g, 'sofa', P(313, 2573, 82), { paint: pink, mirror: true });
+    for (const u of [346, 424]) for (const [a, b] of [[P(u, 2574, 132), P(u, 2630, 140)], [P(u, 2630, 140), P(u, 2644, 126)], [P(u, 2644, 126), P(u, 2646, 52)]]) line(g, a, b, 0x3d3a35, 3.5);
+  });
   signBoard(ctx, 610, 2720, 130, 'IT’LL FIT, LINDA', tomato, ivory); for (const [u, v, f] of [[560, 2790, false], [660, 2800, true], [480, 2800, false]] as const) player(ctx, u, v, { pose: 'gesture', expression: 'annoyed', flip: f });
   for (const [i, [u, v]] of [[1020, 2620], [1200, 2800], [2020, 2800], [2460, 2820], [2980, 2560], [3000, 1240], [3010, 1980]].entries()) flatTrolley(ctx, u, v, 2 + i % 4, card);
   for (const [u, v] of [[840, 2520], [1960, 2520], [2960, 700], [2960, 1560], [1300, 3120], [2280, 3120]]) ctx.fixture(ellipseFootprint(u, v, 14, 14), g => lamp(g, u, v, 158));

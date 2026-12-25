@@ -1,4 +1,4 @@
-import { Howl } from 'howler';
+import { Howl, Howler } from 'howler';
 import { create } from 'zustand';
 import type { Impatience } from '../data/roasts';
 
@@ -143,7 +143,7 @@ export const audio = {
     if (!settings().muted) {
       for (const key of Object.keys(FILES)) {
         if (key.startsWith('sfx/')) load(key, SFX_VOLUME);
-        else if (key === `voice/level-${name}` || (key.startsWith('voice/') && !key.startsWith('voice/level-'))) load(key, VOICE_VOLUME);
+        else if (key === `voice/level-${name}` || (key.startsWith('voice/') && !/^voice\/(level|hello)-/.test(key))) load(key, VOICE_VOLUME);
       }
     }
     music.duck(1);
@@ -165,6 +165,23 @@ export const audio = {
   say(line: Line, chance = 1, take?: number) {
     return Math.random() <= chance && speak(line, take ? takes(`voice/${line}-${take}`) : undefined);
   },
+  /** Fetches one named recording ahead of `greet`. */
+  prepare(file: string) {
+    if (!settings().muted && FILES[`voice/${file}`]) load(`voice/${file}`, VOICE_VOLUME);
+  },
+  /** Plays one named recording, cutting off anyone still talking. Its length in seconds, or 0 when nothing will be heard. */
+  greet(file: string) {
+    speaking?.stop();
+    const key = `voice/${file}`;
+    // Before the first tap the browser would hold the line back and play it at the wrong moment.
+    if (settings().muted || !FILES[key] || (Howler.ctx && Howler.ctx.state !== 'running')) return 0;
+    const howl = load(key, VOICE_VOLUME);
+    if (howl.state() !== 'loaded') return 0;
+    howl.play();
+    speaking = howl;
+    return howl.duration();
+  },
+  hush() { speaking?.stop(); },
   /** Opens a level: its own line the first time, then any opening line. */
   intro(theme: string) {
     const own = takes(`voice/level-${theme}`);

@@ -13,3 +13,36 @@ html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* Book-style sticker: 4px white border outlined in 3px ink */
 .sticker { border: 4px solid #fff; outline: 3px solid #181818; }
+
+/* Title screen clouds */
+.wff-cloud { position: absolute; height: 2.6rem; border-radius: 99px; background: #fff; opacity: 0.75; }
+.wff-cloud::after { content: ""; position: absolute; left: 22%; bottom: 40%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: inherit; }
+
+/* The bird on the level select screen */
+.wff-guest { transform-origin: 50% 100%; }
+.wff-guest img { transform-origin: 50% 100%; animation: wff-breathe 2.4s ease-in-out infinite; }
+.wff-guest.wff-yap img { animation: wff-yap 0.23s ease-in-out infinite alternate; }
+.wff-guest.wff-land { animation: wff-land 0.85s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.wff-guest.wff-hop { animation: wff-hop 0.4s; }
+.wff-wing { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; }
+.wff-land .wff-wing { opacity: 1; }
+.wff-land .wff-wing path { animation: wff-flap 0.16s ease-in-out infinite alternate; }
+@keyframes wff-land {
+  0% { transform: translate(75vw, -40vh) rotate(-22deg); }
+  72% { transform: translate(0, -14px) rotate(4deg); }
+  86% { transform: scale(1.1, 0.88); }
+  100% { transform: none; }
+}
+@keyframes wff-flap { from { transform: scaleY(1); } to { transform: scaleY(-0.55); } }
+@keyframes wff-breathe { 50% { transform: scale(1.015, 0.975); } }
+@keyframes wff-yap { from { transform: rotate(-3deg) scale(1.03, 0.95); } to { transform: rotate(3deg) scale(0.97, 1.05); } }
+@keyframes wff-hop { 40% { transform: translateY(-24px) rotate(-6deg); } }
+.wff-say { transform-origin: 0 80%; animation: wff-say 0.22s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.wff-say::before { content: ""; position: absolute; left: -12px; bottom: 16px; width: 20px; height: 20px; background: #fff; border: solid #26201E; border-width: 0 0 3px 3px; transform: rotate(38deg) skew(12deg); }
+@keyframes wff-say { from { transform: scale(0.3); opacity: 0; } }
+.wff-sheet[open] { animation: wff-sheet 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes wff-sheet { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .wff-bob, .wff-guest, .wff-guest img, .wff-say, .wff-sheet[open], .wff-land .wff-wing path { animation: none !important; }
+  .wff-land .wff-wing { opacity: 0; }
+}

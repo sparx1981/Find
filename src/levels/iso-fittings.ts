@@ -1,6 +1,7 @@
 import type { Graphics } from 'pixi.js';
 import { INK, INNER, LW, P, isoBox, isoCylinder, lit, shade, wallQuad } from '../engine/iso';
 import type { FloorPt, Pt } from './schema';
+import { drawProp } from './prop-art';
 
 export const ivory = 0xf6ebd1;
 export const navy = 0x284453;
@@ -96,67 +97,19 @@ export function freight(g: Graphics, u: number, v: number, length: number, color
   for (let a = 31; a < 68; a += 5) line(g, P(u + a, v + width + 2, z + 57), P(u + a, v + width + 2, z + 65), navy);
 }
 
-const rubber = 0x3e3e3a;
-function wheel(g: Graphics, u: number, v: number, z: number, radius: number) {
-  const p = P(u, v, z);
-  g.ellipse(p.x, p.y, radius * 0.84, radius).fill(rubber).stroke(ink);
-  g.ellipse(p.x, p.y, radius * 0.54, radius * 0.61).fill(0xa69d87).stroke(fine);
-  g.circle(p.x, p.y, radius * 0.18).fill(navy);
-}
-
 export type Vehicle = 'hatch' | 'estate' | 'camper' | 'bus' | 'van';
 export const vehicleSize: Record<Vehicle, readonly [number, number]> = {
   hatch: [154, 72], estate: [177, 75], camper: [230, 87], bus: [291, 93], van: [193, 84],
 };
 
 export function vehicle(g: Graphics, u: number, v: number, kind: Vehicle, color: number, loaded = false) {
-  const [w, d] = vehicleSize[kind];
-  const large = kind === 'camper' || kind === 'van' || kind === 'bus';
-  const h = large ? 45 : 31;
-  const front = u + w;
-  const near = v + d;
-  // Rocker panel and rear tyres sit below the body; the windows are in the two actual host planes.
-  box(g, u + 9, v + 3, w - 18, d - 5, 13, rubber, 10);
-  box(g, u, v, w, d, h, color, 18);
-  for (const axle of [u + 32, front - 32]) wheel(g, axle, near + 0.5, 14, large ? 13 : 11);
-  if (large) {
-    const high = kind === 'bus' ? 76 : 58;
-    box(g, u + 4, v + 2, w - 18, d - 4, high, kind === 'van' ? color : ivory, 18 + h);
-    wallQuad(g, 'B', front - 13, v + 9, near - 9, h + 34, h + high + 9, navy);
-    wallQuad(g, 'B', front - 12.5, v + 13, near - 13, h + 38, h + high + 4, glass, 1, false);
-    const windowWidth = kind === 'van' ? 42 : 37;
-    const start = kind === 'van' ? front - 62 : u + 16;
-    for (let a = start; a < front - 52; a += windowWidth + 10) glassPane(g, a, near - 1.6, windowWidth, h + 35, 30);
-    if (kind !== 'van') wallQuad(g, 'A', near, u + 3, front - 2, 34, 50, color, 1, false);
-    const top = h + high + 18;
-    box(g, u + w * 0.46, v + 18, 55, 39, 5, 0xc7c3a9, top);
-    if (kind === 'bus') box(g, u + 21, v + 22, 52, 38, 5, 0xc7c3a9, top);
-  } else {
-    const a = u + (kind === 'estate' ? 13 : 28);
-    const b = front - 57;
-    const roof = h + 51;
-    const belt = h + 18;
-    plane(g, [{u:a-17,v:near,z:belt},{u:b+28,v:near,z:belt},{u:b,v:near-7,z:roof},{u:a,v:near-7,z:roof}], shade(color, 0.8));
-    plane(g, [{u:b+28,v:near,z:belt},{u:b+28,v,z:belt},{u:b,v:v+7,z:roof},{u:b,v:near-7,z:roof}], navy);
-    plane(g, [{u:b+25,v:near-6,z:belt+3},{u:b+25,v:v+6,z:belt+3},{u:b+2,v:v+11,z:roof-3},{u:b+2,v:near-11,z:roof-3}], glass, false);
-    plane(g, [{u:a,v:v+7,z:roof},{u:b,v:v+7,z:roof},{u:b,v:near-7,z:roof},{u:a,v:near-7,z:roof}], color);
-    const divide = (a + b) * 0.5;
-    for (const [left, right] of [[a - 7, divide - 4], [divide + 3, b + 15]]) {
-      plane(g, [{u:left,v:near-0.8,z:belt+3},{u:right,v:near-0.8,z:belt+3},
-        {u:Math.min(right,b-3),v:near-6.2,z:roof-4},{u:Math.max(a+2,left),v:near-6.2,z:roof-4}], glass);
-    }
-    line(g, P(divide, near + 1, 26), P(divide, near + 1, belt), navy);
-    for (const handle of [u + 51, u + 99]) line(g, P(handle, near + 1, 43), P(handle + 10, near + 1, 43), ivory, 2.3);
-    if (loaded) {
-      for (const q of [a + 8, b - 5]) box(g, q, v + 7, 5, d - 14, 4, navy, roof);
-      const rack = (a + b) / 2;
-      caseBag(g,rack - 34,v + 8,ivory,false,roof+5);
-      caseBag(g,rack + 5,v + 24,gold,false,roof+5);
-    }
+  const art = loaded && kind === 'estate' ? 'vehicle-estate-loaded' : `vehicle-${kind}` as const;
+  drawProp(g, art, P(u, v, 0), { paint: color });
+  if (loaded && kind === 'hatch') {
+    // Only the estate has a loaded painting; the hatchback carries its cases on top.
+    caseBag(g, u + 38, v + 8, ivory, false, 87);
+    caseBag(g, u + 56, v + 24, gold, false, 87);
   }
-  for (const a of [v + 7, near - 19]) wallQuad(g, 'B', front + 0.7, a, a + 12, 32, 42, ivory);
-  wallQuad(g, 'B', front + 0.8, v + d * 0.36, v + d * 0.67, 24, 32, navy);
-  wallQuad(g, 'A', near + 0.5, u + 1, u + 10, 29, 42, red);
 }
 
 export function lamp(g: Graphics, u: number, v: number, h: number) {

@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Container } from 'pixi.js';
-import { App } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
 import GameCanvas from './GameCanvas';
 import HUD from './HUD';
 import RoastToast from './RoastToast';
 import VictoryModal, { starRating } from './VictoryModal';
+import { useAndroidBack } from './useAndroidBack';
 import { useImpatience } from './useImpatience';
 import { buildScene, type GameScene } from '../engine/scene';
 import { getBlueprint, resolveLevel } from '../levels';
@@ -39,8 +38,15 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
     audio.duck(s.status === 'paused' || s.status === 'won' ? 0.35 : s.status === 'celebrating' ? 0.6 : 1);
   }), [level.theme]);
 
-  // Quitting from pause / victory returns to the level select.
-  useEffect(() => useGameStore.subscribe((s, p) => { if (p.status !== 'idle' && s.status === 'idle') onExit(); }), [onExit]);
+  // Quitting from pause / victory returns to the level select. The scene stays up, frozen and without its panels, for the birds to clear away.
+  const pixi = useRef<Parameters<typeof buildScene>[0] | null>(null);
+  const [left, setLeft] = useState(false);
+  useEffect(() => useGameStore.subscribe((s, p) => {
+    if (p.status === 'idle' || s.status !== 'idle') return;
+    setLeft(true);
+    pixi.current?.ticker.stop();
+    onExit();
+  }), [onExit]);
 
   useEffect(() => {
     const pauseWhenHidden = () => { if (document.hidden) useGameStore.getState().pause(); };
@@ -48,24 +54,15 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
     return () => document.removeEventListener('visibilitychange', pauseWhenHidden);
   }, []);
 
-  useEffect(() => {
-    if (Capacitor.getPlatform() !== 'android') return;
-    let active = true;
-    const listener = App.addListener('backButton', () => {
-      if (active) useGameStore.getState().pause();
-    });
-    return () => {
-      active = false;
-      void listener.then(handle => handle.remove()).catch(console.error);
-    };
-  }, []);
+  useAndroidBack(() => useGameStore.getState().pause());
 
   const onReady = useCallback(async (world: Container, viewport: Parameters<typeof buildScene>[2], app: Parameters<typeof buildScene>[0]) => {
     const scene = await buildScene(app, world, viewport, level, bp);
     sceneRef.current = scene;
+    pixi.current = app;
     if (import.meta.env.DEV) (window as unknown as { __level?: LevelSchema }).__level = level;
     useGameStore.getState().startLevel(level.id);
-    return () => { scene.destroy(); sceneRef.current = null; };
+    return () => { scene.destroy(); sceneRef.current = null; pixi.current = null; };
   }, [level, bp]);
 
   const roast = (x: number, y: number) => {
@@ -141,7 +138,7 @@ export default function GameScreen({ level: authoredLevel, hasNext, onNext, onEx
   return (
     <div className="fixed inset-0 bg-neutral-950">
       <GameCanvas key={`${level.id}-${round}`} worldWidth={level.world.width} worldHeight={level.world.height} onTap={onTap} onReady={onReady} />
-      <HUD level={level} onRadar={onRadar} onResults={showResults ? undefined : () => setShowResults(true)} />
+      {left ? null : <HUD level={level} onRadar={onRadar} onResults={showResults ? undefined : () => setShowResults(true)} />}
       <RoastToast />
       {showResults ? (
         <VictoryModal key={`results-${level.id}-${round}`} level={level} hasNext={hasNext}
