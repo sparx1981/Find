@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, unproject, wallQuad } from '../engine/iso';
 import { floorBoundary, rectangleFootprint } from '../engine/spatial';
@@ -7,7 +8,7 @@ import { object, signBoard } from './moving-props';
 import { raisedDeck, stairs } from './public-interiors';
 import { distributeCast, supportedHunt, tiledDeck } from './scene-details';
 import { seatGuest } from './seating';
-import { bunting, chat, floorLitter, leaf, lineUp, longTable, lowWall, mint, oak, picnic, pink, player, roundTable, serviceCounter, sky, slate, stall, tillPoint, tomato, walnut } from './venue-kit';
+import { bunting, chat, floorLitter, leaf, lineUp, longTable, lowWall, mint, oak, picnic, pink, player, roundTable, serviceCounter, sky, slate, stall, tillPoint, tomato } from './venue-kit';
 import { bouncyCastle, faceDown, flowerArch, gateway, swimmer } from './venue-attractions';
 import { helterSkelter, portaloo } from './venue-landmarks';
 import { arcadeCabinet, building, cocktails, cone, inflatable, micStand, neon, performer, slotMachine, speaker, tat } from './venue-nightlife';
@@ -44,9 +45,7 @@ function ground(ctx: PaintCtx) {
 function pedalo(ctx: PaintCtx, u: number, v: number, color: number) {
   ctx.prop(depth(u + 60, v + 50), g => {
     const a = P(u + 50, v + 40); g.ellipse(a.x, a.y + 6, 82, 33).stroke({ color: ivory, width: 3 });
-    box(g, u, v, 104, 26, 16, color); box(g, u, v + 54, 104, 26, 16, color); box(g, u + 6, v + 10, 84, 56, 8, ivory, 12); box(g, u + 12, v + 12, 14, 52, 34, color, 20);
-    for (const [i, d] of [22, 50].entries()) { const p = P(u + 44, v + d, 26), skin = (u + i) % 3 ? 0xf1cda9 : 0x8c5b3e; g.ellipse(p.x, p.y - 10, 13, 17).fill(i ? navy : tomato).stroke(ink).circle(p.x, p.y - 38, 13).fill(skin).stroke(ink).moveTo(p.x - 13, p.y - 40).arc(p.x, p.y - 40, 13.5, Math.PI, 0).closePath().fill(i ? walnut : 0xd68b2e).stroke(fine); for (const x of [-5, 4]) g.circle(p.x + x, p.y - 36, 1.8).fill(navy); g.moveTo(p.x - 4, p.y - 29).quadraticCurveTo(p.x, p.y - 32, p.x + 4, p.y - 29).stroke({ ...fine, width: 1.8 }); }
-    const p = P(u + 104, v + 40, 18); for (const [c, w] of [[0x26201e, 21], [0xffffff, 15]] as const) g.moveTo(p.x, p.y + 4).bezierCurveTo(p.x + 30, p.y - 20, p.x - 16, p.y - 40, p.x + 10, p.y - 66).stroke({ color: c, width: w, cap: 'round' }); g.poly([p.x + 16, p.y - 72, p.x + 34, p.y - 62, p.x + 15, p.y - 60]).fill(0xf2a93b).stroke(fine).circle(p.x + 9, p.y - 69, 2.4).fill(navy);
+    drawProp(g, 'pedalo', P(u, v), { paint: color });
   });
 }
 
@@ -58,9 +57,9 @@ function sea(ctx: PaintCtx) {
   for (const [i, [u, v]] of [[2280, 2140], [1720, 2480], [2020, 2800], [2420, 2560], [1600, 3260], [2740, 2760], [1760, 60], [2360, 60], [2700, 250], [1960, 620], [2560, 700]].entries()) pedalo(ctx, u, v, sashes[i % 7]);
   // The banana boat, with a vicar who only wanted an ice cream
   for (const [u, v, vicar] of [[1980, 2380, true], [2160, 90, false]] as const) ctx.prop(depth(u + 100, v), g => {
-    const a = P(u, v, 10), b = P(u + 330, v, 10); g.moveTo(a.x - 20, a.y - 26).quadraticCurveTo(a.x + 20, a.y + 26, b.x, b.y - 4).stroke({ ...ink, width: 50, cap: 'round' }).moveTo(a.x - 20, a.y - 26).quadraticCurveTo(a.x + 20, a.y + 26, b.x, b.y - 4).stroke({ color: gold, width: 43, cap: 'round' });
-    line(g, { x: a.x, y: a.y + 8 }, { x: b.x - 10, y: b.y - 12 }, shade(gold, .82), 4); g.circle(a.x - 22, a.y - 34, 8).fill(walnut).stroke(fine);
-    for (let i = 0; i < 5; i++) { const p = P(u + 50 + i * 60, v, 28), top = vicar && i === 3 ? 0x33363f : sashes[i]; g.ellipse(p.x, p.y - 12, 14, 19).fill(top).stroke(ink); for (const s of [-1, 1]) { line(g, { x: p.x + s * 9, y: p.y - 20 }, { x: p.x + s * 21, y: p.y - 48 - i % 2 * 5 }, 0x26201e, 10); line(g, { x: p.x + s * 9, y: p.y - 20 }, { x: p.x + s * 21, y: p.y - 48 - i % 2 * 5 }, i % 2 ? 0x8c5b3e : 0xf1cda9, 6.5); } g.circle(p.x, p.y - 43, 13).fill(i % 2 ? 0x8c5b3e : 0xf1cda9).stroke(ink); if (vicar && i === 3) g.rect(p.x - 6, p.y - 29, 12, 5).fill(ivory).stroke({ ...fine, width: 1.4 }); else g.moveTo(p.x - 13, p.y - 45).arc(p.x, p.y - 45, 13.5, Math.PI, 0).closePath().fill([walnut, 0x26201e, 0xd68b2e][i % 3]).stroke(fine).ellipse(p.x, p.y - 60, 15, 7).fill(ivory).stroke(fine); g.circle(p.x - 4, p.y - 41, 1.8).circle(p.x + 5, p.y - 41, 1.8).fill(navy).ellipse(p.x, p.y - 34, 4, 3).fill(0x7c2430); }
+    const p = P(u, v); drawProp(g, 'banana', p);
+    // The vicar's collar goes on the fourth rider.
+    if (vicar) g.rect(p.x + 193, p.y + 48, 11, 5).fill(ivory).stroke({ ...fine, width: 1.4 });
   });
 }
 

@@ -248,13 +248,13 @@ export function inflatable(ctx: PaintCtx, u: number, v: number, kind: 'flamingo'
   ctx.prop(depth(u, v) + 4, g => {
     const p = P(u, v, z); if (kind === 'cucumber') { g.moveTo(p.x, p.y - 14).lineTo(p.x + 14, p.y - 118).stroke({ ...ink, width: 44 }).moveTo(p.x, p.y - 14).lineTo(p.x + 14, p.y - 118).stroke({ ...ink, color, width: 37 }); for (let i = 0; i < 6; i++) g.circle(p.x - 6 + (i % 2) * 17 + i * 1.6, p.y - 24 - i * 16, 3).fill(shade(color, .72)); line(g, { x: p.x + 5, y: p.y - 66 }, { x: p.x + 11, y: p.y - 66 }, navy, 3); for (const x of [0, 15]) g.circle(p.x + x, p.y - 80, 3).fill(navy); return; }
     if (kind === 'flamingo') { drawProp(g, 'flamingo', p, { paint: color }); return; }
-    g.ellipse(p.x, p.y - 12, 48, 25).fill(color).stroke(ink).ellipse(p.x, p.y - 15, 21, 9).fill(shade(color, .66)).stroke(fine); if (kind === 'ring') { for (const [x, y] of [[-34, -14], [34, -14], [0, 3], [-22, -29], [22, -29]]) g.ellipse(p.x + x, p.y + y, 8, 5).fill(ivory); return; }
+    drawProp(g, 'ring', p, { paint: color });
   });
 }
 
 /** One adult asleep on a bench. Runs 150 along u. */
-export function sleeperBench(ctx: PaintCtx, u: number, v: number, coat: number, bench = oak) {
-  object(ctx, u, v, 150, 48, g => { for (const a of [8, 130]) box(g, u + a, v + 6, 12, 36, 24, slate); box(g, u, v, 150, 48, 7, bench, 24); box(g, u, v, 150, 7, 34, bench, 31); const a = P(u + 26, v + 28, 40), b = P(u + 118, v + 28, 40); for (const [c, w] of [[0x26201e, 33], [coat, 27]] as const) g.moveTo(a.x, a.y).lineTo(b.x - 26, b.y - 14).stroke({ color: c, width: w, cap: 'round' }); for (const [c, w] of [[0x26201e, 19], [navy, 14]] as const) g.moveTo(b.x - 24, b.y - 14).lineTo(b.x + 4, b.y).stroke({ color: c, width: w, cap: 'round' }); g.circle(a.x - 13, a.y - 9, 13).fill(0xe0ab84).stroke(ink).ellipse(a.x - 15, a.y - 18, 13, 7).fill(walnut).stroke(fine); line(g, { x: a.x - 18, y: a.y - 8 }, { x: a.x - 11, y: a.y - 6 }, navy, 2.4); });
+export function sleeperBench(ctx: PaintCtx, u: number, v: number, coat: number) {
+  object(ctx, u, v, 150, 48, g => drawProp(g, 'sleeper', P(u, v), { paint: coat }));
   ctx.prop(depth(u + 40, v) + 200, g => { const p = P(u + 20, v + 20, 92); for (const [i, s] of [9, 13, 17].entries()) g.moveTo(p.x - s + i * 14, p.y - i * 18 - s).lineTo(p.x + i * 14, p.y - i * 18 - s).lineTo(p.x - s + i * 14, p.y - i * 18).lineTo(p.x + i * 14, p.y - i * 18).stroke({ ...fine, width: 3 }); });
 }
 
