@@ -1,8 +1,9 @@
+import { drawFacing, drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import type { Archetype, CharacterExpression, PoseKind } from '../engine/characters/director';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
 import { ellipseFootprint, rectangleFootprint, structureSections } from '../engine/spatial';
-import { box, drum, fine, glass, gold, ink, ivory, line, navy, plane, red } from './iso-fittings';
+import { box, drum, fine, gold, ink, ivory, line, navy, plane, red } from './iso-fittings';
 import { object } from './moving-props';
 import { setActor, supportedHunt } from './scene-details';
 import { seatGuest } from './seating';
@@ -120,13 +121,9 @@ export function hang(ctx: PaintCtx, axis: Axis, at: number, start: number, width
     const centre = p(mid, z + h / 2);
     switch (kind) {
       case 'window': {
-        quad(g, 0, width, 0, h, second);
-        quad(g, 5, width - 5, 5, h - 5, glass);
-        const bars = Math.max(1, Math.round(width / 48));
-        for (let i = 1; i < bars; i++) line(g, p(start + width * i / bars, z + 5), p(start + width * i / bars, z + h - 5), second, 4);
-        line(g, p(start + 5, z + h * .62), p(start + width - 5, z + h * .62), second, 4);
-        for (let i = 0; i < bars; i++) line(g, p(start + width * (i + .25) / bars, z + h * .15), p(start + width * (i + .7) / bars, z + h * .52), 0xe4f1ec, 2);
-        quad(g, -4, width + 4, -7, 0, shade(second, .85));
+        // Wide openings get several sashes side by side rather than one stretched one.
+        const n = Math.max(1, Math.round(width / (h + 7) / .9));
+        for (let i = 0; i < n; i++) drawFacing(g, 'window-sash', axis, at + 1, start + width * i / n, width / n, z - 7, h + 7);
         break;
       }
       case 'door': {
@@ -392,21 +389,7 @@ export function bicycle(ctx: PaintCtx, u: number, v: number, color: number, bask
 }
 
 export function pram(ctx: PaintCtx, u: number, v: number, color: number) {
-  object(ctx, u, v, 56, 32, g => {
-    for (const [a, b] of [[8, 4], [46, 4], [8, 29], [46, 29]]) {
-      const w = P(u + a, v + b, 9);
-      g.ellipse(w.x, w.y, 7.5, 9).fill(slate).stroke(fine).circle(w.x, w.y, 3).fill(steel);
-    }
-    line(g, P(u + 8, v + 16, 10), P(u + 45, v + 16, 32), steel, 3);
-    line(g, P(u + 46, v + 16, 10), P(u + 9, v + 16, 32), steel, 3);
-    box(g, u + 6, v + 3, 42, 26, 17, color, 27);
-    const hood = P(u + 16, v + 16, 44);
-    g.moveTo(hood.x - 23, hood.y + 4).bezierCurveTo(hood.x - 24, hood.y - 31, hood.x + 17, hood.y - 31, hood.x + 19, hood.y + 9).closePath().fill(shade(color, 1.13)).stroke(ink);
-    for (const x of [-10, 4]) line(g, { x: hood.x + x, y: hood.y + 4 }, { x: hood.x + x * .6, y: hood.y - 19 }, shade(color, .7));
-    line(g, P(u + 47, v + 5, 45), P(u + 60, v + 5, 63), slate, 3);
-    line(g, P(u + 47, v + 27, 45), P(u + 60, v + 27, 63), slate, 3);
-    line(g, P(u + 60, v + 5, 63), P(u + 60, v + 27, 63), slate, 4.5);
-  });
+  object(ctx, u, v, 56, 32, g => drawProp(g, 'pram', P(u, v), { paint: color }));
 }
 
 /** Market stall with a striped awning and an open front. */

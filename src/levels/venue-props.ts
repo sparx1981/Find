@@ -158,13 +158,10 @@ export function washerBank(ctx: PaintCtx, u: number, v: number, count: number, o
 
 /** Overlapping suds with an inked rim. */
 export function foam(g: Graphics, points: readonly (readonly [number, number, number])[], z = 0) {
-  for (const pass of [0, 1]) for (const [u, v, r] of points) {
+  // Far heaps first, so nearer ones sit on top.
+  for (const [u, v, r] of [...points].sort((a, b) => a[0] + a[1] - b[0] - b[1])) {
     const p = P(u, v, z);
-    if (!pass) g.ellipse(p.x, p.y, r + 2, r * .66 + 2).fill(0x5f8590);
-    else {
-      g.ellipse(p.x, p.y, r, r * .66).fill(0xf6fbf8);
-      for (const [x, y, s] of [[-.4, -.1, .22], [.25, .2, .17], [.1, -.3, .14]]) g.circle(p.x + x * r, p.y + y * r, r * s).stroke({ color: 0x9cc7cf, width: 1.4 });
-    }
+    drawProp(g, 'foam', { x: p.x, y: p.y + r * .5 }, { scale: r / 31, mirror: (u + v) % 2 === 0 });
   }
 }
 
@@ -234,22 +231,7 @@ export function firTree(ctx: PaintCtx, u: number, v: number, s: number, o: { bau
 
 /** Airliner on its stand, nose pointing down-right. */
 export function airliner(ctx: PaintCtx, u: number, v: number, length: number, livery: number, name: string) {
-  ctx.fixture({ u0: u, v0: v - 42, u1: u + length, v1: v + 42 }, g => {
-    const tail = P(u + 40, v, 62), nose = P(u + length - 40, v, 62), dx = nose.x - tail.x, dy = nose.y - tail.y;
-    plane(g, [{ u: u + length * .42, v: v - 40, z: 58 }, { u: u + length * .56, v: v - 40, z: 58 }, { u: u + length * .36, v: v - 250, z: 74 }, { u: u + length * .28, v: v - 250, z: 74 }], 0xd9dfe0);
-    for (const a of [.36, .84]) { const w = P(u + length * a, v + 18, 9); line(g, w, { x: w.x, y: w.y - 34 }, slate, 7); g.ellipse(w.x, w.y, 9, 11).fill(slate).stroke(ink); }
-    g.moveTo(tail.x, tail.y).lineTo(nose.x, nose.y).stroke({ color: 0x26201e, width: 88, cap: 'round' });
-    g.moveTo(tail.x, tail.y).lineTo(nose.x, nose.y).stroke({ color: 0xf4f3ec, width: 83, cap: 'round' });
-    g.moveTo(tail.x + 4, tail.y + 24).lineTo(nose.x - 6, nose.y + 24).stroke({ color: 0xd3d9da, width: 26, cap: 'round' });
-    g.moveTo(tail.x, tail.y + 13).lineTo(nose.x, nose.y + 13).stroke({ color: livery, width: 9, cap: 'round' });
-    const n = Math.floor(length / 34);
-    for (let i = 2; i < n - 1; i++) { const x = tail.x + dx * i / n, y = tail.y + dy * i / n - 7; g.roundRect(x - 4, y - 6, 8, 12, 3).fill(0x7db4c6).stroke({ ...fine, width: 1 }); }
-    g.poly([nose.x + 12, nose.y - 22, nose.x + 31, nose.y - 10, nose.x + 32, nose.y + 3, nose.x + 9, nose.y - 8]).fill(0x5b93a8).stroke(fine);
-    g.poly([tail.x - 34, tail.y - 24, tail.x - 60, tail.y - 142, tail.x - 24, tail.y - 126, tail.x + 34, tail.y - 24]).fill(livery).stroke(ink);
-    g.circle(tail.x - 26, tail.y - 82, 13).fill(ivory).stroke(fine);
-    plane(g, [{ u: u + length * .42, v: v + 34, z: 50 }, { u: u + length * .58, v: v + 34, z: 50 }, { u: u + length * .4, v: v + 235, z: 66 }, { u: u + length * .32, v: v + 235, z: 66 }], 0xe3e8e7);
-    const e = P(u + length * .48, v + 112, 38); g.ellipse(e.x, e.y, 28, 19).fill(livery).stroke(ink).ellipse(e.x + 12, e.y + 5, 13, 14).fill(slate).stroke(fine);
-  });
+  ctx.fixture({ u0: u, v0: v - 42, u1: u + length, v1: v + 42 }, g => drawProp(g, 'airliner', P(u, v), { scale: length / 650, paint: livery }));
   ctx.mounted(depth(u + length, v + 44) + 2, parent => wallLabel(parent, name, 'A', v + 42, u + length * .6, u + length * .86, 76, 24, livery));
 }
 

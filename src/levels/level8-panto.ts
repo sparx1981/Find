@@ -1,8 +1,9 @@
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, unproject, wallQuad } from '../engine/iso';
+import { drawProp } from './prop-art';
 import { ellipseFootprint, floorBoundary } from '../engine/spatial';
 import { queueRails } from './black-friday-props';
-import { box, drum, fine, gold, ink, ivory, lamp, line, navy, plane } from './iso-fittings';
+import { box, drum, fine, gold, ink, ivory, lamp, line, plane } from './iso-fittings';
 import { carton, lampStand, object, signBoard, sofa, sofaSize } from './moving-props';
 import { house } from './moving-street';
 import { tree } from './outdoor-details';
@@ -130,34 +131,17 @@ function theatre(ctx: PaintCtx) {
   curtain(ctx, 'u', 322, 800, 900, velvet, 300, 60); curtain(ctx, 'u', 322, 1950, 2050, velvet, 300, 60);
   backcloth(ctx, { u0: 780, v0: 290, u1: 2080, v1: 301 }, g => { for (let a = 800; a < 2060; a += 70) { const l = P(a, 326, 300), r = P(a + 70, 326, 300); g.moveTo(l.x, l.y).quadraticCurveTo((l.x + r.x) / 2, (l.y + r.y) / 2 + 58, r.x, r.y).closePath().fill(velvet).stroke(ink); line(g, { x: l.x + 6, y: l.y + 10 }, { x: r.x - 6, y: r.y + 10 }, gold, 3); } });
   // Joke 1: the enormous beanstalk
-  ctx.prop(depth(1290, 560) + 6, g => {
-    const p = P(1290, 560, 60);
-    g.ellipse(p.x, p.y, 52, 24).fill(walnut).stroke(ink);
-    g.moveTo(p.x - 24, p.y).bezierCurveTo(p.x - 48, p.y - 90, p.x + 8, p.y - 150, p.x - 16, p.y - 250).bezierCurveTo(p.x - 18, p.y - 292, p.x + 26, p.y - 292, p.x + 22, p.y - 246).bezierCurveTo(p.x + 38, p.y - 150, p.x - 4, p.y - 90, p.x + 24, p.y).closePath().fill(0x6ba852).stroke(ink);
-    for (const [y, d] of [[-50, 1], [-92, -1], [-140, 1], [-190, -1], [-222, 1]]) { const x = p.x + d * 14; g.moveTo(x, p.y + y).bezierCurveTo(x + d * 18, p.y + y - 34, x + d * 62, p.y + y - 28, x + d * 66, p.y + y - 4).bezierCurveTo(x + d * 46, p.y + y + 14, x + d * 18, p.y + y + 12, x, p.y + y).fill(0x86c062).stroke(fine); line(g, { x, y: p.y + y }, { x: x + d * 52, y: p.y + y - 8 }, 0x4d7f3d); }
-  });
+  ctx.prop(depth(1290, 560) + 6, g => drawProp(g, 'beanstalk', P(1290, 560, 60)));
   signBoard(ctx, 1210, 560, 110, 'ACTUAL SIZE', 0x4f7a46, ivory);
   // Joke 2: the cow has separated
-  ctx.prop(depth(1640, 650) + 30, g => {
-    for (const [u, head] of [[1570, 1], [1700, 0]] as const) {
-      const p = P(u, 640, 60);
-      for (const x of [-20, 16]) g.roundRect(p.x + x - 6, p.y - 32, 13, 34, 4).fill(ivory).stroke(fine).rect(p.x + x - 6, p.y - 6, 13, 8).fill(slate);
-      g.roundRect(p.x - 38, p.y - 82, 76, 56, 22).fill(ivory).stroke(ink);
-      for (const [x, y, a, b] of [[-16, -64, 14, 10], [14, -46, 12, 9], [22, -70, 8, 6]]) g.ellipse(p.x + x, p.y + y, a, b).fill(slate);
-      if (head) { g.roundRect(p.x - 78, p.y - 112, 48, 42, 15).fill(ivory).stroke(ink).ellipse(p.x - 71, p.y - 82, 17, 12).fill(pink).stroke(fine); for (const x of [-64, -46]) g.circle(p.x + x, p.y - 99, 3).fill(navy); }
-      else { g.ellipse(p.x - 4, p.y - 24, 14, 9).fill(pink).stroke(fine); for (const x of [-10, 0]) line(g, { x: p.x + x, y: p.y - 18 }, { x: p.x + x, y: p.y - 9 }, 0xc76a83, 4); line(g, { x: p.x + 36, y: p.y - 66 }, { x: p.x + 56, y: p.y - 40 }, undefined, 4); }
-    }
-  });
-  signBoard(ctx, 1790, 690, 130, 'REAR END: HR CASE', tomato, ivory);
+  ctx.prop(depth(1640, 650) + 30, g => { drawProp(g, 'cow-front', P(1570, 640, 60)); drawProp(g, 'cow-rear', P(1700, 640, 60)); });
   // Joke 3: inflating the Dame
   ctx.prop(depth(1010, 700) + 20, g => {
-    const p = P(1010, 700, 60);
-    g.moveTo(p.x - 22, p.y - 78).bezierCurveTo(p.x - 48, p.y - 40, p.x - 72, p.y - 14, p.x - 66, p.y).quadraticCurveTo(p.x, p.y + 27, p.x + 66, p.y).bezierCurveTo(p.x + 72, p.y - 14, p.x + 48, p.y - 40, p.x + 22, p.y - 78).closePath().fill(0xd95f98).stroke(ink);
-    for (let i = -3; i <= 3; i++) g.circle(p.x + i * 18, p.y - 8 + Math.abs(i) * -3, 8).fill(i % 2 ? gold : ivory).stroke(fine);
-    for (const x of [-19, 19]) { g.circle(p.x + x, p.y - 91, 25).fill(0xe880ae).stroke(ink); line(g, { x: p.x + x - 11, y: p.y - 101 }, { x: p.x + x - 5, y: p.y - 108 }, ivory, 3); }
-    g.circle(p.x, p.y - 128, 17).fill(0xe9b893).stroke(ink); g.ellipse(p.x, p.y - 144, 26, 18).fill(0xf1c94f).stroke(ink); for (const x of [-24, 24]) g.circle(p.x + x, p.y - 131, 9).fill(0xf1c94f).stroke(fine);
-    for (const x of [-6, 6]) g.circle(p.x + x, p.y - 129, 2.4).fill(navy); g.ellipse(p.x, p.y - 119, 6, 4).fill(tomato).stroke(fine);
-    const pump = P(1112, 700, 60); g.moveTo(p.x + 38, p.y - 86).bezierCurveTo(p.x + 76, p.y - 100, pump.x - 28, pump.y + 10, pump.x, pump.y - 6).stroke({ ...ink, width: 4 }); g.rect(pump.x - 6, pump.y - 44, 12, 44).fill(tomato).stroke(fine); line(g, { x: pump.x - 15, y: pump.y - 54 }, { x: pump.x + 15, y: pump.y - 54 }, slate, 5);
+    const p = P(1010, 700, 60), pump = P(1112, 700, 60);
+    drawProp(g, 'dame', p);
+    g.moveTo(p.x + 46, p.y - 62).bezierCurveTo(p.x + 84, p.y - 76, pump.x - 28, pump.y + 10, pump.x, pump.y - 6).stroke({ ...ink, width: 4 });
+    g.rect(pump.x - 6, pump.y - 44, 12, 44).fill(tomato).stroke(fine);
+    line(g, { x: pump.x - 15, y: pump.y - 54 }, { x: pump.x + 15, y: pump.y - 54 }, slate, 5);
   });
   player(ctx, 1128, 730, { pose: 'gesture', expression: 'stressed', flip: true }, 60);
   signBoard(ctx, 1130, 770, 120, 'THE DAME: 38 PSI', plum, gold);

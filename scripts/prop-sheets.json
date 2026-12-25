@@ -585,5 +585,243 @@
     "paint": 4
    }
   ]
+ },
+ {
+  "file": "art/props-raw/windows.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "window-sash",
+    "face": true
+   },
+   {
+    "name": "window-curtain",
+    "face": true,
+    "paint": 2
+   },
+   {
+    "name": "window-awning",
+    "face": true,
+    "paint": 2
+   },
+   {
+    "name": "door-front",
+    "face": true,
+    "paint": 2
+   },
+   {
+    "name": "window-shutter",
+    "face": true,
+    "paint": 125
+   },
+   null
+  ]
+ },
+ {
+  "file": "art/props-raw/gym-air.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "airliner",
+    "ref": [
+     1.064963,
+     477.585,
+     225.953
+    ],
+    "crop": [
+     0,
+     0,
+     1536,
+     560
+    ],
+    "paint": 3,
+    "grow": 1
+   },
+   {
+    "name": "benchpress",
+    "ref": [
+     2.433735,
+     298.272,
+     782.265
+    ],
+    "crop": [
+     0,
+     560,
+     512,
+     1024
+    ],
+    "paint": 3
+   },
+   {
+    "name": "fallen",
+    "ref": [
+     3.503876,
+     976.593,
+     835.798
+    ],
+    "crop": [
+     512,
+     560,
+     1180,
+     1024
+    ]
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/oddities.webp",
+  "cols": 4,
+  "rows": 3,
+  "items": [
+   {
+    "name": "cucumber",
+    "box": [
+     -36,
+     -138,
+     72,
+     146
+    ]
+   },
+   {
+    "name": "dame",
+    "box": [
+     -74,
+     -176,
+     148,
+     190
+    ],
+    "grow": 1.2
+   },
+   null,
+   null,
+   {
+    "name": "turkey",
+    "box": [
+     -50,
+     -66,
+     100,
+     72
+    ]
+   },
+   {
+    "name": "smoke",
+    "box": [
+     -60,
+     -190,
+     120,
+     190
+    ]
+   },
+   {
+    "name": "foam",
+    "box": [
+     -40,
+     -50,
+     80,
+     58
+    ],
+    "grow": 2
+   },
+   {
+    "name": "life-model",
+    "box": [
+     -60,
+     -106,
+     120,
+     110
+    ]
+   },
+   {
+    "name": "escapee",
+    "box": [
+     -52,
+     -12,
+     104,
+     154
+    ]
+   },
+   {
+    "name": "beanstalk",
+    "box": [
+     -104,
+     -290,
+     208,
+     314
+    ]
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/ship-pram.webp",
+  "cols": 1,
+  "rows": 1,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "spaceship",
+    "ref": [
+     0.815259,
+     510.464,
+     111.682
+    ],
+    "crop": [
+     0,
+     0,
+     1536,
+     720
+    ]
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/ship-pram.webp",
+  "cols": 1,
+  "rows": 1,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "pram",
+    "ref": [
+     2.80663,
+     179.206,
+     893.751
+    ],
+    "crop": [
+     0,
+     720,
+     420,
+     1024
+    ],
+    "paint": 3
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/cow-halves.webp",
+  "cols": 2,
+  "rows": 1,
+  "items": [
+   {
+    "name": "cow-front",
+    "box": [
+     -64,
+     -156,
+     128,
+     160
+    ]
+   },
+   {
+    "name": "cow-rear",
+    "box": [
+     -64,
+     -136,
+     128,
+     140
+    ]
+   }
+  ]
  }
 ]

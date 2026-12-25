@@ -2,13 +2,13 @@ import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, unproject, wallQuad } from '../engine/iso';
 import { rectangleFootprint } from '../engine/spatial';
-import { box, caseBag, drum, fine, glass, gold, ink, ivory, line, navy, plane, rails, red, rope } from './iso-fittings';
+import { box, caseBag, drum, fine, glass, gold, ink, ivory, line, navy, plane, rails, rope } from './iso-fittings';
 import { chair, handcart, object, saleTable, signBoard } from './moving-props';
 import { counterCart, glazed, paper, queueBelts, streetSign } from './tax-office';
 import { distributeCast, panelWall, setActor, supportedHunt, tiledDeck } from './scene-details';
 import { dress } from './venue-dressing';
 import { player } from './venue-kit';
-import type { FloorPt, PaintCtx, Rect, SceneBlueprint } from './schema';
+import type { PaintCtx, Rect, SceneBlueprint } from './schema';
 import { seatGuest } from './seating';
 import { wallLabel } from './signs';
 
@@ -123,47 +123,8 @@ function decks(ctx:PaintCtx){
 
 function shuttle(ctx:PaintCtx) {
   const g=ctx.ground.addChild(new Graphics());
-  const {u,v,length:l,span:d}=aircraft;
-  const ring=[[0,.5],[.05,.27],[.13,.10],[.24,0],[.8,0],[.91,.08],[.975,.22],[1,.47],[.98,.74],[.94,.9],[.85,1],[.2,1],[.085,.91],[.024,.7]];
-  const hull=(h:number,s:number):FloorPt[]=>ring.map(([a,b])=>({u:u+l*(.5+(a-.5)*s),v:v+d*(.5+(b-.5)*s),z:h}));
-  const base=hull(23,.88), stripe=hull(79,.98), top=hull(189,1);
-  for(let i=6;i<ring.length;i++){
-    const j=(i+1)%ring.length;
-    plane(g,[base[i],base[j],stripe[j],stripe[i]],0x9fc3af);
-    plane(g,[stripe[i],stripe[j],top[j],top[i]],ivory);
-  }
-  plane(g,top,0xefe5b0);
-  const canopy=[{u:u+64,v:v+125,z:178},{u:u+187,v:v+69,z:191},{u:u+236,v:v+295,z:191},{u:u+101,v:v+312,z:179}];
-  plane(g,canopy,charcoal);
-  for(let i=0;i<4;i++){
-    const b=v+135+i*40;
-    line(g,P(u+77,b,183),P(u+213,b-28,192),glass,3.9);
-  }
-  box(g,u+234,v+91,505,203,34,0xe2e4b6,189);
-  for(let a=u+258;a<u+706;a+=53){
-    line(g,P(a,v+99,224),P(a,v+287,224),0xabc7a9);
-    line(g,P(a,v+169,225),P(a+29,v+169,225),red,1.9);
-  }
-  for(let a=u+235;a<u+930;a+=42){
-    // Window strip shares the actual side plane.
-    if(a>u+485 && a<u+665)continue;
-    wallQuad(g,'A',v+d+.4,a,a+28,143,163,charcoal);
-    wallQuad(g,'A',v+d+1,a+4,a+24,147,159,glass,1,false);
-  }
-  wallQuad(g,'A',v+d+.2,u+242,u+849,83,112,rust,1,false);
-  wallQuad(g,'A',v+d+.8,u+535,u+665,84,186,charcoal);
-  wallQuad(g,'A',v+d+1.4,u+543,u+655,92,178,0x82c9cb);
-  for(const [a,b] of [[u+224,v+48],[u+246,v+d-28],[u+813,v+97],[u+816,v+d-39]]) {
-    box(g,a,b,208,36,53,0x9cc2be,112);
-    box(g,a+4,b-2,199,38,12,charcoal,153);
-    for(const t of [17,44,71,98,125,152])line(g,P(a+t,b+36.6,119),P(a+t,b+36.6,151),navy);
-    wallQuad(g,'A',b+37,a+8,a+181,133,142,rust,1,false);
-  }
-  plane(g,[{u:u+650,v:v+143,z:220},{u:u+897,v:v+143,z:229},
-    {u:u+963,v:v+143,z:363},{u:u+765,v:v+143,z:302}],0xdb7244);
-  plane(g,[{u:u+750,v:v+260,z:110},{u:u+915,v:v+353,z:78},
-    {u:u+1035,v:v+534,z:69},{u:u+724,v:v+363,z:96}],0xced9bb);
-  for(const a of [u+801,u+891,u+968])line(g,P(a,v+407,86),P(a+37,v+448,78),rust,3);
+  const {u,v,span:d}=aircraft;
+  drawProp(g,'spaceship',P(u,v));
   wallLabel(ctx.overlay,'MERIDIAN','A',v+d+2,u+242,u+490,98,26,ivory);
 }
 

@@ -11,6 +11,7 @@ import { crossing, meadow, parked, roadway, washingLine } from './venue-props';
 import { faceDown } from './venue-attractions';
 import { doubleBed } from './venue-landmarks';
 import { bottles, building, chipCones, cocktails, cone, gravestone, inflatable, neon, performer, sleeperBench, tat, taxi } from './venue-nightlife';
+import { drawProp } from './prop-art';
 import type { PaintCtx, SceneBlueprint } from './schema';
 
 const world = { width: 4096, height: 2732 };
@@ -56,7 +57,7 @@ function highStreet(ctx: PaintCtx) {
 function terrace(ctx: PaintCtx) {
   const homes = ['No. 2: DON’T CALL ME', 'No. 4: WRONG HOUSE', 'No. 6: HIS WIFE’S IN', 'No. 8: AIRBNB, SORRY']; for (const [i, sign] of homes.entries()) building(ctx, { rect: { u0: 60 + i * 340, v0: 1960, u1: 340 + i * 340, v1: 2200 }, h: 232, wall: [0xe6b79a, 0xf1e2cc, 0xd7dfe3, 0xe9cf9a][i], roof: 0x95584a, sign, plate: shop[(i + 1) % 7], upstairs: true, windows: 'curtains', ink: i === 2 ? navy : ivory });
   // Leaving by the bedroom window, in a duvet, as is tradition
-  ctx.prop(depth(1000, 2206) + 60, g => { const p = P(930, 2206, 206); for (let i = 0; i < 6; i++) g.ellipse(p.x + (i % 2) * 5, p.y + 20 + i * 21, 11, 14).fill([ivory, pink, sky][i % 3]).stroke(fine); g.ellipse(p.x + 2, p.y + 92, 15, 21).fill(0xffffff).stroke(ink).circle(p.x + 2, p.y + 65, 13).fill(0xe0ab84).stroke(ink).moveTo(p.x - 11, p.y + 63).arc(p.x + 2, p.y + 63, 13.5, Math.PI, 0).closePath().fill(walnut).stroke(fine); for (const x of [-5, 9]) { line(g, { x: p.x + x, y: p.y + 108 }, { x: p.x + x, y: p.y + 128 }, 0x26201e, 10); line(g, { x: p.x + x, y: p.y + 108 }, { x: p.x + x, y: p.y + 128 }, 0xe0ab84, 6); } for (const x of [-3, 8]) g.circle(p.x + x, p.y + 66, 2).fill(navy); }); signBoard(ctx, 1060, 2290, 112, 'CALL ME? (DON’T)', shop[5], ivory);
+  ctx.prop(depth(1000, 2206) + 60, g => drawProp(g, 'escapee', P(748, 2206, 214), { scale: .9 })); signBoard(ctx, 1060, 2290, 112, 'CALL ME? (DON’T)', shop[5], ivory);
   washingLine(ctx, [140, 2520], [560, 2520], 3); washingLine(ctx, [740, 2560], [1180, 2560], 7); washingLine(ctx, [140, 2900], [560, 2900], 12); signBoard(ctx, 620, 2440, 118, 'WHOSE PANTS ARE THESE?', neon, ivory); chat(ctx, 660, 2660, 4);
   for (const [i, [u, v]] of [[300, 2700], [900, 2760], [1160, 2900], [640, 2960], [1000, 3120], [260, 3120], [1260, 2560], [700, 3260], [1240, 3300]].entries()) i % 3 === 1 ? picnic(ctx, u, v, shop[i % 7], i) : longTable(ctx, u, v, 170, 'u', { laid: 'brunch', bench: shop[i % 7], top: oak }); doubleBed(ctx, 420, 2560 + 60, 0x9270b5, 2); signBoard(ctx, 300, 2790 + 60, 116, 'HE SAID “MY PLACE”', 0x9270b5, ivory); for (const [a, b] of [[-200, 420], [560, 1300]] as const) lowWall(ctx, 'u', 2360, a, b, 40, leaf, true);
   for (const [i, u] of [120, 460, 800, 1140].entries()) object(ctx, u + 170, 2240, 36, 41, g => refuseBin(g, u + 170, 2240, i % 2 ? leaf : slate)); faceDown(ctx, 560, 2270, shop[3]);

@@ -8,6 +8,7 @@ import { floorLamp, object, refuseBin, signBoard, sofa, sofaSize } from './movin
 import { house } from './moving-street';
 import { distributeCast, tiledDeck } from './scene-details';
 import { seatGuest } from './seating';
+import { drawProp } from './prop-art';
 import type { PaintCtx, SceneBlueprint } from './schema';
 import { bunting, butter, cakeStand, chat, floorLitter, hang, leaf, lineUp, longTable, lowWall, mint, namedHunt, oak, pink, plaque, player, pottedPlant, roundTable, serviceCounter, setting, sky, slate, steel, stool, tomato, venueWall, walnut } from './venue-kit';
 import { carpet, checker, firTree, parked, roadway, seatRow, snowman } from './venue-props';
@@ -66,7 +67,7 @@ function kitchen(ctx: PaintCtx) {
     if (!tall) { box(g, from - 1, 422, to - from + 2, 68, 5, ivory, 58); const m = (from + to) / 2; if (hot) { drum(g, m, 456, 17, 22, steel, 63); } else if (index % 2) cakeStand(g, m, 456, 63, index); else setting(g, m, 456, 63, 'brunch', index); }
   });
   // The cremated turkey
-  ctx.prop(depth(820, 520) + 40, g => { const p = P(790, 500, 60); for (let i = 0; i < 9; i++) g.circle(p.x + Math.sin(i * 1.9) * 22, p.y - i * 22, 18 + i * 3.2).fill({ color: 0x6b6f73, alpha: .62 }).stroke({ ...fine, color: 0x4c5054 }); });
+  ctx.prop(depth(820, 520) + 40, g => { const p = P(790, 462, 63); drawProp(g, 'turkey', p); drawProp(g, 'smoke', { x: p.x, y: p.y - 46 }, { alpha: .85 }); });
   object(ctx, 660, 640, 330, 110, g => { box(g, 660, 640, 330, 110, 52, holly); box(g, 654, 634, 342, 122, 6, ivory, 52); const p = P(820, 695, 58); g.ellipse(p.x, p.y, 62, 27).fill(steel).stroke(ink).ellipse(p.x, p.y - 15, 42, 27).fill(0x33292a).stroke(ink); for (const x of [-38, 38]) { g.ellipse(p.x + x, p.y - 15, 15, 10).fill(0x443537).stroke(ink); line(g, { x: p.x + x * 1.2, y: p.y - 18 }, { x: p.x + x * 1.65, y: p.y - 30 }, ivory, 6); } for (const u of [690, 730, 930, 965]) setting(g, u, 695, 58, 'brunch', u); });
   signBoard(ctx, 1010, 640, 110, 'GAS MARK: YES', tomato, ivory);
   for (const [u, v, p, f, e] of [[620, 560, 'carry', false, 'stressed'], [740, 590, 'gesture', false, 'surprised'], [900, 580, 'gesture', true, 'stressed'], [1050, 560, 'phone', true, 'detached'], [560, 720, 'gesture', false, 'annoyed'], [700, 810, 'lean', false, 'annoyed'], [900, 820, 'carry', true, 'stressed'], [1080, 820, 'stand', true, 'amused']] as const) player(ctx, u, v, { pose: p, flip: f, expression: e });

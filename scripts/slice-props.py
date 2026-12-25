@@ -7,6 +7,8 @@ Each item says where it lands in the world, relative to the screen point P(u, v,
   paint  the hue (degrees) of the paintwork the game may recolour
   cell   which grid cell to cut, when it is not the item's own position
   snow   lay snow over the foliage
+  face   a flat window or door the game lays onto a wall
+  crop   [x0, y0, x1, y1] on the reference sheet, when the pictures are not on a grid
   trim   share of the painted height to cut off the bottom
   grow   largest scale the game draws it at, to keep enough pixels
 Writes public/assets/props/<name>.webp and src/levels/prop-art.json.
@@ -96,7 +98,10 @@ def main():
                 continue
             index = item.get('cell', i)
             left, top = round((index % cols) * cw), round((index // cols) * ch)
-            cell = keep_main_shapes(image.crop((left, top, round(left + cw), round(top + ch))))
+            right, bottom = left + cw, top + ch
+            if 'crop' in item:  # sheets whose pictures are not on an even grid
+                left, top, right, bottom = (round(v * zoom) for v in item['crop'])
+            cell = keep_main_shapes(image.crop((left, top, round(right), round(bottom))))
             x0, y0, x1, y1 = cell.getchannel('A').point(lambda a: 255 if a > 16 else 0).getbbox()
             sprite = cell.crop((x0, y0, x1, y1))
             if 'trim' in item:
@@ -107,6 +112,9 @@ def main():
                 x = ((left + x0) / zoom - ox) / scale
                 y = ((top + y0) / zoom - oy) / scale
                 w, h = sprite.width / zoom / scale, sprite.height / zoom / scale
+            elif item.get('face'):
+                # A flat front elevation; the game stretches it over a wall opening.
+                x, y, w, h = 0, 0, sprite.width / 5, sprite.height / 5
             else:
                 bx, by, bw, bh = item['box']
                 fit = min(bw / sprite.width, bh / sprite.height)

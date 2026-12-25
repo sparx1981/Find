@@ -7,6 +7,7 @@ import { object, signBoard } from './moving-props';
 import { raisedDeck } from './public-interiors';
 import { distributeCast, supportedHunt, tiledDeck } from './scene-details';
 import { seatGuest } from './seating';
+import { drawProp } from './prop-art';
 import { bicycle, cakeStand, chat, espressoMachine, floorLitter, hang, lineUp, longTable, lowWall, mint, oak, picnic, pink, plaque, player, pottedPlant, roundTable, serviceCounter, sky, slate, stall, steel, tillPoint, tomato, venueWall, walnut } from './venue-kit';
 import { carpet, checker, garmentRail, meadow, seatRow } from './venue-props';
 import { gateway, painting, sculpture, townCrowd, townEdge, townGround } from './venue-attractions';
@@ -53,7 +54,7 @@ function central(ctx: PaintCtx) {
 function studios(ctx: PaintCtx) {
   // Life drawing. The model has negotiated a blanket.
   plaque(ctx, 'LIFE DRAWING: HEATING BROKEN', 'B', 260, 1060, 1600, 212, 0x7d66a8, ivory, 28); for (const [v, k] of [[1020, 'window'], [1190, 'poster'], [1360, 'window'], [1520, 'poster']] as const) hang(ctx, 'B', 260, v, 120, 80, 100, k, sky);
-  ctx.fixture({ u0: 340, v0: 1240, u1: 480, v1: 1400 }, g => { box(g, 340, 1240, 140, 160, 30, walnut); box(g, 352, 1252, 112, 134, 14, tomato, 30); }); ctx.prop(depth(480, 1400) + 8, g => { const p = P(412, 1322, 44); g.moveTo(p.x - 46, p.y + 14).bezierCurveTo(p.x - 52, p.y - 18, p.x - 30, p.y - 60, p.x - 2, p.y - 62).bezierCurveTo(p.x + 26, p.y - 60, p.x + 50, p.y - 20, p.x + 52, p.y + 16).quadraticCurveTo(p.x, p.y + 36, p.x - 46, p.y + 14).fill(sky).stroke(ink); for (const x of [-28, -9, 12, 31]) g.moveTo(p.x + x * .35, p.y - 50).quadraticCurveTo(p.x + x * .8, p.y - 18, p.x + x, p.y + 18).stroke({ ...fine, color: 0x4f87a5 }); for (const x of [-13, 12]) g.ellipse(p.x + x, p.y + 25, 11, 7).fill(0xe0ab84).stroke(fine); g.circle(p.x, p.y - 74, 16).fill(0xe0ab84).stroke(ink).ellipse(p.x - 1, p.y - 88, 18, 9).fill(walnut).stroke(fine); for (const x of [-6, 6]) g.circle(p.x + x, p.y - 74, 2).fill(navy); line(g, { x: p.x - 5, y: p.y - 65 }, { x: p.x + 6, y: p.y - 66 }); line(g, { x: p.x + 14, y: p.y - 72 }, { x: p.x + 31, y: p.y - 70 }, ivory, 4); });
+  ctx.fixture({ u0: 340, v0: 1240, u1: 480, v1: 1400 }, g => { box(g, 340, 1240, 140, 160, 30, walnut); box(g, 352, 1252, 112, 134, 14, tomato, 30); }); ctx.prop(depth(480, 1400) + 8, g => drawProp(g, 'life-model', P(412, 1322, 16)));
   for (const [i, [u, v]] of [[610, 1130], [660, 1240], [690, 1360], [650, 1470], [560, 1560]].entries()) { object(ctx, u - 34, v - 8, 14, 50, g => { for (const b of [2, 44]) line(g, P(u - 28, v - 8 + b, 0), P(u - 28, v + 17, 104), walnut, 5); wallQuad(g, 'B', u - 24, v - 10, v + 46, 44, 100, ivory); const p = P(u - 23, v + 18, 72); if (i % 2) g.circle(p.x, p.y - 8, 7).stroke(ink).moveTo(p.x, p.y).lineTo(p.x, p.y + 15).stroke(ink); else g.ellipse(p.x, p.y, 10, 7).fill(slate).circle(p.x + 9, p.y - 8, 5).fill(slate); }); ctx.fixture(ellipseFootprint(u + 24, v + 16, 14, 14), g => drum(g, u + 24, v + 16, 15, 28, paint[i])); seatGuest(ctx, u + 24, v + 16, 39, 'left', depth(u + 24, v + 16) + 14); }
   // Gift shop
   plaque(ctx, 'EXIT THROUGH YOUR OVERDRAFT', 'B', 260, 1760, 2300, 212, teal, ivory, 28); for (const v of [1710, 1880, 2050, 2210]) hang(ctx, 'B', 260, v, 130, 84, 92, 'shelf', paint[(v / 170 | 0) % 7]);

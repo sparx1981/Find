@@ -1,9 +1,9 @@
-import { drawProp } from './prop-art';
+import { drawFacing, drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, unproject, wallQuad } from '../engine/iso';
 import { rectangleFootprint } from '../engine/spatial';
 import type { PaintCtx, Rect } from './schema';
-import { box, drum, fine, glass, gold, ink, ivory, line, navy, plane, rails } from './iso-fittings';
+import { box, drum, ink, ivory, line, navy, plane, rails } from './iso-fittings';
 import { wallLabel } from './signs';
 
 export const grass = 0xbad48f;
@@ -117,19 +117,8 @@ function building(gl:Graphics,r:Rect,color:number,h:number) {
 }
 
 function window(g:Graphics,axis:'A'|'B',at:number,a:number,w:number,z:number,h:number,shutter?:number) {
-  wallQuad(g,axis,at,a-4,a+w+4,z-4,z+h+4,trim);
-  wallQuad(g,axis,at+.5,a,a+w,z,z+h,navy);
-  wallQuad(g,axis,at+1,a+4,a+w-4,z+4,z+h-4,glass,1,false);
-  wallQuad(g,axis,at+1.5,a+w*.48,a+w*.52,z+3,z+h-3,trim,1,false);
-  wallQuad(g,axis,at+1.5,a+3,a+w-3,z+h*.48,z+h*.52,trim,1,false);
-  const post=(n:number,e:number)=>axis==='A'?P(n,at+1.5,e):P(at+1.5,n,e);
-  line(g,post(a+9,z+9),post(a+w*.28,z+h*.40),0xe0f3c4,1.8);
-  line(g,post(a+w*.60,z+h*.61),post(a+w*.77,z+h*.91),0xe0f3c4);
-  wallQuad(g,axis,at+1.9,a-8,a+w+8,z-9,z-3,trim);
-  if(shutter!==undefined) for(const n of [a-20,a+w+6]) {
-    wallQuad(g,axis,at+.9,n,n+14,z-1,z+h,shutter);
-    for(let y=z+4;y<z+h-2;y+=7) line(g,post(n+2,y),post(n+12,y),shade(shutter,.65));
-  }
+  if(shutter===undefined) drawFacing(g,'window-sash',axis,at+1,a-5,w+10,z-9,h+15);
+  else drawFacing(g,'window-shutter',axis,at+1,a-20,w+40,z-10,h+16,{paint:shutter});
 }
 
 function gable(g:Graphics,r:Rect,body:number,roof:number,eave:number,rise:number) {
@@ -181,12 +170,7 @@ export function house(ctx:PaintCtx,r:Rect,color:number,roof:number,idx:number) {
   ctx.fixture(r,g=>{
     building(g,r,color,high);
     const doors=shade(roof,.75);
-    wallQuad(g,'B',u1+1,middle-36,middle+36,0,104,trim);
-    wallQuad(g,'B',u1+1.5,middle-29,middle+29,0,98,doors);
-    wallQuad(g,'B',u1+2,middle-20,middle+19,66,90,glass);
-    wallQuad(g,'B',u1+2,middle-16,middle+16,21,51,shade(doors,1.14));
-    const handle=P(u1+2,middle+21,43);
-    g.circle(handle.x,handle.y,3.9).fill(gold).stroke(fine);
+    drawFacing(g,'door-front','B',u1+1.5,middle-38,76,0,112,{paint:doors});
     for(const v of [v0+53,v1-125]) window(g,'B',u1+1,v,67,55,68,roof);
     for(const v of [v0+42,middle-31,v1-120]) window(g,'B',u1+1,v,63,high-100,67,roof);
     for(const u of [u0+60,u0+205,u1-139]) {

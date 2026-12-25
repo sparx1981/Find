@@ -11,7 +11,6 @@ import { seatGuest } from './seating';
 import { butter, chat, leaf, longTable, lowWall, mint, oak, pink, plaque, player, roundTable, sky, slate, steel, tomato, walnut } from './venue-kit';
 import { backlot, crossing, parked, roadway } from './venue-props';
 
-const fur = 0x26201e;
 const brights = [tomato, sky, gold, mint, pink, 0x7d66a8, leaf];
 
 /* ---------- the neighbourhood around a cutaway building ---------- */
@@ -154,7 +153,7 @@ export function treadmill(ctx: PaintCtx, u: number, v: number, color: number, us
   ctx.obstacle(rectangleFootprint({ u0: u, v0: v, u1: u + 132, v1: v + 56 }));
   ctx.prop(depth(u, v) + 8, g => { box(g, u, v, 118, 56, 12, slate); plane(g, [{ u: u + 6, v: v + 8, z: 12.5 }, { u: u + 110, v: v + 8, z: 12.5 }, { u: u + 110, v: v + 48, z: 12.5 }, { u: u + 6, v: v + 48, z: 12.5 }], 0x3f464b); for (let a = 20; a < 108; a += 16) line(g, P(u + a, v + 9, 12.8), P(u + a, v + 47, 12.8), 0x68747a); });
   if (use === true) player(ctx, u + 54, v + 28, { pose: runners[Math.round(u / 7) % 3], flip: false, expression: 'stressed' }, 13);
-  if (use === 'fallen') ctx.prop(depth(u - 10, v + 40) + 20, g => { const p = P(u - 24, v + 28, 8); for (const [c, w] of [[fur, 27], [pink, 22]] as const) g.moveTo(p.x, p.y).lineTo(p.x - 44, p.y - 20).stroke({ color: c, width: w, cap: 'round' }); for (const y of [0, 12]) for (const [c, w] of [[fur, 14], [navy, 9]] as const) g.moveTo(p.x + 6, p.y + y - 4).lineTo(p.x + 44, p.y + y + 10).stroke({ color: c, width: w, cap: 'round' }); g.circle(p.x - 62, p.y - 25, 13).fill(0xe0ab84).stroke(ink).ellipse(p.x - 66, p.y - 34, 13, 7).fill(walnut).stroke(fine); });
+  if (use === 'fallen') ctx.prop(depth(u - 10, v + 40) + 20, g => drawProp(g, 'fallen', P(u, v)));
   ctx.prop(depth(u + 122, v + 56), g => { for (const b of [4, 46]) box(g, u + 112, v + b, 8, 8, 74, steel); box(g, u + 106, v, 18, 56, 18, color, 72); });
 }
 
@@ -166,8 +165,8 @@ export function spinBike(ctx: PaintCtx, u: number, v: number, color: number, use
 
 export function benchPress(ctx: PaintCtx, u: number, v: number, color: number, load: number, lifter = true) {
   ctx.fixture({ u0: u, v0: v, u1: u + 74, v1: v + 128 }, g => {
+    if (lifter) return drawProp(g, 'benchpress', P(u, v), { paint: brights[load % 7] });
     box(g, u + 22, v + 14, 30, 108, 22, slate); box(g, u + 19, v + 10, 36, 114, 8, color, 22);
-    if (lifter) { const a = P(u + 37, v + 34, 32), b = P(u + 37, v + 84, 32), c = P(u + 34, v + 122, 6); for (const [t, w, q, r] of [[fur, 31, a, b], [brights[load % 7], 26, a, b], [fur, 18, b, c], [navy, 13, b, c]] as const) g.moveTo(q.x, q.y).lineTo(r.x, r.y).stroke({ color: t, width: w, cap: 'round' }); g.circle(a.x + 16, a.y - 13, 12).fill([0xe0ab84, 0x8c5b3e][load % 2]).stroke(ink); for (const s of [-14, 14]) { line(g, P(u + 37 + s, v + 42, 34), P(u + 37 + s, v + 36, 66), fur, 11); line(g, P(u + 37 + s, v + 42, 34), P(u + 37 + s, v + 36, 66), [0xe0ab84, 0x8c5b3e][load % 2], 7); } }
     for (const a of [2, 64]) box(g, u + a, v + 20, 8, 8, 72, steel); line(g, P(u - 24, v + 36, 70), P(u + 98, v + 36, 70), slate, 5);
     for (const a of [-16, -8, 82, 90]) { const p = P(u + a, v + 36, 70); g.ellipse(p.x, p.y, 8, 19).fill([tomato, navy][a > 0 ? 0 : 1]).stroke(ink); }
   });

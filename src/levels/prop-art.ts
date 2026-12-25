@@ -1,5 +1,6 @@
 import { Texture, type Graphics } from 'pixi.js';
 import manifest from './prop-art.json';
+import { P } from '../engine/iso';
 import type { Pt } from './schema';
 
 export type PropArtName = keyof typeof manifest;
@@ -60,6 +61,8 @@ export type PropStyle = {
   tint?: number;
   /** Flip left to right, which swaps the u and v axes. */
   mirror?: boolean;
+  /** See-through for smoke and the like. */
+  alpha?: number;
 };
 
 function textureFor(name: PropArtName, { paint, mirror }: PropStyle): Texture {
@@ -89,6 +92,21 @@ export function drawProp(g: Graphics, name: PropArtName, at: Pt, style: PropStyl
   const scale = style.scale ?? 1;
   const left = style.mirror ? -(x + w) : x;
   // Pixi paints a texture with the last fill's alpha, so a soft shadow drawn first would ghost the sprite.
-  g.setFillStyle({ color: 0xffffff, alpha: 1 });
+  g.setFillStyle({ color: 0xffffff, alpha: style.alpha ?? 1 });
   g.texture(textureFor(name, style), style.tint ?? 0xffffff, at.x + left * scale, at.y + y * scale, w * scale, h * scale);
+}
+
+/**
+ * Lay a flat window or door onto a wall: axis A is the plane v = at, running along u;
+ * axis B is u = at, running along v. It covers start..start+width and z..z+height.
+ */
+export function drawFacing(g: Graphics, name: PropArtName, axis: 'A' | 'B', at: number, start: number, width: number, z: number, height: number, style: PropStyle = {}): void {
+  // Along axis B, v increases to the left on screen, so the picture starts from the far end.
+  const origin = axis === 'A' ? P(start, at, z + height) : P(at, start + width, z + height);
+  const run = axis === 'A' ? 1 : -1;
+  g.save();
+  g.setTransform(0.866, 0.5 * run, 0, 1, origin.x, origin.y);
+  g.setFillStyle({ color: 0xffffff, alpha: 1 });
+  g.texture(textureFor(name, style), style.tint ?? 0xffffff, 0, 0, width, height);
+  g.restore();
 }

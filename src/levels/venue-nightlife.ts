@@ -1,4 +1,4 @@
-import { drawProp } from './prop-art';
+import { drawFacing, drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, wallQuad } from '../engine/iso';
 import { ellipseFootprint } from '../engine/spatial';
@@ -246,7 +246,7 @@ export function bingoTable(ctx: PaintCtx, u: number, v: number, length: number, 
 /** Beach-toy ring with a neck: a flamingo or a unicorn. */
 export function inflatable(ctx: PaintCtx, u: number, v: number, kind: 'flamingo' | 'cucumber' | 'ring', color: number, z = 0) {
   ctx.prop(depth(u, v) + 4, g => {
-    const p = P(u, v, z); if (kind === 'cucumber') { g.moveTo(p.x, p.y - 14).lineTo(p.x + 14, p.y - 118).stroke({ ...ink, width: 44 }).moveTo(p.x, p.y - 14).lineTo(p.x + 14, p.y - 118).stroke({ ...ink, color, width: 37 }); for (let i = 0; i < 6; i++) g.circle(p.x - 6 + (i % 2) * 17 + i * 1.6, p.y - 24 - i * 16, 3).fill(shade(color, .72)); line(g, { x: p.x + 5, y: p.y - 66 }, { x: p.x + 11, y: p.y - 66 }, navy, 3); for (const x of [0, 15]) g.circle(p.x + x, p.y - 80, 3).fill(navy); return; }
+    const p = P(u, v, z); if (kind === 'cucumber') { drawProp(g, 'cucumber', p); return; }
     if (kind === 'flamingo') { drawProp(g, 'flamingo', p, { paint: color }); return; }
     drawProp(g, 'ring', p, { paint: color });
   });
@@ -261,17 +261,19 @@ export function sleeperBench(ctx: PaintCtx, u: number, v: number, coat: number) 
 type Shopfront = { rect: Rect; h: number; wall: number; roof: number; sign: string; plate: number; ink?: number; door?: number; windows?: 'glass' | 'curtains' | 'arched'; upstairs?: boolean };
 /** A solid, closed building seen from outside. Sign and windows sit on the two visible faces. */
 export function building(ctx: PaintCtx, { rect: r, h, wall, roof, sign, plate, ink: lettering = ivory, door = navy, windows = 'glass', upstairs = false }: Shopfront) {
-  const w = r.u1 - r.u0, d = r.v1 - r.v0, pane = (g: Graphics, axis: 'A' | 'B', at: number, a: number, z: number, ww: number, hh: number) => {
-    wallQuad(g, axis, at + .6, a - 5, a + ww + 5, z - 5, z + hh + 5, ivory); wallQuad(g, axis, at + 1, a, a + ww, z, z + hh, windows === 'curtains' ? 0xf3d7a4 : 0x9ccbd6);
-    if (windows === 'curtains') for (const x of [0, ww * .68]) wallQuad(g, axis, at + 1.2, a + x, a + x + ww * .32, z, z + hh, plate, 1, false); else { const q = (s: number, y: number) => axis === 'A' ? P(s, at + 1.4, y) : P(at + 1.4, s, y); line(g, q(a + ww * .3, z + 6), q(a + ww * .65, z + hh - 6), 0xe4f3f5, 4); }
+  const w = r.u1 - r.u0, d = r.v1 - r.v0, pane = (g: Graphics, axis: 'A' | 'B', at: number, a: number, z: number, ww: number, hh: number, upper: boolean) => {
     if (windows === 'arched') { const q = axis === 'A' ? P(a + ww / 2, at + 1, z + hh) : P(at + 1, a + ww / 2, z + hh); g.ellipse(q.x, q.y, ww * .43, ww * .5).fill(0x9ccbd6).stroke(fine); }
+    const art = windows === 'curtains' ? 'window-curtain' : windows === 'arched' ? 'window-sash' : upper ? 'window-shutter' : 'window-awning';
+    // Shutters need room either side; awnings reach above the glass.
+    const side = art === 'window-shutter' ? 13 : 5, top = art === 'window-awning' ? 12 : 6;
+    drawFacing(g, art, axis, at + 1, a - side, ww + side * 2, z - 7, hh + 7 + top, { paint: art === 'window-shutter' ? roof : plate });
   };
   ctx.fixture(r, g => {
     box(g, r.u0, r.v0, w, d, h, wall); box(g, r.u0 - 8, r.v0 - 8, w + 16, d + 16, 14, roof, h);
     for (let k = 0; k < 3; k++) box(g, r.u0 + 18 + k * w * .3, r.v0 + 22, 46, 40, 20 + k % 2 * 16, shade(roof, .85), h + 14);
     const n = Math.max(1, Math.floor((w - 90) / 116)), m = Math.max(1, Math.floor((d - 30) / 124)), rows = upstairs ? [44, 150] : [44];
-    wallQuad(g, 'A', r.v1 + .8, r.u0 + 18, r.u0 + 76, 0, 92, door); const knob = P(r.u0 + 66, r.v1 + 1, 44); g.circle(knob.x, knob.y, 4).fill(gold).stroke(thin);
-    for (const [k, z] of rows.entries()) { for (let i = 0; i < n + k; i++) pane(g, 'A', r.v1, r.u0 + (k ? 24 : 100) + i * 116, z, 78, k ? 62 : 50); for (let i = 0; i < m; i++) pane(g, 'B', r.u1, r.v0 + 28 + i * 124, z, 78, k ? 62 : 50); }
+    drawFacing(g, 'door-front', 'A', r.v1 + 1, r.u0 + 14, 66, 0, 104, { paint: door });
+    for (const [k, z] of rows.entries()) { for (let i = 0; i < n + k; i++) pane(g, 'A', r.v1, r.u0 + (k ? 24 : 100) + i * 116, z, 78, k ? 62 : 50, k > 0); for (let i = 0; i < m; i++) pane(g, 'B', r.u1, r.v0 + 28 + i * 124, z, 78, k ? 62 : 50, k > 0); }
     wallQuad(g, 'A', r.v1 + 1.2, r.u0 + 8, r.u1 - 8, 106, 140, plate); wallQuad(g, 'B', r.u1 + 1.2, r.v0 + 8, r.v1 - 8, 106, 140, plate);
   });
   ctx.mounted(depth(r.u1, r.v1) + 2, parent => { wallLabel(parent, sign, 'A', r.v1 + 2, r.u0 + 14, r.u1 - 14, 123, 27, lettering); wallLabel(parent, sign, 'B', r.u1 + 2, r.v0 + 14, r.v1 - 14, 123, 27, lettering); });
