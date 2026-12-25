@@ -104,7 +104,7 @@ export const vehicleSize: Record<Vehicle, readonly [number, number]> = {
 
 export function vehicle(g: Graphics, u: number, v: number, kind: Vehicle, color: number, loaded = false) {
   const art = loaded && kind === 'estate' ? 'vehicle-estate-loaded' : `vehicle-${kind}` as const;
-  drawProp(g, art, P(u, v, 0), color);
+  drawProp(g, art, P(u, v, 0), { paint: color });
   if (loaded && kind === 'hatch') {
     // Only the estate has a loaded painting; the hatchback carries its cases on top.
     caseBag(g, u + 38, v + 8, ivory, false, 87);

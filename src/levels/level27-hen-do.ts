@@ -84,7 +84,7 @@ function beach(ctx: PaintCtx) {
   object(ctx, 1200, 1990, 110, 84, g => { const p = P(1255, 2032); g.ellipse(p.x, p.y, 74, 34).fill(0xe3c68b).stroke(ink); g.moveTo(p.x - 40, p.y).quadraticCurveTo(p.x - 40, p.y - 44, p.x - 14, p.y - 40).quadraticCurveTo(p.x, p.y - 66, p.x + 14, p.y - 40).quadraticCurveTo(p.x + 44, p.y - 44, p.x + 40, p.y).closePath().fill(sand).stroke(ink); g.poly([p.x, p.y - 82, p.x + 20, p.y - 75, p.x, p.y - 68]).fill(tomato).stroke(fine); line(g, { x: p.x, y: p.y - 84 }, { x: p.x, y: p.y - 54 }, undefined, 3); });
   signBoard(ctx, 1160, 2130, 124, 'IT’S A CASTLE, SHARON', gold, navy); signBoard(ctx, 1380, 2380, 124, 'NO SKINNY DIPPING. AGAIN.', tomato, ivory); signBoard(ctx, 1360, 460, 124, 'LOST: ONE BRIDE', neon, ivory);
   for (const [i, [u, v]] of [[1420, 120], [1430, 830], [1400, 2740], [1180, 2660], [1180, 600]].entries()) object(ctx, u, v, 96, 40, g => { box(g, u, v, 96, 40, 12, oak); box(g, u, v + 2, 92, 36, 5, sashes[i], 12); box(g, u, v + 2, 20, 36, 26, sashes[i], 17); const p = P(u + 44, v + 20, 24); g.ellipse(p.x + 10, p.y + 3, 32, 13).fill(0xf0a184).stroke(ink).circle(p.x - 24, p.y - 14, 12).fill(0xf0a184).stroke(ink).roundRect(p.x - 34, p.y - 18, 20, 7, 3).fill(navy); });
-  bouncyCastle(ctx, 1000, 2540, neon, gold); inflatable(ctx, 1390, 2160, 'cucumber', leaf); inflatable(ctx, 1120, 260, 'flamingo', 0xf58fb5);
+  bouncyCastle(ctx, 1000, 2540, neon); inflatable(ctx, 1390, 2160, 'cucumber', leaf); inflatable(ctx, 1120, 260, 'flamingo', 0xf58fb5);
 }
 
 function pier(ctx: PaintCtx) {

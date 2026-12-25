@@ -1,7 +1,8 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
 import { structureSections } from '../engine/spatial';
-import { box, drum, fine, gold, ink, ivory, line, navy, plane, red, vehicle, vehicleSize, type Vehicle } from './iso-fittings';
+import { box, drum, fine, gold, ink, ivory, line, plane, red, vehicle, vehicleSize, type Vehicle } from './iso-fittings';
 import { object } from './moving-props';
 import type { PaintCtx, Pt, Rect } from './schema';
 import { seatGuest } from './seating';
@@ -206,17 +207,8 @@ export function garmentRail(ctx: PaintCtx, u: number, v: number, length: number,
   });
 }
 
-export function snowman(ctx: PaintCtx, u: number, v: number, s: number, hat: number, scarf: number) {
-  object(ctx, u - 24 * s, v - 24 * s, 48 * s, 48 * s, g => {
-    const p = P(u, v);
-    for (const [y, r] of [[26, 34], [71, 26], [109, 19]]) g.ellipse(p.x, p.y - y * s, r * s, r * .92 * s).fill(0xfafcf9).stroke(ink);
-    for (const y of [60, 72, 83]) g.circle(p.x + 2, p.y - y * s, 2.6 * s).fill(navy);
-    for (const x of [-7, 7]) g.circle(p.x + x * s, p.y - 113 * s, 2.4 * s).fill(navy);
-    g.poly([p.x, p.y - 109 * s, p.x + 19 * s, p.y - 104 * s, p.x, p.y - 103 * s]).fill(0xe8893d).stroke(fine);
-    g.ellipse(p.x, p.y - 92 * s, 21 * s, 7 * s).fill(scarf).stroke(fine); g.rect(p.x + 8 * s, p.y - 91 * s, 9 * s, 26 * s).fill(scarf).stroke(fine);
-    line(g, { x: p.x - 23 * s, y: p.y - 74 * s }, { x: p.x - 47 * s, y: p.y - 95 * s }, walnut, 3.6); line(g, { x: p.x + 23 * s, y: p.y - 74 * s }, { x: p.x + 46 * s, y: p.y - 90 * s }, walnut, 3.6);
-    g.ellipse(p.x, p.y - 125 * s, 23 * s, 6 * s).fill(hat).stroke(fine).rect(p.x - 14 * s, p.y - 149 * s, 28 * s, 24 * s).fill(hat).stroke(fine);
-  });
+export function snowman(ctx: PaintCtx, u: number, v: number, s: number, scarf: number) {
+  object(ctx, u - 24 * s, v - 24 * s, 48 * s, 48 * s, g => drawProp(g, 'snowman', P(u, v), { scale: s, paint: scarf }));
 }
 
 /** Continuous wall artwork, cut to the same sections as the wall behind it. */
@@ -236,16 +228,7 @@ export function firTree(ctx: PaintCtx, u: number, v: number, s: number, o: { bau
   ctx.fixture({ u0: u - r, v0: v - r, u1: u + r, v1: v + r }, g => {
     const p = P(u, v);
     g.ellipse(p.x, p.y, 58 * s, 22 * s).fill({ color: 0x5f7a74, alpha: .28 });
-    box(g, u - 9 * s, v - 9 * s, 18 * s, 18 * s, 34 * s, walnut);
-    for (let i = 0; i < 4; i++) {
-      const y = p.y - (24 + i * 36) * s, w = (68 - i * 14) * s, c = [0x477a55, 0x558b60][i % 2];
-      g.moveTo(p.x, y - 66 * s).quadraticCurveTo(p.x + w * .4, y - 26 * s, p.x + w, y).quadraticCurveTo(p.x + w * .72, y + 9 * s, p.x + w * .5, y + 3 * s)
-        .quadraticCurveTo(p.x + w * .25, y + 15 * s, p.x, y + 7 * s).quadraticCurveTo(p.x - w * .25, y + 15 * s, p.x - w * .5, y + 3 * s).quadraticCurveTo(p.x - w * .72, y + 9 * s, p.x - w, y)
-        .quadraticCurveTo(p.x - w * .4, y - 26 * s, p.x, y - 66 * s).fill(c).stroke(ink);
-      if (o.snow) g.moveTo(p.x, y - 64 * s).quadraticCurveTo(p.x + w * .3, y - 32 * s, p.x + w * .55, y - 20 * s).quadraticCurveTo(p.x + w * .2, y - 18 * s, p.x, y - 30 * s).quadraticCurveTo(p.x - w * .2, y - 18 * s, p.x - w * .55, y - 20 * s).quadraticCurveTo(p.x - w * .3, y - 32 * s, p.x, y - 64 * s).fill(0xf8fbfa).stroke({ ...fine, width: 1 });
-      if (o.baubles) for (let n = -2; n <= 2; n++) g.circle(p.x + n * w * .32, y - (8 + (2 - Math.abs(n)) * 9) * s, 5 * s).fill([tomato, gold, sky, 0xe58aa4, ivory][(n + 2 + i * 2) % 5]).stroke(fine);
-    }
-    if (o.baubles) g.star(p.x, p.y - 200 * s, 5, 15 * s, 7 * s).fill(gold).stroke(ink);
+    drawProp(g, o.baubles ? 'fir-xmas' : o.snow ? 'fir-snow' : 'fir', p, { scale: s });
   });
 }
 

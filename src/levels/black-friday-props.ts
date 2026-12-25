@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, wallQuad } from '../engine/iso';
 import { ellipseFootprint, rectangleFootprint } from '../engine/spatial';
@@ -145,23 +146,7 @@ export function basketCart(ctx: PaintCtx, u: number, v: number, z: number, load:
 }
 
 export function bear(g: Graphics, u: number, v: number, z: number, s: number, color: number) {
-  const p = P(u, v, z);
-  const ellipse = (x: number, y: number, rx: number, ry: number, tint: number) =>
-    g.ellipse(p.x + x * s, p.y + y * s, rx * s, ry * s).fill(tint).stroke(s > .7 ? ink : fine);
-  ellipse(-22, -78, 11, 12, color);
-  ellipse(24, -76, 11, 12, color);
-  ellipse(-29, -39, 12, 18, shade(color, .92));
-  ellipse(31, -34, 12, 18, color);
-  ellipse(0, -38, 29, 35, color);
-  ellipse(-22, -11, 17, 14, shade(color, 1.08));
-  ellipse(23, -11, 17, 14, shade(color, 1.07));
-  ellipse(0, -61, 30, 27, shade(color, 1.05));
-  ellipse(0, -51, 15, 11, 0xe3b6a6);
-  ellipse(0, -56, 5, 3.5, 0x4f3640);
-  for (const x of [-11, 11]) g.circle(p.x + x * s, p.y - 67 * s, 2.3 * s).fill(0x392e31);
-  g.poly([p.x - 16 * s, p.y - 38 * s, p.x + 15 * s, p.y - 25 * s, p.x + 17 * s, p.y - 39 * s,
-    p.x - 13 * s, p.y - 24 * s]).fill(mallBlue).stroke(fine);
-  g.circle(p.x, p.y - 32 * s, 4.3 * s).fill(shade(mallBlue, 1.15)).stroke(fine);
+  drawProp(g, 'teddy', P(u, v, z), { scale: s, paint: color });
 }
 
 export function looseDog(ctx: PaintCtx, u: number, v: number) {

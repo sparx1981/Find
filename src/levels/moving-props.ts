@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
 import type { Graphics } from 'pixi.js';
 import { ellipseFootprint } from '../engine/spatial';
@@ -47,23 +48,7 @@ export function trolley(g:Graphics,u:number,v:number,color:number) {
 
 export const sofaSize = {w:68,d:146};
 export function sofa(g:Graphics,u:number,v:number,color:number,z=0) {
-  const {w,d}=sofaSize;
-  for(const a of [u+8,u+w-13]) for(const b of [v+8,v+d-12]) box(g,a,b,6,7,10,walnut,z);
-  box(g,u,v,w,d,20,shade(color,.89),z+10);
-  box(g,u+1,v,20,d,58,shade(color,.94),z+24);
-  for(const b of [v,v+d-19]) box(g,u+1,b,w-1,19,32,color,z+26);
-  for(const b of [v+23,v+76]) {
-    box(g,u+19,b,44,47,8,color,z+29);
-    box(g,u+19,b,5,47,23,shade(color,1.11),z+37);
-    line(g,P(u+62,b+4,z+38),P(u+62,b+42,z+38),shade(color,.70));
-    line(g,P(u+24,b+6,z+55),P(u+24,b+41,z+55),shade(color,.70));
-  }
-  for(const [a,b,c] of [[u+34,v+31,0xd8b079],[u+27,v+105,ivory]]) {
-    const z1=z+40;
-    plane(g,[{u:a,v:b,z:z1},{u:a+25,v:b+3,z:z1+2},
-      {u:a+25,v:b+24,z:z1},{u:a+3,v:b+25,z:z1+3}],c);
-    line(g,P(a+6,b+7,z1+2),P(a+18,b+17,z1+2),shade(c,.77));
-  }
+  drawProp(g,'sofa',P(u,v,z),{paint:color});
 }
 
 export function chair(g:Graphics,u:number,v:number,color:number,z=0) {

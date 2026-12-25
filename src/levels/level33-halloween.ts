@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, unproject } from '../engine/iso';
 import { floorBoundary } from '../engine/spatial';
@@ -58,15 +59,15 @@ function upstairs(ctx: PaintCtx) {
   for (const [i, [u, v]] of [[1840, 1290], [2060, 1330], [1860, 1560], [2110, 1590], [1960, 1760]].entries()) roundTable(ctx, u, v, { laid: i % 2 ? 'cards' : 'drinks', seat: spooky[i], top: walnut, seed: i }); signBoard(ctx, 2110, 1430, 118, 'SÉANCE: GRAN SAYS NO', bat, slime); pumpkin(ctx, 2230, 1240, 30, 'sick');
 }
 
-function ghost(ctx: PaintCtx, u: number, v: number, s: number, pants: number) {
-  ctx.prop(depth(u, v), g => { const p = P(u, v); for (const x of [-10, 10]) { line(g, { x: p.x + x * s, y: p.y - 26 * s }, { x: p.x + x * s, y: p.y }, 0x26201e, 11 * s); line(g, { x: p.x + x * s, y: p.y - 26 * s }, { x: p.x + x * s, y: p.y - 1 }, 0xe0ab84, 7 * s); g.ellipse(p.x + x * 1.2 * s, p.y + 2, 9 * s, 5 * s).fill(navy).stroke(fine); } g.roundRect(p.x - 18 * s, p.y - 38 * s, 36 * s, 17 * s, 5).fill(pants).stroke(fine); for (const x of [-9, 1, 10]) g.circle(p.x + x * s, p.y - 30 * s, 2.4 * s).fill(ivory); g.moveTo(p.x - 34 * s, p.y - 32 * s).bezierCurveTo(p.x - 38 * s, p.y - 96 * s, p.x - 22 * s, p.y - 118 * s, p.x, p.y - 118 * s).bezierCurveTo(p.x + 22 * s, p.y - 118 * s, p.x + 38 * s, p.y - 96 * s, p.x + 34 * s, p.y - 32 * s).quadraticCurveTo(p.x + 24 * s, p.y - 44 * s, p.x + 14 * s, p.y - 34 * s).quadraticCurveTo(p.x, p.y - 48 * s, p.x - 14 * s, p.y - 34 * s).quadraticCurveTo(p.x - 24 * s, p.y - 44 * s, p.x - 34 * s, p.y - 32 * s).fill(0xffffff).stroke(ink); for (const x of [-9, 9]) g.ellipse(p.x + x * s, p.y - 90 * s, 5 * s, 8 * s).fill(0x26201e); g.ellipse(p.x, p.y - 70 * s, 6 * s, 7 * s).fill(0x26201e); });
+function ghost(ctx: PaintCtx, u: number, v: number, s: number, mirror: boolean) {
+  ctx.prop(depth(u, v), g => drawProp(g, 'ghost', P(u, v), { scale: s, mirror }));
 }
 
 function garden(ctx: PaintCtx) {
   const stones = ['GARY. STILL LYING', 'TOLD YOU I WAS ILL', 'DIED ON THE LOO', 'CLICKED “I AGREE”', 'HOLD MY PINT', 'ATE THE MUSHROOM', 'FINALLY, SLEEP', 'WI-FI: NONE', 'SHE WAS RIGHT', 'ONE MORE SHOT', 'BEWARE OF DOUG', 'BACK IN FIVE'];
   for (const [i, text] of stones.entries()) gravestone(ctx, 200 + i % 3 * 112, 600 + Math.floor(i / 3) * 215, text, [0xa7aeb4, 0xb8b2a6, 0x9aa5a0][i % 3]); signBoard(ctx, 540, 520, 122, 'GRAVEYARD SMOOCH AREA', violet, ivory);
   // The ghost only wore pants under the sheet. The wind picked up.
-  for (const [i, [u, v, s]] of [[560, 860, 1], [600, 1340, .95], [2440, 1000, 1], [1200, 2240, 1], [2520, 2280, .95], [130, 1600, 1], [1900, 2300, .95], [2760, 700, 1]].entries()) ghost(ctx, u, v, s, spooky[(i * 3 + 3) % 7]); signBoard(ctx, 640, 1010, 118, 'MIND THE DRAUGHT, KEVIN', slime, navy);
+  for (const [i, [u, v, s]] of [[560, 860, 1], [600, 1340, .95], [2440, 1000, 1], [1200, 2240, 1], [2520, 2280, .95], [130, 1600, 1], [1900, 2300, .95], [2760, 700, 1]].entries()) ghost(ctx, u, v, s, i % 2 === 1); signBoard(ctx, 640, 1010, 118, 'MIND THE DRAUGHT, KEVIN', slime, navy);
   for (let i = 0; i < 26; i++) { const u = 2570 + (i * 173) % 540, v = 1460 + (i * 97) % 560; if (Math.hypot(u - 2830, v - 1700) > 90) pumpkin(ctx, u, v, 19 + i % 4 * 5, (['grin', 'none', 'grin', 'sick'] as const)[i % 4]); } signBoard(ctx, 2560, 1370, 124, 'PICK YOUR OWN. SOBERLY.', pumpkinSkin, navy); for (const [i, [u, v]] of [[1330, 1950], [1650, 1950], [1340, 2140], [1640, 2150], [1340, 2340], [1640, 2350], [1340, 2540], [1640, 2540]].entries()) pumpkin(ctx, u, v, 26, i % 3 === 2 ? 'sick' : 'grin');
   coffin(ctx, 1000, 2140, slime); signBoard(ctx, 1110, 2160, 118, 'NAP TIME. DO NOT BURY.', bat, ivory); cauldron(ctx, 760, 2240, violet); chat(ctx, 700, 2340, 3); cauldron(ctx, 2380, 620, slime); chat(ctx, 2480, 560, 4); for (const [i, u] of [2060, 2140, 2220].entries()) portaloo(ctx, u, 2170, spooky[i], i === 1 ? 'party' : 'shut'); signBoard(ctx, 2320, 2230, 118, 'LITTLE HORRORS’ ROOM', violet, ivory);
   // A witch who parked badly

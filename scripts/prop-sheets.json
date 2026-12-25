@@ -11,7 +11,8 @@
      2.360563,
      172.186,
      217.051
-    ]
+    ],
+    "paint": 6
    },
    {
     "name": "vehicle-estate",
@@ -19,7 +20,8 @@
      2.083935,
      679.57,
      215.884
-    ]
+    ],
+    "paint": 6
    },
    {
     "name": "vehicle-camper",
@@ -27,7 +29,8 @@
      1.682925,
      1175.795,
      234.963
-    ]
+    ],
+    "paint": 6
    },
    {
     "name": "vehicle-van",
@@ -35,7 +38,8 @@
      1.917012,
      165.523,
      763.207
-    ]
+    ],
+    "paint": 6
    },
    {
     "name": "vehicle-bus",
@@ -43,7 +47,8 @@
      1.38929,
      648.891,
      739.867
-    ]
+    ],
+    "paint": 6
    },
    {
     "name": "vehicle-estate-loaded",
@@ -51,6 +56,213 @@
      2.083935,
      1191.57,
      741.169
+    ],
+    "paint": 6
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/gags.webp",
+  "cols": 3,
+  "rows": 2,
+  "refWidth": 1536,
+  "items": [
+   {
+    "name": "sofa",
+    "ref": [
+     2.385012,
+     336.551,
+     232.746
+    ],
+    "paint": 6
+   },
+   {
+    "name": "wardrobe-man",
+    "ref": [
+     1.804082,
+     744.565,
+     305.612
+    ]
+   },
+   {
+    "name": "bag-legs",
+    "ref": [
+     1.649958,
+     1244.278,
+     270.755
+    ]
+   },
+   {
+    "name": "teddy",
+    "ref": [
+     4.752688,
+     251.247,
+     974.742
+    ],
+    "paint": 6,
+    "grow": 1.7
+   },
+   {
+    "name": "wedding-cake",
+    "ref": [
+     1.567265,
+     761.827,
+     920.009
+    ]
+   },
+   {
+    "name": "bouncy-castle",
+    "ref": [
+     0.930526,
+     1267.912,
+     761.021
+    ],
+    "paint": 6
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/nature.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "tree-a",
+    "box": [
+     -80,
+     -175,
+     160,
+     182
+    ],
+    "paint": 95,
+    "grow": 1.6
+   },
+   {
+    "name": "tree-b",
+    "box": [
+     -80,
+     -175,
+     160,
+     182
+    ],
+    "paint": 95,
+    "grow": 1.6
+   },
+   {
+    "name": "fir",
+    "box": [
+     -72,
+     -215,
+     144,
+     222
+    ]
+   },
+   {
+    "name": "fir-xmas",
+    "box": [
+     -72,
+     -215,
+     144,
+     222
+    ]
+   },
+   {
+    "name": "shrub",
+    "box": [
+     -110,
+     -118,
+     220,
+     128
+    ],
+    "paint": 95,
+    "grow": 0.5
+   },
+   {
+    "name": "snowman",
+    "box": [
+     -52,
+     -152,
+     104,
+     160
+    ],
+    "paint": 6,
+    "grow": 1.2
+   },
+   {
+    "name": "fir-snow",
+    "cell": 2,
+    "box": [
+     -72,
+     -215,
+     144,
+     222
+    ],
+    "snow": true
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/figures.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "swimmer",
+    "box": [
+     -36,
+     -46,
+     72,
+     52
+    ],
+    "paint": 212
+   },
+   {
+    "name": "swimmer-ring",
+    "box": [
+     -36,
+     -46,
+     72,
+     54
+    ],
+    "paint": 212
+   },
+   {
+    "name": "swimmer-duck",
+    "box": [
+     -38,
+     -50,
+     76,
+     58
+    ],
+    "paint": 212,
+    "trim": 0.09
+   },
+   {
+    "name": "ghost",
+    "box": [
+     -54,
+     -122,
+     108,
+     126
+    ],
+    "grow": 1.1
+   },
+   {
+    "name": "astronaut",
+    "box": [
+     -42,
+     -38,
+     84,
+     84
+    ]
+   },
+   {
+    "name": "cow",
+    "box": [
+     -66,
+     -84,
+     146,
+     88
     ]
    }
   ]

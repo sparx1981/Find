@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, unproject, wallQuad } from '../engine/iso';
 import { rectangleFootprint } from '../engine/spatial';
@@ -194,17 +195,7 @@ function airBridge(ctx:PaintCtx) {
 function astronaut(g:Graphics,u:number,v:number,roll:number) {
   const p=P(u,v,142);
   g.save().translateTransform(p.x,p.y).rotateTransform(roll);
-  const suit=0xf0e6b4, visor=0x6ec5c3;
-  g.roundRect(-20,-6,42,39,7).fill(suit).stroke(ink);
-  g.roundRect(-25,0,11,29,2).fill(gold).stroke(fine);
-  g.ellipse(1,-17,17,16).fill(suit).stroke(ink);
-  g.ellipse(4,-17,12,9).fill(visor).stroke(fine);
-  g.moveTo(6,-22).lineTo(13,-18).stroke({ ...fine,color:ivory,width:2.1 });
-  for(const [x,y,dx,dy] of [[-12,29,-9,23],[11,29,15,15],[17,3,17,-7],[-16,4,-15,9]]){
-    g.moveTo(x,y).lineTo(x+dx,y+dy).stroke({ ...ink,width:11 });
-    g.moveTo(x,y).lineTo(x+dx,y+dy).stroke({ ...fine,color:suit,width:7.5 });
-  }
-  g.rect(-6,9,17,9).fill(steel).stroke(fine);
+  drawProp(g,'astronaut',{x:0,y:0});
   g.restore();
 }
 function exterior(ctx:PaintCtx) {

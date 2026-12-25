@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, wallQuad } from '../engine/iso';
 import { ellipseFootprint, rectangleFootprint } from '../engine/spatial';
@@ -65,21 +66,12 @@ export function flowerArch(ctx: PaintCtx, u: number, v: number, w: number, tint:
   ctx.prop(depth(u + w, v) + 16, g => { for (let i = 0; i <= 30; i++) { const t = i / 30 * Math.PI, p = P(u + 7 + w / 2 - Math.cos(t) * w / 2, v + 10, 118 + Math.sin(t) * 62); g.circle(p.x + (i * 7) % 9 - 4, p.y + (i * 5) % 9 - 4, 11 + i % 4).fill(i % 3 ? tint[i % tint.length] : leaf).stroke({ ...fine, width: 1 }); } });
 }
 
-export function weddingCake(ctx: PaintCtx, u: number, v: number, wonky = false) {
-  ctx.fixture(ellipseFootprint(u, v, 62, 62), g => {
-    drum(g, u, v, 62, 42, 0xf6eef0); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; if (Math.sin(a) > -.2) { const p = P(u, v, 38); g.ellipse(p.x + Math.cos(a) * 74, p.y + Math.sin(a) * 36 + 7, 11, 8).fill(pink).stroke({ ...fine, width: 1 }); } }
-    for (let i = 0; i < 6; i++) { const r = 47 - i * 7, z = 42 + i * 27, lean = wonky ? i * i * 1.5 : 0; drum(g, u + lean, v - lean, r, 27, i % 2 ? 0xf7cfd9 : ivory, z); const p = P(u + lean, v - lean, z + 4); for (let k = 0; k < 9; k++) { const a = .1 + k / 8 * (Math.PI - .2); g.circle(p.x + Math.cos(a) * r * 1.22, p.y + Math.sin(a) * r * .6, 4).fill(k % 2 ? tomato : ivory).stroke({ ...fine, width: .9 }); } }
-    const p = P(u + (wonky ? 38 : 0), v - (wonky ? 38 : 0), 206); g.poly([p.x - 13, p.y, p.x - 6, p.y - 24, p.x, p.y]).fill(ivory).stroke(fine).rect(p.x + 3, p.y - 23, 8, 23).fill(navy).stroke(fine); for (const x of [-6, 7]) g.circle(p.x + x, p.y - 27, 5).fill(0xe7b48d).stroke(fine);
-  });
+export function weddingCake(ctx: PaintCtx, u: number, v: number) {
+  ctx.fixture(ellipseFootprint(u, v, 62, 62), g => drawProp(g, 'wedding-cake', P(u, v)));
 }
 
-export function bouncyCastle(ctx: PaintCtx, u: number, v: number, a: number, b: number) {
-  const w = 260, d = 230;
-  ctx.fixture({ u0: u, v0: v, u1: u + w, v1: v + d }, g => {
-    box(g, u, v, w, d, 34, a); for (let i = 1; i < 7; i++) line(g, P(u + i * w / 7, v + 20, 34.5), P(u + i * w / 7, v + d, 34.5), shade(a, .75), 2);
-    box(g, u, v, w, 26, 118, b, 34); box(g, u, v, 26, d, 86, b, 34); box(g, u + w - 26, v, 26, d, 60, b, 34);
-    for (const [x, y] of [[u + 16, v + 16], [u + w - 16, v + 16], [u + 16, v + d - 16], [u + w - 16, v + d - 16]]) { drum(g, x, y, 24, 150, a, 34); const p = P(x, y, 184); g.poly([p.x - 35, p.y, p.x, p.y - 62, p.x + 35, p.y]).fill(tomato).stroke(ink); }
-  });
+export function bouncyCastle(ctx: PaintCtx, u: number, v: number, walls: number) {
+  ctx.fixture({ u0: u, v0: v, u1: u + 260, v1: v + 230 }, g => drawProp(g, 'bouncy-castle', P(u, v), { paint: walls }));
 }
 
 /* ---------- supermarket ---------- */
@@ -203,7 +195,13 @@ export function pool(ctx: PaintCtx, r: Rect, lanes: number) {
 }
 
 export function swimmer(ctx: PaintCtx, u: number, v: number, cap: number, prop?: 'ring' | 'duck') {
-  ctx.prop(depth(u, v), g => { const p = P(u, v), skin = [0xe7b48d, 0x8c5b3e, 0xf1cda9][Math.abs(Math.round(u + v)) % 3]; g.ellipse(p.x, p.y + 3, 30, 11).stroke({ color: ivory, width: 2.5 }); if (prop) g.ellipse(p.x, p.y, 27, 13).fill(prop === 'duck' ? gold : tomato).stroke(ink); for (const s of [-1, 1]) { line(g, { x: p.x + s * 8, y: p.y - 6 }, { x: p.x + s * 25, y: p.y - 9 }, fur, 11); line(g, { x: p.x + s * 8, y: p.y - 6 }, { x: p.x + s * 25, y: p.y - 9 }, skin, 7); } g.ellipse(p.x, p.y - 4, 13, 9).fill(skin).stroke(fine).circle(p.x, p.y - 19, 12).fill(skin).stroke(ink).moveTo(p.x - 13, p.y - 20).arc(p.x, p.y - 21, 13, Math.PI, 0).closePath().fill(cap).stroke(ink); for (const x of [-5, 5]) g.circle(p.x + x, p.y - 17, 2.6).fill(navy); if (prop === 'duck') { g.circle(p.x + 27, p.y - 17, 9).fill(gold).stroke(ink).poly([p.x + 34, p.y - 19, p.x + 45, p.y - 15, p.x + 34, p.y - 12]).fill(0xf39a3a).stroke(fine); } });
+  ctx.prop(depth(u, v), g => {
+    const p = P(u, v);
+    g.ellipse(p.x, p.y + 3, 34, 12).stroke({ color: ivory, width: 2.5 });
+    drawProp(g, prop ? `swimmer-${prop}` : 'swimmer', p, { paint: cap, mirror: Math.round((u + v) / 20) % 2 === 0 });
+    // A lip of water hides where the body stops.
+    if (!prop) g.ellipse(p.x, p.y + 5, 22, 5).fill({ color: 0x8fd4e4, alpha: .85 }).stroke({ color: ivory, width: 1.6 });
+  });
 }
 
 export function lockers(ctx: PaintCtx, u: number, v: number, length: number, axis: 'u' | 'v', tint: readonly number[], h = 128) {

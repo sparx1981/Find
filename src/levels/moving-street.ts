@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, isoFloor, shade, unproject, wallQuad } from '../engine/iso';
 import { rectangleFootprint } from '../engine/spatial';
@@ -220,21 +221,9 @@ function pottedShrub(g:Graphics,u:number,v:number,s:number,color:number) {
 export function tree(ctx:PaintCtx,u:number,v:number,s:number) {
   const r=33*s;
   ctx.fixture({u0:u-r,v0:v-r,u1:u+r,v1:v+r},g=>{
-    const base=P(u,v),z=P(u,v,167*s);
+    const base=P(u,v);
     g.ellipse(base.x+11*s,base.y+5*s,83*s,26*s).fill(0x97c387);
-    g.moveTo(base.x-12*s,base.y).quadraticCurveTo(base.x-5*s,base.y-80*s,z.x-4*s,z.y)
-      .lineTo(z.x+10*s,z.y).quadraticCurveTo(base.x+13*s,base.y-45*s,base.x+19*s,base.y)
-      .closePath().fill(0xc38b48).stroke(ink);
-    for(const [x,y,w,h,c] of [[-30,-11,62,57,0x84c36e],[29,-17,66,55,0x8cbf6d],[-4,-63,67,54,0x9cca6e],[2,-34,64,48,0xa1ce6b]]) {
-      const xx=z.x+x*s, yy=z.y+y*s;
-      g.moveTo(xx-w*s,yy).bezierCurveTo(xx-w*s,yy-h*s*.65,xx-w*s*.57,yy-h*s*1.13,xx-11*s,yy-h*s)
-        .bezierCurveTo(xx+w*s*.4,yy-h*s*1.13,xx+w*s,yy-h*s*.78,xx+w*s,yy)
-        .bezierCurveTo(xx+w*s,yy+h*s*.78,xx-w*s,yy+h*s*.91,xx-w*s,yy).fill(c).stroke(ink);
-      for(let j=0;j<5;j++){
-        const a=xx+(-w*.56+j*w*.27)*s,b=yy+((j*37)%41-31)*s;
-        g.moveTo(a-7*s,b).quadraticCurveTo(a,b-6*s,a+6*s,b).stroke({...fine,color:shade(c,.65)});
-      }
-    }
+    drawProp(g,Math.round(u+v)%2?'tree-b':'tree-a',base,{scale:1.6*s});
   });
 }
 

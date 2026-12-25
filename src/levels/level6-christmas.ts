@@ -133,7 +133,7 @@ function garden(ctx: PaintCtx) {
     ctx.prop(depth(u1, v1) + 30, g => { for (let k = 0; k <= 9; k++) { const t = k / 9, a = P(u1 + 8, v0 + (v1 - v0) * t, 228 + Math.sin(t * Math.PI * 4) * 6), b = P(u0 + (u1 - u0) * t, v1 + 8, 228 + Math.sin(t * Math.PI * 4) * 6); for (const p of [a, b]) g.circle(p.x, p.y, 5.5).fill([tomato, gold, leaf, sky][k % 4]).stroke({ ...fine, width: 1 }); } });
   }
   // Joke: anatomically festive snow couple
-  snowman(ctx, 780, 2430, 1.15, slate, berry); snowman(ctx, 880, 2400, 1, pink, holly); snowman(ctx, 2700, 1640, 1, holly, gold); snowman(ctx, 2860, 760, 1.05, slate, sky);
+  snowman(ctx, 780, 2430, 1.15, berry); snowman(ctx, 880, 2400, 1, holly); snowman(ctx, 2700, 1640, 1, gold); snowman(ctx, 2860, 760, 1.05, sky);
   ctx.prop(depth(800, 2460) + 30, g => { const p = P(780, 2430, 24); g.poly([p.x - 1, p.y - 7, p.x + 25, p.y + 2, p.x, p.y + 5]).fill(0xe8893d).stroke(ink); });
   signBoard(ctx, 930, 2420, 140, 'IT’S A LOW NOSE', tomato, ivory);
   for (const [u, v, f] of [[690, 2520, false], [830, 2540, false], [980, 2540, true]] as const) player(ctx, u, v, { pose: 'gesture', expression: f ? 'surprised' : 'amused', flip: f, archetype: f ? 'elderly' : undefined });

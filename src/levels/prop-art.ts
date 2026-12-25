@@ -4,8 +4,8 @@ import type { Pt } from './schema';
 
 export type PropArtName = keyof typeof manifest;
 
-// The vehicles are painted red; other colours are made from that paintwork.
-const PAINT_HUE = 6, PAINT_VALUE = 200;
+type Art = { x: number; y: number; w: number; h: number; hue?: number; value?: number };
+const art: Record<PropArtName, Art> = manifest;
 const images = new Map<string, HTMLImageElement>();
 const textures = new Map<string, Texture>();
 
@@ -27,20 +27,23 @@ export function releasePropArt(): void {
 
 const ramp = (value: number, from: number, to: number) => Math.min(1, Math.max(0, (value - from) / (to - from)));
 
-/** Recolour the red paintwork only: ink, glass, tyres, chrome and cream keep their colours. */
-function repaint(canvas: HTMLCanvasElement, color: number) {
+/** Recolour one paint colour only: ink, glass, tyres, chrome and cream keep their colours. */
+function repaint(canvas: HTMLCanvasElement, color: number, paintHue: number, paintValue: number) {
   const context = canvas.getContext('2d', { willReadFrequently: true })!;
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
   const data = image.data;
   const target = [(color >> 16) & 255, (color >> 8) & 255, color & 255];
+  // Greens drift more than reds between light and shade.
+  const near = paintHue > 60 && paintHue < 180 ? 30 : 12;
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i], g = data[i + 1], b = data[i + 2];
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    if (!data[i + 3] || max !== r || max === min) continue;
-    const hue = 60 * (g - b) / (max - min);
-    const weight = (1 - ramp(Math.abs(hue - PAINT_HUE), 12, 20)) * ramp((max - min) / max, 0.36, 0.5) * ramp(max, 70, 110);
+    if (!data[i + 3] || max === min) continue;
+    const sector = max === r ? (g - b) / (max - min) : max === g ? 2 + (b - r) / (max - min) : 4 + (r - g) / (max - min);
+    const away = Math.abs(((sector * 60 - paintHue + 540) % 360) - 180);
+    const weight = (1 - ramp(away, near, near + 8)) * ramp((max - min) / max, 0.3, 0.46) * ramp(max, paintValue * 0.34, paintValue * 0.55);
     if (!weight) continue;
-    const light = max / PAINT_VALUE;
+    const light = max / paintValue;
     for (let channel = 0; channel < 3; channel++) {
       const painted = light <= 1 ? target[channel] * light : target[channel] + (255 - target[channel]) * Math.min(1, (light - 1) * 1.6);
       data[i + channel] += (painted - data[i + channel]) * weight;
@@ -49,16 +52,28 @@ function repaint(canvas: HTMLCanvasElement, color: number) {
   context.putImageData(image, 0, 0);
 }
 
-function textureFor(name: PropArtName, paint?: number): Texture {
-  const key = paint === undefined ? name : `${name}:${paint}`;
+export type PropStyle = {
+  /** New colour for the sprite's paintwork; sprites without paintwork ignore it. */
+  paint?: number;
+  scale?: number;
+  /** Flip left to right, which swaps the u and v axes. */
+  mirror?: boolean;
+};
+
+function textureFor(name: PropArtName, { paint, mirror }: PropStyle): Texture {
+  const { hue, value } = art[name];
+  const color = hue === undefined ? undefined : paint;
+  const key = `${name}:${color ?? ''}:${mirror ? 'm' : ''}`;
   let texture = textures.get(key);
   if (!texture) {
     const image = images.get(name)!;
     const canvas = document.createElement('canvas');
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
-    canvas.getContext('2d', { willReadFrequently: paint !== undefined })!.drawImage(image, 0, 0);
-    if (paint !== undefined) repaint(canvas, paint);
+    const context = canvas.getContext('2d', { willReadFrequently: color !== undefined })!;
+    if (mirror) context.setTransform(-1, 0, 0, 1, canvas.width, 0);
+    context.drawImage(image, 0, 0);
+    if (color !== undefined) repaint(canvas, color, hue!, value!);
     texture = Texture.from(canvas, true);
     texture.source.autoGenerateMipmaps = true;
     textures.set(key, texture);
@@ -67,7 +82,9 @@ function textureFor(name: PropArtName, paint?: number): Texture {
 }
 
 /** Draw a painted sprite where its manifest places it, relative to the screen point `at`. */
-export function drawProp(g: Graphics, name: PropArtName, at: Pt, paint?: number): void {
-  const { x, y, w, h } = manifest[name];
-  g.texture(textureFor(name, paint), 0xffffff, at.x + x, at.y + y, w, h);
+export function drawProp(g: Graphics, name: PropArtName, at: Pt, style: PropStyle = {}): void {
+  const { x, y, w, h } = art[name];
+  const scale = style.scale ?? 1;
+  const left = style.mirror ? -(x + w) : x;
+  g.texture(textureFor(name, style), 0xffffff, at.x + left * scale, at.y + y * scale, w * scale, h * scale);
 }

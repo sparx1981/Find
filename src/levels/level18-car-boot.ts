@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, isoFloor, shade, unproject, wallQuad } from '../engine/iso';
 import { ellipseFootprint } from '../engine/spatial';
@@ -279,23 +280,9 @@ function services(ctx:PaintCtx) {
 function cow(ctx: PaintCtx,u:number,v:number,variant:number) {
   const headSide = variant%2 ? -1 : 1;
   ctx.fixture(ellipseFootprint(u,v,41,32),g=>{
-    const p=P(u,v),f=headSide;
-    const coat=variant%3===2?0xcb9867:0xe8daaf;
-    const patch=variant%3===2?0xb3623f:0x554d49;
+    const p=P(u,v);
     g.ellipse(p.x+6,p.y+1,56,12).fill({color:0x344131,alpha:.23});
-    for(const [x,y,b] of [[-24,-5,1],[21,-5,0],[-29,1,0],[29,2,1]]) {
-      line(g,{x:p.x+x,y:p.y-36},{x:p.x+x+(b?3:-2),y:p.y+y},0x393637,10);
-      line(g,{x:p.x+x,y:p.y-35},{x:p.x+x+(b?3:-2),y:p.y+y-5},shade(coat,.76),5.6);
-    }
-    g.ellipse(p.x,p.y-45,53,23).fill(coat).stroke(ink);
-    for(const [x,y,w,h] of [[-29,-49,13,15],[3,-48,18,17],[26,-38,10,11]]) g.ellipse(p.x+f*x,p.y+y,w,h).fill(patch);
-    g.moveTo(p.x-f*44,p.y-49).quadraticCurveTo(p.x-f*64,p.y-32,p.x-f*58,p.y-19).stroke(ink);
-    g.ellipse(p.x+f*46,p.y-39,17,19).fill(coat).stroke(ink);
-    g.ellipse(p.x+f*57,p.y-28,16,8).fill(0xd88572).stroke(fine);
-    g.ellipse(p.x+f*39,p.y-53,11,4).fill(patch).stroke(fine);
-    line(g,{x:p.x+f*45,y:p.y-53},{x:p.x+f*48,y:p.y-61},0xf7e1ae,4);
-    g.circle(p.x+f*52,p.y-41,2.4).fill(0x322e2d);
-    g.circle(p.x+f*63,p.y-28,1.8).fill(patch);
+    drawProp(g,'cow',p,{mirror:headSide<0});
   });
 }
 
