@@ -56,6 +56,8 @@ export type PropStyle = {
   /** New colour for the sprite's paintwork; sprites without paintwork ignore it. */
   paint?: number;
   scale?: number;
+  /** Multiply the whole sprite by a colour, e.g. to gild white marble. */
+  tint?: number;
   /** Flip left to right, which swaps the u and v axes. */
   mirror?: boolean;
 };
@@ -86,5 +88,5 @@ export function drawProp(g: Graphics, name: PropArtName, at: Pt, style: PropStyl
   const { x, y, w, h } = art[name];
   const scale = style.scale ?? 1;
   const left = style.mirror ? -(x + w) : x;
-  g.texture(textureFor(name, style), 0xffffff, at.x + left * scale, at.y + y * scale, w * scale, h * scale);
+  g.texture(textureFor(name, style), style.tint ?? 0xffffff, at.x + left * scale, at.y + y * scale, w * scale, h * scale);
 }

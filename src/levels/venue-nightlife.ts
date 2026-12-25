@@ -1,3 +1,4 @@
+import { drawProp } from './prop-art';
 import { Graphics } from 'pixi.js';
 import { P, depth, shade, wallQuad } from '../engine/iso';
 import { ellipseFootprint } from '../engine/spatial';
@@ -246,8 +247,8 @@ export function bingoTable(ctx: PaintCtx, u: number, v: number, length: number, 
 export function inflatable(ctx: PaintCtx, u: number, v: number, kind: 'flamingo' | 'cucumber' | 'ring', color: number, z = 0) {
   ctx.prop(depth(u, v) + 4, g => {
     const p = P(u, v, z); if (kind === 'cucumber') { g.moveTo(p.x, p.y - 14).lineTo(p.x + 14, p.y - 118).stroke({ ...ink, width: 44 }).moveTo(p.x, p.y - 14).lineTo(p.x + 14, p.y - 118).stroke({ ...ink, color, width: 37 }); for (let i = 0; i < 6; i++) g.circle(p.x - 6 + (i % 2) * 17 + i * 1.6, p.y - 24 - i * 16, 3).fill(shade(color, .72)); line(g, { x: p.x + 5, y: p.y - 66 }, { x: p.x + 11, y: p.y - 66 }, navy, 3); for (const x of [0, 15]) g.circle(p.x + x, p.y - 80, 3).fill(navy); return; }
+    if (kind === 'flamingo') { drawProp(g, 'flamingo', p, { paint: color }); return; }
     g.ellipse(p.x, p.y - 12, 48, 25).fill(color).stroke(ink).ellipse(p.x, p.y - 15, 21, 9).fill(shade(color, .66)).stroke(fine); if (kind === 'ring') { for (const [x, y] of [[-34, -14], [34, -14], [0, 3], [-22, -29], [22, -29]]) g.ellipse(p.x + x, p.y + y, 8, 5).fill(ivory); return; }
-    g.moveTo(p.x - 34, p.y - 18).bezierCurveTo(p.x - 66, p.y - 76, p.x - 14, p.y - 72, p.x - 30, p.y - 98).stroke({ ...ink, width: 22 }).moveTo(p.x - 34, p.y - 18).bezierCurveTo(p.x - 66, p.y - 76, p.x - 14, p.y - 72, p.x - 30, p.y - 98).stroke({ ...ink, color, width: 16 }); g.ellipse(p.x - 34, p.y - 102, 14, 11).fill(color).stroke(fine).poly([p.x - 46, p.y - 104, p.x - 60, p.y - 94, p.x - 45, p.y - 95]).fill(0x26201e).circle(p.x - 36, p.y - 104, 2.6).fill(navy);
   });
 }
 

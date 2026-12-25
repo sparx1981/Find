@@ -1,5 +1,6 @@
+import { drawProp } from './prop-art';
 import type { Graphics } from 'pixi.js';
-import { P, shade, wallQuad } from '../engine/iso';
+import { P, wallQuad } from '../engine/iso';
 import { ellipseFootprint } from '../engine/spatial';
 import { box, drum, fine, ink, ivory, line, navy } from './iso-fittings';
 import type { PaintCtx, Pt } from './schema';
@@ -19,54 +20,7 @@ function lineInWater(g: Graphics, a: Pt, b: Pt, bend: number, color = pale, widt
 }
 
 export function creature(g: Graphics, p: Pt, s: number, species: Species, color: number, left = false) {
-  const f = left ? -s : s;
-  const x = (offset: number) => p.x + offset * f;
-  const y = (offset: number) => p.y + offset * s;
-  const stroke = s < .6 ? fine : ink;
-  if (species === 'jelly') {
-    g.moveTo(x(-22), y(6)).bezierCurveTo(x(-23), y(-23), x(24), y(-25), x(22), y(6))
-      .quadraticCurveTo(x(0), y(16), x(-22), y(6)).fill(color).stroke(stroke);
-    for (const i of [-15, -6, 3, 12]) {
-      g.moveTo(x(i), y(9)).bezierCurveTo(x(i + 14), y(20), x(i - 10), y(27), x(i + 5), y(39))
-        .stroke({ ...fine, color: shade(color, .70), width: Math.max(1, s * 2) });
-    }
-    lineInWater(g, { x: x(-14), y: y(-3) }, { x: x(8), y: y(-10) }, 4 * s);
-    return;
-  }
-  if (species === 'ray') {
-    g.moveTo(x(-6), y(6)).quadraticCurveTo(x(-46), y(10), x(-61), y(-9)).quadraticCurveTo(x(-35), y(-34), x(-6), y(-13))
-      .quadraticCurveTo(x(32), y(-31), x(59), y(-9)).quadraticCurveTo(x(40), y(10), x(-6), y(6))
-      .fill(color).stroke(stroke);
-    g.moveTo(x(-3), y(6)).bezierCurveTo(x(12), y(18), x(-18), y(25), x(14), y(32)).stroke(stroke);
-    for (const ox of [-8, 7]) g.circle(x(ox), y(-6), 1.8 * s).fill(navy);
-    return;
-  }
-  if (species === 'shark' || species === 'whale') {
-    const whale = species === 'whale';
-    const ext = whale ? 1.15 : 1;
-    g.moveTo(x(-62), y(1)).quadraticCurveTo(x(-80), y(-8), x(-88), y(-28))
-      .quadraticCurveTo(x(-62), y(-26), x(-48), y(-7)).quadraticCurveTo(x(-10), y(-29 * ext), x(49), y(-17 * ext))
-      .quadraticCurveTo(x(77),y(-11),x(74),y(4)).quadraticCurveTo(x(45),y(26 * ext),x(4),y(12 * ext))
-      .quadraticCurveTo(x(-29),y(14),x(-56),y(3)).quadraticCurveTo(x(-76),y(22),x(-87),y(21))
-      .quadraticCurveTo(x(-75),y(9),x(-62),y(1)).fill(color).stroke(stroke);
-    if (!whale) {
-      g.poly([x(-14),y(-18),x(-26),y(-42),x(14),y(-19)]).fill(shade(color,.89)).stroke(stroke);
-    }
-    g.moveTo(x(-36),y(4)).quadraticCurveTo(x(23),y(3),x(67),y(3)).quadraticCurveTo(x(39),y(20),x(5),y(10))
-      .quadraticCurveTo(x(-17),y(12),x(-36),y(4)).fill(shade(color,1.18));
-    g.poly([x(6),y(4),x(-32),y(29),x(-7),y(8)]).fill(shade(color,.82)).stroke(stroke);
-    g.circle(x(47), y(-5), Math.max(1.4, 2.7 * s)).fill(navy);
-    line(g,{x:x(49),y:y(5)},{x:x(69),y:y(5)},navy);
-    if (!whale) {
-      for (let i=0;i<3;i++) line(g,{x:x(27-i*4),y:y(-5)},{x:x(26-i*4),y:y(5)},navy,1.4);
-    }
-    return;
-  }
-  g.moveTo(x(-14),y(-1)).lineTo(x(-29),y(-12)).lineTo(x(-28),y(12)).lineTo(x(-13),y(4))
-    .bezierCurveTo(x(4),y(17),x(21),y(8),x(24),y(0))
-    .bezierCurveTo(x(16),y(-13),x(1),y(-15),x(-14),y(-1)).fill(color).stroke(stroke);
-  g.moveTo(x(-5),y(-7)).quadraticCurveTo(x(-10),y(0),x(-4),y(7)).stroke(fine);
-  g.circle(x(15),y(-3),Math.max(1.15,2*s)).fill(navy);
+  drawProp(g, species, p, { scale: s, mirror: left, paint: color });
 }
 
 export function starfish(g: Graphics, u: number, v: number, z: number, radius: number, color = salmon) {

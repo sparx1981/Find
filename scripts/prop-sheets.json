@@ -266,5 +266,142 @@
     ]
    }
   ]
+ },
+ {
+  "file": "art/props-raw/sea.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "shark",
+    "box": [
+     -88,
+     -46,
+     170,
+     78
+    ],
+    "grow": 1.9
+   },
+   {
+    "name": "fish",
+    "box": [
+     -32,
+     -24,
+     60,
+     44
+    ],
+    "paint": 8,
+    "grow": 1.9
+   },
+   {
+    "name": "ray",
+    "box": [
+     -64,
+     -40,
+     126,
+     76
+    ],
+    "grow": 1.9
+   },
+   {
+    "name": "jelly",
+    "box": [
+     -28,
+     -28,
+     56,
+     72
+    ],
+    "paint": 8,
+    "grow": 1.9
+   },
+   {
+    "name": "whale",
+    "box": [
+     -92,
+     -42,
+     176,
+     80
+    ],
+    "grow": 1.9
+   },
+   {
+    "name": "flamingo",
+    "box": [
+     -62,
+     -118,
+     116,
+     132
+    ],
+    "paint": 345
+   }
+  ]
+ },
+ {
+  "file": "art/props-raw/sculptures.webp",
+  "cols": 3,
+  "rows": 2,
+  "items": [
+   {
+    "name": "statue-nude",
+    "box": [
+     -46,
+     -150,
+     92,
+     152
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "statue-finger",
+    "box": [
+     -42,
+     -122,
+     84,
+     126
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "statue-balloon",
+    "box": [
+     -48,
+     -98,
+     96,
+     100
+    ],
+    "paint": 3,
+    "grow": 1.2
+   },
+   {
+    "name": "statue-bean",
+    "box": [
+     -50,
+     -74,
+     100,
+     78
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "statue-bin",
+    "box": [
+     -32,
+     -84,
+     64,
+     92
+    ],
+    "grow": 1.2
+   },
+   {
+    "name": "statue-bust",
+    "box": [
+     -32,
+     -86,
+     64,
+     88
+    ],
+    "grow": 1.2
+   }
+  ]
  }
 ]

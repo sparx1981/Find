@@ -140,14 +140,10 @@ export function painting(ctx: PaintCtx, axis: 'A' | 'B', at: number, start: numb
 
 export function sculpture(ctx: PaintCtx, u: number, v: number, kind: 'nude' | 'finger' | 'balloon' | 'bean' | 'bin' | 'bust', color = 0xe9e6dc) {
   ctx.fixture({ u0: u - 36, v0: v - 36, u1: u + 36, v1: v + 36 }, g => {
-    const h = kind === 'bin' || kind === 'bust' ? 62 : 38; box(g, u - 36, v - 36, 72, 72, h, 0xf0eee6); const p = P(u, v, h), marble = { width: 2.2, color: fur } as const;
-    const limb = (pts: readonly number[], w: number) => { for (const [c, k] of [[fur, w + 5], [color, w]] as const) { g.moveTo(p.x + pts[0], p.y + pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(p.x + pts[i], p.y + pts[i + 1]); g.stroke({ color: c, width: k, cap: 'round', join: 'round' }); } };
-    if (kind === 'nude') { limb([-9, -2, -11, -34, -7, -62], 13); limb([12, -2, 9, -36, 6, -62], 13); g.poly([p.x - 17, p.y - 58, p.x - 24, p.y - 108, p.x + 22, p.y - 108, p.x + 15, p.y - 58]).fill(color).stroke(marble); limb([-24, -102, -38, -78, -22, -62], 9); limb([22, -102, 36, -122, 20, -140], 9); g.ellipse(p.x, p.y - 126, 13, 16).fill(color).stroke(marble); g.ellipse(p.x, p.y - 139, 14, 7).fill(shade(color, .9)).stroke(fine); for (const x of [-7, 0, 7]) g.ellipse(p.x + x, p.y - 57 + Math.abs(x) * .4, 6, 11).fill(leaf).stroke(fine); line(g, { x: p.x - 9, y: p.y - 92 }, { x: p.x + 8, y: p.y - 92 }, shade(color, .7)); }
-    else if (kind === 'finger') { g.roundRect(p.x - 25, p.y - 46, 50, 50, 11).fill(color).stroke(marble); g.roundRect(p.x - 9, p.y - 112, 19, 74, 9).fill(color).stroke(marble); for (const x of [-26, 9]) g.roundRect(p.x + x, p.y - 64, 18, 34, 8).fill(color).stroke(marble); g.roundRect(p.x + 19, p.y - 50, 16, 34, 7).fill(color).stroke(marble); limb([-24, -22, 4, -29], 13); g.roundRect(p.x - 5, p.y - 109, 11, 15, 4).fill(shade(color, 1.08)).stroke(fine); }
-    else if (kind === 'balloon') { const o = (x: number, y: number, a: number, b: number) => g.ellipse(p.x + x, p.y + y, a, b).fill(color).stroke(marble); o(-25, -14, 10, 17); o(-9, -10, 10, 17); o(18, -14, 10, 17); o(33, -10, 10, 17); o(4, -38, 33, 12); o(33, -58, 10, 17); o(27, -84, 9, 16); o(41, -84, 9, 16); o(46, -66, 16, 9); o(-32, -56, 7, 18); g.ellipse(p.x - 4, p.y - 43, 12, 3).fill(shade(color, 1.35)); }
-    else if (kind === 'bean') { g.ellipse(p.x, p.y - 34, 46, 34).fill(steel).stroke(marble).ellipse(p.x - 12, p.y - 45, 23, 12).fill(0xe3edf0).ellipse(p.x + 10, p.y - 18, 25, 9).fill(shade(steel, .8)); }
-    else if (kind === 'bin') { drum(g, u, v, 21, 46, slate, h); for (const [x, y, c] of [[-12, -47, ivory], [6, -51, gold], [14, -45, tomato], [-2, -54, sky]] as const) g.poly([p.x + x - 8, p.y + y + 5, p.x + x, p.y + y - 9, p.x + x + 10, p.y + y + 6]).fill(c).stroke(fine); }
-    else { g.poly([p.x - 27, p.y, p.x - 21, p.y - 25, p.x - 7, p.y - 35, p.x + 7, p.y - 35, p.x + 21, p.y - 25, p.x + 27, p.y]).fill(color).stroke(marble).ellipse(p.x, p.y - 52, 17, 22).fill(color).stroke(marble).ellipse(p.x, p.y - 68, 19, 10).fill(shade(color, .9)).stroke(fine); line(g, { x: p.x - 9, y: p.y - 55 }, { x: p.x - 3, y: p.y - 53 }); line(g, { x: p.x + 3, y: p.y - 53 }, { x: p.x + 9, y: p.y - 55 }); line(g, { x: p.x - 5, y: p.y - 41 }, { x: p.x + 5, y: p.y - 41 }); }
+    const h = kind === 'bin' || kind === 'bust' ? 62 : 38; box(g, u - 36, v - 36, 72, 72, h, 0xf0eee6);
+    // Coloured marble is the white painting multiplied by the colour; balloons are repainted.
+    const tint = kind === 'nude' || kind === 'finger' || kind === 'bust' ? color : 0xffffff;
+    drawProp(g, `statue-${kind}`, P(u, v, h), { paint: color, tint: tint === 0xe9e6dc ? 0xffffff : tint });
   });
 }
 
