@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 
 export const MISS_PENALTY_S = 3;
 export const RADAR_DELAY_SECONDS = 180;
-import { monetization } from '../services/monetization';
+import { RADAR_COOLDOWN_MS } from '../services/monetization';
 
 export type Status = 'idle' | 'playing' | 'paused' | 'celebrating' | 'won';
 
@@ -98,7 +98,7 @@ export const useGameStore = create<GameState>()(
       useRadar: () => set((s) => {
         const now = Date.now();
         if (s.status !== 'playing' || !radarUnlocked(s, now) || now < s.radarReadyAt) return s;
-        return { radarUses: s.radarUses + 1, radarReadyAt: now + monetization.radarCooldownMs() };
+        return { radarUses: s.radarUses + 1, radarReadyAt: now + RADAR_COOLDOWN_MS };
       }),
       beginCelebration: () => set((s) => ({ status: 'celebrating', finalTime: elapsedSeconds(s) })),
       finish: (stars) => set((s) => {

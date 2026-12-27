@@ -5,6 +5,8 @@ import { useGameStore } from '../store/useGameStore';
 import { audio } from '../services/audio';
 import { Icon, Stars } from './icons';
 import TalkingBird from './TalkingBird';
+import UnlockPanel from './UnlockPanel';
+import { isFree, usePremium } from '../services/premium';
 import { useAndroidBack } from './useAndroidBack';
 
 const AREA_SIZE = 5;
@@ -31,27 +33,36 @@ interface Props {
   ready: boolean;
   onPick: (levelId: string) => void;
   onBack: () => void;
+  /** A paid level to show the offer for on arrival. */
+  offer?: string;
 }
 
-export default function LevelSelect({ playtest, ready, onPick, onBack }: Props) {
+export default function LevelSelect({ playtest, ready, onPick, onBack, offer }: Props) {
   const stars = useGameStore((s) => s.stars);
   const best = useGameStore((s) => s.bestTimes);
   const collected = useGameStore((s) => s.collectedBonuses);
   const sheet = useRef<HTMLDialogElement>(null);
-  const [chosen, setChosen] = useState(0);
+  const owned = usePremium((s) => s.owned);
+  const [chosen, setChosen] = useState(() => Math.max(0, LEVELS.findIndex(l => l.id === offer)));
+  useEffect(() => { if (offer && ready && !sheet.current?.open) sheet.current?.showModal(); }, [offer, ready]);
   useEffect(() => { audio.scene('menu'); }, []);
   useAndroidBack(() => { if (sheet.current?.open) sheet.current.close(); else onBack(); });
 
   const starsOf = (id: string) => stars[id] ?? 0;
   // A three-star result can only be awarded for finding every bonus.
   const found = (id: string, birdId: string) => starsOf(id) === 3 || (collected[id] ?? []).includes(birdId);
-  const unlocked = LEVELS.map((_, i) => playtest || isUnlocked(i, stars));
+  const needsPaying = (index: number) => !playtest && !owned && !isFree(index);
+  const unlocked = LEVELS.map((_, i) => playtest || (!needsPaying(i) && isUnlocked(i, stars)));
   const total = LEVELS.reduce((sum, level) => sum + starsOf(level.id), 0);
   const unfinished = LEVELS.findIndex((level, i) => unlocked[i] && !starsOf(level.id));
   const improvable = LEVELS.findIndex(level => starsOf(level.id) < 3);
-  const nextIndex = unfinished >= 0 ? unfinished : Math.max(0, improvable);
+  // With every free level beaten, the card offers the next one, which needs paying for.
+  const firstPaid = LEVELS.findIndex((_, i) => needsPaying(i));
+  const sellNext = unfinished < 0 && firstPaid >= 0 && isUnlocked(firstPaid, stars);
+  const nextIndex = unfinished >= 0 ? unfinished : sellNext ? firstPaid : Math.max(0, improvable);
   const next = LEVELS[nextIndex];
   const nextLabel = unfinished >= 0 ? (total ? `Carry on: level ${nextIndex + 1}` : 'Start here: level 1')
+    : sellNext ? `Unlock level ${nextIndex + 1} and the rest`
     : improvable >= 0 ? `Stars still missing: level ${nextIndex + 1}` : 'Every star found. Show off again?';
 
   const play = (id: string) => { audio.play('click'); onPick(id); };
@@ -73,7 +84,7 @@ export default function LevelSelect({ playtest, ready, onPick, onBack }: Props) 
 
         <div className="md:mt-4 md:grid md:grid-cols-2 md:items-end md:gap-8">
           <TalkingBird ready={ready} newcomer={!total} found={found} />
-          <button type="button" data-next={next.id} onClick={() => play(next.id)}
+          <button type="button" data-next={next.id} onClick={() => (sellNext ? open(nextIndex) : play(next.id))}
             className={`relative mt-2 block h-48 w-full overflow-hidden rounded-[26px] border-4 border-ink bg-ink text-left shadow-[0_6px_0_#26201E] active:translate-y-1 active:shadow-[0_2px_0_#26201E] ${focus}`}>
             <img src={preview(next.id)} alt="" decoding="async" draggable={false} className="absolute inset-x-0 top-0 h-36 w-full object-cover" />
             <span className="absolute inset-x-0 bottom-0 flex min-h-[76px] items-center gap-3 bg-ink py-2.5 pl-4 pr-3 text-white">
@@ -138,7 +149,7 @@ export default function LevelSelect({ playtest, ready, onPick, onBack }: Props) 
           </ul>
           {unlocked[chosen] ? (
             <button type="button" data-play={level.id} onClick={() => play(level.id)} className={`h-14 bg-scarf font-display text-xl text-white ${chunky} ${focus}`}><Icon name="play" /> {starsOf(level.id) ? 'Play again' : 'Play'}</button>
-          ) : (
+          ) : needsPaying(chosen) ? <UnlockPanel /> : (
             <p className="flex h-14 items-center justify-center gap-2 rounded-2xl border-[3px] border-ink bg-[#d8d2cc] font-extrabold"><Icon name="lock" /> Finish level {unlocked.indexOf(false)} first</p>
           )}
         </div>
