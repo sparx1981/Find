@@ -5,13 +5,16 @@ import MainMenu from './components/MainMenu';
 import MascotPreview from './components/MascotPreview';
 import { fly, nextFlight } from './flock/flock';
 import { LEVELS, getLevel } from './levels';
+import { isFree, usePremium } from './services/premium';
+import { Capacitor } from '@capacitor/core';
 
-type Place = { name: 'menu' } | { name: 'levels' } | { name: 'play'; levelId: string };
+type Place = { name: 'menu' } | { name: 'levels'; offer?: string } | { name: 'play'; levelId: string };
 type Screen = Place & { key: number };
 
 export default function App() {
   const query = new URLSearchParams(location.search);
-  const playtest = query.has('test');
+  // The test mode that opens every level is for browsers only, never the store app.
+  const playtest = !Capacitor.isNativePlatform() && query.has('test');
   const [{ screen, leaving }, setStage] = useState<{ screen: Screen; leaving: Screen | null }>(() => {
     const id = query.get('level');
     const level = (playtest || import.meta.env.DEV) && id ? getLevel(id) : undefined;
@@ -37,10 +40,14 @@ export default function App() {
 
   const render = (s: Screen) => {
     if (s.name === 'menu') return <MainMenu onPlay={toLevels} />;
-    if (s.name === 'levels') return <LevelSelect playtest={playtest} ready={!leaving} onPick={levelId => go({ name: 'play', levelId })} onBack={toMenu} />;
+    if (s.name === 'levels') return <LevelSelect playtest={playtest} ready={!leaving} onPick={levelId => go({ name: 'play', levelId })} onBack={toMenu} offer={s.offer} />;
     const level = getLevel(s.levelId)!;
     const nextLevel = LEVELS[LEVELS.indexOf(level) + 1];
-    return <GameScreen level={level} hasNext={!!nextLevel} onNext={() => nextLevel && go({ name: 'play', levelId: nextLevel.id })} onExit={toLevels} />;
+    return <GameScreen level={level} hasNext={!!nextLevel} onNext={() => {
+      if (!nextLevel) return;
+      const locked = !playtest && !usePremium.getState().owned && !isFree(LEVELS.indexOf(nextLevel));
+      go(locked ? { name: 'levels', offer: nextLevel.id } : { name: 'play', levelId: nextLevel.id });
+    }} onExit={toLevels} />;
   };
   return (
     <div className="fixed inset-0 overflow-hidden bg-skyblue">
